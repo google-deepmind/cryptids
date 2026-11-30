@@ -288,6 +288,9 @@ namespace Machines
 /-- Rows of `goldbach21`. -/ def goldbach21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/goldbach_21/machine.txt"
 /-- 21-state Goldbach candidate. -/ def goldbach21 : Machine 21 2 := Machine.ofRows goldbach21Rows
+/-- Rows of `goldbach19`. -/ def goldbach19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
+  load_machine_rows% "artifacts/goldbach_19/machine.txt"
+/-- 19-state Goldbach candidate. -/ def goldbach19 : Machine 19 2 := Machine.ofRows goldbach19Rows
 /-- Rows of `zf432`. -/ def zf432Rows : List (List (Option (Fin 2 × Dir × Fin 432))) :=
   load_machine_rows% "baselines/tables/zf_432.txt"
 /-- 432-state ZF baseline. -/ def zf432 : Machine 432 2 := Machine.ofRows zf432Rows

@@ -53,6 +53,13 @@ theorem halts_candidate_iff_not_goldbach :
      [`Cryptids/Goldbach21.lean`](../Goldbach21.lean) (no code copied from external repositories),
      proving `Halts reference ↔ ¬ GoldbachConjecture` and combining it with `candidate_equivalent`
      to obtain `Halts candidate ↔ ¬ GoldbachConjecture`.
+5. **19-state reduction and semantics ([`Cryptids/Goldbach19.lean`](../Goldbach19.lean), [`Cryptids/Semantics/Goldbach19.lean`](./Goldbach19.lean), 2026)**
+   - **Author**: `Teruhashisama`, assisted by **Gemini-neon**.
+   - Compresses `goldbach_21` to 19 states (`21 → 19`; `25 → 21 → 19` overall) via a 14-state
+     single-zero-safe primality kernel and a 5-state unified outer controller (`50`-step blank
+     boot), proving `candidate_fewer_states` with zero axioms (`[]`), `candidate_equivalent`
+     constructively (`["propext", "Quot.sound"]`, zero `Classical.choice`), and
+     `Halts candidate ↔ ¬ GoldbachConjecture`.
 
 ### Proof Architecture
 

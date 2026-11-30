@@ -7,12 +7,14 @@ module
 public import Cryptids.Machines
 public import Cryptids.Propositions
 public import Cryptids.Goldbach21
+public import Cryptids.Goldbach19
 public import Cryptids.Riemann104
 public import Cryptids.Riemann95
 public import Cryptids.Riemann120
 public import Cryptids.Zf380
 public import Cryptids.Zf393
 public import Cryptids.Semantics.Goldbach
+public import Cryptids.Semantics.Goldbach19
 public import Cryptids.Semantics.PA
 public import Cryptids.Semantics.Riemann
 public import Cryptids.Semantics.Riemann120

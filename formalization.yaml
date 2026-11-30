@@ -445,6 +445,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/goldbach_semantics.json"
+    - declaration: "ConjectureMachines.Goldbach19.candidate_fewer_states"
+      file: "Cryptids/Goldbach19.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Goldbach19.candidate_equivalent"
+      file: "Cryptids/Goldbach19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/goldbach_19_reduction.json"
+    - declaration: "ConjectureMachines.Goldbach19.Semantics.halts_candidate_iff_not_goldbach"
+      file: "Cryptids/Semantics/Goldbach19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/goldbach_19.json"
     - declaration: "ConjectureMachines.Zf393.halts_zf393_iff_zfInconsistent"
       file: "Cryptids/Semantics/Zf393.lean"
       sorry_count: 0
@@ -802,6 +817,16 @@ automation:
         (Cryptids/Legendre21.lean, Cryptids/Semantics/Legendre21.lean), of kurepa_19
         (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), and of oppermann_22
         (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean).
+    - method: "agent"
+      models:
+        - "Gemini-neon"
+      framework: "Antigravity"
+      tool_setup: "Lean 4 (v4.35.0-rc4), Mathlib"
+      prompting_notes: >-
+        Assisted Teruhashisama in constructing, verifying, and formalizing the
+        19-state blank-tape Goldbach Turing machine goldbach_19
+        (artifacts/goldbach_19/machine.txt, Cryptids/Goldbach19.lean,
+        Cryptids/Semantics/Goldbach19.lean).
   spend_usd: ""
   notes: >-
     Candidate state reductions and halting-equivalence proofs were discovered
@@ -849,6 +874,18 @@ alignment:
     - source: "goldbach_21 <-> ¬ GoldbachConjecture"
       lean: "ConjectureMachines.Goldbach21.Semantics.halts_candidate_iff_not_goldbach"
       module: "Cryptids.Semantics.Goldbach"
+      status: "proved"
+    - source: "goldbach_19 < goldbach_21 state reduction"
+      lean: "ConjectureMachines.Goldbach19.candidate_fewer_states"
+      module: "Cryptids.Goldbach19"
+      status: "proved"
+    - source: "goldbach_19 <-> goldbach_21 halting equivalence"
+      lean: "ConjectureMachines.Goldbach19.candidate_equivalent"
+      module: "Cryptids.Goldbach19"
+      status: "proved"
+    - source: "goldbach_19 <-> ¬ GoldbachConjecture"
+      lean: "ConjectureMachines.Goldbach19.Semantics.halts_candidate_iff_not_goldbach"
+      module: "Cryptids.Semantics.Goldbach19"
       status: "proved"
     - source: "zf_393 <-> ZFInconsistent"
       lean: "ConjectureMachines.Zf393.halts_zf393_iff_zfInconsistent"
