@@ -52,7 +52,6 @@ def D : Fin 6 := 3
 def E : Fin 6 := 4
 def F : Fin 6 := 5
 
-set_option linter.unusedSectionVars false
 set_option maxRecDepth 200000
 abbrev gQ:=Fin 2
 abbrev ai:=ListBlank (Fin 2)

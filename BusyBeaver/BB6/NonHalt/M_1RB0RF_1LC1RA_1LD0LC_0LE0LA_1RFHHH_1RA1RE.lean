@@ -33,8 +33,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1361,7 +1359,7 @@ theorem loc_z2H (u : WordList) (hE : loc_z2G u = true) :
       cases hL : (H == ds.length) with
       | false => rw [hL] at hE; contradiction
       | true =>
-        rw [hL] at hE; rw [if_pos rfl] at hE
+        rw [hL] at hE; rw [ite_eq_left rfl] at hE
         have rfl_H : H = ds.length := beq_iff_eq.mp hL
         subst rfl_H
         cases hLo : stripWordPrefix loc_z2E ds with
@@ -1677,8 +1675,6 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in

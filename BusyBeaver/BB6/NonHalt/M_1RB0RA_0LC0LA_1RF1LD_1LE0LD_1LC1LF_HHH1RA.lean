@@ -28,8 +28,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -476,10 +474,10 @@ theorem incr_canon (ds : List Dg) (hok : lowOk ds = true) (bs : List Nat) (hb : 
   unfold ck; rw [et, h]
   by_cases hbs : bs = []
   · subst hbs
-    simp only [if_true, E, List.nil_append, List.append_nil]
+    simp only [ite_true, E, List.nil_append, List.append_nil]
     rw [show B1 - kc (inc ds) - 1 = (B1 - kc ds - 1 + kc ds - kc (inc ds) - 2) + 2 by omega, pw_add]
     simp [List.append_assoc]
-  · simp only [hbs, if_false, List.append_nil]
+  · simp only [hbs, ite_false, List.append_nil]
     rw [show B1 - 2 - kc (inc ds) - 1 = B1 - kc ds - 1 + kc ds - kc (inc ds) - 2 by omega]
     simp [List.append_assoc]
 theorem ovf_canon (ds : List Dg) (hok : lowOk ds = true) (bs : List Nat) (hb : ∀ b ∈ bs, 1 ≤ b)
@@ -887,7 +885,7 @@ theorem shl_eq (n : Nat) (hn : n ≠ 0) :
     rw [dig_pos n hn, shl]
     simp only [hn, dite_false]
     by_cases h0 : n % 3 = 0
-    · simp only [h0, if_true]
+    · simp only [h0, ite_true]
       have hn3 : n / 3 ≠ 0 := by omega
       have := ih (n / 3) (by omega) hn3
       simp only [Sr_cons, dg, rdig] at this ⊢
@@ -900,7 +898,7 @@ theorem shl_eq (n : Nat) (hn : n ≠ 0) :
 theorem sh_tape (n : Nat) : trim ([false] ++ Sr (dig n)) = trim (ctape (shv n)) := by
   by_cases hn : n = 0
   · subst hn; simp [shv, ctape, dig_zero, cons']
-  · simp only [shv, hn, if_false, ctape]; rw [shl_eq n hn]
+  · simp only [shv, hn, ite_false, ctape]; rw [shl_eq n hn]
 end M8.R3
 namespace M8.R3
 open List
@@ -1024,10 +1022,10 @@ theorem lphase (k m : Nat) (hkm : 1 ≤ k + m) (S : List Bool) (L : List (Bool �
     refine PE_dc_R ?_
     by_cases hbs : bs = []
     · subst hbs
-      simp only [if_true, E, List.nil_append, lincT]
+      simp only [ite_true, E, List.nil_append, lincT]
       rw [show k + 1 + m = n + 2 by omega, pw_add]
       simp [lad, List.append_assoc]
-    · simp only [hbs, if_false, lad_lincT bs hbs]
+    · simp only [hbs, ite_false, lad_lincT bs hbs]
       rw [show k + 1 + m - 2 = n by omega]
       simp [lad, List.append_assoc]
   · have hb2 : ∀ b ∈ bs, 2 ≤ b := fun b hb => hL (true, b) (by simp [tl, hb])
@@ -1124,7 +1122,7 @@ theorem cphase (C : CF) (p : Nat) (R : List Bool) :
     · have s1 := cnt lo hok ([true] ++ Sr (dig hv)) (Lu ++ (pw Lu p ++ R))
       have s2 := restart (Sr (inc lo) ++ ([true] ++ Sr (dig hv))) (pw Lu p ++ R)
       refine Adv_run ?_ (show 0 < (6 * tz lo + 5) + 1 by omega)
-      simp only [cph, hok, if_true, ctape, pw_zero, List.nil_append, List.append_assoc]
+      simp only [cph, hok, ite_true, ctape, pw_zero, List.nil_append, List.append_assoc]
       exact run_trans s1 s2
     · have hok' : lowOk lo = false := by simpa using hok
       by_cases hlo : lo = []
@@ -1196,7 +1194,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 0 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, if_true, tape, pw_succ, pw_zero, List.append_nil]
+    simp only [absStep, hm, ite_true, tape, pw_succ, pw_zero, List.append_nil]
     apply PE_hc
     rw [hq, List.append_assoc]
     apply trim_append_congr
@@ -1207,7 +1205,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 2 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, show (2:Nat) ≠ 0 by omega, if_false, if_true, tape, pw_succ, pw_zero,
+    simp only [absStep, hm, show (2:Nat) ≠ 0 by omega, ite_false, ite_true, tape, pw_succ, pw_zero,
       List.append_nil, ctape]
     apply PE_hc
     rw [hq, List.append_assoc]
@@ -1219,7 +1217,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 1 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, show (1:Nat) ≠ 0 by omega, show (1:Nat) ≠ 2 by omega, if_false, tape, pw_zero,
+    simp only [absStep, hm, show (1:Nat) ≠ 0 by omega, show (1:Nat) ≠ 2 by omega, ite_false, tape, pw_zero,
       List.nil_append, List.append_nil]
     apply PE_hc
     rw [hq, <- sh_tape]
@@ -1269,13 +1267,13 @@ theorem linc_Lam (l N B : Nat) (hN : N + 1 < 2 ^ (l + 1)) (hB : 2 ≤ B) :
     have hpow : 2 ^ (l + 1 + 1) = 2 * 2 ^ (l + 1) := by rw [Nat.pow_succ]; omega
     by_cases hp : N % 2 = 1
     · have ih' := ih (N / 2) (2 ^ (l + 1) + 2 * ((N + 2) / 4)) (by omega) (by omega)
-      simp only [Lam, hp, decide_true, linc, ih', if_true]
+      simp only [Lam, hp, decide_true, linc, ih', ite_true]
       have e1 : (N + 1) / 2 = N / 2 + 1 := by omega
       have e2 : decide ((N + 1) % 2 = 1) = false := by simp; omega
       rw [e1, e2]
       congr 3
       split <;> omega
-    · simp only [Lam, hp, decide_false, linc, if_false]
+    · simp only [Lam, hp, decide_false, linc, ite_false]
       have e1 : (N + 1) / 2 = N / 2 := by omega
       have e2 : decide ((N + 1) % 2 = 1) = true := by simp; omega
       rw [e1, e2]
@@ -1338,17 +1336,17 @@ theorem linc_epL (l a i B : Nat) (ha : a < 2 ^ (l + 1)) (hi : i < 2 ^ (l + 1) + 
   by_cases h1 : a + i + 1 < 2 ^ (l + 1)
   · have c1 : a + i < 2 ^ (l + 1) := by omega
     have c2 : a + (i + 1) < 2 ^ (l + 1) := by omega
-    rw [if_pos c1, if_pos c2, linc_Lam l _ B h1 hB, Nat.add_assoc]
+    rw [ite_eq_left c1, ite_eq_left c2, linc_Lam l _ B h1 hB, Nat.add_assoc]
   · by_cases h2 : a + i < 2 ^ (l + 1)
     · have e : a + i = 2 ^ (l + 1) - 1 := by omega
       have c2 : ¬ a + (i + 1) < 2 ^ (l + 1) := by omega
       have c3 : (a + i) % 2 = 1 := by omega
-      rw [if_pos h2, if_neg c2, e, Lam_top, linc_Ol _ B hB, <- e, if_pos c3]
+      rw [ite_eq_left h2, ite_eq_right c2, e, Lam_top, linc_Ol _ B hB, <- e, ite_eq_left c3]
       have e4 : a + (i + 1) - 2 ^ (l + 1) = 0 := by omega
       rw [e4]
     · have c2 : ¬ a + (i + 1) < 2 ^ (l + 1) := by omega
       have c3 : a + i - 2 ^ (l + 1) + 1 < 2 ^ (l + 1 + 1) := by omega
-      rw [if_neg h2, if_neg c2, linc_Lam (l + 1) _ B c3 hB]
+      rw [ite_eq_right h2, ite_eq_right c2, linc_Lam (l + 1) _ B c3 hB]
       have e : (a + i - 2 ^ (l + 1)) % 2 = (a + i) % 2 := by omega
       have e4 : a + (i + 1) - 2 ^ (l + 1) = a + i - 2 ^ (l + 1) + 1 := by omega
       rw [e, e4]
@@ -1428,7 +1426,7 @@ theorem shv_pend (n : Nat) (hn : 1 ≤ n) :
   | _ n ih =>
     rw [shv_ne n (by omega), shl_pos n (by omega)]
     by_cases h0 : n % 3 = 0
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       obtain ⟨j', Vr', ⟨lo', hv', hc, hne, h1, h2⟩, b1, b2⟩ := ih (n / 3) (by omega) (by omega)
       rw [shv_ne _ (by omega)] at hc
       injection hc with e1 e2
@@ -1441,11 +1439,11 @@ theorem shv_pend (n : Nat) (hn : 1 ≤ n) :
       · rw [val_cons, List.length_cons, Nat.pow_succ]; simp [dv]; omega
       · rw [h2, List.length_cons, ht, Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.pow_succ,
           Nat.mul_comm (3 ^ t) 3, Nat.mul_assoc]
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       by_cases h1 : n % 3 = 1
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         refine ⟨1, n / 3 + 1, ⟨[.t], n / 3, rfl, by simp, by simp [val], by simp⟩, by omega, by omega⟩
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         refine ⟨3, n / 3 + 1, ⟨[.z], n / 3, rfl, by simp, by simp [val], by simp⟩, by omega, by omega⟩
 def preL (l a : Nat) : List (Bool × Nat) := if a = 0 then Ol (l + 1) else Lam (l + 1) (2 * a - 1)
 def EE (l a : Nat) : Nat := 2 ^ (l + 1) + a + 1
@@ -1494,7 +1492,7 @@ end M8.R3
 namespace M8.R3
 open List
 theorem epL_zero (l a : Nat) (ha : a < 2 ^ (l + 1)) : epL l a 0 = Lam l a := by
-  unfold epL; rw [if_pos (by omega), Nat.add_zero]
+  unfold epL; rw [ite_eq_left (by omega), Nat.add_zero]
 theorem preL_blocks (l a : Nat) : ∀ x ∈ preL l a, 2 ≤ x.2 := by
   unfold preL; split
   · exact Ol_blocks _
@@ -1506,7 +1504,7 @@ theorem linc_preL (l a : Nat) (ha : a < 2 ^ (l + 1)) :
   unfold preL
   split
   · subst_vars; rw [linc_Ol _ 2 (by omega)]
-  · rw [linc_Lam (l + 1) (2 * a - 1) 2 (by omega) (by omega), if_pos (by omega)]
+  · rw [linc_Lam (l + 1) (2 * a - 1) 2 (by omega) (by omega), ite_eq_left (by omega)]
     congr 2; omega
 theorem epoch_start (S : AS) (h : PreInv S) :
     ∃ l a R Vr, a < 2 ^ (l + 1) /\ okS S /\ EpInv l a R Vr 0 (mstep S) /\ R + 1 ≤ EE l a /\
@@ -1525,10 +1523,10 @@ theorem epoch_start (S : AS) (h : PreInv S) :
   by_cases h0 : (v + 2) % 3 = 0
   · obtain ⟨j, Vr, hp, b1, b2⟩ := shv_pend ((v + 2) / 3) (by omega)
     refine ⟨l, a, j, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨Pend_pos hp, ?_, Or.inl ?_⟩⟩, ?_, ?_, hE⟩
-    · simp only [absStep, h0, if_true]; exact (epL_zero l a ha).symm
-    · simp only [absStep, h0, if_true]; omega
-    · simp only [absStep, h0, if_true]; (try unfold EE); omega
-    · simp only [absStep, h0, if_true, Nat.sub_zero]; exact hp
+    · simp only [absStep, h0, ite_true]; exact (epL_zero l a ha).symm
+    · simp only [absStep, h0, ite_true]; omega
+    · simp only [absStep, h0, ite_true]; (try unfold EE); omega
+    · simp only [absStep, h0, ite_true, Nat.sub_zero]; exact hp
     · omega
     · omega
   · by_cases h2 : (v + 2) % 3 = 2
@@ -1536,10 +1534,10 @@ theorem epoch_start (S : AS) (h : PreInv S) :
       have hne : (v + 2) % 3 ≠ 0 := h0
       have h20 : ¬ ((2 : Nat) = 0) := by decide
       refine ⟨l, a, j + 1, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨by omega, ?_, Or.inr ?_⟩⟩, ?_, ?_, hE⟩
-      · simp only [absStep, h2, h20, if_false, if_true]; exact (epL_zero l a ha).symm
-      · simp only [absStep, h2, h20, if_false, if_true]; omega
-      · simp only [absStep, h2, h20, if_false, if_true]; (try unfold EE); omega
-      · simp only [absStep, h2, h20, if_false, if_true, Nat.sub_zero]
+      · simp only [absStep, h2, h20, ite_false, ite_true]; exact (epL_zero l a ha).symm
+      · simp only [absStep, h2, h20, ite_false, ite_true]; omega
+      · simp only [absStep, h2, h20, ite_false, ite_true]; (try unfold EE); omega
+      · simp only [absStep, h2, h20, ite_false, ite_true, Nat.sub_zero]
         exact ⟨_, j, rfl, rfl, hp⟩
       · omega
       · omega
@@ -1547,10 +1545,10 @@ theorem epoch_start (S : AS) (h : PreInv S) :
       obtain ⟨j, Vr, hp, b1, b2⟩ := shv_pend ((v + 2) / 3 + 1) (by omega)
       have hne : (v + 2) % 3 ≠ 0 := h0
       refine ⟨l, a, j, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨Pend_pos hp, ?_, Or.inl ?_⟩⟩, ?_, ?_, hE⟩
-      · simp only [absStep, hne, h2, if_false]; exact (epL_zero l a ha).symm
-      · simp only [absStep, hne, h2, if_false]; omega
-      · simp only [absStep, hne, h2, if_false]; (try unfold EE); omega
-      · simp only [absStep, hne, h2, if_false, Nat.sub_zero]; exact hp
+      · simp only [absStep, hne, h2, ite_false]; exact (epL_zero l a ha).symm
+      · simp only [absStep, hne, h2, ite_false]; omega
+      · simp only [absStep, hne, h2, ite_false]; (try unfold EE); omega
+      · simp only [absStep, hne, h2, ite_false, Nat.sub_zero]; exact hp
       · omega
       · omega
 def itr : Nat -> AS -> AS
@@ -1582,14 +1580,14 @@ theorem epoch_end (l a R Vr : Nat) (S : AS) (ha : a < 2 ^ (l + 1)) (hR : R + 1 �
   · omega
   unfold EE at *
   have hL' : S.L = Lam (l + 1) (2 * a + 1) := by
-    rw [hL]; unfold epL; rw [if_neg (by omega)]; congr 1; omega
+    rw [hL]; unfold epL; rw [ite_eq_right (by omega)]; congr 1; omega
   by_cases hlast : a + 1 < 2 ^ (l + 1)
   · refine ⟨l, a + 1, Vr + (2 ^ (l + 1) + a + 1) - R, hlast, h3, by omega, hk, ?_, by omega, ?_, ?_⟩
-    · rw [hL']; unfold preL; rw [if_neg (by omega)]; congr 1
+    · rw [hL']; unfold preL; rw [ite_eq_right (by omega)]; congr 1
     · (try unfold EE); omega
     · (try unfold EE); omega
   · refine ⟨l + 1, 0, Vr + (2 ^ (l + 1) + a + 1) - R, by omega, h3, by omega, hk, ?_, by omega, ?_, ?_⟩
-    · rw [hL']; unfold preL; rw [if_pos rfl, <- Lam_top]; congr 1; omega
+    · rw [hL']; unfold preL; rw [ite_eq_left rfl, <- Lam_top]; congr 1; omega
     · (try unfold EE); omega
     · (try unfold EE); omega
 theorem epoch (S : AS) (h : PreInv S) : ∃ S', PreInv S' /\ Adv (tape S) (tape S') := by
@@ -1796,8 +1794,6 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in

@@ -24,9 +24,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
-set_option linter.unusedSectionVars false
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 def A : Fin 6 := 0
 def B : Fin 6 := 1
 def C : Fin 6 := 2

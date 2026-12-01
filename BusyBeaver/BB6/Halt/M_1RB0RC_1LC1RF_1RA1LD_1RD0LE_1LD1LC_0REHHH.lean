@@ -36,7 +36,6 @@ abbrev holdout_0451_tm : Machine (Fin 2) (Fin 6) := target_tm
 -- Section 6: Direct-on-Cells (k, xs) Sk1 / TM91 Formalization
 -- ============================================================================
 
-set_option linter.unusedSectionVars false
 
 @[simp] theorem multiStep_zero (M : Machine Γ Λ) (config : Cfg Γ Λ) :
     multiStep M config 0 = some config := rfl
@@ -110,6 +109,7 @@ theorem isHaltFrom_of_reaches {c₁ c₂ : Cfg (Fin 2) (Fin 6)}
   | nil => rfl
   | cons a l₁ ih => simp only [List.cons_append, append_cons_tape, ih]
 
+omit [Inhabited Γ] in
 theorem pow_add_list (w : List Γ) (m n : ℕ) : w ^ (m + n) = w ^ m ++ w ^ n := by
   induction m with
   | zero =>

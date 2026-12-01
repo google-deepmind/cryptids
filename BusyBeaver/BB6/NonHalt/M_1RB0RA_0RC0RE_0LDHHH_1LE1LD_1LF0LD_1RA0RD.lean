@@ -1490,7 +1490,7 @@ theorem stem_1RA0RD : (init []) [target]⊢* cfgAt_1RA0RD (evalWords u0_A defaul
   have h0 : (init [] : Cfg (Fin 2) (Fin 6)) = evalBCfg ⟨0, 0, [], []⟩ := rfl
   have h1 : evalBCfg c_end_1RA0RD = cfgAt_1RA0RD (evalWords u0_A default) := by
     unfold evalBCfg evalWindow c_end_1RA0RD cfgAt_1RA0RD cfgL_1RA0RD lh w_pre u0_A
-    simp only [List.cons_append, List.nil_append, evalWords, 
+    simp only [List.cons_append, List.nil_append, evalWords,
       t, one, append_cons, append_nil, cons_zero_default]
     rfl
   rw [h0, ← h1]
@@ -1512,7 +1512,7 @@ theorem stem_1LA0LE :
       evalBCfg ⟨5, 0, [], []⟩ := rfl
   have h1 : evalBCfg c_end_1LA0LE = cfgAt_1RA0RD (evalWords u0_B default) := by
     unfold evalBCfg evalWindow c_end_1LA0LE cfgAt_1RA0RD cfgL_1RA0RD lh w_pre u0_B
-    simp only [List.replicate, List.cons_append, List.nil_append, evalWords, 
+    simp only [List.replicate, List.cons_append, List.nil_append, evalWords,
       t, one, append_cons, append_nil, cons_zero_default]
     rfl
   rw [h0, ← h1]

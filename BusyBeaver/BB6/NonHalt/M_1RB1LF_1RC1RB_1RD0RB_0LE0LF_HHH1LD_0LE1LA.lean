@@ -56,11 +56,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- END TRUSTED DEFINITIONS
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
-set_option linter.unusedTactic false
-set_option linter.unnecessarySimpa false
-set_option linter.unreachableTactic false
 set_option maxRecDepth 200000
 
 abbrev sweep_tm : Machine (Fin 2) (Fin 6) := target_tm
@@ -81,132 +76,90 @@ def eraCfg (r : ListBlank (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
 theorem win_B_000 (L r : ListBlank (Fin 2)) :
     (L {{qSw}}> ((0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> r)) [sweep_tm]⊢⁺
       (L <{{qPr}} ((0 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_B_001 (L r : ListBlank (Fin 2)) :
     (L {{qSw}}> ((0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> r)) [sweep_tm]⊢⁺
       (L <{{qPr}} ((1 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_B_1 (L r : ListBlank (Fin 2)) :
     (L {{qSw}}> ((1 : Fin 2) >> r)) [sweep_tm]⊢⁺
       (((1 : Fin 2) >> L) {{qSw}}> r) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_B_01 (L r : ListBlank (Fin 2)) :
     (L {{qSw}}> ((0 : Fin 2) >> (1 : Fin 2) >> r)) [sweep_tm]⊢⁺
       (((0 : Fin 2) >> (1 : Fin 2) >> L) {{qSw}}> r) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_1_F (L r : ListBlank (Fin 2)) :
     (((1 : Fin 2) >> L) <{{qPr}} r) [sweep_tm]⊢⁺ (L <{{qRe}} ((1 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_1_D (L r : ListBlank (Fin 2)) :
     (((1 : Fin 2) >> L) <{{qEr}} r) [sweep_tm]⊢⁺ (L <{{qPr}} ((0 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_1_A (L r : ListBlank (Fin 2)) :
     (((1 : Fin 2) >> L) <{{qRe}} r) [sweep_tm]⊢⁺ (L <{{qPr}} ((1 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_10_F (L r : ListBlank (Fin 2)) :
     (((0 : Fin 2) >> (1 : Fin 2) >> L) <{{qPr}} r) [sweep_tm]⊢⁺
       (L <{{qEr}} ((1 : Fin 2) >> (0 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_10_D (L r : ListBlank (Fin 2)) :
     (((0 : Fin 2) >> (1 : Fin 2) >> L) <{{qEr}} r) [sweep_tm]⊢⁺
       (L <{{qEr}} ((1 : Fin 2) >> (0 : Fin 2) >> r)) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_10_A (L r : ListBlank (Fin 2)) :
     (((0 : Fin 2) >> (1 : Fin 2) >> L) <{{qRe}} r) [sweep_tm]⊢⁺
       (((1 : Fin 2) >> (1 : Fin 2) >> L) {{qSw}}> r) := by
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem win_era_bounce (u : ListBlank (Fin 2)) :
@@ -217,22 +170,15 @@ theorem win_era_bounce (u : ListBlank (Fin 2)) :
       ((1 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> default) := by
     simp only [ListBlank.cons_zero_default]
   rw [hz]
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem init_to_era0 :
@@ -244,42 +190,26 @@ theorem init_to_era0 :
   rw [h0]
   unfold eraCfg
   dsimp [ListBlank.append]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
     ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem era_step {r u : ListBlank (Fin 2)} (h : Sweep qEr r u) :
@@ -474,7 +404,7 @@ theorem evalT_mk_stop (c : Nat) (d : Tree) :
   · subst h2; rfl
   · rfl
 
-theorem tailT_mk_stop (c : Nat) (hc : c ≥ 1) (d : Tree) :
+theorem tailT_mk_stop (c : Nat) (_hc : c ≥ 1) (d : Tree) :
     tailT (mk_stop c d) =
       (1 : Fin 2) >> ((([0, 1] : List (Fin 2)) ^ (c - 1)) +> ([(0 : Fin 2), 0, 1] +> evalT d)) := by
   unfold mk_stop
@@ -483,14 +413,14 @@ theorem tailT_mk_stop (c : Nat) (hc : c ≥ 1) (d : Tree) :
   · subst h2; rfl
   · rfl
 
-theorem tailT_mk_sh (c m : Nat) (hc : c ≥ 1) (u : Tree) :
+theorem tailT_mk_sh (c m : Nat) (_hc : c ≥ 1) (u : Tree) :
     tailT (mk_sh c m u) =
       (1 : Fin 2) >> ((([0, 1] : List (Fin 2)) ^ (c - 1)) +>
         ((([1, 1] : List (Fin 2)) ^ m) +> ((1 : Fin 2) >> evalT u))) := by
   unfold mk_sh
   split_ifs with h1
   · rcases h1 with ⟨rfl, rfl⟩
-    simp [tailT, evalT, tree_c, evalCore, list_pow_zero, ListBlank.append_nil, list_pow_one]
+    simp [tailT, evalT, tree_c, evalCore, list_pow_zero, list_pow_one]
   · rfl
 
 inductive Payload where
@@ -774,12 +704,6 @@ theorem W0_ge_11 (t : Tree) : W0 t ≥ 2 * tree_c t + 9 := by
   | endStop c =>
       simp only [W0, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endOne c => simp [W0, tree_c]
   | oneEnd c => simp [W0, tree_c]
@@ -793,52 +717,22 @@ theorem Wd_ge_9 (d : Tree) : Wd d ≥ 9 := by
   | endZero c =>
       simp only [Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endStop c =>
       simp only [Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endOne c =>
       simp only [Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | oneEnd c =>
       simp only [Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stopOne c =>
       simp only [Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stop c d2 => have := Wd_ge_9 d2; simp only [Wd]; (try omega)
   | od c m d2 => have := Wd_ge_9 d2; simp only [Wd]; (try omega)
@@ -853,56 +747,26 @@ theorem Wd_ge_2c_9 (d : Tree) : d = .endOne 1 ∨ Wd d ≥ 2 * tree_c d + 9 := b
     · right
       simp only [Wd, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endZero c =>
       right
       simp only [Wd, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endStop c =>
       right
       simp only [Wd, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | oneEnd c =>
       right
       simp only [Wd, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stopOne c =>
       right
       simp only [Wd, tree_c]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stop c d2 => have := Wd_ge_9 d2; right; simp only [Wd, tree_c]; (try omega)
   | od c m d2 => have := Wd_ge_9 d2; right; simp only [Wd, tree_c]; (try omega)
@@ -931,10 +795,6 @@ theorem S_tree_iff_WF_r_core (k : Nat) {u : Tree} (hu : WF_u u) :
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   | sh c m u2 =>
     simp [WF_u] at hu
@@ -982,8 +842,17 @@ theorem sweepRV_app_1_odd (m : Nat) {r : ListBlank (Fin 2)} {rv : RVal}
 theorem WF_rv_app_1_odd (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
     WF_rv (app_1_odd m rv) := by
   cases rv with
-  | R_D p => cases p <;> cases m <;> simpa [app_1_odd, WF_rv] using hwf
-  | R_F m0 p => cases m0 <;> cases p <;> simpa [app_1_odd, WF_rv] using hwf
+  | R_D p =>
+    cases p with
+    | P_tree _ => cases m <;> exact hwf
+    | P_od _ => exact hwf.elim
+  | R_F m0 p =>
+    cases m0 with
+    | zero =>
+      cases p with
+      | P_tree _ => exact hwf
+      | P_od _ => exact hwf.elim
+    | succ _ => cases p <;> exact hwf
   | R_A m0 p => cases p <;> simpa [app_1_odd, WF_rv] using hwf
 
 theorem sweepRV_app_1_even (m : Nat) {r : ListBlank (Fin 2)} {rv : RVal}
@@ -1025,7 +894,10 @@ theorem WF_rv_app_1_even (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
   | zero => simpa [app_1_even] using hwf
   | succ m =>
     cases rv with
-    | R_D p => cases p <;> simpa [app_1_even, WF_rv] using hwf
+    | R_D p =>
+      cases p with
+      | P_tree _ => exact hwf
+      | P_od _ => exact hwf.elim
     | R_F m0 p =>
       cases m0 <;> cases p <;> simp only [app_1_even, WF_rv] at hwf ⊢ <;> exact hwf
     | R_A m0 p => cases p <;> simpa [app_1_even, WF_rv] using hwf
@@ -1116,98 +988,55 @@ theorem win_endOne_c1 :
     simp only [ListBlank.append_cons, ListBlank.append_nil, ListBlank.cons_zero_default]
   rw [hz]
   dsimp [ListBlank.append]
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write, ListBlank.head_default_fin, ListBlank.tail_default]
+  refine ReachesStar.head (by rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem sweep_u_endOne (c : Nat) (hc : c ≥ 2) :
@@ -1239,66 +1068,38 @@ theorem win_oneEnd_c1 :
     simp only [ListBlank.append_cons, ListBlank.append_nil, ListBlank.cons_zero_default]
   rw [hz]
   dsimp [ListBlank.append]
-  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+  refine ReachesPlus.head (by (try simp only [Turing.ListBlank.head_cons]); rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
   simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
-  refine ReachesStar.head (by (try simp only [Turing.ListBlank.head_cons,
-    ListBlank.head_default_fin]); rfl) ?_
-  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
-    ListBlank.cons_zero_default, ListBlank.head_default_fin, ListBlank.tail_default]
+    ListBlank.cons_zero_default]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write]
+  refine ReachesStar.head (by rfl) ?_
+  simp only [Turing.Tape.move, Tape.write]
   exact ReachesStar.refl _ _
 
 theorem sweep_u_oneEnd (c : Nat) (hc : c ≥ 2) :
@@ -1330,16 +1131,14 @@ theorem sweep_d0_endStop :
 theorem sweep_d0_endOne :
     SweepRV ((0 : Fin 2) >> evalT (.endOne 0)) (.R_D (.P_tree (.endStop 1))) := by
   have heq : ((0 : Fin 2) >> evalT (.endOne 0)) = evalT (.endZero 1) := by
-    simp [evalT, tree_c, evalCore, list_pow_zero, list_pow_one, ListBlank.append_cons,
-      ListBlank.append_nil]
+    simp [evalT, tree_c, evalCore, list_pow_zero, list_pow_one]
   rw [heq]
   exact sweep_u_endZero 1 (by omega)
 
 theorem sweep_d0_oneEnd :
     SweepRV ((0 : Fin 2) >> evalT (.oneEnd 0)) (.R_D (.P_tree (.endOne 3))) := by
   have heq : ((0 : Fin 2) >> evalT (.oneEnd 0)) = evalT (.endStop 2) := by
-    simp [evalT, tree_c, evalCore, list_pow_zero, list_pow_succ, ListBlank.append_cons,
-      ListBlank.append_nil]
+    simp [evalT, tree_c, evalCore, list_pow_zero, list_pow_succ]
   rw [heq]
   exact sweep_u_endStop 2 (by omega)
 
@@ -1357,7 +1156,7 @@ theorem sweep_d0_stop {d : Tree} (hc0 : tree_c d = 0) :
     evalT d) := by
     unfold add_c evalT
     rw [tree_c_set_c, evalCore_set_c, hc0]
-    simp [list_pow_succ, list_pow_zero, ListBlank.append_cons, ListBlank.append_nil]
+    simp [list_pow_succ, list_pow_zero]
   rw [heq]
   simpa [ListBlank.append_cons, ListBlank.append_nil] using h
 
@@ -1366,7 +1165,7 @@ theorem sweep_d0_stop_any (d : Tree) :
   simp only [SweepRV, evalP, evalT_stop, list_pow_zero, ListBlank.append_nil]
   have h := sweep_000 ((1 : Fin 2) >> evalT d)
   have h2 : add_c 2 d = add_c 1 (add_c 1 d) := by
-    cases d <;> simp [add_c, set_c, tree_c] ; all_goals (try omega)
+    cases d <;> simp [add_c, set_c, tree_c]
   have heq : evalT (add_c 2 d) = ((0 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >>
     evalT d) := by
     rw [h2, evalT_add_c_one, evalT_add_c_one]
@@ -1381,7 +1180,7 @@ theorem sweep_d0_od_pos (m2 : Nat) {d2 : Tree} (hpos : tree_c d2 ≥ 1) :
     have hrestore : add_c 1 (sub_c 1 d2) = d2 := by
       cases d2 <;> simp only [add_c, sub_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
         Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-        true_and, Tree.od.injEq, Tree.sh.injEq] at hpos ⊢ ; all_goals (try omega)
+        Tree.od.injEq, Tree.sh.injEq] at hpos ⊢ ; all_goals (try omega)
     rw [hrestore] at h; exact h
   rw [hd2]
   have hin : ((0 : Fin 2) >> ((([1, 1] : List (Fin 2)) ^ m2) +>
@@ -1416,7 +1215,7 @@ theorem sweep_P_od_pos {d : Tree} (hpos : tree_c d ≥ 1) :
     have hrestore : add_c 1 (sub_c 1 d) = d := by
       cases d <;> simp only [add_c, sub_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
         Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-        true_and, Tree.od.injEq, Tree.sh.injEq] at hpos ⊢ ; all_goals (try omega)
+        Tree.od.injEq, Tree.sh.injEq] at hpos ⊢ ; all_goals (try omega)
     rw [hrestore] at h; exact h
   rw [hd]
   simpa [ListBlank.append_cons, ListBlank.append_nil] using sweep_001 (evalT (sub_c 1 d))
@@ -1440,7 +1239,7 @@ theorem sweepRV_01_RF0 {u : Tree} {r : ListBlank (Fin 2)} (hu : WF_u u)
     have hr : add_c 1 (sub_c 1 u) = u := by
       cases u <;> simp only [add_c, sub_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
         Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-        true_and, Tree.od.injEq, Tree.sh.injEq] at hc ⊢ ; all_goals (try omega)
+        Tree.od.injEq, Tree.sh.injEq] at hc ⊢ ; all_goals (try omega)
     rw [hr] at h1; exact h1
   rw [hu_eq] at h
   have hs := sweep_01_F h
@@ -1532,31 +1331,25 @@ theorem W0_lin_add_c_one {u : Tree} (hu : WF_u u) :
     W0_lin (add_c 1 u) = W0_lin u + 2 := by
   cases u with
   | endZero c => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | endStop c =>
     simp [WF_u] at hu
-    simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-      Tree.endStop.injEq, Nat.reduceEqDiff, Nat.reduceLeDiff]
+    simp only [W0_lin, W0, add_c, set_c, tree_c, Tree.endStop.injEq, Nat.reduceEqDiff,
+      Nat.reduceLeDiff]
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   | endOne c => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | oneEnd c => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | stopOne c => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | stop c d => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | od c m d => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
   | sh c m u2 => simp [WF_u] at hu; simp only [W0_lin, W0, add_c, set_c, tree_c, reduceCtorEq,
-    ↓reduceIte, ite_true, ite_false]; (try omega)
+    ↓reduceIte]; (try omega)
 
 theorem S_tree_add_c_one {u : Tree} (hu : WF_u u) :
     S_tree (add_c 1 u) = S_tree u - 2 := by
@@ -1572,10 +1365,6 @@ theorem S_tree_add_c_one {u : Tree} (hu : WF_u u) :
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   | sh c m u2 =>
     simp only [S_tree, add_c, set_c, tree_c]; (try omega)
@@ -1587,56 +1376,26 @@ theorem Wd_sub_c_one_le {u : Tree} (hu : WF_u u) :
       simp [WF_u] at hu
       simp only [sub_c, set_c, tree_c, Wd, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endStop c =>
       simp [WF_u] at hu
       simp only [sub_c, set_c, tree_c, Wd, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | endOne c =>
       simp [WF_u] at hu
       simp only [sub_c, set_c, tree_c, Wd, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | oneEnd c =>
       simp [WF_u] at hu
       simp only [sub_c, set_c, tree_c, Wd, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stopOne c =>
       simp [WF_u] at hu
       simp only [sub_c, set_c, tree_c, Wd, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | stop c d => simp [WF_u] at hu; simp only [sub_c, set_c, tree_c, Wd, W0]; (try omega)
   | od c m d => simp [WF_u] at hu; simp only [sub_c, set_c, tree_c, Wd, W0]; (try omega)
@@ -1670,15 +1429,10 @@ theorem W_rv_app_1_even_le (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
       | P_od d => cases hwf
       | P_tree u =>
         simp only [app_1_even, Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel, W_rv]
-        cases u <;> simp only [WF_rv, WF_u, W_ra_tree, W0_lin, W0, Tree.endStop.injEq,
-          Nat.reduceLeDiff] at hwf ⊢
+        cases u <;> simp only [WF_rv, WF_u, W_ra_tree, W0_lin, W0, Tree.endStop.injEq] at hwf ⊢
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | R_F m0 p =>
       cases m0 with
@@ -1689,17 +1443,12 @@ theorem W_rv_app_1_even_le (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
           simp only [app_1_even, Nat.succ_ne_zero, ↓reduceIte]
           have hsub := Wd_sub_c_one_le hwf
           cases u <;> simp only [WF_rv, WF_u, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c, W0_lin,
-            W0,
-            Wd, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq,
-              ↓reduceIte, ite_true, ite_false, and_false, false_and, not_false_eq_true,
-              not_true_eq_false, ne_eq, eq_self, Nat.reduceEqDiff, Nat.reduceLeDiff] at hwf hsub ⊢
+            W0, Wd, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq,
+            ↓reduceIte, and_false, ne_eq] at hwf hsub ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
       | succ m0 =>
         cases p with
@@ -1708,29 +1457,17 @@ theorem W_rv_app_1_even_le (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
             show m + 1 + (m0 + 1) = (m + m0 + 1) + 1 by omega]
           have hw := W0_ge_11 u
           cases u <;> simp only [W_rv, mk_sh, W0_lin, W0, Tree.endStop.injEq, and_false, false_and,
-            not_false_eq_true, not_true_eq_false, eq_self, Nat.reduceLeDiff, reduceCtorEq,
-              ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-              Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-              Nat.reduceSub] at hw ⊢
+            reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero] at hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | P_od d =>
           simp only [app_1_even, Nat.succ_ne_zero, ↓reduceIte,
             show m + 1 + (m0 + 1) = (m + m0 + 1) + 1 by omega]
           simp only [W_rv]
           all_goals (try split_ifs)
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs)
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
     | R_A m0 p =>
       cases p with
@@ -1740,10 +1477,6 @@ theorem W_rv_app_1_even_le (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | P_od d =>
         simp only [app_1_even, Nat.succ_ne_zero, ↓reduceIte, W_rv]
@@ -1751,10 +1484,6 @@ theorem W_rv_app_1_even_le (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
 
 theorem W_rv_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
@@ -1768,29 +1497,20 @@ theorem W_rv_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       | zero =>
         have hsub := Wd_sub_c_one_le hwf
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, mk_stop, sub_c, set_c, tree_c, W0_lin,
-          W0,
-          Wd, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-            not_false_eq_true, not_true_eq_false, Nat.reduceEqDiff, Nat.reduceLeDiff, zero_add,
-            add_zero] at hwf hsub ⊢
+          W0, Wd, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte] at hwf hsub ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | succ M =>
         have hw := W0_ge_11 u
-        cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, mk_sh, W0_lin, W0, Tree.endStop.injEq,
-          not_false_eq_true, not_true_eq_false, Nat.reduceLeDiff] at hwf hw ⊢
+        cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, mk_sh, W0_lin, W0,
+          Tree.endStop.injEq] at hwf hw ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_F m0 p =>
     cases m0 with
@@ -1799,45 +1519,27 @@ theorem W_rv_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       | P_od d => cases hwf
       | P_tree u =>
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, W_ra_tree, mk_stop, sub_c, set_c,
-          tree_c,
-          W0_lin, W0, Wd, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq,
-            ↓reduceIte, ite_true, ite_false, not_false_eq_true, not_true_eq_false, eq_self,
-            Nat.reduceLeDiff, zero_add, add_zero] at hwf ⊢
+          tree_c, W0_lin, W0, Wd, Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte,
+          add_zero] at hwf ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | succ m0 =>
       cases p with
       | P_tree u =>
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0,
-          Tree.endStop.injEq, and_false, false_and, ne_eq, eq_self, Nat.reduceLeDiff, reduceCtorEq,
-            ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-            not_false_eq_true, not_true_eq_false, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-            Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf hw ⊢
+          Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq, ↓reduceIte] at hwf hw ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | P_od d =>
-        cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq,
-          Nat.reduceLeDiff] at hwf ⊢
+        cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq] at hwf ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -1848,19 +1550,10 @@ theorem W_rv_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
       cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd] at hwf ⊢
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
@@ -1875,16 +1568,11 @@ theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
         have hsub := Wd_sub_c_one_le hwf
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, S_rv, W_rv, mk_stop, sub_c, set_c, tree_c,
-          S_tree, W0_lin, W0, Wd, evenCeil, Tree.endStop.injEq, Tree.endOne.injEq, ↓reduceIte,
-            ite_true, ite_false, not_false_eq_true, not_true_eq_false, Nat.reduceEqDiff,
-            Nat.reduceLeDiff] at hwf hsub hw ⊢
+          S_tree, W0_lin, W0, Wd, evenCeil, Tree.endStop.injEq, Tree.endOne.injEq] at hwf hsub hw ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | succ M =>
         have hw := W0_ge_11 u
@@ -1894,9 +1582,6 @@ theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_F m0 p =>
     cases m0 with
@@ -1906,79 +1591,45 @@ theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       | P_tree u =>
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, S_rv, S_ra_tree, W_rv, mk_stop, sub_c, set_c,
-          tree_c, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq, Tree.endStop.injEq,
-            Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, not_false_eq_true,
-            not_true_eq_false, eq_self, Nat.reduceLeDiff] at hwf hw ⊢
+          tree_c, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq,
+          ↓reduceIte] at hwf hw ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | succ m0 =>
       cases p with
       | P_tree u =>
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, S_rv, S_ra_tree, W_rv, mk_sh, W0_lin, W0,
-          evenCeil, Tree.endStop.injEq, and_false, false_and, ne_eq, eq_self, reduceCtorEq,
-            ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-            not_false_eq_true, not_true_eq_false, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-            Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hwf hw ⊢
+          evenCeil, Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq, ↓reduceIte] at hwf hw ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | P_od d =>
         cases d with
         | stop cd d2 =>
           have h2 := Wd_ge_9 d2
-          simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf h2 ⊢
+          simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, Wd, evenCeil] at hwf h2 ⊢
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | od cd m2 d2 =>
           have h2 := Wd_ge_9 d2
           simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf h2 ⊢
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | sh cd m2 u2 =>
           have h2 := W0_ge_11 u2
           simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf h2 ⊢
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | _ =>
-          simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil,
+          simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, Wd, evenCeil,
             Tree.endOne.injEq] at hwf ⊢
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -1990,9 +1641,6 @@ theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
       have hd := Wd_ge_9 d
@@ -2002,9 +1650,6 @@ theorem S_rv_app_1_odd_le (M : Nat) {rv : RVal} (hwf : WF_rv rv) :
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 set_option maxHeartbeats 8000000 in
@@ -2030,59 +1675,39 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
         refine ⟨by simp [bump_ra, NotBadRD], ?_, ?_, ?_⟩
         · cases u <;> simp only [WF_rv, WF_u, bump_ra, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c,
           W0_lin, W0, Wd, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq,
-            ↓reduceIte, ite_true, ite_false, and_false, false_and, and_true, true_and,
-            not_false_eq_true, not_true_eq_false, ne_eq, eq_self, Nat.reduceEqDiff,
-            Nat.reduceLeDiff, zero_add, add_zero, RVal.R_F.injEq, Payload.P_tree.injEq, or_false,
-              false_or, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff,
-              Nat.reduceSub] at hwf2 hnez hneo hw ⊢
+          ↓reduceIte, and_false, true_and, not_false_eq_true, ne_eq, eq_self, zero_add,
+          RVal.R_F.injEq, Payload.P_tree.injEq] at hwf2 hnez hneo hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · cases u <;> simp only [WF_rv, WF_u, bump_ra, S_rv, mk_stop, mk_sh, sub_c, set_c, tree_c,
-          S_tree, W0, Wd, Tree.endZero.injEq, Tree.endOne.injEq, ↓reduceIte, ite_true, ite_false,
-            and_false, false_and, and_true, true_and, not_false_eq_true, not_true_eq_false, ne_eq,
-            zero_add, add_zero] at hwf2 hnez hneo hw ⊢
+          S_tree, W0, Tree.endZero.injEq, Tree.endOne.injEq, true_and, ne_eq,
+          zero_add] at hwf2 hnez hneo hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · intro M
           constructor
           · cases u <;> simp only [WF_rv, WF_u, bump_ra, app_1_odd, W_rv, W_ra_tree, mk_stop, sub_c,
-            set_c, tree_c, W0_lin, W0, Wd, Tree.endZero.injEq, Tree.endStop.injEq,
-              Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, not_false_eq_true,
-              not_true_eq_false, ne_eq, eq_self, Nat.reduceLeDiff, zero_add,
-              add_zero, RVal.R_F.injEq, Payload.P_tree.injEq, and_false, false_and, and_true,
-                true_and, or_false, false_or, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-                Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf2 hnez hneo hw ⊢
+            set_c, tree_c, W0_lin, W0, Wd, Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq,
+            ↓reduceIte, not_false_eq_true, ne_eq, eq_self, zero_add, RVal.R_F.injEq,
+            Payload.P_tree.injEq, and_false, true_and] at hwf2 hnez hneo hw ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           · cases u <;> simp only [WF_rv, WF_u, bump_ra, app_1_odd, S_rv, S_ra_tree, W_rv, mk_stop,
-            sub_c, set_c, tree_c, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq, Tree.endStop.injEq,
-              Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, not_false_eq_true,
-              not_true_eq_false, ne_eq, eq_self, Nat.reduceLeDiff] at hwf2 hnez hneo hw ⊢
+            sub_c, set_c, tree_c, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq, Tree.endOne.injEq,
+            reduceCtorEq, ↓reduceIte, ne_eq] at hwf2 hnez hneo hw ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
     | succ m =>
       cases p with
@@ -2090,96 +1715,57 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
         have hw := W0_ge_11 u
         refine ⟨by simp [bump_ra, NotBadRD], ?_, ?_, ?_⟩
         · cases u <;> simp only [WF_rv, WF_u, bump_ra, W_rv, mk_sh, W0_lin, W0, Tree.endStop.injEq,
-          and_false, false_and, not_false_eq_true, not_true_eq_false, ne_eq,
-          Nat.reduceLeDiff, reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_true, true_and,
-            or_false, false_or, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-            Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf2 hw ⊢
+          and_false, false_and, ne_eq, reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero] at hwf2 hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · cases u <;> simp only [WF_rv, WF_u, bump_ra, S_rv, mk_sh, S_tree, W0, Tree.endStop.injEq,
-          and_false, false_and, ne_eq, zero_add, add_zero, reduceCtorEq, ↓reduceIte, ite_true,
-            ite_false, and_true, true_and, or_false, false_or, not_false_eq_true,
-            not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff,
-            Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hwf2 hw ⊢
+          and_false, false_and, ne_eq, reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero] at hwf2 hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · intro M
           constructor
           · cases u <;> simp only [WF_rv, WF_u, bump_ra, app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin,
-            W0, Tree.endStop.injEq, and_false, false_and, ne_eq, Nat.reduceLeDiff, reduceCtorEq,
-              ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-              not_false_eq_true, not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-              Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf2 hw ⊢
+            W0, Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq, ↓reduceIte] at hwf2 hw ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           · cases u <;> simp only [WF_rv, WF_u, bump_ra, app_1_odd, S_rv, S_ra_tree, W_rv, mk_sh,
-            W0_lin, W0, evenCeil, Tree.endStop.injEq, and_false, false_and, ne_eq, reduceCtorEq,
-              ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-              not_false_eq_true, not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-              Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hwf2 hw ⊢
+            W0_lin, W0, evenCeil, Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq,
+            ↓reduceIte] at hwf2 hw ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
       | P_od d =>
         have hd := Wd_ge_9 d
         refine ⟨by simp [bump_ra, NotBadRD], ?_, ?_, ?_⟩
         · simp only [bump_ra, W_rv]
           all_goals (try split_ifs)
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs)
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · simp [bump_ra, S_rv, S_tree]
         · intro M
           constructor
-          · cases d <;> simp only [WF_rv, bump_ra, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq,
-            ne_eq, Nat.reduceLeDiff] at hwf2 hd ⊢
+          · cases d <;> simp only [WF_rv, bump_ra, app_1_odd, W_rv, W_ra_od, Wd,
+            Tree.endOne.injEq] at hwf2 hd ⊢
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-              W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-            all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           · cases d with
             | stop cd d2 =>
               have h2 := Wd_ge_9 d2
-              simp only [WF_rv, bump_ra, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd,
+              simp only [WF_rv, bump_ra, app_1_odd, S_rv, S_ra_od, W_rv, set_c, Wd,
                 evenCeil] at hwf2 h2 ⊢
               all_goals (try split_ifs at * )
               all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                 W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-              all_goals (try split_ifs at * )
-              all_goals (try dsimp only [W0, Wd] at *)
-              all_goals (try split_ifs)
-              all_goals (try exact not_false)
               all_goals (try omega)
             | od cd m2 d2 =>
               have h2 := Wd_ge_9 d2
@@ -2188,10 +1774,6 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
               all_goals (try split_ifs at * )
               all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                 W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-              all_goals (try split_ifs at * )
-              all_goals (try dsimp only [W0, Wd] at *)
-              all_goals (try split_ifs)
-              all_goals (try exact not_false)
               all_goals (try omega)
             | sh cd m2 u2 =>
               have h2 := W0_ge_11 u2
@@ -2200,21 +1782,14 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
               all_goals (try split_ifs at * )
               all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                 W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-              all_goals (try split_ifs at * )
-              all_goals (try dsimp only [W0, Wd] at *)
-              all_goals (try split_ifs)
-              all_goals (try exact not_false)
               all_goals (try omega)
             | _ =>
-              simp only [WF_rv, bump_ra, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd,
-                evenCeil, Tree.endOne.injEq, ne_eq] at hwf2 ⊢
+              simp only [WF_rv, bump_ra, app_1_odd, S_rv, S_ra_od, W_rv, Wd, evenCeil,
+                Tree.endOne.injEq] at hwf2 ⊢
               all_goals (try split_ifs at * )
               all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                 W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
               all_goals (try split_ifs at * )
-              all_goals (try dsimp only [W0, Wd] at *)
-              all_goals (try split_ifs)
-              all_goals (try exact not_false)
               all_goals (try omega)
   | R_A m p =>
     cases p with
@@ -2225,10 +1800,6 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       · simp [bump_ra, S_rv, S_ra_tree]
       · intro M
@@ -2239,9 +1810,6 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · cases w <;> simp only [WF_rv, WF_u, bump_ra, app_1_odd, S_rv, W_rv, W_ra_tree, mk_sh,
           S_tree,
@@ -2250,9 +1818,6 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
     | P_od d =>
       have hd := Wd_ge_9 d
@@ -2261,23 +1826,13 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       · simp [bump_ra, S_rv]
       · intro M
         constructor
-        · cases d <;> simp only [WF_rv, bump_ra, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq,
-          ne_eq, Nat.reduceLeDiff] at hwf2 hd ⊢
+        · cases d <;> simp only [WF_rv, bump_ra, app_1_odd, W_rv, W_ra_od, Wd,
+          Tree.endOne.injEq] at hwf2 hd ⊢
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · cases d <;> simp only [WF_rv, bump_ra, app_1_odd, S_rv, W_rv, W_ra_od, S_tree, Wd,
           evenCeil] at hwf2 hd ⊢
@@ -2285,14 +1840,11 @@ theorem bump_ra_bounds {rv2 : RVal} (hwf2 : WF_rv rv2)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
 
 theorem bump_ra_app_1_odd (m : Nat) (rv0 : RVal) :
     bump_ra (app_1_odd m rv0) = app_1_odd (m + 1) rv0 := by
-  cases rv0 <;> simp only [app_1_odd, bump_ra, RVal.R_A.injEq, true_and, and_true, ne_eq,
+  cases rv0 <;> simp only [app_1_odd, bump_ra, RVal.R_A.injEq, and_true,
     RVal.R_F.injEq] ; all_goals (try omega)
 
 theorem evenCeil_mono {x y : Nat} (h : x ≤ y) : evenCeil x ≤ evenCeil y := by
@@ -2337,17 +1889,11 @@ theorem odd_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
     | P_tree u =>
       have hw := W0_ge_11 u
       cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0,
-        Tree.endStop.injEq, and_false, false_and, ne_eq, Nat.reduceLeDiff, reduceCtorEq,
-          ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-          not_false_eq_true, not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-          Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf0 hw ⊢
+        Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq, ↓reduceIte] at hwf0 hw ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_F m0 p =>
     cases m0 with
@@ -2362,9 +1908,6 @@ theorem odd_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | succ m0 =>
       cases p with
@@ -2376,20 +1919,10 @@ theorem odd_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | P_od d =>
-        cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq,
-          Nat.reduceLeDiff] at hwf0 ⊢
+        cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq] at hwf0 ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -2401,20 +1934,10 @@ theorem odd_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
-      cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq,
-        Nat.reduceLeDiff] at hwf0 ⊢
+      cases d <;> simp only [WF_rv, app_1_odd, W_rv, W_ra_od, Wd, Tree.endOne.injEq] at hwf0 ⊢
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem notBad_of_odd (m : Nat) {rv0 : RVal}
@@ -2426,8 +1949,7 @@ theorem notBad_of_odd (m : Nat) {rv0 : RVal}
     cases m with
     | zero =>
       rcases hnb rfl with ⟨h1, h2⟩
-      simp only [app_1_odd, RVal.R_D.injEq, true_and, and_true, ne_eq, RVal.R_F.injEq, eq_self,
-        Nat.reduceEqDiff]
+      simp only [app_1_odd, true_and, ne_eq, RVal.R_F.injEq, eq_self]
       exact ⟨fun he => h1 (by rw [he]), fun he => h2 (by rw [he])⟩
     | succ m => simp [app_1_odd]
   | R_F m0 p => simp [app_1_odd]
@@ -2443,25 +1965,17 @@ theorem W_safe_ge_W_rv {rv : RVal} : W_rv rv ≤ W_safe rv := by
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_F m p =>
     cases p with
     | P_od d => rfl
     | P_tree t =>
-      cases m <;> cases t <;> simp only [W_safe, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c,
-        W0_lin, W0, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_false,
-        false_and, and_true, true_and, not_false_eq_true, not_true_eq_false, Nat.reduceLeDiff]
+      cases m <;> cases t <;> simp only [W_safe, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c, W0_lin,
+        W0, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, and_false, false_and, true_and]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_A m p =>
     cases p with
@@ -2471,10 +1985,6 @@ theorem W_safe_ge_W_rv {rv : RVal} : W_rv rv ≤ W_safe rv := by
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
 
 theorem W_safe_app_1_even_pos (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
@@ -2485,9 +1995,8 @@ theorem W_safe_app_1_even_pos (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
     cases p with
     | P_od d => cases hwf
     | P_tree u =>
-      cases u <;> simp only [app_1_even, W_safe, W_rv, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.reduceEqDiff,
-        Nat.succ_eq_add_one] at he ⊢ ; all_goals (try omega)
+      cases u <;> simp only [app_1_even, W_safe, W_rv, ↓reduceIte,
+        Nat.add_one_ne_zero] at he ⊢ ; all_goals (try omega)
   | R_F m0 p =>
     cases m0 with
     | zero =>
@@ -2496,53 +2005,29 @@ theorem W_safe_app_1_even_pos (m : Nat) {rv : RVal} (hwf : WF_rv rv) :
       | P_tree u =>
         have hsub := Wd_sub_c_one_le hwf
         cases u <;> simp only [WF_rv, WF_u, app_1_even, W_safe, W_rv, mk_stop, mk_sh, sub_c, set_c,
-          tree_c, W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-            and_false, false_and, not_false_eq_true, not_true_eq_false,
-            Nat.reduceLeDiff] at hwf hsub he ⊢
+          tree_c, W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, and_false,
+          false_and] at hwf hsub he ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | succ m0 =>
       cases p with
       | P_tree u =>
         cases u <;> simp only [app_1_even, show m + 1 + (m0 + 1) = m + m0 + 2 by omega, W_safe,
-          and_false, false_and, not_false_eq_true, not_true_eq_false, Nat.reduceLeDiff,
-            reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-            eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-            Nat.reduceSub] at he ⊢
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
+          false_and, ↓reduceIte, Nat.add_one_ne_zero, Nat.reduceEqDiff] at he ⊢
         all_goals (try omega)
       | P_od d =>
         simp only [app_1_even, show m + 1 + (m0 + 1) = m + m0 + 2 by omega, W_safe, ↓reduceIte,
-          ite_true, ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.reduceEqDiff,
-          Nat.succ_eq_add_one] at he ⊢; (try omega)
+          Nat.add_one_ne_zero] at he ⊢; (try omega)
   | R_A m0 p =>
     cases p with
-    | P_tree w => simp only [app_1_even, W_safe, ↓reduceIte, ite_true, ite_false,
-      Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.reduceEqDiff,
-      Nat.succ_eq_add_one] at he ⊢; (try omega)
+    | P_tree w => simp only [app_1_even, W_safe, ↓reduceIte,
+      Nat.add_one_ne_zero] at he ⊢; (try omega)
     | P_od d =>
       cases d <;> simp only [app_1_even, show m + 1 + m0 = (m + m0) + 1 by omega, W_safe,
-        ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-        Nat.reduceEqDiff] at he ⊢
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+        ↓reduceIte, Nat.add_one_ne_zero] at he ⊢
       all_goals (try omega)
 
 theorem W_safe_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv)
@@ -2556,29 +2041,14 @@ theorem W_safe_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv)
     | P_tree u =>
       cases M with
       | zero =>
-        cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_safe, W_rv, W0_lin, W0,
-          Tree.endStop.injEq, and_false, false_and, not_false_eq_true, not_true_eq_false, ne_eq,
-          Nat.reduceLeDiff, zero_add, add_zero, RVal.R_D.injEq, Payload.P_tree.injEq,
-            Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_true, true_and,
-            or_false, false_or, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-            Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at hwf hne2 ho ⊢
+        cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_safe, W_rv, W0_lin, W0, Tree.endStop.injEq,
+          false_and, not_false_eq_true, ne_eq, RVal.R_D.injEq, Payload.P_tree.injEq,
+          Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, true_and, eq_self] at hwf hne2 ho ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | succ M =>
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_safe, W_rv, W0_lin, W0] at hwf ho ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_F m0 p =>
     cases m0 with
@@ -2589,12 +2059,6 @@ theorem W_safe_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv)
       | P_od d =>
         cases d <;> simp only [app_1_odd, show M + (m0 + 1) = (M + m0) + 1 by omega, W_safe] at ho ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -2604,9 +2068,6 @@ theorem W_safe_app_1_odd_le_4 (M : Nat) {rv : RVal} (hwf : WF_rv rv)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
       simp only [app_1_odd, W_safe] at ho ⊢; (try omega)
@@ -2620,28 +2081,12 @@ theorem odd_wsafe_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
     | P_od d => cases hwf0
     | P_tree u =>
       cases u <;> simp only [app_1_odd, W_safe] at ho ⊢
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_F m0 p =>
     cases p with
     | P_tree u =>
-      cases u <;> simp only [app_1_odd, W_safe, and_false, false_and, Nat.reduceLeDiff,
-        reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-        not_false_eq_true, not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceSub] at ho ⊢
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+      cases u <;> simp only [app_1_odd, W_safe, and_false, false_and, ↓reduceIte,
+        Nat.add_one_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff] at ho ⊢
       all_goals (try omega)
     | P_od d =>
       simp only [app_1_odd, W_safe] at ho ⊢; (try omega)
@@ -2651,12 +2096,6 @@ theorem odd_wsafe_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
     | P_od d =>
       cases d <;> simp only [app_1_odd, W_safe] at ho ⊢
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem W_safe_bump_ra_odd (m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0)
@@ -2677,29 +2116,16 @@ theorem W_safe_bump_ra_odd (m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0)
         rcases hnb0 rfl with ⟨h1, h2⟩
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, W_safe, W_rv, mk_stop, sub_c, set_c, tree_c,
-          W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-            and_false, false_and, and_true, true_and, not_false_eq_true, not_true_eq_false, ne_eq,
-            eq_self, Nat.reduceEqDiff] at hwf0 h1 h2 hw hb ⊢
+          W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, and_false, false_and,
+          true_and, ne_eq, eq_self] at hwf0 h1 h2 hw hb ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | succ m =>
-        cases u <;> simp only [app_1_odd, W_safe, and_false, false_and, ne_eq, reduceCtorEq,
-          ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or,
-          not_false_eq_true, not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-          Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hb ⊢
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
+        cases u <;> simp only [app_1_odd, W_safe, false_and, ↓reduceIte, Nat.add_one_ne_zero,
+          Nat.reduceEqDiff] at hb ⊢
         all_goals (try omega)
   | R_F m0 p =>
     cases p with
@@ -2707,27 +2133,12 @@ theorem W_safe_bump_ra_odd (m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0)
     | P_od d =>
       cases d <;> simp only [app_1_odd, W_safe] at hb ⊢
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_A m0 p =>
     cases p with
     | P_tree u =>
-      cases u <;> simp only [app_1_odd, W_safe, and_false, false_and, ne_eq, reduceCtorEq,
-        ↓reduceIte, ite_true, ite_false, and_true, true_and, or_false, false_or, not_false_eq_true,
-        not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff,
-        Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hb ⊢
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+      cases u <;> simp only [app_1_odd, W_safe, false_and, ↓reduceIte, Nat.add_one_ne_zero,
+        Nat.add_eq_zero_iff, Nat.reduceEqDiff] at hb ⊢
       all_goals (try omega)
     | P_od d =>
       simp only [app_1_odd, W_safe] at hb ⊢; (try omega)
@@ -2749,48 +2160,22 @@ theorem not_badRV_of_W_safe_le (rem M : Nat) {rv : RVal} (hwf : WF_rv rv)
           have hd9 := Wd_ge_9 d2
           cases d2 <;> simp [WF_rv, WF_u, app_1_odd, BadRV, hrem0, BadRoot, mk_stop, sub_c, set_c,
             tree_c, W_safe, W_rv, W0_lin, W0] at hwf hw hd9 hsafe ⊢
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
-          all_goals (try omega)
         | od c m2 d2 =>
           have hd9 := Wd_ge_9 d2
           simp [WF_rv, WF_u, app_1_odd, BadRV, hrem0, BadRoot, mk_stop, sub_c, set_c, tree_c,
             W_safe, W_rv, W0_lin, W0] at hwf hw hd9 hsafe ⊢
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
-          all_goals (try omega)
         | sh c m2 u2 =>
           have hu11 := W0_ge_11 u2
           simp [WF_rv, WF_u, app_1_odd, BadRV, hrem0, BadRoot, mk_stop, sub_c, set_c, tree_c,
             W_safe, W_rv, W0_lin, W0] at hwf hw hu11 hsafe ⊢
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
-            W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
-          all_goals (try omega)
         | _ =>
           simp only [WF_rv, WF_u, app_1_odd, BadRV, hrem0, BadRoot, mk_stop, sub_c, set_c, tree_c,
-            W_safe, W_rv, W0_lin, W0, Tree.endOne.injEq, ↓reduceIte, ite_true, ite_false,
-              not_false_eq_true, not_true_eq_false, ne_eq, Nat.reduceLeDiff] at hwf hsafe ⊢
+            W_safe, W_rv, W0_lin, W0, Tree.endOne.injEq, ↓reduceIte,
+            Nat.reduceLeDiff] at hwf hsafe ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
           all_goals (try exact not_false)
           all_goals (try omega)
       | succ M =>
@@ -2799,9 +2184,6 @@ theorem not_badRV_of_W_safe_le (rem M : Nat) {rv : RVal} (hwf : WF_rv rv)
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
         all_goals (try exact not_false)
         all_goals (try omega)
   | R_F m0 p =>
@@ -2812,32 +2194,19 @@ theorem not_badRV_of_W_safe_le (rem M : Nat) {rv : RVal} (hwf : WF_rv rv)
       | P_tree u =>
         have hw := W0_ge_11 u
         cases u <;> simp only [WF_rv, WF_u, app_1_odd, BadRV, hrem0, mk_sh, W_safe, W_rv, W0_lin,
-          W0, Tree.endStop.injEq, and_false, false_and, not_false_eq_true, not_true_eq_false,
-            ne_eq, eq_self, Nat.reduceEqDiff, Nat.reduceLeDiff, reduceCtorEq, ↓reduceIte, ite_true,
-              ite_false, and_true, true_and, or_false, false_or, Nat.add_one_ne_zero,
-              Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceSub] at hwf hw hsafe ⊢
+          W0, Tree.endStop.injEq, and_false, false_and, not_false_eq_true, ne_eq, Nat.reduceEqDiff,
+          reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero, Nat.add_eq_zero_iff] at hwf hw hsafe ⊢
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | P_od d =>
         have hd9 := Wd_ge_9 d
         cases d <;> simp only [WF_rv, app_1_odd, BadRV, hrem0, W_safe, W_rv, Wd, and_false,
-          false_and, not_false_eq_true, not_true_eq_false, ne_eq, reduceCtorEq, ↓reduceIte,
-            ite_true, ite_false, and_true, true_and, or_false, false_or, eq_self,
-            Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-            Nat.reduceLeDiff, Nat.reduceSub] at hwf hd9 hsafe ⊢
+          false_and, not_false_eq_true, reduceCtorEq, ↓reduceIte, or_false, Nat.add_one_ne_zero,
+          Nat.add_eq_zero_iff] at hwf hd9 hsafe ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -2848,9 +2217,6 @@ theorem not_badRV_of_W_safe_le (rem M : Nat) {rv : RVal} (hwf : WF_rv rv)
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
@@ -2861,22 +2227,12 @@ theorem not_badRV_of_W_safe_le (rem M : Nat) {rv : RVal} (hwf : WF_rv rv)
         cases d2 <;> simp only [WF_rv, app_1_odd, BadRV, hrem0, BadRoot, W_safe, W_rv, W_ra_od,
           Wd] at hwf hd9 h2 hsafe ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
         all_goals (try exact not_false)
         all_goals (try omega)
       | _ =>
         simp only [WF_rv, app_1_odd, BadRV, hrem0, BadRoot, W_safe, W_rv, W_ra_od,
           Wd] at hwf hd9 hsafe ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
         all_goals (try exact not_false)
         all_goals (try omega)
 
@@ -2946,7 +2302,7 @@ theorem S_rv_RD_of_le_20 {rv : RVal} (hwf : WF_rv rv) (hs : S_rv rv ≤ 20) (hnb
   | R_A m p =>
     cases p with
     | P_tree w =>
-      cases w <;> simp [S_rv, S_ra_tree] at hs ; all_goals (try omega)
+      cases w <;> simp [S_rv, S_ra_tree] at hs
     | P_od d =>
       cases d <;> simp [S_rv, S_ra_od] at hs ; all_goals (try omega)
 
@@ -2999,35 +2355,19 @@ theorem postU_endZero (c : Nat) (hc : c ≥ 1) : PostU (.endZero c) := by
   · intro _; simp [NotBadRD]
   · simp only [W_rv, W0_lin, W0]
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · simp only [isLeaf, W_safe, W_rv, W0_lin, W0]
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · intro m _
     cases m with
     | zero =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
         evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
@@ -3035,64 +2375,39 @@ theorem postU_endZero (c : Nat) (hc : c ≥ 1) : PostU (.endZero c) := by
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' _ hw0 hnbr
-    simp only [isLeaf, Bool.false_eq_true, ↓reduceIte] at hc'
+    simp only [isLeaf, ↓reduceIte] at hc'
     cases m with
     | zero =>
       simp [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c,
         W0] at hw0 hnbr ⊢
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_sh, W0] at hw0 hnbr ⊢
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
-      all_goals (try omega)
   · intro _
     exact ⟨.endStop c, rfl, ⟨by
-      simp only [WF_r_core, WF_u, and_true, true_and]; (try omega), by simp [BadRoot]⟩⟩
+      simp only [WF_r_core, WF_u, and_true]; (try omega), by simp [BadRoot]⟩⟩
 
 theorem postU_endStop (c : Nat) (hc : c ≥ 1) : PostU (.endStop c) := by
   refine ⟨.R_D (.P_tree (.endOne (c + 1))), sweep_u_endStop c hc, ?_, ?_, by simp, ?_, ?_, ?_, ?_,
     ?_⟩
-  · simp only [WF_rv, WF_u, and_true, true_and]; (try omega)
+  · simp only [WF_rv, WF_u]; (try omega)
   · intro hne
     have hc2 : c ≥ 2 := by
       by_contra hlt; apply hne; congr; (try omega)
     simp only [NotBadRD, ne_eq, RVal.R_D.injEq, Payload.P_tree.injEq, Tree.endOne.injEq,
       reduceCtorEq, not_false_eq_true, true_and]; (try omega)
-  · simp only [W_rv, W0_lin, W0, ne_eq]
+  · simp only [W_rv, W0_lin, W0]
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · simp only [isLeaf, W_safe, W0]
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · intro m hm
     cases m with
@@ -3100,271 +2415,171 @@ theorem postU_endStop (c : Nat) (hc : c ≥ 1) : PostU (.endStop c) := by
       have hc2 : c ≥ 2 := by
         by_contra hlt; apply hm; exact ⟨rfl, by congr; (try omega)⟩
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
-        evenCeil, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true,
-          ite_false, and_true, true_and, not_false_eq_true, not_true_eq_false, eq_self,
-          Nat.reduceEqDiff, Nat.reduceLeDiff, zero_add, add_zero]
+        evenCeil, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, true_and, eq_self, Nat.reduceEqDiff]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' hm hw0 hnbr
-    simp only [isLeaf, Bool.false_eq_true, ↓reduceIte] at hc'
+    simp only [isLeaf, ↓reduceIte] at hc'
     cases m with
     | zero =>
       have hc2 : c ≥ 2 := by
         by_contra hlt; apply hm; exact ⟨rfl, by congr; (try omega)⟩
-      simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c,
-        W0, Tree.endStop.injEq, Tree.endOne.injEq, ↓reduceIte, ite_true, ite_false,
-          not_false_eq_true, not_true_eq_false, eq_self, Nat.reduceEqDiff] at hw0 hnbr ⊢
+      simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c, W0,
+        Tree.endOne.injEq, ↓reduceIte, not_false_eq_true] at hw0 hnbr ⊢
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
-      all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_sh, W0] at hw0 hnbr ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
       all_goals (try omega)
   · intro _
-    exact ⟨.endOne (c + 1), rfl, ⟨by simp only [WF_r_core, WF_u, and_true, true_and]; (try omega),
+    exact ⟨.endOne (c + 1), rfl, ⟨by simp only [WF_r_core, WF_u, and_true]; (try omega),
       by simp [BadRoot]⟩⟩
 
 theorem postU_endOne (c : Nat) (hc : c ≥ 2) : PostU (.endOne c) := by
   refine ⟨.R_D (.P_tree (.oneEnd c)), sweep_u_endOne c hc, ?_, ?_, by simp, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [WF_rv, WF_u, and_true, true_and]; (try omega)
+  · simp only [WF_rv, WF_u]; (try omega)
   · intro _; simp [NotBadRD]
-  · simp [W_rv, W0_lin, W0]; (try omega)
-  · simp [isLeaf, W_safe, W0]; (try omega)
+  · simp [W_rv, W0_lin, W0]
+  · simp [isLeaf, W_safe, W0]
   · intro m _
     cases m with
     | zero =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
         evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' _ hw0 hnbr
-    simp only [isLeaf, Bool.false_eq_true, ↓reduceIte] at hc'
+    simp only [isLeaf, ↓reduceIte] at hc'
     cases m with
     | zero =>
       simp [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c,
         W0] at hw0 hnbr ⊢
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_sh, W0, reduceCtorEq,
-        ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero, and_false,
-        false_and, eq_self, Nat.reduceEqDiff, Nat.reduceLeDiff] at hw0 hnbr ⊢
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+        ↓reduceIte, and_false, Nat.reduceEqDiff, Nat.reduceLeDiff] at hw0 hnbr ⊢
       all_goals (try omega)
   · intro _
     exact ⟨.oneEnd c, rfl, ⟨by
-      simp only [WF_r_core, WF_u, and_true, true_and]; (try omega), by simp [BadRoot]⟩⟩
+      simp only [WF_r_core, WF_u, and_true]; (try omega), by simp [BadRoot]⟩⟩
 
 theorem postU_oneEnd (c : Nat) (hc : c ≥ 2) : PostU (.oneEnd c) := by
   refine ⟨.R_D (.P_tree (.stopOne c)), sweep_u_oneEnd c hc, ?_, ?_, by simp, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [WF_rv, WF_u, and_true, true_and]; (try omega)
+  · simp only [WF_rv, WF_u]; (try omega)
   · intro _; simp [NotBadRD]
-  · simp [W_rv, W0_lin, W0]; (try omega)
+  · simp [W_rv, W0_lin, W0]
   · simp only [isLeaf, W_safe, W0]
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · intro m _
     cases m with
     | zero =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
         evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | succ m =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' _ hw0 hnbr
-    simp only [isLeaf, Bool.false_eq_true, ↓reduceIte] at hc'
+    simp only [isLeaf, ↓reduceIte] at hc'
     cases m with
     | zero =>
-      simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c,
-        W0, reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_true, true_and, not_false_eq_true,
-          not_true_eq_false, eq_self, Nat.reduceEqDiff, Nat.reduceLeDiff] at hw0 hnbr ⊢
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+      simp only [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_stop, sub_c, set_c, tree_c, W0,
+        reduceCtorEq, ↓reduceIte, true_and, eq_self, Nat.reduceLeDiff] at hw0 hnbr ⊢
       all_goals (try omega)
     | succ m =>
       simp [app_1_odd, BadRV, show c' ≠ 0 by omega, BadRoot, mk_sh, W0] at hw0 hnbr ⊢
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
   · intro _; exact ⟨.stopOne c, rfl, ⟨by simp only [WF_r_core, WF_u]; (try omega),
     by simp [BadRoot]⟩⟩
 
 theorem postU_stopOne (c : Nat) (hc : c ≥ 1) : PostU (.stopOne c) := by
   refine ⟨.R_D (.P_tree (.od (c + 1) 0 (.endOne 1))), sweep_u_stopOne c hc, ?_, ?_, by simp, ?_,
     ?_, ?_, ?_, ?_⟩
-  · simp only [WF_rv, WF_u, WF_d, and_true, true_and]; (try omega)
+  · simp only [WF_rv, WF_u, WF_d, and_true]; (try omega)
   · intro _; simp [NotBadRD]
-  · simp only [W_rv, W0_lin, W0, Wd, and_true, true_and, reduceCtorEq, ↓reduceIte, ite_true,
-    ite_false, Nat.reduceLeDiff, zero_add, add_zero]; (try omega)
-  · simp only [isLeaf, W_safe, W_rv, W0_lin, W0, Wd, and_true, true_and, reduceCtorEq, ↓reduceIte,
-    ite_true, ite_false, Nat.reduceLeDiff, zero_add, add_zero]; (try omega)
+  · simp only [W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte, Nat.reduceLeDiff]; (try omega)
+  · simp only [isLeaf, W_safe, W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte,
+    Nat.reduceLeDiff]; (try omega)
   · intro m _
     cases m with
     | zero =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
-        stopOnePosBonus, evenCeil, reduceCtorEq, ↓reduceIte, ite_true, ite_false, Nat.reduceLeDiff,
-          zero_add, add_zero]
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
+        Wd, evenCeil, reduceCtorEq, ↓reduceIte, Nat.reduceLeDiff]
       all_goals (try omega)
     | succ m =>
-      simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, Wd, evenCeil]
+      simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' _ hw0 hnbr
     simp [isLeaf] at hc'
     exact not_badRV_of_W_safe_le c' m
       (by
-        simp only [WF_rv, WF_u, WF_d, reduceCtorEq, and_true, true_and]; (try omega)) (by simp)
-      (by omega) (by simp only [W_safe, W_rv, W0_lin, W0, Wd, reduceCtorEq, and_true, true_and,
-        ↓reduceIte, ite_true, ite_false, Nat.reduceLeDiff, zero_add,
-        add_zero] at hw0 ⊢; (try omega))
+        simp only [WF_rv, WF_u, WF_d, and_true]; (try omega)) (by simp)
+      (by omega) (by simp only [W_safe, W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte,
+        Nat.reduceLeDiff] at hw0 ⊢; (try omega))
   · intro hr
     rcases hr with ⟨hrc, _⟩
     refine ⟨.od (c + 1) 0 (.endOne 1), rfl, ⟨?_, by simp [BadRoot]⟩⟩
-    simp only [WF_r_core, WF_u, WF_d, Wd, stopOnePosBonus, reduceCtorEq, and_true, true_and,
-      ↓reduceIte, ite_true, ite_false, Nat.reduceLeDiff, zero_add, add_zero,
-      eq_self] at hrc ⊢; (try omega)
+    simp only [WF_r_core, WF_u, WF_d, Wd, stopOnePosBonus, reduceCtorEq, and_true, ↓reduceIte,
+      Nat.reduceLeDiff, add_zero] at hrc ⊢; (try omega)
 
 theorem postU_stop (c : Nat) (d : Tree) (hwf : WF_u (.stop c d)) : PostU (.stop c d) := by
   rcases hwf with ⟨hc, hd0, hd1, hd⟩
   have hwd := Wd_ge_9 d
   have hwf_rv : WF_rv (.R_D (.P_tree (.od (c + 1) 0 d))) := ⟨by omega, hd⟩
   have hws_le : W_safe (.R_D (.P_tree (.od (c + 1) 0 d))) ≤ W0 (.stop c d) + 2 := by
-    simp only [W_safe, W_rv, W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq,
-      zero_add, add_zero]; (try omega)
+    simp only [W_safe, W_rv, W0_lin, W0, reduceCtorEq, ↓reduceIte]; (try omega)
   refine ⟨.R_D (.P_tree (.od (c + 1) 0 d)), sweep_u_stop c hc d, hwf_rv, ?_, by simp, ?_, ?_, ?_,
     ?_, ?_⟩
   · intro _; simp [NotBadRD]
-  · simp only [W_rv, W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add,
-    add_zero]; (try omega)
+  · simp only [W_rv, W0_lin, W0, reduceCtorEq, ↓reduceIte]; (try omega)
   · simpa [isLeaf] using hws_le
   · intro m _
     cases m with
     | zero =>
       simp only [app_1_odd, W_safe, W_rv, S_rv, mk_stop, sub_c, set_c, tree_c, S_tree, W0_lin, W0,
-        Wd,
-        stopOnePosBonus, evenCeil, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add,
-          add_zero]
-      all_goals (try split_ifs)
+        Wd, evenCeil, reduceCtorEq, ↓reduceIte]
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | succ m =>
-      simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, Wd, evenCeil]
+      simp only [app_1_odd, W_safe, W_rv, S_rv, mk_sh, S_tree, W0_lin, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' m hc' _ hw0 _
     simp only [isLeaf] at hc'
@@ -3375,19 +2590,12 @@ theorem postU_stop (c : Nat) (d : Tree) (hwf : WF_u (.stop c d)) : PostU (.stop 
     · all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d <;> simp only [BadRoot, stopOnePosBonus, Wd] at hwd_le hnbr ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d with
       | stop cd d2 =>
@@ -3401,42 +2609,20 @@ theorem postD0_endZero : PostD0 (.endZero 0) := by
   · simp [NotBadRD]
   · intro _; simp [W_safe, W_rv, Wd]
   · intro m2
-    cases m2 <;> simp only [app_1_even, W_safe, W_rv, mk_sh, W0_lin, W0, Wd, Tree.endStop.injEq,
-      reduceCtorEq, ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-      Nat.reduceEqDiff, zero_add, add_zero, Nat.succ_eq_add_one, and_false, false_and, and_true,
-        true_and, or_false, false_or, not_false_eq_true, not_true_eq_false, eq_self,
-        Nat.add_eq_zero_iff, Nat.reduceLeDiff, Nat.reduceSub] ; all_goals (try omega)
+    cases m2 <;> simp only [app_1_even, W_safe, W_rv, mk_sh, W0_lin, W0, Wd, reduceCtorEq,
+      ↓reduceIte, Nat.add_one_ne_zero, add_zero, and_false, and_true, eq_self,
+      Nat.reduceLeDiff] ; all_goals (try omega)
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
-    · simp only [set_c, app_1_odd, W_rv, W_ra_tree, Wd, Tree.endStop.injEq, reduceCtorEq,
-      ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.reduceEqDiff,
-      zero_add, add_zero, Nat.succ_eq_add_one]
+    · simp only [set_c, app_1_odd, W_rv, W_ra_tree, Wd, add_zero]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, W_safe, W_rv, W_ra_tree, Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, S_rv, S_ra_tree, Wd, stopOnePosBonus, evenCeil,
-      Tree.endZero.injEq, ↓reduceIte, ite_true, ite_false, zero_add, add_zero]
+      Tree.endZero.injEq, add_zero]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem _ _ _
       simp [app_1_odd, BadRV, show rem ≠ 0 by omega]
@@ -3448,41 +2634,21 @@ theorem postD0_endStop : PostD0 (.endStop 0) := by
   · intro h; exact absurd rfl h
   · intro m2
     cases m2 <;> simp only [app_1_even, W_safe, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c, W0_lin,
-      W0,
-      Wd, Tree.endStop.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero,
-        Nat.succ_ne_zero, Nat.reduceEqDiff, zero_add, add_zero, Nat.succ_eq_add_one,
-          Tree.endZero.injEq, and_false, false_and, and_true, true_and, or_false, false_or,
-          not_false_eq_true, not_true_eq_false, eq_self, Nat.add_eq_zero_iff, Nat.reduceLeDiff,
-          Nat.reduceSub]
+      W0, Wd, reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero, Nat.reduceEqDiff, add_zero,
+      Tree.endZero.injEq, and_false, eq_self, Nat.reduceSub]
     all_goals (try omega)
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [set_c, app_1_odd, W_rv, W_ra_tree, Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, W_safe, W_rv, W_ra_tree, Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, S_rv, S_ra_tree, Wd, stopOnePosBonus, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem _ _ _
       simp [app_1_odd, BadRV, show rem ≠ 0 by omega]
@@ -3493,7 +2659,7 @@ theorem postD0_endOne : PostD0 (.endOne 0) := by
   · simp [NotBadRD]
   · intro _; simp [W_safe, W_rv, W0_lin, Wd]
   · intro m2
-    cases m2 <;> simp [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, Wd] ; all_goals (try omega)
+    cases m2 <;> simp [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, Wd]
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
     · cases hM : m + 2 * cd with
@@ -3502,14 +2668,11 @@ theorem postD0_endOne : PostD0 (.endOne 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -3517,14 +2680,11 @@ theorem postD0_endOne : PostD0 (.endOne 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_safe, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -3532,21 +2692,18 @@ theorem postD0_endOne : PostD0 (.endOne 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, S_rv, mk_stop, sub_c, tree_c, S_tree, Wd, stopOnePosBonus, evenCeil]
       | succ M =>
-        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, W0, Wd, stopOnePosBonus, evenCeil]
+        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, Wd, stopOnePosBonus, evenCeil]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · intro rem hrem _ _ _
       cases hM : m + 2 * cd with
       | zero =>
         simp [app_1_odd, BadRV, show rem ≠ 0 by omega, mk_stop, sub_c, set_c, tree_c, BadRoot]
       | succ M =>
-        simp [app_1_odd, BadRV, show rem ≠ 0 by omega, mk_sh, BadRoot]; split_ifs <;> simp [BadRoot]
+        simp [app_1_odd, BadRV, show rem ≠ 0 by omega, mk_sh, BadRoot]; split_ifs <;> simp
 
 theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
   refine ⟨.R_D (.P_tree (.endOne 3)), sweep_d0_oneEnd, ?_, ?_, ?_, ?_, ?_⟩
@@ -3554,7 +2711,7 @@ theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
   · simp [NotBadRD]
   · intro _; simp [W_safe, W_rv, W0_lin, W0, Wd]
   · intro m2
-    cases m2 <;> simp [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, W0, Wd] ; all_goals (try omega)
+    cases m2 <;> simp [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, W0, Wd]
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
     · cases hM : m + 2 * cd with
@@ -3563,14 +2720,10 @@ theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -3578,14 +2731,10 @@ theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_safe, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -3593,14 +2742,10 @@ theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, S_rv, mk_stop, sub_c, tree_c, S_tree, Wd, stopOnePosBonus, evenCeil]
       | succ M =>
-        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, W0, Wd, stopOnePosBonus, evenCeil]
+        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, Wd, stopOnePosBonus, evenCeil]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · intro rem hrem hcd2 hwd hnbr
       cases hM : m + 2 * cd with
@@ -3612,9 +2757,6 @@ theorem postD0_oneEnd : PostD0 (.oneEnd 0) := by
         all_goals (try split_ifs at * )
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
         all_goals (try exact not_false)
         all_goals (try omega)
 
@@ -3625,52 +2767,26 @@ theorem postD0_stopOne : PostD0 (.stopOne 0) := by
   · intro _; simp [W_safe, W_rv, mk_stop, sub_c, set_c, tree_c, W0_lin, W0, Wd]
   · intro m2
     cases m2 <;> simp only [app_1_even, W_safe, W_rv, mk_stop, mk_sh, sub_c, set_c, tree_c, W0_lin,
-      W0,
-      Wd, Tree.endStop.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero,
-        Nat.succ_ne_zero, Nat.reduceEqDiff, zero_add, add_zero, Nat.succ_eq_add_one,
-          Tree.endOne.injEq, and_false, false_and, and_true, true_and, or_false, false_or,
-          not_false_eq_true, not_true_eq_false, eq_self, Nat.add_eq_zero_iff, Nat.reduceLeDiff,
-          Nat.reduceSub]
+      W0, Wd, reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero, Nat.reduceEqDiff, add_zero,
+      Tree.endOne.injEq, and_false, eq_self, Nat.reduceLeDiff, Nat.reduceSub]
     all_goals (try omega)
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [set_c, app_1_odd, W_rv, W_ra_tree, W0, Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, W_safe, W_rv, W_ra_tree, W0, Wd]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [set_c, app_1_odd, S_rv, S_ra_tree, W0, Wd, stopOnePosBonus, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hcd2 hwd hnbr
       simp only [set_c, Wd, stopOnePosBonus, BadRoot] at hwd hnbr
       simp only [app_1_odd, BadRV, show rem ≠ 0 by omega]
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem postD0_stop {d : Tree} (hwf : WF_d (.stop 0 d)) : PostD0 (.stop 0 d) := by
@@ -3680,54 +2796,40 @@ theorem postD0_stop {d : Tree} (hwf : WF_d (.stop 0 d)) : PostD0 (.stop 0 d) := 
   have hwd := Wd_ge_9 d
   have hw2 : W0 (add_c 2 d) ≤ Wd d + 5 := by
     cases d <;> simp only [add_c, set_c, tree_c, W0, Wd, ne_eq, Nat.reduceLeDiff,
-      Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-      and_false, false_and, and_true, true_and, or_false, false_or, not_false_eq_true,
-      not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff,
-      Nat.reduceEqDiff, Nat.reduceSub] at hd0 hd1 ⊢
+      Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte,
+      not_false_eq_true] at hd0 hd1 ⊢
     all_goals (try split_ifs at * )
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
     all_goals (try split_ifs at * )
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   have hsub2 : sub_c 1 (add_c 2 d) = add_c 1 d := by
-    cases d <;> simp [sub_c, add_c, set_c, tree_c] ; all_goals (try omega)
+    cases d <;> simp [sub_c, add_c, set_c, tree_c]
   have hwd1 : Wd (add_c 1 d) ≤ Wd d + 3 := by
     cases d <;> simp only [add_c, set_c, tree_c, Wd, ne_eq, Nat.reduceLeDiff, Tree.endZero.injEq,
-      Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, and_false, false_and,
-      and_true, true_and, or_false, false_or, not_false_eq_true, not_true_eq_false, eq_self,
-      Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-      Nat.reduceSub] at hd0 hd1 ⊢
+      Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, not_false_eq_true, Nat.add_one_ne_zero,
+      Nat.reduceEqDiff] at hd0 hd1 ⊢
     all_goals (try split_ifs at * )
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
     all_goals (try split_ifs at * )
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   have hrf0 : W_rv (.R_F 0 (.P_tree (add_c 2 d))) ≤ Wd d + 7 := by
     have hneqz : add_c 2 d ≠ .endZero 1 := by cases d <;> simp [add_c, set_c, tree_c]
-                                              all_goals (try omega)
     by_cases hneo : add_c 2 d = .endOne 2
-    · simp only [W_rv, hneqz, hneo, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq,
-      eq_self]; (try omega)
+    · simp only [W_rv, hneo, reduceCtorEq, ↓reduceIte, eq_self]; (try omega)
     · simp only [W_rv, hneqz, hneo, ↓reduceIte, hsub2]
       have hmk : W0_lin (mk_stop 1 (add_c 1 d)) ≤ Wd d + 9 := by
         unfold mk_stop
         split_ifs with ha hb
         · cases d <;> simp [add_c, set_c, tree_c] at ha
-        · simp only [W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq,
-          eq_self]; (try omega)
-        · simp only [W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq,
-          eq_self]; (try omega)
+        · simp only [W0_lin, W0, reduceCtorEq, ↓reduceIte]; (try omega)
+        · simp only [W0_lin, W0, reduceCtorEq, ↓reduceIte]; (try omega)
       omega
   have hrf0_safe : W_safe (.R_F 0 (.P_tree (add_c 2 d))) ≤ Wd d + 9 := by
     cases d <;> simp only [add_c, set_c, tree_c, W_safe] at hrf0 ⊢
     all_goals (try split_ifs)
-    all_goals (try simp only [Wd, reduceCtorEq, ↓reduceIte, ite_true, ite_false, ne_eq] at hrf0 ⊢)
+    all_goals (try simp only [Wd] at hrf0 ⊢)
     all_goals (try split_ifs at hrf0 ⊢)
     all_goals omega
   refine ⟨.R_F 0 (.P_tree (add_c 2 d)), sweep_d0_stop_any d, hu2, ?_, ?_, ?_, ?_⟩
@@ -3735,12 +2837,11 @@ theorem postD0_stop {d : Tree} (hwf : WF_d (.stop 0 d)) : PostD0 (.stop 0 d) := 
   · intro _; simp only [Wd]; (try omega)
   · intro m2
     cases m2 with
-    | zero => simp only [app_1_even, Wd, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add,
-      add_zero]; (try omega)
+    | zero => simp only [app_1_even, Wd, ↓reduceIte]; (try omega)
     | succ m2 =>
       have he := W_rv_app_1_even_le (m2 + 1) (rv := .R_F 0 (.P_tree (add_c 2 d))) hu2
       have hes := W_safe_app_1_even_pos m2 (rv := .R_F 0 (.P_tree (add_c 2 d))) hu2
-      simp only [Wd, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add, add_zero]; (try omega)
+      simp only [Wd]; (try omega)
   · intro cd m
     simp only [set_c, app_1_odd, Nat.add_zero]
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -3749,48 +2850,29 @@ theorem postD0_stop {d : Tree} (hwf : WF_d (.stop 0 d)) : PostD0 (.stop 0 d) := 
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d <;> simp only [W_safe, W_rv, W_ra_tree, add_c, set_c, tree_c, W0, Wd] at hd0 hd1 ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d <;> simp only [S_rv, S_ra_tree, add_c, set_c, tree_c, W0, Wd, stopOnePosBonus,
-      evenCeil, not_false_eq_true, not_true_eq_false, ne_eq, zero_add, add_zero,
-        Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-        and_false, false_and, and_true, true_and, or_false, false_or, eq_self, Nat.add_one_ne_zero,
-        Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff,
-        Nat.reduceSub] at hd0 hd1 hwd ⊢
+      evenCeil, not_false_eq_true, ne_eq, add_zero, Tree.endZero.injEq, Tree.endOne.injEq,
+      reduceCtorEq, ↓reduceIte] at hd0 hd1 hwd ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hcd2 hwd_le hnbr
       cases d <;> simp only [Wd, stopOnePosBonus, BadRoot, BadRV, show rem ≠ 0 by omega, add_c,
-        set_c,
-        tree_c, not_false_eq_true, not_true_eq_false, ne_eq, Nat.reduceLeDiff, zero_add,
-          add_zero, Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true,
-            ite_false, and_false, false_and, and_true, true_and, or_false, false_or, eq_self,
-            Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-            Nat.reduceSub] at hd0 hd1 hwd hwd_le hnbr ⊢
+        set_c, tree_c, not_false_eq_true, ne_eq, add_zero, Tree.endZero.injEq, Tree.endOne.injEq,
+        reduceCtorEq, ↓reduceIte, Nat.add_eq_zero_iff] at hd0 hd1 hwd hwd_le hnbr ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem postD0_od_pos (m2 : Nat) {d2 : Tree} (hd2 : WF_d d2) (hpos : tree_c d2 ≥ 1) :
@@ -3802,14 +2884,9 @@ theorem postD0_od_pos (m2 : Nat) {d2 : Tree} (hd2 : WF_d d2) (hpos : tree_c d2 �
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   have hw_rv : W_rv (.R_D (.P_tree (.od 2 m2 (sub_c 1 d2)))) ≤ Wd (.od 0 m2 d2) + 4 := by
-    simp only [W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte, ite_true, ite_false, zero_add,
-      add_zero]; (try omega)
+    simp only [W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte]; (try omega)
   have hws_rv : W_safe (.R_D (.P_tree (.od 2 m2 (sub_c 1 d2)))) = W_rv (.R_D (.P_tree (.od 2 m2
     (sub_c 1 d2)))) := rfl
   refine ⟨.R_D (.P_tree (.od 2 m2 (sub_c 1 d2))), sweep_d0_od_pos m2 hpos, hu, ?_, ?_, ?_, ?_⟩
@@ -3817,8 +2894,7 @@ theorem postD0_od_pos (m2 : Nat) {d2 : Tree} (hd2 : WF_d d2) (hpos : tree_c d2 �
   · intro _; exact ⟨hw_rv, by omega⟩
   · intro m
     cases m with
-    | zero => simp only [app_1_even, ↓reduceIte, ite_true, ite_false, zero_add,
-      add_zero]; (try omega)
+    | zero => simp only [app_1_even, ↓reduceIte]; (try omega)
     | succ m =>
       have he := W_rv_app_1_even_le (m + 1) (rv := .R_D (.P_tree (.od 2 m2 (sub_c 1 d2)))) hu
       have hes := W_safe_app_1_even_pos m (rv := .R_D (.P_tree (.od 2 m2 (sub_c 1 d2)))) hu
@@ -3842,14 +2918,10 @@ theorem postD0_od_pos (m2 : Nat) {d2 : Tree} (hd2 : WF_d d2) (hpos : tree_c d2 �
         simp [app_1_odd, W_safe, W_rv, mk_stop, sub_c, set_c, tree_c, W0_lin, W0, Wd] at hsub_le ⊢
         omega
       | succ M =>
-        simp only [app_1_odd, W_safe, W_rv, mk_sh, W0_lin, W0, Wd] at hsub_le ⊢
+        simp only [app_1_odd, W_safe, W_rv, mk_sh, W0_lin, Wd] at hsub_le ⊢
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -3860,10 +2932,6 @@ theorem postD0_od_pos (m2 : Nat) {d2 : Tree} (hd2 : WF_d d2) (hpos : tree_c d2 �
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | succ M =>
         simp [app_1_odd, S_rv, mk_sh, S_tree, W0, Wd, stopOnePosBonus, evenCeil] at hsub_le hwd2 ⊢
@@ -3896,7 +2964,7 @@ theorem sweep_od_partial (k m : Nat) {d : Tree} (hd : WF_d d) (hk : k + 1 ≤ tr
     have hsub : sub_c 1 (sub_c (k + 1) d) = sub_c (k + 1 + 1) d := by
       cases d <;> simp only [sub_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
         Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-        true_and, Tree.od.injEq, Tree.sh.injEq] ; all_goals (try omega)
+        Tree.od.injEq, Tree.sh.injEq] ; all_goals (try omega)
     rw [hsub] at hstep
     rw [ListBlank.append_pow_succ]
     simpa [ListBlank.append_cons, ListBlank.append_nil, app_1_odd, bump_ra,
@@ -3910,10 +2978,9 @@ theorem sweep_od_prefix (m : Nat) {d : Tree} {rv0 : RVal} (hd : WF_d d) (hwf0 : 
   cases hcd : tree_c d with
   | zero =>
     have hd0 : set_c 0 d = d := by
-      cases d <;> simp only [set_c, tree_c, Tree.endZero.injEq,
-      Tree.endStop.injEq, Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq,
-      Tree.stop.injEq, and_true, true_and, Tree.od.injEq,
-      Tree.sh.injEq] at hcd ⊢ ; all_goals (try omega)
+      cases d <;> simp only [set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
+      Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
+      Tree.od.injEq, Tree.sh.injEq] at hcd ⊢ ; all_goals (try omega)
     rw [hd0] at h0
     have h1 := sweepRV_app_1_odd m hwf0 h0
     simpa [list_pow_zero, ListBlank.append_nil, evalP] using h1
@@ -3922,7 +2989,7 @@ theorem sweep_od_prefix (m : Nat) {d : Tree} {rv0 : RVal} (hd : WF_d d) (hwf0 : 
     have hsub0 : sub_c (k + 1) d = set_c 0 d := by
       cases d <;> simp only [sub_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
         Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-        true_and, Tree.od.injEq, Tree.sh.injEq] at hcd ⊢ ; all_goals (try omega)
+        Tree.od.injEq, Tree.sh.injEq] at hcd ⊢ ; all_goals (try omega)
     rw [hsub0] at hpart
     have hstep := sweepRV_01_RA (m + 2 * k + 1) hwf0 hpart h0
     rw [bump_ra_app_1_odd, show m + 2 * k + 1 + 1 = m + 2 * (k + 1) by omega] at hstep
@@ -3939,43 +3006,28 @@ theorem odd_S_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
     | P_tree u =>
       have hw := W0_ge_11 u
       cases u <;> simp only [WF_rv, WF_u, app_1_odd, S_rv, S_ra_tree, W_rv, mk_sh, W0_lin, W0,
-        evenCeil, Tree.endStop.injEq, and_false, false_and, ne_eq, reduceCtorEq, ↓reduceIte,
-          ite_true, ite_false, and_true, true_and, or_false, false_or, not_false_eq_true,
-          not_true_eq_false, eq_self, Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff,
-          Nat.reduceEqDiff, Nat.reduceLeDiff, Nat.reduceSub] at hwf0 hw ⊢
+        evenCeil, Tree.endStop.injEq, and_false, ne_eq, reduceCtorEq, ↓reduceIte] at hwf0 hw ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_F m0 p =>
     cases p with
     | P_tree u =>
       have hw := W0_ge_11 u
-      cases u <;> simp only [WF_rv, WF_u, app_1_odd, S_rv, W_rv, W_ra_tree, mk_sh, S_tree, W0,
+      cases u <;> simp only [WF_rv, app_1_odd, S_rv, W_rv, W_ra_tree, mk_sh, S_tree, W0,
         evenCeil] at hwf0 hw ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     | P_od d =>
       have hd := Wd_ge_9 d
       cases d <;> simp only [WF_rv, app_1_odd, S_rv, W_rv, W_ra_od, S_tree, Wd, stopOnePosBonus,
         evenCeil] at hwf0 hd ⊢
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   | R_A m0 p =>
     cases p with
@@ -3983,47 +3035,22 @@ theorem odd_S_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
       cases d with
       | stop cd d2 =>
         have h2 := Wd_ge_9 d2
-        simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf0 h2 ⊢
+        simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, Wd, evenCeil] at hwf0 h2 ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | od cd m2 d2 =>
         have h2 := Wd_ge_9 d2
         simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf0 h2 ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | sh cd m2 u2 =>
         have h2 := W0_ge_11 u2
         simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil] at hwf0 h2 ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       | _ =>
-        simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, set_c, tree_c, Wd, evenCeil,
-          Tree.endOne.injEq] at hwf0 ⊢
+        simp only [WF_rv, app_1_odd, S_rv, S_ra_od, W_rv, Wd, evenCeil, Tree.endOne.injEq] at hwf0 ⊢
         all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-          stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs at * )
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     | P_tree u =>
       have hw := W0_ge_11 u
@@ -4033,9 +3060,6 @@ theorem odd_S_of_app_1_odd_pos (M m : Nat) {rv0 : RVal} (hwf0 : WF_rv rv0) :
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem app_1_odd_pos_ne_RF0 (m : Nat) (rv0 : RVal) (p : Payload) :
@@ -4113,7 +3137,7 @@ theorem postD0_od_0_endStop0 : PostD0 (.od 0 0 (.endStop 0)) := by
   have h1 := sweepRV_01_RF0 (by simp [WF_u]) h0
   have hev : ((0 : Fin 2) >> evalT (.od 0 0 (.endStop 0))) =
       ((0 : Fin 2) >> (1 : Fin 2) >> ((0 : Fin 2) >> evalT (.endStop 0))) := by
-    simp [evalT_od, list_pow_zero, ListBlank.append_nil]
+    simp [evalT_od, list_pow_zero]
   have hmk : mk_stop 1 (sub_c 1 (.endZero 2)) = .stop 1 (.endZero 1) := rfl
   rw [hmk] at h1
   rw [← hev] at h1
@@ -4122,10 +3146,8 @@ theorem postD0_od_0_endStop0 : PostD0 (.od 0 0 (.endStop 0)) := by
   · simp [NotBadRD]
   · intro _; simp [W_safe, W_rv, W0_lin, W0, Wd]
   · intro m2
-    cases m2 <;> simp only [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, W0, Wd,
-      Tree.endStop.injEq, reduceCtorEq, ↓reduceIte, ite_true, ite_false, Nat.add_one_ne_zero,
-      Nat.succ_ne_zero, Nat.reduceEqDiff, zero_add, add_zero,
-      Nat.succ_eq_add_one] ; all_goals (try omega)
+    cases m2 <;> simp only [app_1_even, W_safe, W_rv, W_ra_tree, W0_lin, W0, Wd, reduceCtorEq,
+      ↓reduceIte, Nat.add_one_ne_zero] ; all_goals (try omega)
   · intro cd m
     refine ⟨?_, ?_, ?_, ?_⟩
     · cases hM : m + 2 * cd with
@@ -4134,14 +3156,11 @@ theorem postD0_od_0_endStop0 : PostD0 (.od 0 0 (.endStop 0)) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -4149,14 +3168,11 @@ theorem postD0_od_0_endStop0 : PostD0 (.od 0 0 (.endStop 0)) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, W_safe, W_rv, mk_stop, sub_c, tree_c, W0_lin, W0, Wd]
       | succ M =>
-        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, W0, Wd]
+        simp only [set_c, app_1_odd, W_safe, W_rv, mk_sh, W0_lin, Wd]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · cases hM : m + 2 * cd with
       | zero =>
@@ -4164,20 +3180,17 @@ theorem postD0_od_0_endStop0 : PostD0 (.od 0 0 (.endStop 0)) := by
         rcases this with ⟨rfl, rfl⟩
         simp [set_c, app_1_odd, S_rv, mk_stop, sub_c, tree_c, S_tree, Wd, stopOnePosBonus, evenCeil]
       | succ M =>
-        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, W0, Wd, stopOnePosBonus, evenCeil]
+        simp only [set_c, app_1_odd, S_rv, mk_sh, S_tree, Wd, stopOnePosBonus, evenCeil]
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
         all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
     · intro rem hrem _ hwd_le _
-      simp only [set_c, Wd, stopOnePosBonus, ↓reduceIte, ite_true, ite_false] at hwd_le
+      simp only [set_c, Wd, stopOnePosBonus, ↓reduceIte] at hwd_le
       exact not_badRV_of_W_safe_le rem (m + 2 * cd) hu_st (by simp) hrem
-        (by simp only [W_safe, W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-          Nat.reduceEqDiff, Nat.reduceLeDiff, zero_add, add_zero]; (try omega))
+        (by simp only [W_safe, W_rv, W0_lin, W0, Wd, reduceCtorEq, ↓reduceIte,
+          Nat.reduceLeDiff]; (try omega))
 
 theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
     (hleaf : match w with
@@ -4190,67 +3203,46 @@ theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
     have hc : c ≥ 1 := hw
     refine ⟨_, postRV_of_RA_direct m
       (by simp only [WF_rv, WF_u]; (try omega)) (sweep_u_endZero c hc) ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
+    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0]
+    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       simp only [S_rv, S_ra_tree, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh,
         BadRoot] at hs hnb ⊢
-      (try split_ifs at *); all_goals (try simp [BadRoot])
+      (try split_ifs at *); all_goals (try simp)
   | endStop c =>
     have hc : c ≥ 1 := hw
     refine ⟨_, postRV_of_RA_direct m
       (by simp only [WF_rv, WF_u]; (try omega)) (sweep_u_endStop c hc) ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
+    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0]
+    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       simp only [S_rv, S_ra_tree, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh,
@@ -4258,9 +3250,6 @@ theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
       all_goals (try omega)
   | endOne c =>
@@ -4271,28 +3260,16 @@ theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       simp only [S_rv, S_ra_tree, W0, evenCeil, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh,
@@ -4300,9 +3277,6 @@ theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
       all_goals (try omega)
   | oneEnd c =>
@@ -4313,64 +3287,41 @@ theorem postRV_RA_leaves (m : Nat) (w : Tree) (hw : WF_u w)
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
+      all_goals (try omega)
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
+      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
+        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
+      all_goals (try omega)
+    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0, evenCeil]
       all_goals (try split_ifs)
-      all_goals (try exact not_false)
+      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
+        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
+      all_goals (try omega)
+    · intro rem hrem hs hnb
+      simp [S_rv, S_ra_tree, W0, evenCeil, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh,
+        BadRoot] at hs hnb ⊢
+  | stopOne c =>
+    have hc : c ≥ 1 := hw
+    refine ⟨_, postRV_of_RA_direct m
+      (by simp only [WF_rv, WF_u, WF_d, and_true]; (try omega)) (sweep_u_stopOne c hc) ?_ ?_ ?_ ?_⟩
+    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
+      all_goals (try split_ifs)
+      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
+        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
+      all_goals (try split_ifs)
       all_goals (try omega)
     · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0, evenCeil]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
-    · intro rem hrem hs hnb
-      simp [S_rv, S_ra_tree, W0, evenCeil, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh,
-        BadRoot] at hs hnb ⊢
-      (try split_ifs at *); all_goals (try simp [BadRoot])
-  | stopOne c =>
-    have hc : c ≥ 1 := hw
-    refine ⟨_, postRV_of_RA_direct m
-      (by simp only [WF_rv, WF_u, WF_d, and_true,
-        true_and]; (try omega)) (sweep_u_stopOne c hc) ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, mk_sh, W0_lin, W0, Wd, and_true, true_and]
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, mk_sh, W0_lin, W0, Wd]
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
-    · simp only [app_1_odd, S_rv, S_ra_tree, mk_sh, S_tree, W0, Wd, evenCeil]
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       simp [BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh, BadRoot]
@@ -4382,21 +3333,11 @@ theorem postRV_RA_od_pos (m : Nat) {d : Tree} (hd : WF_d d) (hpos : tree_c d ≥
     .R_F 1 (.P_od (sub_c 1 d))) (WF_d_set_c _ hd) (sweep_P_od_pos hpos) ?_ ?_ ?_ ?_⟩
   · cases d <;> simp only [app_1_odd, W_rv, W_ra_od, sub_c, set_c, tree_c, Wd] at hpos ⊢
     all_goals (try split_ifs)
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · cases d <;> simp only [app_1_odd, W_safe, W_rv, W_ra_od, sub_c, set_c, tree_c, Wd] at hpos ⊢
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · have h9 := Wd_ge_9 (set_c 0 d)
     cases d <;> simp only [app_1_odd, S_rv, S_ra_od, sub_c, set_c, tree_c, Wd,
@@ -4405,14 +3346,6 @@ theorem postRV_RA_od_pos (m : Nat) {d : Tree} (hd : WF_d d) (hpos : tree_c d ≥
   · intro rem hrem hs hnb
     cases d <;> simp [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd, sub_c, set_c,
       tree_c] at hpos hs hnb ⊢
-    all_goals (try split_ifs at * )
-    all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-      stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs at * )
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
-    all_goals (try omega)
 
 theorem postRV_RA_od_base0 (m : Nat) (d : Tree) (hd : WF_d d) (hc0 : tree_c d = 0)
     (hbase : match d with
@@ -4424,128 +3357,78 @@ theorem postRV_RA_od_base0 (m : Nat) (d : Tree) (hd : WF_d d) (hc0 : tree_c d = 
   | endZero c =>
     simp only [tree_c] at hc0; subst hc0
     refine ⟨_, postRV_of_RA_direct m (by simp [WF_rv, WF_u]) sweep_d0_endZero ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, ↓reduceIte, Nat.reduceLeDiff]
       (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, ↓reduceIte, Nat.reduceLeDiff]
       (try omega)
     · simp [app_1_odd, S_rv, S_ra_tree, S_ra_od]
     · intro rem hrem _ _; simp [app_1_odd, BadRV, show rem ≠ 0 by omega]
   | endStop c =>
     simp only [tree_c] at hc0; subst hc0
     refine ⟨_, postRV_of_RA_direct m (by simp [WF_rv, WF_u]) sweep_d0_endStop ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, ↓reduceIte, Nat.reduceLeDiff]
       (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, ↓reduceIte, Nat.reduceLeDiff]
       (try omega)
     · simp [app_1_odd, S_rv, S_ra_tree, S_ra_od]
     · intro rem hrem _ _; simp [app_1_odd, BadRV, show rem ≠ 0 by omega]
   | endOne c =>
     simp only [tree_c] at hc0; subst hc0
     refine ⟨_, postRV_of_RA_direct m (by simp [WF_rv, WF_u]) sweep_d0_endOne ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_od, mk_sh, W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_rv, W_ra_od, mk_sh, W0_lin, and_true, eq_self]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_od, mk_sh, W0_lin, W0, reduceCtorEq, ↓reduceIte,
-        ite_true, ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_od, mk_sh, W0_lin, and_true, Nat.reduceEqDiff,
+        eq_self]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
-    · simp only [app_1_odd, S_rv, S_ra_od, mk_sh, S_tree, W0, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, S_rv, S_ra_od, mk_sh, S_tree, and_true, eq_self]
       all_goals (try split_ifs)
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       simp only [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh, BadRoot] at hs hnb ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
-      all_goals (try omega)
   | oneEnd c =>
     simp only [tree_c] at hc0; subst hc0
     refine ⟨_, postRV_of_RA_direct m (by simp [WF_rv, WF_u]) sweep_d0_oneEnd ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_od, mk_sh, W0_lin, W0, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_rv, W_ra_od, mk_sh, W0_lin, W0, reduceCtorEq, ↓reduceIte, and_false]
       (try omega)
     · simp only [app_1_odd, W_safe, W_rv, W_ra_od, mk_sh, W0_lin, W0, reduceCtorEq, ↓reduceIte,
-        ite_true, ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
-      all_goals (try split_ifs)
+        and_false, Nat.add_one_ne_zero, Nat.reduceEqDiff]
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · simp [app_1_odd, S_rv, S_ra_od, mk_sh, S_tree, W0]
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
-        stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs)
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
-      all_goals (try omega)
     · intro rem hrem hs hnb
-      simp only [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh, BadRoot, and_false,
-        false_and, and_true, true_and, or_false, false_or, not_false_eq_true, not_true_eq_false,
-        Nat.reduceEqDiff, Nat.reduceLeDiff, zero_add, add_zero] at hs hnb ⊢
+      simp only [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd, mk_sh, BadRoot, false_and,
+        true_and, or_false, Nat.reduceEqDiff] at hs hnb ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
       all_goals (try exact not_false)
       all_goals (try omega)
   | stopOne c =>
     simp only [tree_c] at hc0; subst hc0
     refine ⟨_, postRV_of_RA_direct m (by simp [WF_rv, WF_u]) sweep_d0_stopOne ?_ ?_ ?_ ?_⟩
-    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, W0, reduceCtorEq, ↓reduceIte, ite_true,
-        ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_rv, W_ra_tree, W_ra_od, W0]
       (try omega)
-    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, W0, reduceCtorEq, ↓reduceIte,
-        ite_true, ite_false, and_false, false_and, and_true, true_and, Nat.add_one_ne_zero,
-        Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff, eq_self]
+    · simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, W0]
       (try omega)
-    · simp [app_1_odd, S_rv, S_ra_tree, S_ra_od, W0, evenCeil]; (try omega)
+    · simp [app_1_odd, S_rv, S_ra_tree, S_ra_od, W0, evenCeil]
     · intro rem hrem hs hnb
-      simp [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd] at hs hnb ⊢; (try omega)
+      simp [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd] at hs hnb ⊢
   | stop c d2 =>
     simp only [tree_c] at hc0; subst hc0
     rcases hd with ⟨hd0, hd1, hd2⟩
@@ -4561,9 +3444,6 @@ theorem postRV_RA_od_base0 (m : Nat) (d : Tree) (hd : WF_d d) (hc0 : tree_c d = 
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d2 <;> simp only [app_1_odd, W_safe, W_rv, W_ra_tree, W_ra_od, add_c, set_c, tree_c, W0,
       Wd] at hd0 hd1 ⊢
@@ -4571,34 +3451,21 @@ theorem postRV_RA_od_base0 (m : Nat) (d : Tree) (hd : WF_d d) (hc0 : tree_c d = 
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d2 <;> simp only [app_1_odd, S_rv, S_ra_tree, S_ra_od, add_c, set_c, tree_c, W0, Wd,
       evenCeil] at hd0 hd1 h9 ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · intro rem hrem hs hnb
       cases d2 <;> simp only [S_rv, S_ra_od, BadRV, show rem ≠ 0 by omega, app_1_odd, add_c, set_c,
-        tree_c, Wd, evenCeil, and_false, false_and, not_false_eq_true, not_true_eq_false, ne_eq,
-          zero_add, add_zero, Tree.endZero.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte,
-            ite_true, ite_false, and_true, true_and, or_false, false_or, eq_self,
-            Nat.add_one_ne_zero, Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff,
-            Nat.reduceLeDiff, Nat.reduceSub] at hd0 hd1 h9 hs hnb ⊢
+        tree_c, Wd, evenCeil, false_and, not_false_eq_true, ne_eq, add_zero, Tree.endZero.injEq,
+        Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero,
+        Nat.reduceEqDiff] at hd0 hd1 h9 hs hnb ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-      all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
 
 theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt : c + 1 ≤ tree_c d) :
@@ -4616,10 +3483,6 @@ theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt 
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   refine ⟨.R_A (m + 2 * c + 1) (.P_od (sub_c (c + 1) d)), hpart, hwf_rv, ?_, by simp, ?_, ?_, ?_,
     ?_, ?_⟩
@@ -4628,10 +3491,6 @@ theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt 
     all_goals (try split_ifs)
     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
       stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-    all_goals (try split_ifs)
-    all_goals (try dsimp only [W0, Wd] at *)
-    all_goals (try split_ifs)
-    all_goals (try exact not_false)
     all_goals (try omega)
   · simpa [isLeaf] using hws_le
   · intro M _
@@ -4642,18 +3501,12 @@ theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt 
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d <;> simp only [app_1_odd, W_safe, W_rv, W0, Wd, sub_c, set_c, tree_c] at hlt ⊢
       all_goals (try split_ifs at * )
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
     · cases d <;> simp only [app_1_odd, S_rv, S_tree, W0, Wd, sub_c, set_c, tree_c, stopOnePosBonus,
       evenCeil] at hlt h9 hsub9 ⊢
@@ -4661,9 +3514,6 @@ theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt 
       all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
         stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
       all_goals (try split_ifs at * )
-      all_goals (try dsimp only [W0, Wd] at *)
-      all_goals (try split_ifs)
-      all_goals (try exact not_false)
       all_goals (try omega)
   · intro c' M hc' _ hw0 _
     simp only [isLeaf] at hc'
@@ -4679,10 +3529,6 @@ theorem postU_od_lt_cd (c m : Nat) {d : Tree} (hc : c ≥ 2) (hd : WF_d d) (hlt 
           all_goals (try split_ifs)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs)
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | stop c d2 => have := Wd_ge_9 d2; simp only [Wd, tree_c]; (try omega)
         | od c m2 d2 => have := Wd_ge_9 d2; simp only [Wd, tree_c]; (try omega)
@@ -4717,10 +3563,6 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
         all_goals (try split_ifs)
         all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree, W_ra_od,
           stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-        all_goals (try split_ifs)
-        all_goals (try dsimp only [W0, Wd] at *)
-        all_goals (try split_ifs)
-        all_goals (try exact not_false)
         all_goals (try omega)
       · simp only [S_rv]; rw [S_tree_add_c_one ht]
       · intro rem _ hbad
@@ -4730,7 +3572,7 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
           have hadd : add_c (r + 1) (add_c 1 t) = add_c (r + 1 + 1) t := by
             cases t <;> simp only [add_c, set_c, tree_c, Tree.endZero.injEq, Tree.endStop.injEq,
               Tree.endOne.injEq, Tree.oneEnd.injEq, Tree.stopOne.injEq, Tree.stop.injEq, and_true,
-              true_and, Tree.od.injEq, Tree.sh.injEq, ne_eq] ; all_goals (try omega)
+              Tree.od.injEq, Tree.sh.injEq] ; all_goals (try omega)
           simpa [BadRV, hadd] using hbad
       · intro hg; cases t <;> simp [GoodRV, add_c, set_c] at hg ⊢
       · intro hg M
@@ -4738,25 +3580,18 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
         cases M with
         | zero =>
           cases t <;> simp only [WF_u, GoodRV, app_1_odd, add_c, sub_c, set_c, tree_c, mk_stop,
-            W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, stopOnePosBonus, evenCeil] at ht hg hw ⊢
+            W_safe, W_rv, S_rv, S_tree, W0_lin, W0, stopOnePosBonus, evenCeil] at ht hg hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         | succ M =>
-          cases t <;> simp only [WF_u, GoodRV, app_1_odd, add_c, set_c, tree_c, mk_sh,
-            W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, evenCeil] at ht hg hw ⊢
+          cases t <;> simp only [WF_u, GoodRV, app_1_odd, add_c, set_c, tree_c, mk_sh, W_safe, W_rv,
+            S_rv, S_tree, W0_lin, W0, evenCeil] at ht hg hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
   | R_F m p =>
     cases m with
@@ -4773,19 +3608,13 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
         · unfold mk_stop; split_ifs <;> simp [NotBadRD]
         · have hw := W0_ge_11 u
           have hsub := Wd_sub_c_one_le hu
-          cases u <;> simp only [WF_u, W_safe, W_rv, mk_stop, sub_c, set_c, tree_c, W0_lin, W0,
-            Wd, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, ↓reduceIte, ite_true,
-              ite_false, not_false_eq_true, not_true_eq_false, ne_eq, eq_self, Nat.reduceEqDiff,
-              Nat.reduceLeDiff, Nat.succ_eq_add_one, reduceCtorEq, and_false, false_and, and_true,
-                true_and, or_false, false_or, Nat.add_one_ne_zero, Nat.succ_ne_zero,
-                Nat.add_eq_zero_iff, Nat.reduceSub] at hu hw hsub ⊢
+          cases u <;> simp only [WF_u, W_safe, W_rv, mk_stop, sub_c, set_c, tree_c, W0_lin, W0, Wd,
+            Tree.endZero.injEq, Tree.endOne.injEq, ↓reduceIte, ne_eq, eq_self, reduceCtorEq,
+            false_and, true_and] at hu hw hsub ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · simp only [S_rv]; (try omega)
         · intro rem _ hbad
@@ -4795,15 +3624,14 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
             have hadd : add_c (r + 1) (mk_stop 1 (sub_c 1 u)) = mk_stop (r + 1 + 1) (sub_c 1 u) :=
               by
               unfold mk_stop; split_ifs <;> simp only [add_c, set_c, tree_c, Tree.endStop.injEq,
-                Tree.stopOne.injEq, Tree.stop.injEq, and_true, true_and,
-                ne_eq] ; all_goals (try omega)
+                Tree.stopOne.injEq, Tree.stop.injEq, and_true] ; all_goals (try omega)
             simpa [BadRV, hadd] using hbad
         · intro hg
           have hsub0 : sub_c 1 u ≠ .endZero 0 := by
             intro he
             have hu1 : u = .endZero 1 := by
-              cases u <;> simp only [sub_c, set_c, tree_c, Tree.endZero.injEq, reduceCtorEq,
-                ne_eq] at hc he ⊢ ; all_goals (try omega)
+              cases u <;> simp only [sub_c, set_c, tree_c, Tree.endZero.injEq,
+                reduceCtorEq] at hc he ⊢ ; all_goals (try omega)
             subst hu1; exact hg
           unfold mk_stop; simp [hsub0]; split_ifs <;> simp [GoodRV]
         · intro hg M
@@ -4812,33 +3640,25 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
           have hsub := Wd_sub_c_one_le hu
           cases M with
           | zero =>
-            cases u <;> simp only [WF_u, app_1_odd, mk_stop, sub_c, set_c, tree_c,
-              W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, stopOnePosBonus,
-                evenCeil, Tree.endZero.injEq, Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq,
-                  ↓reduceIte, ite_true, ite_false, and_false, false_and, not_false_eq_true,
-                  not_true_eq_false, ne_eq, eq_self, Nat.reduceEqDiff, Nat.reduceLeDiff, zero_add,
-                  add_zero] at hu hnez hw hsub ⊢
+            cases u <;> simp only [WF_u, app_1_odd, mk_stop, sub_c, set_c, tree_c, W_safe, W_rv,
+              S_rv, S_tree, W0_lin, W0, Wd, stopOnePosBonus, evenCeil, Tree.endZero.injEq,
+              Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, not_false_eq_true,
+              ne_eq] at hu hnez hw hsub ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0, Wd] at *)
             all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           | succ M =>
-            cases u <;> simp only [WF_u, app_1_odd, mk_stop, mk_sh, sub_c, set_c, tree_c,
-              W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq,
-                Tree.endStop.injEq, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte, ite_true,
-                ite_false, not_false_eq_true, not_true_eq_false, ne_eq, eq_self, Nat.reduceEqDiff,
-                Nat.reduceLeDiff, zero_add, add_zero, Nat.succ_eq_add_one] at hu hnez hw hsub ⊢
+            cases u <;> simp only [WF_u, app_1_odd, mk_stop, mk_sh, sub_c, set_c, tree_c, W_safe,
+              W_rv, S_rv, S_tree, W0_lin, W0, Wd, evenCeil, Tree.endZero.injEq, Tree.endOne.injEq,
+              reduceCtorEq, ↓reduceIte, not_false_eq_true, ne_eq] at hu hnez hw hsub ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
     | succ m =>
       cases p with
@@ -4848,18 +3668,12 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
           WF_u_mk_sh 2 m (by omega) hu, ?_, by simp, W_rv_RF_pos_tree_spec m hu, ?_, ?_, ?_, ?_, ?_⟩
         · unfold mk_sh; split_ifs <;> simp [NotBadRD]
         · have hw := W0_ge_11 u
-          cases u <;> simp only [WF_u, W_safe, W_rv, mk_sh, W0_lin, W0, and_false, false_and,
-            not_false_eq_true, not_true_eq_false, ne_eq, reduceCtorEq, ↓reduceIte, ite_true,
-              ite_false, and_true, true_and, or_false, false_or, eq_self, Nat.add_one_ne_zero,
-              Nat.succ_ne_zero, Nat.add_eq_zero_iff, Nat.reduceEqDiff, Nat.reduceLeDiff,
-              Nat.reduceSub] at hu hw ⊢
+          cases u <;> simp only [WF_u, W_safe, W_rv, mk_sh, W0_lin, W0, and_false, false_and, ne_eq,
+            reduceCtorEq, ↓reduceIte, Nat.add_one_ne_zero, Nat.reduceEqDiff] at hu hw ⊢
           all_goals (try split_ifs at * )
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
           all_goals (try split_ifs at * )
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · simp only [S_rv]; (try omega)
         · intro rem _ hbad
@@ -4868,22 +3682,21 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
           | succ r =>
             have hadd : add_c (r + 1) (mk_sh 2 m u) = mk_sh (r + 1 + 1 + 1) m u := by
               unfold mk_sh; split_ifs <;> simp only [add_c, set_c, tree_c, Tree.oneEnd.injEq,
-                Tree.sh.injEq, and_true, true_and, ne_eq] ; all_goals (try omega)
+                Tree.sh.injEq, and_true] ; all_goals (try omega)
             simpa [BadRV, hadd] using hbad
         · intro _; unfold mk_sh; split_ifs <;> simp [GoodRV]
         · intro _ M
           have hw := W0_ge_11 u
           cases M with
           | zero =>
-            cases u <;> simp only [WF_u, app_1_odd, mk_stop, mk_sh, sub_c, set_c, tree_c,
-              W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, stopOnePosBonus, evenCeil] at hu hw ⊢
+            cases u <;> simp only [WF_u, app_1_odd, mk_stop, mk_sh, sub_c, set_c, tree_c, W_safe,
+              W_rv, S_rv, S_tree, W0_lin, W0, stopOnePosBonus, evenCeil] at hu hw ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0, Wd] at *)
             all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           | succ M =>
             cases u <;> simp only [WF_u, app_1_odd, mk_sh, S_rv, W_safe, W_rv, S_tree, W0_lin, W0,
@@ -4892,9 +3705,6 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
       | P_od d =>
         have hd : WF_d d := hwf
@@ -4902,25 +3712,16 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
         refine ⟨.R_D (.P_tree (.od 2 m d)), fun r h => sweepRV_01_RF_od m h,
           ⟨by omega, hd⟩, by simp [NotBadRD], by simp, ?_, ?_,
           by simp only [S_rv]; (try omega), ?_, fun _ => by simp [GoodRV], ?_⟩
-        · cases d <;> simp only [W_rv, W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte,
-          ite_true, ite_false, not_false_eq_true, not_true_eq_false, ne_eq]
+        · cases d <;> simp only [W_rv, W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq, ↓reduceIte]
           all_goals (try split_ifs)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs)
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · cases d <;> simp only [W_safe, W_rv, W0_lin, W0, Wd, Tree.endOne.injEq, reduceCtorEq,
-          ↓reduceIte, ite_true, ite_false, not_false_eq_true, not_true_eq_false, ne_eq]
+          ↓reduceIte]
           all_goals (try split_ifs)
           all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
             W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-          all_goals (try split_ifs)
-          all_goals (try dsimp only [W0, Wd] at *)
-          all_goals (try split_ifs)
-          all_goals (try exact not_false)
           all_goals (try omega)
         · intro rem _ hbad
           cases rem with
@@ -4931,29 +3732,20 @@ theorem postRV_step_nonRA {rv : RVal} (hwf : WF_rv rv) (hnotRA : ∀ m p, rv ≠
         · intro _ M
           cases M with
           | zero =>
-            cases d <;> simp only [app_1_odd, mk_stop, sub_c, set_c, tree_c,
-              W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd, stopOnePosBonus, evenCeil,
-                Tree.endOne.injEq, not_false_eq_true, not_true_eq_false, ne_eq, Nat.reduceLeDiff,
-                zero_add, add_zero] at hd9 ⊢
+            cases d <;> simp only [app_1_odd, mk_stop, sub_c, set_c, tree_c, W_safe, W_rv, S_rv,
+              S_tree, W0_lin, Wd, stopOnePosBonus, evenCeil, Tree.endOne.injEq] at hd9 ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
           | succ M =>
-            cases d <;> simp only [app_1_odd, mk_sh, W_safe, W_rv, S_rv, S_tree, W0_lin, W0, Wd,
-              evenCeil, Tree.endOne.injEq, and_false, false_and, not_false_eq_true,
-                not_true_eq_false, ne_eq, Nat.reduceLeDiff] at hd9 ⊢
+            cases d <;> simp only [app_1_odd, mk_sh, W_safe, W_rv, S_rv, S_tree, W0_lin, Wd,
+              evenCeil, Tree.endOne.injEq] at hd9 ⊢
             all_goals (try split_ifs at * )
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
             all_goals (try split_ifs at * )
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)
 
 abbrev MasterStmt (n : Nat) : Prop :=
@@ -5018,10 +3810,6 @@ theorem master_branch_U (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
             all_goals (try split_ifs)
             all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
               W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-            all_goals (try split_ifs)
-            all_goals (try dsimp only [W0, Wd] at *)
-            all_goals (try split_ifs)
-            all_goals (try exact not_false)
             all_goals (try omega)) hnot1 hsh_ge hnbr
           exact S_rv_RD_of_le_20 hwff (by omega) (hbad_f (by omega) hbad_init)
       | od c m d =>
@@ -5088,10 +3876,6 @@ theorem master_branch_U (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
                     all_goals (try split_ifs)
                     all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od,
                       W_ra_tree, W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-                    all_goals (try split_ifs)
-                    all_goals (try dsimp only [W0, Wd] at *)
-                    all_goals (try split_ifs)
-                    all_goals (try exact not_false)
                     all_goals (try omega)
                   | stop c d2 => have := Wd_ge_9 d2; simp only [Wd, tree_c]; (try omega)
                   | od c m2 d2 => have := Wd_ge_9 d2; simp only [Wd, tree_c]; (try omega)
@@ -5143,20 +3927,12 @@ theorem master_branch_U (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
                 all_goals (try split_ifs at hc_ez hos_init )
                 all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                   W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-                all_goals (try split_ifs at hc_ez hos_init )
-                all_goals (try dsimp only [W0, Wd] at *)
-                all_goals (try split_ifs)
-                all_goals (try exact not_false)
                 all_goals (try omega)
               have hs_init_le : S_rv (app_1_odd (m + 2 * tree_c d) rv0) ≤ 20 + 2 * (c - tree_c d)
                 := by
                 all_goals (try split_ifs at hc_ez hos_init )
                 all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                   W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-                all_goals (try split_ifs at hc_ez hos_init )
-                all_goals (try dsimp only [W0, Wd] at *)
-                all_goals (try split_ifs)
-                all_goals (try exact not_false)
                 all_goals (try omega)
               exact S_rv_RD_of_le_20 hwff hs_le (hbad_f hs_init_le hbad_st)
 theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
@@ -5188,10 +3964,7 @@ theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
               all_goals (try split_ifs at hws2 )
               all_goals (try dsimp only [W0_lin, W0, Wd, S_tree, S_ra_tree, S_ra_od, W_ra_tree,
                 W_ra_od, stopOnePosBonus, isLeaf, evenCeil, tree_c, set_c] at *)
-              all_goals (try split_ifs at hws2 )
-              all_goals (try dsimp only [W0, Wd] at *)
               all_goals (try split_ifs)
-              all_goals (try exact not_false)
               all_goals (try omega)
           | succ m2' =>
             have hes := W_safe_app_1_even_pos m2' hwf2
@@ -5213,8 +3986,7 @@ theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
         refine ⟨rvn, hsw_fin, hwfn, hnbn, fun _ => ⟨by omega, by omega⟩, ?_, ?_⟩
         · intro m
           cases m with
-          | zero => simp only [app_1_even, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add,
-            add_zero]; (try omega)
+          | zero => simp only [app_1_even, ↓reduceIte]; (try omega)
           | succ m =>
             have he := W_rv_app_1_even_le (m + 1) hwfn
             have hes := W_safe_app_1_even_pos m hwfn
@@ -5235,8 +4007,7 @@ theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
           cases m2 with
           | zero =>
             have hw_ev0 : W_rv (app_1_even 0 rv2) ≤ Wd (.sh 0 0 u2) := by
-              simp only [app_1_even, Wd, ↓reduceIte, ite_true, ite_false, ne_eq, eq_self,
-                Nat.reduceEqDiff, zero_add, add_zero]; (try omega)
+              simp only [app_1_even, Wd, ↓reduceIte, eq_self]; (try omega)
             have hwn0 : W_rv rvn ≤ Wd (.sh 0 0 u2) + 2 := by omega
             have how := W_rv_app_1_odd_le_4 (m + 2 * cd) hwfn
             have hows := W_safe_app_1_odd_le_4 (m + 2 * cd) hwfn hnfn hnbn.2
@@ -5290,8 +4061,7 @@ theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
             refine ⟨rvn, hsw_fin, hwfn, hnbn, fun _ => ⟨by omega, by omega⟩, ?_, ?_⟩
             · intro m
               cases m with
-              | zero => simp only [app_1_even, ↓reduceIte, ite_true, ite_false, ne_eq, zero_add,
-                add_zero]; (try omega)
+              | zero => simp only [app_1_even, ↓reduceIte]; (try omega)
               | succ m =>
                 have he := W_rv_app_1_even_le (m + 1) hwfn
                 have hes := W_safe_app_1_even_pos m hwfn
@@ -5315,8 +4085,8 @@ theorem master_branch_D0 (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
               | zero =>
                 have hes : d2 ≠ .endStop 0 := fun he => hes0 ⟨rfl, he⟩
                 have hw_ev0 : W_rv (app_1_even 0 rv2) ≤ Wd (.od 0 0 d2) := by
-                  have := (hw2_not_es hes).1; simp only [app_1_even, Wd, ↓reduceIte, ite_true,
-                    ite_false, ne_eq, eq_self, Nat.reduceEqDiff, zero_add, add_zero]; (try omega)
+                  have := (hw2_not_es hes).1; simp only [app_1_even, Wd, ↓reduceIte,
+                    eq_self]; (try omega)
                 have hwn0 : W_rv rvn ≤ Wd (.od 0 0 d2) + 2 := by omega
                 have how := W_rv_app_1_odd_le_4 (m + 2 * cd) hwfn
                 have hows := W_safe_app_1_odd_le_4 (m + 2 * cd) hwfn hnfn hnbn.2
@@ -5361,13 +4131,12 @@ theorem master_branch_RV (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
             · intro rem hrem hs
               have hge := evenCeil_ge (W0 (.stop c d) + 9)
               simp only [S_rv, S_ra_tree] at hs
-              exact hbad0 rem (m + 1) (by simp only [isLeaf, reduceCtorEq, ↓reduceIte, ite_true,
-                ite_false, Bool.false_eq_true, ne_eq]; (try omega)) (by simp) (by omega) (by
-                simp [BadRoot])
+              exact hbad0 rem (m + 1)
+                (by simp only [isLeaf, ↓reduceIte, Bool.false_eq_true]; (try omega))
+                (by simp) (by omega) (by simp [BadRoot])
           | od c m2 d2 =>
             have hlt : M_u (.od c m2 d2) < n := by
-              simp only [M_u, M_rv, W_rv, W_ra_tree, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-                Bool.false_eq_true, ne_eq] at hmrv ⊢; (try omega)
+              simp only [M_u, M_rv, W_rv, W_ra_tree] at hmrv ⊢; (try omega)
             obtain ⟨rv0, hsw0, hwf0, hnb0, _, _, _, hodd0, hbad0, _⟩ :=
               (ih (M_u (.od c m2 d2)) hlt).1 (.od c m2 d2) hw rfl
             obtain ⟨how0, _, hos0⟩ := hodd0 m (by simp)
@@ -5382,13 +4151,12 @@ theorem master_branch_RV (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
             · intro rem hrem hs
               have hge := evenCeil_ge (W0 (.od c m2 d2) + 9)
               simp only [S_rv, S_ra_tree] at hs
-              exact hbad0 rem (m + 1) (by simp only [isLeaf, reduceCtorEq, ↓reduceIte, ite_true,
-                ite_false, Bool.false_eq_true, ne_eq]; (try omega)) (by simp) (by omega) (by
-                simp [BadRoot])
+              exact hbad0 rem (m + 1)
+                (by simp only [isLeaf, ↓reduceIte, Bool.false_eq_true]; (try omega))
+                (by simp) (by omega) (by simp [BadRoot])
           | sh c m2 u2 =>
             have hlt : M_u (.sh c m2 u2) < n := by
-              simp only [M_u, M_rv, W_rv, W_ra_tree, reduceCtorEq, ↓reduceIte, ite_true, ite_false,
-                Bool.false_eq_true, ne_eq] at hmrv ⊢; (try omega)
+              simp only [M_u, M_rv, W_rv, W_ra_tree] at hmrv ⊢; (try omega)
             obtain ⟨rv0, hsw0, hwf0, hnb0, _, _, _, hodd0, hbad0, _⟩ :=
               (ih (M_u (.sh c m2 u2)) hlt).1 (.sh c m2 u2) hw rfl
             obtain ⟨how0, _, hos0⟩ := hodd0 m (by simp)
@@ -5403,9 +4171,9 @@ theorem master_branch_RV (n : Nat) (ih : ∀ m, m < n → MasterStmt m) :
             · intro rem hrem hs
               have hge := evenCeil_ge (W0 (.sh c m2 u2) + 9)
               simp only [S_rv, S_ra_tree] at hs
-              exact hbad0 rem (m + 1) (by simp only [isLeaf, reduceCtorEq, ↓reduceIte, ite_true,
-                ite_false, Bool.false_eq_true, ne_eq]; (try omega)) (by simp) (by omega) (by
-                simp [BadRoot])
+              exact hbad0 rem (m + 1)
+                (by simp only [isLeaf, ↓reduceIte, Bool.false_eq_true]; (try omega))
+                (by simp) (by omega) (by simp [BadRoot])
         | P_od d =>
           have hd : WF_d d := hwf
           by_cases hpos : tree_c d ≥ 1

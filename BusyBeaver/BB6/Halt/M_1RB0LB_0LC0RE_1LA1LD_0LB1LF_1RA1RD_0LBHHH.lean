@@ -29,8 +29,6 @@ open Counter
 
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1818,24 +1816,24 @@ theorem stepTurnaround_sound (r2 rStack : Rle) (k1 : Nat)
   unfold stepTurnaround at hne ⊢
   split
   · rename_i h1
-    rw [if_pos h1] at hne
+    rw [ite_eq_left h1] at hne
     rw [beq_iff_eq] at h1; subst h1
     refine stepCarryValid_of_stepStar ?_ (finishTurn_sound [([.M], 1), ([.U], 1)] .R1 rStack k1 hne)
     simp only [evalRle_cons, evalRle_nil, pow_succ_list, pow_zero_list, List.append_nil,
       wordL_cons, wordL_nil, modeCfg_R1]
     exact ⟨_, turn_UM (evalRStack rStack (evalWK k1))⟩
   · rename_i h1
-    rw [if_neg h1] at hne
+    rw [ite_eq_right h1] at hne
     split
     · rename_i h2
-      rw [if_pos h2] at hne
+      rw [ite_eq_left h2] at hne
       rw [beq_iff_eq] at h2; subst h2
       refine stepCarryValid_of_stepStar ?_ (finishTurn_sound [([.Z], 1), ([.U], 1)] .R1 rStack k1 hne)
       simp only [evalRle_cons, evalRle_nil, pow_succ_list, pow_zero_list, List.append_nil,
         wordL_cons, wordL_nil, modeCfg_R1]
       exact ⟨_, turn_UMT (evalRStack rStack (evalWK k1))⟩
     · rename_i h2
-      rw [if_neg h2] at hne
+      rw [ite_eq_right h2] at hne
       cases hp0 : popToks [.T, .Z] r2 with
       | some r' =>
         rw [hp0] at hne; dsimp -failIfUnchanged only at hne ⊢
@@ -2204,7 +2202,7 @@ theorem stepCarry_sound (rle : Rle) (k1 : Nat) (hne : stepCarry rle k1 ≠ .err)
   dsimp -failIfUnchanged only at hne ⊢
   split
   · rename_i hns
-    rw [if_pos hns] at hne
+    rw [ite_eq_left hns] at hne
     cases hsl : stepSpecialLoops r2 rStack k1 with
     | some res =>
       rw [hsl] at hne
@@ -2213,7 +2211,7 @@ theorem stepCarry_sound (rle : Rle) (k1 : Nat) (hne : stepCarry rle k1 ≠ .err)
       rw [hsl] at hne
       exact stepTurnaround_sound r2 rStack k1 hne
   · rename_i hns
-    rw [if_neg hns] at hne
+    rw [ite_eq_right hns] at hne
     exact stepTurnaround_sound r2 rStack k1 hne
 
 def runCarry : Nat → Rle → Nat → Bool

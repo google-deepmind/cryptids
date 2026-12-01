@@ -535,12 +535,12 @@ private theorem eW_peelMW (k : ℕ) (xs : List WTok) :
 
 private theorem eL_u8 (xs : List LTok) :
     eL (.U 8 :: xs) = u8 +> eL xs := by
-  simp [eL, u8, u8Pref, list_pow_succ, list_pow_zero, 
+  simp [eL, u8, u8Pref, list_pow_succ, list_pow_zero,
     ListBlank.append]
 
 private theorem eL_u06 (xs : List LTok) :
     eL (.U 0 :: .U 6 :: xs) = u06 +> eL xs := by
-  simp [eL, u06, u06Tail, list_pow_succ, list_pow_zero, 
+  simp [eL, u06, u06Tail, list_pow_succ, list_pow_zero,
     ListBlank.append]
 
 private theorem eW_v10 (xs : List WTok) :
@@ -897,14 +897,14 @@ private theorem stepB0_sound (l : List LTok) (w : List WTok) :
       · subst h0
         exact chkWin_eq false false 7 1 true [1, 0] [0] 5 true [0, 1, 1] []
           (eL lp) (eW w) (fun hc => nomatch hc) (fun hc => nomatch hc)
-          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero, 
+          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero,
             ListBlank.append])
           (by rw [encodeBase, eL_bump2L]; simp [evalWin, ListBlank.append])
           rfl
       · subst h1
         exact chkWin_eq false false 7 1 true [1, 1, 0] [0] 0 true [1, 1, 1, 1] []
           (eL lp) (eW w) (fun hc => nomatch hc) (fun hc => nomatch hc)
-          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero, 
+          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero,
             ListBlank.append])
           (by rw [encodeBase, eL_bump4L]; simp [evalWin, ListBlank.append])
           rfl
@@ -912,7 +912,7 @@ private theorem stepB0_sound (l : List LTok) (w : List WTok) :
         subst ha2
         exact chkWin_eq false false 6 1 true [1, 1, 1, 0] [0] 1 false [0] [0, 1, 1, 0]
           (eL lp) (eW w) (fun hc => nomatch hc) (fun hc => nomatch hc)
-          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero, 
+          (by rw [encodeBase, hal]; simp [evalWin, eL, list_pow_succ, list_pow_zero,
             ListBlank.append])
           (by rw [encodeBase, ← evalWin_b0_flip]; simp [evalWin, eW, ListBlank.append])
           rfl
@@ -970,7 +970,7 @@ private theorem motifM06_sound (k : ℕ) (lp : List LTok) (wRest : List WTok) :
     (eL lp) (eW wRest)
   have hstart : encodeBase (.A0, .U 4 :: lp, .B false :: .MW k :: wRest) =
       evalWin (eL lp) ((v10 ^ (k + 1)) +> eW wRest) 0 true [1, 1, 1, 1, 1, 0] [0] := by
-    simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero, 
+    simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero,
       ListBlank.append]
   have hend : encodeBase (.A0, .U 4 :: pushM06 k lp, .B false :: wRest) =
       evalWin ((u06 ^ (k + 1)) +> eL lp) (eW wRest) 0 true [1, 1, 1, 1, 1, 0] [0] := by
@@ -1070,7 +1070,7 @@ private theorem stepRight_sound (m : Mode)
       exact chkWin_eq false true 3 4 true [] [] 1 true [1, 1, 0] []
         (eL l) default (fun hc => nomatch hc) (fun _ => rfl)
         (by simp [encodeBase, eW])
-        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero, 
+        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero,
           ListBlank.append])
         rfl
     · dsimp only [stepRightNil]
@@ -1083,7 +1083,7 @@ private theorem stepRight_sound (m : Mode)
       exact chkWin_eq false true 2 5 true [0] [] 1 true [1, 1, 0] []
         (eL l) default (fun hc => nomatch hc) (fun _ => rfl)
         (by simp [encodeBase, eW])
-        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero, 
+        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero,
           ListBlank.append])
         rfl
   · have hew := unconsW_some hw
@@ -1134,7 +1134,7 @@ private theorem stepRight_sound (m : Mode)
           exact chkWin_eq false false 1 5 true [0] [0] 0 true [1, 0] []
             (eL l) (eW w1) (fun hc => nomatch hc) (fun hc => nomatch hc)
             (by rw [encodeBase, hew]; simp [evalWin, eW, ListBlank.append])
-            (by simp [encodeBase, evalWin, eL, list_pow_succ, list_pow_zero, 
+            (by simp [encodeBase, evalWin, eL, list_pow_succ, list_pow_zero,
               ListBlank.append])
             rfl
     | true =>
@@ -1196,7 +1196,7 @@ private theorem stepSys_sound :
       exact chkWin_eq true true 1 0 true [] [] 1 true [1] []
         default default (fun _ => rfl) (fun _ => rfl)
         (by rfl)
-        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero, 
+        (by simp [encodeBase, evalWin, eL, eW, list_pow_succ, list_pow_zero,
           ListBlank.append])
         rfl
   | B0 =>

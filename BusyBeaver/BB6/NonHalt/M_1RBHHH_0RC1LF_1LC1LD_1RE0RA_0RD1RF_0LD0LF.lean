@@ -29,8 +29,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1287,8 +1285,6 @@ theorem z2f (m : Nat) :
     exact ⟨N + k,Nat.add_le_add hN hk_pos,_,zMt target_tm _ _ _ N k h_ms h_step_k,⟨j + 5,nq j q,z + 2 ^ j * 1480 + 2,rfl⟩⟩
 
 end Solution
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 

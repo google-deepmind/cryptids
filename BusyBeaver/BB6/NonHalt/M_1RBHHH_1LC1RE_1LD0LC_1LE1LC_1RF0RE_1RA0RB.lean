@@ -33,7 +33,6 @@ open BusyBeaver.Longitudinal
 local notation "zB" => ListBlank (Fin 2)
 local notation "zF" => List (Fin 2)
 
-set_option linter.unusedSectionVars false
 set_option maxRecDepth 200000
 
 /-- `BLECv5.v:TM4.tm` is `flipTM target_tm` (`1LB---_1RC1LE_1RD0RC_1RE1RC_1LF0LE_1LA0LB`).

@@ -45,8 +45,6 @@ def tm_coq : Machine (Fin 2) (Fin 6)
 
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 20000000
 
