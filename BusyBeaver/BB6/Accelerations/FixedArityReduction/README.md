@@ -2,7 +2,7 @@
 
 Fixed-arity reductions are the most common type of reduction found by the Busy Beaver community.
 
-The most famous example is [Antihydra](https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean) (`1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA`), the first Cryptid found in BB(6). We will use it as a guiding example to explain what a fixed-arity reduction is and how it can be found.
+The most famous example is [Antihydra](./M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean) (`1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA`), the first Cryptid found in BB(6). We will use it as a guiding example to explain what a fixed-arity reduction is and how it can be found.
 
 If we run Antihydra from a blank tape, we observe that one configuration keeps coming back:
 ```
@@ -15,6 +15,7 @@ Let's denote it by:
 ```
 A(a, b) = 0^inf 1^a 0 1^b E> 0^inf
 ```
+with `a >= 0` and `b >= 2`.
 
 If we watch closely, we find more and more instances of `A(a, b)`:
 ```
@@ -41,18 +42,19 @@ A(a + 1, 2b + 1) -> A(a, 3b + 3)
 
 Once these three facts are proved, we can forget the machine entirely! We have obtained a fixed-arity reduction: the halting problem of the machine is strictly equivalent to the halting problem of the `A(0, 4)` trajectory in the arithmetic system of the simple rules.
 
-Antihydra is just one example: 51 fixed-arity reductions have been found in BB(6). Their mathematical problems are all of the same kind: the halting problem of a Collatz-like sequence on a fixed number of integers. Another example is [Space Needle](https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean) (`1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`), whose halting problem is equivalent to the halting problem of the following sequence:
+Antihydra is just one example: more than 50 fixed-arity reductions have been found in BB(6). Their mathematical problems are all of the same kind: the halting problem of a Collatz-like sequence on a fixed number of integers. Another example is [Space Needle](./M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean) (`1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`), whose halting problem is equivalent to the halting problem of the following sequence:
 
 ```
-Start: A(3, 1)
-A(1, c)      -> halt
-A(2b, c)     -> A(2 + 5b + c, 1)
-A(2b + 3, c) -> A(b, 4 + b + c)
+Start: S(3, 1)
+
+S(1, c)      -> halt
+S(2b, c)     -> S(2 + 5b + c, 1)
+S(2b + 3, c) -> S(b, 4 + b + c)
 ```
 
-Fixed-arity reductions have enabled us to prove the non-halting of two previously open machines in this repository: [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) and [`1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC`](https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean). For example, for [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean), the main recurring configuration is:
+Fixed-arity reductions have enabled us to prove the non-halting of previously open machines  such as [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) and [`1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean). For example, for [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean), the main recurring configuration is:
 ```
-F(b, k, c) = 0^inf 1^b (10)^k F> 00 1^c 0^inf
+F(b, k, c) = 0^inf 1^b (01)^k F> 00 1^c 0^inf
 ```
 
 Starting from `F(5, 0, 2)`, its main rules are:
@@ -65,7 +67,7 @@ F(4, 0, 0)         -> halt
 ```
 (together with boundary rules for `b < 4` that never halt and reload to `F(a - 2, 0, 3)`).
 
-From a configuration `F(a - 2, 0, 3)`, the first two rules repeatedly double `c` while eating down `b`, until `b` runs out and either halts (`b = 4`) or reloads to a new `F(a' - 2, 0, 3)`. After 10 such rounds, `a` can be written as a dominant power of 2 plus a small remainder: `a = 12 * 2^(2M - 3) + 4K - 2`, for integers `M >= 128` and `K >= 2` satisfying `4K + 4M + 4 <= 2^(M - 2)`. The proof shows that from any such `a`, the machine always misses `b = 4` and reloads to a new value of the same form with `M' = 2^(M - 1)` and a new remainder `K'` still satisfying the bound. Therefore, this invariant holds forever and the machine never halts.
+From a configuration `F(a - 2, 0, 3)`, repeated applications of the main rules grow `c` while eating down `b`, until `b` runs out and either halts or reloads to a new `F(a' - 2, 0, 3)`. After 10 such rounds, `a` can be written as a dominant power of 2 plus a small remainder: `a = 12 * 2^(2M - 3) + 4K - 2`, for integers `M >= 128` and `K >= 2` satisfying `4K + 4M + 4 <= 2^(M - 2)`. The proof shows that from any such `a`, the machine always misses the halting configurations and reloads to a new value of the same form with `M' = 2^(M - 1)` and a new remainder `K'` still satisfying the bound. Therefore, this invariant holds forever and the machine never halts.
 
 ## Contents
 
