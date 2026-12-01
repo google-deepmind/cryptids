@@ -17,22 +17,10 @@ on:
       - 'CORE_MANIFEST.json'
       - '.github/workflows/busy_beaver_ci.yml'
       - '.github/scripts/busy_beaver_ci_shards.py'
+      - '.github/scripts/ci_paths.py'
+      - '.github/scripts/test_ci_paths.py'
+      - '!**/*.md'
   pull_request:
-    paths:
-      - 'BusyBeaver/**'
-      - '!BusyBeaver/**/*.md'
-      - '!BusyBeaver/*.md'
-      - 'BusyBeaver.lean'
-      - 'BusyBeaverChallenge.lean'
-      - 'Cryptids/Machines.lean'
-      - 'comparator/busy_beaver.json'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - 'tools/**'
-      - 'CORE_MANIFEST.json'
-      - '.github/workflows/busy_beaver_ci.yml'
-      - '.github/scripts/busy_beaver_ci_shards.py'
   workflow_dispatch:
 
 permissions:
@@ -47,8 +35,40 @@ env:
   LEAN_NUM_THREADS: "1"
 
 jobs:
+  changes:
+    name: Detect relevant changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
+    steps:
+      - name: Checkout PR merge commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git rev-parse --verify -q HEAD^2 >/dev/null && \
+              [ -n "$(git diff --name-only HEAD^1 HEAD -- .github/scripts/ci_paths.py .github/scripts/test_ci_paths.py)" ]; then
+            python3 .github/scripts/test_ci_paths.py -v
+          fi
+          python3 .github/scripts/ci_paths.py --suite busy_beaver --github-output "$GITHUB_OUTPUT"
+
   foundation:
     name: Build shared foundation
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
 
@@ -286,3 +306,38 @@ jobs:
 
       - name: Verify BusyBeaver against BusyBeaverChallenge with comparator
         run: lake comparator --config comparator/busy_beaver.json
+
+  ci:
+    name: busy-beaver-ci
+    needs: [changes, foundation, shards, build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      SHOULD_RUN: ${{ needs.changes.outputs.run }}
+      FOUNDATION_RESULT: ${{ needs.foundation.result }}
+      SHARDS_RESULT: ${{ needs.shards.result }}
+      BUILD_RESULT: ${{ needs.build.result }}
+    steps:
+      - name: Verify BusyBeaver CI status
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "Path detection job did not succeed (result=$CHANGES_RESULT)." >&2
+            exit 1
+          fi
+          if [ "$SHOULD_RUN" = "false" ]; then
+            echo "No BusyBeaver CI-relevant files changed; skipping full build."
+            exit 0
+          fi
+          if [ "$SHOULD_RUN" != "true" ]; then
+            echo "Unexpected changes output: '$SHOULD_RUN'." >&2
+            exit 1
+          fi
+          if [ "$FOUNDATION_RESULT" != "success" ] || \
+              [ "$SHARDS_RESULT" != "success" ] || \
+              [ "$BUILD_RESULT" != "success" ]; then
+            echo "BusyBeaver CI did not succeed (foundation=$FOUNDATION_RESULT, shards=$SHARDS_RESULT, build=$BUILD_RESULT)." >&2
+            exit 1
+          fi
+          echo "BusyBeaver CI succeeded."
