@@ -32,12 +32,12 @@ step    10933:   0^inf 1^11 0 1^131 E> 0^inf = A(11, 131)
 We can then show three things:
 1. The machine reaches an instance of `A(a, b)`: here, it reaches `A(0, 4)` in 11 steps.
 2. Once the machine reaches one instance of `A(a, b)`, it will necessarily either reach a new instance of `A(a, b)` or halt: in other words, the family of configurations `A(a, b)` is closed.
-3. To determine the next instance `A(a', b')` from `A(a, b)`, there exist simple rules:
+3. To determine the next instance `A(a', b')` from `A(a, b)`, there exist simple rules for `k >= 1`:
 ```
 Start: A(0, 4)
-A(a, 2b)         -> A(a + 2, 3b + 2)
-A(0, 2b + 1)     -> halt
-A(a + 1, 2b + 1) -> A(a, 3b + 3)
+A(a, 2k)         -> A(a + 2, 3k + 2)
+A(0, 2k + 1)     -> halt
+A(a, 2k + 1) -> A(a - 1, 3k + 3) for a >= 1
 ```
 
 Once these three facts are proved, we can forget the machine entirely! We have obtained a fixed-arity reduction: the halting problem of the machine is strictly equivalent to the halting problem of the `A(0, 4)` trajectory in the arithmetic system of the simple rules.
@@ -52,7 +52,7 @@ S(2b, c)     -> S(2 + 5b + c, 1)
 S(2b + 3, c) -> S(b, 4 + b + c)
 ```
 
-Fixed-arity reductions have enabled us to prove the non-halting of previously open machines  such as [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) and [`1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean). For example, for [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean), the main recurring configuration is:
+Fixed-arity reductions have enabled us to prove the non-halting of previously open machines such as [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) and [`1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean). For example, for [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean), the main recurring configuration is:
 ```
 F(b, k, c) = 0^inf 1^b (01)^k F> 00 1^c 0^inf
 ```
