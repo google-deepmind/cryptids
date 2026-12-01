@@ -19,8 +19,8 @@ Composes the constructive state-reduction equivalence `Goldbach19.candidate_equi
 
 * **19-state blank-tape Goldbach machine (`goldbach_19`) and Lean 4 proof (2026)**:
   Contributed by `Teruhashisama` with assistance from **Gemini-neon**, reducing Google DeepMind's
-  21-state machine `goldbach_21` (`21 → 19` states) and Yijun Leng's 25-state baseline
-  `goldbach_25` (`25 → 19` states).
+  21-state machine `goldbach_21` (`21 → 19` states) and Andrew Yao and Yijun Leng's 25-state
+  baseline `goldbach_25` (`25 → 19` states).
 -/
 
 @[expose] public section

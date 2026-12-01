@@ -10,17 +10,17 @@ public import Cryptids.ErdosTernary14
 /-!
 # Goldbach19 (`goldbach_19`)
 
-The 19-state, 2-symbol blank-tape Turing machine `goldbach_19` (`goldbach_19_k14_boot`)
+The 19-state, 2-symbol blank-tape Turing machine `goldbach_19`
 compresses `goldbach_21` (`21 → 19` states, `-2` states / `-9.52%`; `25 → 21 → 19` overall,
 `-6` states / `-24.00%`) while constructively preserving blank-tape halting equivalence
 (`candidate_equivalent`, proved without `Classical.choice`).
 
 ## Provenance and Attribution
 
-* **19-state blank-tape machine (`goldbach_19_k14_boot`) and Lean 4 formalization (2026)**:
+* **19-state blank-tape machine (`goldbach_19`) and Lean 4 formalization (2026)**:
   Discovered and formalized by `Teruhashisama` with assistance from **Gemini-neon**, building on
-  the 25-state baseline `goldbach_25` (Yijun Leng, 2024) and Google DeepMind's 21-state machine
-  `goldbach_21` (Maxence Faldor and Moritz Firsching, 2026).
+  the 25-state baseline `goldbach_25` (Andrew Yao and Yijun Leng, 2024) and Google DeepMind's
+  21-state machine `goldbach_21` (Maxence Faldor and Moritz Firsching, 2026).
 
 ## Architecture Overview (`21 → 19` states)
 

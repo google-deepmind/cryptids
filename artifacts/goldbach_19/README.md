@@ -16,7 +16,7 @@
 
 ## Mathematical Overview of the `21 -> 19` State Reduction
 
-`goldbach_19` (`goldbach_19_k14_boot`) eliminates **2 further states** relative to `goldbach_21` (`-9.52%`; **6 states / `-24.00%`** relative to `goldbach_25`) while nearly halving runtime through `n = 40`:
+`goldbach_19` eliminates **2 further states** relative to `goldbach_21` (`-9.52%`; **6 states / `-24.00%`** relative to `goldbach_25`) while nearly halving runtime through `n = 40`:
 
 1. **50-Step Zero-Cost Blank-Tape Bootstrap:** Starting from state `0` on the all-zero tape, the machine reuses kernel and outer transitions to build `1110111` (`stageCfg 0 = pairCfg 2 2`, representing `n = 4`) in exactly `50` steps (`boot_50` in `Cryptids/Goldbach19.lean`).
 2. **14-State Single-Zero-Safe Primality Kernel (`states 0..13`):** Given any unary block `1^(p+1)` flanked by just a single separating `0` on each side (`L 0 [14:1] 1^p 0 R`), the kernel runs trial division `d = 2, ..., p - 1` using a split divisor counter `1^a 0 1^b` (`a + b = d`) and an 8-state modulo-subtraction inner loop (`states 0, 1, 5, 6, 7, 8, 11, 12`) without touching cells outside the guard zeros:

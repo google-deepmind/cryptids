@@ -2262,6 +2262,10 @@ def verify_goldbach_19(
         f"goldbach_19 unexpectedly halted at step {step}"
     )
     visited_edges.add((state, sym))
+    if step == 252:
+      assert len(visited_edges) == 37, (
+          f"goldbach_19 visited {len(visited_edges)}/37 transitions by step 252"
+      )
     if tr.write == 0:
       tape.pop(head, None)
     else:
@@ -2275,6 +2279,9 @@ def verify_goldbach_19(
       c_left = count_ones(head - 2, -1)
       c_right = count_ones(head + c_p + 1, 1)
       if c_left == 0 and c_right == 3 and c_p >= 3:
+        assert len(tape) == c_p + c_right, (
+            f"goldbach_19 stray ones outside checkpoint blocks at step {step}"
+        )
         expected_even = c_p + 1
         checkpoints.append((step, expected_even))
         if step == 50 and expected_even == 4:
@@ -2285,10 +2292,6 @@ def verify_goldbach_19(
   for i, (_, ev) in enumerate(checkpoints):
     assert ev == 2 * i + 4, f"goldbach_19 checkpoint {i} mismatch: {ev}"
   assert len(visited_states) == 19, f"goldbach_19 visited {len(visited_states)}/19 states"
-  if steps >= 1000:
-    assert len(visited_edges) >= 36, (
-        f"goldbach_19 edge coverage too low: {len(visited_edges)}/37"
-    )
 
   # Verify planted counterexample exit: pairCfg(1, q) halts in 2 steps at (2, 0).
   for q_val in (2, 5, 11):
