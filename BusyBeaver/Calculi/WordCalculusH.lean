@@ -25,13 +25,6 @@ open Mathlib Relation Nat Turing BusyBeaver Counter
 
 namespace BusyBeaver.WordCanonBR
 
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
-set_option linter.deprecated false
-set_option linter.dupNamespace false
-set_option linter.unreachableTactic false
-set_option linter.unusedTactic false
-set_option linter.unnecessarySeqFocus false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -57,8 +50,6 @@ def canon_tm : Machine (Fin 2) (Fin 6)
   | 5,1 => none
 local notation "zB" => ListBlank (Fin 2)
 local notation "zF" => List (Fin 2)
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 set_option maxRecDepth 4000000
 @[scoped simp] theorem zMz (M : Machine zG_ zL_) (config : Cfg zG_ zL_) :
     multiStep M config 0 = some config := rfl
@@ -149,7 +140,7 @@ abbrev w_rest : zF :=
   t ++ t ++ (t ++ d1) ++ t ++ (t ++ d0) ++ t ++ (t ++ d0) ++ t ++ t ++ d1 ++ (t ++ one)
 abbrev w_base : zF := w_word ++ w_rest
 @[scoped simp] theorem zDd : d0 +> (default : zB) = default := by
-  simp [d0]
+  simp
 inductive Call where
   | ch
   | cj
@@ -271,7 +262,7 @@ theorem zS6 {c_in c1 c2 c3 : Call} {w1 w2 mid1 mid2 mid3 : zF}
 theorem z0b : Seg [.cp] [] t [1,1,0,1,0] :=
   zS4 (fun l r => by
     unfold zCR zCL zCw zCs t
-    simp only [List.cons_append, List.nil_append, append_cons, append_nil]
+    simp only [append_cons, append_nil]
     execute)
 theorem z0c_p : Seg [.ch] [.cp,.ch] [1,1,0,1,0] t :=
   zS5 (mid1 := [1,0,1,1]) (mid2 := [1,0,1,0])
@@ -802,7 +793,7 @@ theorem zTs_QK (r_ch : Nat) (r : zB) :
     zTs (zQK r_ch [V]) r = ((d1 ++ d0) ^ r_ch ++ [1,1]) +> (d0 +> r) := by
   induction r_ch with
   | zero =>
-    simp only [zQK, WordCalculus.evalWords, z05, t, d0,
+    simp only [zQK, WordCalculus.evalWords, z05, d0,
       List.nil_append, List.cons_append, append_cons, append_nil]
   | succ r_ch ih =>
     rw [zLp (d1 ++ d0) r_ch]
@@ -1303,7 +1294,7 @@ theorem z0H {A H : Nat} {r : zB} (h : Binary A H r) :
   induction h with
   | one =>
     have h0 := BRIncs.zero (default : zB)
-    have hd : d1 +> (default : zB) = one +> default := by simp [d1,one]
+    have hd : d1 +> (default : zB) = one +> default := by simp
     rw [hd]; exact h0
   | @zero n H r _ ih =>
     have ih' : BRIncs false (n * 2) default r := by

@@ -28,8 +28,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1937,7 +1935,7 @@ theorem z30 {w : Nat} {k : Sparse.num} {h : Nat} {n m : Sparse.num} {y : Forward
   dsimp only at hs
   change (if Sparse.eqb v (Sparse.power w) then _ else _) = Forward13.Result.next y at hs
   by_cases heq : Sparse.eqb v (Sparse.power w) = true
-  · rw [if_pos heq] at hs
+  · rw [ite_eq_left heq] at hs
     have hv_pow : z2r v = 2 ^ w := by rw [z2J heq,z2D]
     rw [hv_pow]
     let a := (w - 1) / 4
@@ -1968,7 +1966,7 @@ theorem z30 {w : Nat} {k : Sparse.num} {h : Nat} {n m : Sparse.num} {y : Forward
       dsimp only [z2P,Forward13.ordinary]
       rw [h0,z2L,h3a,Nat.pow_succ]
       exact z2n w a (by omega)
-  · rw [if_neg heq] at hs
+  · rw [ite_eq_right heq] at hs
     cases hhalf : Sparse.half v with
     | none => rw [hhalf] at hs; contradiction
     | some bu =>
@@ -2062,7 +2060,7 @@ theorem z32 {w : Nat} {k : Sparse.num} {h : Nat} {n m : Sparse.num} {y : Forward
   dsimp only at hs
   by_cases hh0 : h = 0
   · subst hh0
-    rw [if_pos rfl] at hs
+    rw [ite_eq_left rfl] at hs
     cases hhalf : Sparse.half m with
     | none => rw [hhalf] at hs; contradiction
     | some bv =>
@@ -2094,7 +2092,7 @@ theorem z32 {w : Nat} {k : Sparse.num} {h : Nat} {n m : Sparse.num} {y : Forward
             (try omega)
           rw [hm_eq]
           exact z2c t w (z2r b) (2 * z2r u) ht (by omega)
-  · rw [if_neg hh0] at hs
+  · rw [ite_eq_right hh0] at hs
     let a := h / 4
     let e := h % 4
     have h_div : h = a * 4 + e := by omega
@@ -2148,9 +2146,9 @@ theorem z35 {x : Forward13.State} (_hg : Forward13.good x = true)
   unfold Forward13.step_state at hs
   cases p <;> dsimp only at hs
   · by_cases heq : Sparse.eqb (Forward13.plus k m) (Sparse.power w) = true
-    · rw [if_pos heq] at hs
+    · rw [ite_eq_left heq] at hs
       split_ifs at hs
-    · rw [if_neg heq] at hs
+    · rw [ite_eq_right heq] at hs
       cases hhalf : Sparse.half (Forward13.plus k m) with
       | none => rw [hhalf] at hs; contradiction
       | some bu =>
@@ -2159,7 +2157,7 @@ theorem z35 {x : Forward13.State} (_hg : Forward13.good x = true)
         cases b <;> exact False.elim (z34 _ _ _ _ _ _ hs)
   · contradiction
   · by_cases hh0 : h = 0
-    · rw [if_pos hh0] at hs
+    · rw [ite_eq_left hh0] at hs
       cases hhalf : Sparse.half m with
       | none => rw [hhalf] at hs; contradiction
       | some bv =>
@@ -2174,7 +2172,7 @@ theorem z35 {x : Forward13.State} (_hg : Forward13.good x = true)
             rw [hsplit] at hs
             dsimp only at hs
             split_ifs at hs
-    · rw [if_neg hh0] at hs
+    · rw [ite_eq_right hh0] at hs
       split_ifs at hs <;> exact False.elim (z34 _ _ _ _ _ _ hs)
   · split_ifs at hs <;> exact False.elim (z34 _ _ _ _ _ _ hs)
   · cases hhalf : Sparse.half m with
@@ -2222,8 +2220,6 @@ end Solution
 
 public section
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in

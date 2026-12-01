@@ -33,20 +33,14 @@ end
 
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 open Counter
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 variable {α β γ : Type*} [Inhabited α] [Inhabited β] [Inhabited γ]
 
 namespace Solution
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -979,8 +973,6 @@ theorem z4r (m : Nat) :
 end Solution
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 

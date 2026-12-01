@@ -28,8 +28,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 open Counter
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -293,7 +291,7 @@ theorem z0E : (c_to_cfg zCk0) [canon_tm]⊢⁺ (cfgCanon (evalWords loc_z29 defa
   have heq : c_to_cfg zCk4 = cfgCanon (evalWords loc_z29 default) := by
     simp only [c_to_cfg, C, WordCanonBR.C, zCk4, zCf, cfgCanon, zCL, lh, w_base, w_word,
         w_rest, loc_z29, evalWords, t, d0, d1, one, List.cons_append, List.nil_append,
-        append_cons, append_nil, z00, 
+        append_cons, append_nil, z00,
       Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons]
   rwa [heq] at h_all
 

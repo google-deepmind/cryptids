@@ -137,7 +137,6 @@ theorem qE {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
     {tm : Machine Γ Λ} {c₁ c₂ c3 : Cfg Γ Λ}
     (h₁ : c₁ [tm]⊢ c₂) (h₂ : c₂ [tm]⊢* c3) : c₁ [tm]⊢⁺ c3 :=
   qs (step_stepPlus tm c₁ c₂ h₁) h₂
-set_option linter.all false
 abbrev O : Fin 2 := ⟨0, Nat.zero_lt_succ 1⟩
 abbrev I : Fin 2 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩
 @[simp] theorem O_cons_default : O >> default = default := zero_cons_default
@@ -153,7 +152,6 @@ theorem eqF6_iff {a b : Fin 6} : eqF6 a b = true ↔ a = b := by
   rcases a with ⟨a, ha⟩; rcases b with ⟨b, hb⟩
   simp [eqF6, Nat.beq_eq, Fin.ext_iff]
 
-set_option linter.constructorNameAsVariable false
 
 theorem ble_true {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
 theorem ble_false {a b : ℕ} (h : Nat.ble a b = false) : b < a :=
@@ -380,15 +378,15 @@ theorem qP {tm : Machine (Fin 2) (Fin 6)} {t1 u1 t2 u2 : ℕ}
   rcases qae hr with ⟨r2,hr₁,hr₂⟩
   exact sideCalls_add (h₁ r1 r2 hr₁) (h₂ r2 r3 hr₂)
 theorem qb {tm : Machine (Fin 2) (Fin 6)} {w1 w₂ : List (Fin 2)}
-    (h : ∀ l r,((H_L +> l) {{D}}> (w1 +> r)) [tm]⊢* (l <{{A}} (H_R +> w₂ +> r))) :
+    (h : ∀ l r, ((H_L +> l) {{D}}> (w1 +> r)) [tm]⊢* (l <{{A}} (H_R +> w₂ +> r))) :
     q4 tm 1 0 w1 w₂:= by
   intro r1 r2 hr
   change r1=r2 at hr
   subst hr
   exact ⟨w₂ +> r1,fun l => h l r1,rfl⟩
 theorem qq {tm : Machine (Fin 2) (Fin 6)} {w1 w_mid w₂ : List (Fin 2)}
-    (hR : ∀ l r,((H_L +> l) {{D}}> (w1 +> r)) [tm]⊢* ((H_L +> w_mid +> l) {{D}}> r))
-    (hL : ∀ l r,((w_mid +> l) <{{A}} (H_R +> r)) [tm]⊢* (l <{{A}} (H_R +> w₂ +> r))) :
+    (hR : ∀ l r, ((H_L +> l) {{D}}> (w1 +> r)) [tm]⊢* ((H_L +> w_mid +> l) {{D}}> r))
+    (hL : ∀ l r, ((w_mid +> l) <{{A}} (H_R +> r)) [tm]⊢* (l <{{A}} (H_R +> w₂ +> r))) :
     q4 tm 1 1 w1 w₂:= by
   intro r1 r2 hr
   rcases hr with ⟨r',hcall,rfl⟩
@@ -431,7 +429,7 @@ def qN : Digit → ℕ → Effect
     ⟨a.phase,take p + a.used,qY p + a.given,qo p + a.sent⟩
 theorem total_spec {tm : Machine (Fin 2) (Fin 6)}
     (hwall1 : q4 tm 1 1 W W)
-    (hone : ∀ p n,q4 tm 1 (qo p) (q0 p ++ W ^ (take p + n)) (W ^ (qY p) ++ q0 (qQ p) ++ W ^ n))
+    (hone : ∀ p n, q4 tm 1 (qo p) (q0 p ++ W ^ (take p + n)) (W ^ (qY p) ++ q0 (qQ p) ++ W ^ n))
     (t : ℕ) (p : Digit) (n : ℕ) :
     let a:=qN p t
     q4 tm t a.sent (q0 p ++ W ^ (a.used + n)) (W ^ a.given ++ q0 a.phase ++ W ^ n):= by
@@ -514,7 +512,7 @@ theorem totalN_spec (p : Digit) (t : ℕ) : qF p t=qN p t:= by
   rfl
 theorem totalN_rule {tm : Machine (Fin 2) (Fin 6)}
     (hwall1 : q4 tm 1 1 W W)
-    (hone : ∀ p n,q4 tm 1 (qo p) (q0 p ++ W ^ (take p + n)) (W ^ (qY p) ++ q0 (qQ p) ++ W ^ n))
+    (hone : ∀ p n, q4 tm 1 (qo p) (q0 p ++ W ^ (take p + n)) (W ^ (qY p) ++ q0 (qQ p) ++ W ^ n))
     (p : Digit) (t n : ℕ) (h : (qF p t).used ≤ n) :
     let a:=qF p t
     q4 tm t a.sent (q0 p ++ W ^ n) (W ^ a.given ++ q0 a.phase ++ W ^ (n - a.used)):= by
@@ -748,7 +746,7 @@ theorem qZ_segs_spec {tm : Machine (Fin 2) (Fin 6)}
               exact h3
 
 theorem calls_spec {tm : Machine (Fin 2) (Fin 6)}
-    (hemit : ∀ r,(([O,I] +> default) <{{A}} (H_R +> r)) [tm]⊢* ((U.reverse +> default) {{D}}> r))
+    (hemit : ∀ r, (([O, I] +> default) <{{A}} (H_R +> r)) [tm]⊢* ((U.reverse +> default) {{D}}> r))
     (t : ℕ) (r r' : ListBlank (Fin 2)) (h : qj tm t r r') :
     ((U.reverse +> default) {{D}}> r) [tm]⊢* ((U.reverse +> default) {{D}}> r'):= by
   induction t generalizing r with
@@ -791,7 +789,7 @@ theorem Runs.consN_spec (w : List (Fin 2)) (n : ℕ) (xs : Runs) :
   · simp [strictNat_eq, Runs.denote]
   · have hn0 : n = 0 := Nat.beq_eq.mp hn
     subst hn0
-    simp [Runs.denote]
+    simp
 
 def Runs.push (w : List (Fin 2)) (n : ℕ) (xs : Runs) : Runs :=
   match w with
@@ -810,7 +808,7 @@ def Runs.push (w : List (Fin 2)) (n : ℕ) (xs : Runs) : Runs :=
 theorem Runs.push_spec (w : List (Fin 2)) (n : ℕ) (xs : Runs) :
     Runs.denote (Runs.push w n xs)=(w ^ n) +> Runs.denote xs:= by
   cases w with
-  | nil => simp [Runs.push,nil_pow_list]
+  | nil => simp [Runs.push]
   | cons b w' =>
     unfold Runs.push
     cases hn : Nat.beq n 0
@@ -867,7 +865,7 @@ theorem Runs.pop_spec (xs : Runs) :
           | nil =>
             dsimp -failIfUnchanged only [Runs.denote]
             conv_lhs => rw [hn_eq, pow_succ_list]
-            simp [pow_succ_list, append_assoc]
+            simp
           | cons b2 w' =>
             dsimp -failIfUnchanged only [Runs.denote, Runs.cons1]
             conv_lhs => rw [hn_eq, pow_succ_list]
@@ -892,7 +890,7 @@ def Runs.remove : List (Fin 2) → Runs → Option Runs
       | false => none
 
 theorem Runs.remove_spec {w : List (Fin 2)} {xs ys : Runs}
-    (h : Runs.remove w xs=some ys) :
+    (h : Runs.remove w xs = some ys) :
     Runs.denote xs=w +> Runs.denote ys:= by
   induction w generalizing xs with
   | nil =>
@@ -1699,7 +1697,7 @@ theorem qaf (xs : qK) (r : Runs) :
     unfold qL qg
     simp only [strictRuns_eq]
     cases hn : Nat.beq n 0
-    · simp only [strictRuns_eq, Runs.cons1_spec, Runs.push_spec, ih, append_assoc]
+    · simp only [Runs.cons1_spec, Runs.push_spec, ih, append_assoc]
     · have hn0 : n = 0 := Nat.beq_eq.mp hn; subst hn0
       have hw1 : (q0 p) ^ (1 : ℕ) = q0 p := by simp [pow_succ_list]
       simp only [Runs.push_spec, ih, hw1, pow_zero_list, List.append_nil, append_assoc]
@@ -2633,17 +2631,17 @@ theorem exec_scan_spec {s : ScanId} {n : ℕ} {c c' : RMConfig}
   · exact use_scan_spec scan_12_valid h
   · exact use_scan_spec scan_13_valid h
   · exact use_scan_spec scan_14_valid h
-def exec_scan2 (s1 s2 : ScanId) : List (ℕ × ℕ) → RMConfig → Option RMConfig
+def exec_scan2 (sc1 sc2 : ScanId) : List (ℕ × ℕ) → RMConfig → Option RMConfig
   | [], c => some c
   | (n1, n2) :: rest, c =>
-    match exec_scan s1 n1 c with
+    match exec_scan sc1 n1 c with
     | some c1 =>
-      match exec_scan s2 n2 c1 with
-      | some c2 => exec_scan2 s1 s2 rest c2
+      match exec_scan sc2 n2 c1 with
+      | some c2 => exec_scan2 sc1 sc2 rest c2
       | none => none
     | none => none
-theorem exec_scan2_spec {s1 s2 : ScanId} {ns : List (ℕ × ℕ)} {c c' : RMConfig}
-    (h : exec_scan2 s1 s2 ns c = some c') :
+theorem exec_scan2_spec {sc1 sc2 : ScanId} {ns : List (ℕ × ℕ)} {c c' : RMConfig}
+    (h : exec_scan2 sc1 sc2 ns c = some c') :
     (c.denote) [qi]⊢* (c'.denote) := by
   induction ns generalizing c with
   | nil =>
@@ -2651,11 +2649,11 @@ theorem exec_scan2_spec {s1 s2 : ScanId} {ns : List (ℕ × ℕ)} {c c' : RMConf
   | cons p rest ih =>
     rcases p with ⟨n1, n2⟩
     unfold exec_scan2 at h
-    cases ho1 : exec_scan s1 n1 c with
+    cases ho1 : exec_scan sc1 n1 c with
     | none => rw [ho1] at h; contradiction
     | some c1 =>
       rw [ho1] at h; dsimp -failIfUnchanged only at h
-      cases ho2 : exec_scan s2 n2 c1 with
+      cases ho2 : exec_scan sc2 n2 c1 with
       | none => rw [ho2] at h; contradiction
       | some c2 =>
         rw [ho2] at h; dsimp -failIfUnchanged only at h
@@ -2687,20 +2685,20 @@ theorem exec_mac_scan_spec {ms : List (MacroId × ScanId × ℕ)} {c c' : RMConf
       | some c2 =>
         rw [ho2] at h; dsimp -failIfUnchanged only at h
         exact q1 (exec_macro_spec ho1) (q1 (exec_scan_spec ho2) (ih h))
-def exec_mac_scan2 (s1 s2 : ScanId) : List (MacroId × ℕ × ℕ) → RMConfig → Option RMConfig
+def exec_mac_scan2 (sc1 sc2 : ScanId) : List (MacroId × ℕ × ℕ) → RMConfig → Option RMConfig
   | [], c => some c
   | (m, n1, n2) :: rest, c =>
     match exec_macro m c with
     | some c1 =>
-      match exec_scan s1 n1 c1 with
+      match exec_scan sc1 n1 c1 with
       | some c2 =>
-        match exec_scan s2 n2 c2 with
-        | some c3 => exec_mac_scan2 s1 s2 rest c3
+        match exec_scan sc2 n2 c2 with
+        | some c3 => exec_mac_scan2 sc1 sc2 rest c3
         | none => none
       | none => none
     | none => none
-theorem exec_mac_scan2_spec {s1 s2 : ScanId} {ns : List (MacroId × ℕ × ℕ)} {c c' : RMConfig}
-    (h : exec_mac_scan2 s1 s2 ns c = some c') :
+theorem exec_mac_scan2_spec {sc1 sc2 : ScanId} {ns : List (MacroId × ℕ × ℕ)} {c c' : RMConfig}
+    (h : exec_mac_scan2 sc1 sc2 ns c = some c') :
     (c.denote) [qi]⊢* (c'.denote) := by
   induction ns generalizing c with
   | nil =>
@@ -2712,11 +2710,11 @@ theorem exec_mac_scan2_spec {s1 s2 : ScanId} {ns : List (MacroId × ℕ × ℕ)}
     | none => rw [ho1] at h; contradiction
     | some c1 =>
       rw [ho1] at h; dsimp -failIfUnchanged only at h
-      cases ho2 : exec_scan s1 n1 c1 with
+      cases ho2 : exec_scan sc1 n1 c1 with
       | none => rw [ho2] at h; contradiction
       | some c2 =>
         rw [ho2] at h; dsimp -failIfUnchanged only at h
-        cases ho3 : exec_scan s2 n2 c2 with
+        cases ho3 : exec_scan sc2 n2 c2 with
         | none => rw [ho3] at h; contradiction
         | some c3 =>
           rw [ho3] at h; dsimp -failIfUnchanged only at h
@@ -2725,17 +2723,17 @@ inductive Cmd where
   | m (m : MacroId)
   | b (k : ℕ) (txs : List (List (List ℕ × qK)))
   | s (s : ScanId) (n : ℕ)
-  | s2 (s1 s2 : ScanId) (ns : List (ℕ × ℕ))
+  | s2 (sc1 sc2 : ScanId) (ns : List (ℕ × ℕ))
   | ms (ms : List (MacroId × ScanId × ℕ))
-  | ms2 (s1 s2 : ScanId) (ns : List (MacroId × ℕ × ℕ))
+  | ms2 (sc1 sc2 : ScanId) (ns : List (MacroId × ℕ × ℕ))
 def exec_cmd (cmd : Cmd) (c : RMConfig) : Option RMConfig :=
   match cmd with
   | .m m => exec_macro m c
   | .b k txs => qC_many k txs c
   | .s s n => exec_scan s n c
-  | .s2 s1 s2 ns => exec_scan2 s1 s2 ns c
+  | .s2 sc1 sc2 ns => exec_scan2 sc1 sc2 ns c
   | .ms ms => exec_mac_scan ms c
-  | .ms2 s1 s2 ns => exec_mac_scan2 s1 s2 ns c
+  | .ms2 sc1 sc2 ns => exec_mac_scan2 sc1 sc2 ns c
 theorem exec_cmd_spec {cmd : Cmd} {c c' : RMConfig}
     (h : exec_cmd cmd c = some c') :
     (c.denote) [qi]⊢* (c'.denote) := by
@@ -2743,9 +2741,9 @@ theorem exec_cmd_spec {cmd : Cmd} {c c' : RMConfig}
   | m m => exact exec_macro_spec h
   | b k txs => exact qP_many h
   | s s n => exact exec_scan_spec h
-  | s2 s1 s2 ns => exact exec_scan2_spec h
+  | s2 sc1 sc2 ns => exact exec_scan2_spec h
   | ms ms => exact exec_mac_scan_spec h
-  | ms2 s1 s2 ns => exact exec_mac_scan2_spec h
+  | ms2 sc1 sc2 ns => exact exec_mac_scan2_spec h
 def q7 : List Cmd → RMConfig → Option RMConfig
   | [], c => some c
   | cmd :: rest, c =>
@@ -2885,7 +2883,6 @@ theorem qB {c0 : Cfg (Fin 2) (Fin 6)} {l : ListBlank (Fin 2)}
   rcases qu hm hk with ⟨_,hd⟩ | ⟨_,hd⟩
   · exact qv ⟨m - k,hd⟩ (qX l)
   · exact qS (k - m) cfg l hd
-set_option maxHeartbeats 4000000
 abbrev w0 : List (Fin 2) := [I]
 abbrev w1 : List (Fin 2) := [O]
 abbrev w2 : List (Fin 2) := [I,I]

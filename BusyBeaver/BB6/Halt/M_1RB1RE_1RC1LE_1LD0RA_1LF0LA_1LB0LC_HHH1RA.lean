@@ -32,8 +32,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -484,7 +482,7 @@ theorem Runs.push_spec (w : List (Fin 2)) (n : ℕ) (xs : Runs) :
     · have hn0 : n=0:=beq_iff_eq.mp hn
       subst hn0
       simp
-    · rw [if_neg hn]
+    · rw [ite_eq_right hn]
       cases xs with
       | nil => rfl
       | cons vm ys =>
@@ -493,8 +491,8 @@ theorem Runs.push_spec (w : List (Fin 2)) (n : ℕ) (xs : Runs) :
         by_cases hv : ((b :: w') == v)=true
         · have hv_eq : b :: w'=v:=beq_iff_eq.mp hv
           subst hv_eq
-          rw [if_pos hv,Runs.denote,Runs.denote,qb,append_assoc]
-        · rw [if_neg hv]; rfl
+          rw [ite_eq_left hv,Runs.denote,Runs.denote,qb,append_assoc]
+        · rw [ite_eq_right hv]; rfl
 def Runs.pop : Runs → Fin 2 × Runs
   | [] => (0,[])
   | ([],_) :: xs => Runs.pop xs
@@ -525,13 +523,13 @@ theorem Runs.pop_spec (xs : Runs) :
       · have hn_eq : n=0:=beq_iff_eq.mp hn0
         subst hn_eq
         simpa [Runs.denote] using ih
-      · rw [if_neg hn0]
+      · rw [ite_eq_right hn0]
         by_cases hn1 : (n == 1)=true
-        · rw [if_pos hn1]
+        · rw [ite_eq_left hn1]
           have hn_eq : n=1:=beq_iff_eq.mp hn1
           subst hn_eq
           simp only [strictRuns_eq, Runs.push_spec, Runs.denote, pow_succ_list, pow_zero_list, List.append_nil, append_cons]
-        · rw [if_neg hn1]
+        · rw [ite_eq_right hn1]
           have hn_pos : 0 < n:=Nat.pos_of_ne_zero (by intro h0; subst h0; exact hn0 rfl)
           have hn_eq : n=(n - 1) + 1:=(Nat.sub_add_cancel hn_pos).symm
           cases w with
@@ -642,11 +640,11 @@ theorem Runs.remove_aux_spec {fuel : ℕ} {w : List (Fin 2)} {xs ys : Runs}
         simpa [Runs.denote,nil_pow_list] using ih h
       · unfold Runs.remove_aux at h
         by_cases hm0 : (m == 0)=true
-        · rw [if_pos hm0] at h
+        · rw [ite_eq_left hm0] at h
           have hm_eq : m=0:=beq_iff_eq.mp hm0
           subst hm_eq
           simpa [Runs.denote] using ih h
-        · rw [if_neg hm0] at h
+        · rw [ite_eq_right hm0] at h
           have hm_pos : 0 < m:=Nat.pos_of_ne_zero (by intro h0; subst h0; exact hm0 rfl)
           have hm_eq : m=(m - 1) + 1:=(Nat.sub_add_cancel hm_pos).symm
           cases hs : strip_step (b :: w0) (c :: v) with
@@ -658,13 +656,13 @@ theorem Runs.remove_aux_spec {fuel : ℕ} {w : List (Fin 2)} {xs ys : Runs}
               dsimp only at h
               have hv_eq:=strip_step_done hs
               by_cases hm1 : (m == 1)=true
-              · rw [if_pos hm1] at h
+              · rw [ite_eq_left hm1] at h
                 have hm1_eq : m=1:=beq_iff_eq.mp hm1
                 subst hm1_eq
                 simp only [strictRuns_eq] at h
                 injection h with hys; subst hys
                 simp [Runs.denote,Runs.push_spec,pow_succ_list,hv_eq,append_assoc]
-              · rw [if_neg hm1] at h
+              · rw [ite_eq_right hm1] at h
                 simp only [strictNat_eq,strictRuns_eq] at h
                 injection h with hys; subst hys
                 rw [Runs.push_spec,Runs.denote,Runs.denote]
@@ -674,11 +672,11 @@ theorem Runs.remove_aux_spec {fuel : ℕ} {w : List (Fin 2)} {xs ys : Runs}
               dsimp only at h
               have hw_eq:=strip_step_more hs
               by_cases hm1 : (m == 1)=true
-              · rw [if_pos hm1] at h
+              · rw [ite_eq_left hm1] at h
                 have hm1_eq : m=1:=beq_iff_eq.mp hm1
                 subst hm1_eq
                 rw [Runs.denote,pow_succ_list,pow_zero_list,List.append_nil,ih h,hw_eq,append_assoc]
-              · rw [if_neg hm1] at h
+              · rw [ite_eq_right hm1] at h
                 simp only [strictNat_eq] at h
                 have h_ih:=ih h
                 rw [Runs.denote] at h_ih ⊢
@@ -717,18 +715,18 @@ theorem Runs.remove_fast1_spec {w : List (Fin 2)} {xs ys : Runs}
   · unfold Runs.remove_fast1 at h
     dsimp only at h
     by_cases hvw : (v == w)=true
-    · rw [if_pos hvw] at h
+    · rw [ite_eq_left hvw] at h
       injection h with hys; subst hys
       have hvw_eq : v=w:=beq_iff_eq.mp hvw
       subst hvw_eq
       simp [Runs.denote,pow_succ_list]
-    · rw [if_neg hvw] at h
+    · rw [ite_eq_right hvw] at h
       by_cases h1 : (w == [0] && v == [0,1,0])=true
-      · rw [if_pos h1] at h
+      · rw [ite_eq_left h1] at h
         injection h with hys; subst hys
         simp only [Bool.and_eq_true,beq_iff_eq] at h1
         rcases h1 with ⟨hw,hv⟩; subst hw hv; rfl
-      · rw [if_neg h1] at h
+      · rw [ite_eq_right h1] at h
         rcases rest with _ | ⟨⟨v2,_ | _ | m2⟩,rest2⟩
         · contradiction
         · contradiction
@@ -739,11 +737,11 @@ theorem Runs.remove_fast1_spec {w : List (Fin 2)} {xs ys : Runs}
           rcases h2 with ⟨⟨hv,hw⟩,hv2⟩; subst hv hw hv2; rfl
         · dsimp only at h
           by_cases h3 : (v == [1] && w == [1,0,1] && v2 == [0,1,1,0,1,1,0,1,1,0])=true
-          · rw [if_pos h3] at h
+          · rw [ite_eq_left h3] at h
             injection h with hys; subst hys
             simp only [Bool.and_eq_true,beq_iff_eq] at h3
             rcases h3 with ⟨⟨hv,hw⟩,hv2⟩; subst hv hw hv2; rfl
-          · rw [if_neg h3] at h
+          · rw [ite_eq_right h3] at h
             split_ifs at h with h4
             injection h with hys; subst hys
             simp only [Bool.and_eq_true,beq_iff_eq] at h4
@@ -1272,15 +1270,15 @@ theorem qh_one_spec {p : Digit} {n : ℕ} {r r2 : Runs} (h : qh_one p n r = some
   · unfold qh_one at h
     dsimp only at h
     by_cases h1 : (mv == 1 && w == W && qn p == v && n == m)=true
-    · rw [if_pos h1] at h
+    · rw [ite_eq_left h1] at h
       injection h with hr2; subst hr2
       simp only [Bool.and_eq_true,beq_iff_eq] at h1
       rcases h1 with ⟨⟨⟨hmv,hw⟩,hp⟩,hn⟩
       subst hmv hw hp hn
       simp [Runs.denote,pow_succ_list]
-    · rw [if_neg h1] at h
+    · rw [ite_eq_right h1] at h
       by_cases h2 : (mv == 1 && w == W_rot)=true
-      · rw [if_pos h2] at h
+      · rw [ite_eq_left h2] at h
         simp only [Bool.and_eq_true,beq_iff_eq] at h2
         rcases h2 with ⟨hmv,hw⟩
         subst hmv hw
@@ -1288,43 +1286,43 @@ theorem qh_one_spec {p : Digit} {n : ℕ} {r r2 : Runs} (h : qh_one p n r = some
         · exact qh_slow_spec h
         · dsimp only at h
           by_cases h3 : (p == .D0 && v == [0] && u1 == [1] && m1 == 4 && n == m)=true
-          · rw [if_pos h3] at h
+          · rw [ite_eq_left h3] at h
             injection h with hr2; subst hr2
             simp only [Bool.and_eq_true,beq_iff_eq] at h3
             rcases h3 with ⟨⟨⟨⟨hp,hv⟩,hu1⟩,hm1⟩,hn⟩
             subst hp hv hu1 hm1
             rw [hn]
             exact w_rot_end_eq m tail1
-          · rw [if_neg h3] at h
+          · rw [ite_eq_right h3] at h
             rcases tail1 with _ | ⟨⟨u2,m2⟩,_ | ⟨⟨u3,m3⟩,tail3⟩⟩
             · exact qh_slow_spec h
             · exact qh_slow_spec h
             · dsimp only at h
               by_cases h4 : (u1 == [1,1,1,1] && m1 == 1 && u2 == [1,0,1,1,1,1] && m2 == 1 && u3 == [1,0] && m3 == 1 && n == m + 1)=true
-              · rw [if_pos h4] at h
+              · rw [ite_eq_left h4] at h
                 simp only [Bool.and_eq_true,beq_iff_eq] at h4
                 rcases h4 with ⟨⟨⟨⟨⟨⟨hu1,hm1⟩,hu2⟩,hm2⟩,hu3⟩,hm3⟩,hn⟩
                 subst hu1 hm1 hu2 hm2 hu3 hm3 hn
                 by_cases h5 : (p == .D0 && v == [0])=true
-                · rw [if_pos h5] at h
+                · rw [ite_eq_left h5] at h
                   injection h with hr2; subst hr2
                   simp only [Bool.and_eq_true,beq_iff_eq] at h5
                   rcases h5 with ⟨hp,hv⟩
                   subst hp hv
                   exact w_rot_d0_eq m tail3
-                · rw [if_neg h5] at h
+                · rw [ite_eq_right h5] at h
                   by_cases h6 : (p == .D2 && v == [0,1,1,1,1])=true
-                  · rw [if_pos h6] at h
+                  · rw [ite_eq_left h6] at h
                     injection h with hr2; subst hr2
                     simp only [Bool.and_eq_true,beq_iff_eq] at h6
                     rcases h6 with ⟨hp,hv⟩
                     subst hp hv
                     exact w_rot_d2_eq m tail3
-                  · rw [if_neg h6] at h
+                  · rw [ite_eq_right h6] at h
                     exact qh_slow_spec h
-              · rw [if_neg h4] at h
+              · rw [ite_eq_right h4] at h
                 exact qh_slow_spec h
-      · rw [if_neg h2] at h
+      · rw [ite_eq_right h2] at h
         exact qh_slow_spec h
 def qh : qv → Runs → Option Runs
   | [],r => q3 r (fun r' => some r')
@@ -1477,7 +1475,7 @@ theorem qe_fast_spec {w : List (Fin 2)} {r s : Runs} {n : ℕ}
   · unfold qe_fast at h
     dsimp only at h
     by_cases h1 : (w == W_s5 && v1 == [1,0,1] && m1 == 3 && v2 == [1,0,1,1,0,1,1,0] && m2 == 1)=true
-    · rw [if_pos h1] at h
+    · rw [ite_eq_left h1] at h
       injection h with hpair
       injection hpair with hn hs
       subst hn hs
@@ -1485,9 +1483,9 @@ theorem qe_fast_spec {w : List (Fin 2)} {r s : Runs} {n : ℕ}
       rcases h1 with ⟨⟨⟨⟨hw,hv1⟩,hm1⟩,hv2⟩,hm2⟩
       subst hw hv1 hm1 hv2 hm2
       exact w_s5_eq rest2
-    · rw [if_neg h1] at h
+    · rw [ite_eq_right h1] at h
       by_cases h2 : (w == W_s9 && m1 == 1 && v2 == W)=true
-      · rw [if_pos h2] at h
+      · rw [ite_eq_left h2] at h
         simp only [Bool.and_eq_true,beq_iff_eq] at h2
         rcases h2 with ⟨⟨hw,hm1⟩,hv2⟩
         subst hw hm1 hv2
@@ -1495,76 +1493,76 @@ theorem qe_fast_spec {w : List (Fin 2)} {r s : Runs} {n : ℕ}
         · contradiction
         · dsimp only at h
           by_cases h3 : (v1 == [1,1,1,1,1,1,1,1,1])=true
-          · rw [if_pos h3] at h
+          · rw [ite_eq_left h3] at h
             injection h with hpair; injection hpair with hn hs; subst hn hs
             have hv1 : v1=[1,1,1,1,1,1,1,1,1]:=beq_iff_eq.mp h3
             subst hv1
             exact w_s9_4_eq1 rest2
-          · rw [if_neg h3] at h
+          · rw [ite_eq_right h3] at h
             by_cases h4 : (v1 == [1,1,1,1,1,1,1,1,1,1,1,1])=true
-            · rw [if_pos h4] at h
+            · rw [ite_eq_left h4] at h
               injection h with hpair; injection hpair with hn hs; subst hn hs
               have hv1 : v1=[1,1,1,1,1,1,1,1,1,1,1,1]:=beq_iff_eq.mp h4
               subst hv1
               exact w_s9_5_eq1 rest2
-            · rw [if_neg h4] at h; contradiction
+            · rw [ite_eq_right h4] at h; contradiction
         · dsimp only at h
           by_cases h3 : (v1 == [1,1,1,1,1,1,1,1,1])=true
-          · rw [if_pos h3] at h
+          · rw [ite_eq_left h3] at h
             injection h with hpair; injection hpair with hn hs; subst hn hs
             have hv1 : v1=[1,1,1,1,1,1,1,1,1]:=beq_iff_eq.mp h3
             subst hv1
             exact w_s9_4_eq2 (m + 1) rest2
-          · rw [if_neg h3] at h
+          · rw [ite_eq_right h3] at h
             by_cases h4 : (v1 == [1,1,1,1,1,1,1,1,1,1,1,1])=true
-            · rw [if_pos h4] at h
+            · rw [ite_eq_left h4] at h
               injection h with hpair; injection hpair with hn hs; subst hn hs
               have hv1 : v1=[1,1,1,1,1,1,1,1,1,1,1,1]:=beq_iff_eq.mp h4
               subst hv1
               exact w_s9_5_eq2 (m + 1) rest2
-            · rw [if_neg h4] at h; contradiction
-      · rw [if_neg h2] at h
+            · rw [ite_eq_right h4] at h; contradiction
+      · rw [ite_eq_right h2] at h
         rcases rest2 with _ | ⟨⟨v3,m3⟩,rest3⟩
         · contradiction
         · dsimp only at h
           by_cases h5 : (w == W_s1_in && v1 == [1,0,1,1,1,1,1] && m1 == 1 && v2 == W)=true
-          · rw [if_pos h5] at h
+          · rw [ite_eq_left h5] at h
             simp only [Bool.and_eq_true,beq_iff_eq] at h5
             rcases h5 with ⟨⟨⟨hw,hv1⟩,hm1⟩,hv2⟩
             subst hw hm1 hv2 hv1
             by_cases h6 : (v3 == [1,1,1,1,1,1,1,1,1,1,1,1] && m3 == 1)=true
-            · rw [if_pos h6] at h
+            · rw [ite_eq_left h6] at h
               simp only [strictNat_eq] at h
               injection h with hpair; injection hpair with hn hs; subst hn hs
               simp only [Bool.and_eq_true,beq_iff_eq] at h6
               rcases h6 with ⟨hv3,hm3⟩
               subst hv3 hm3
               exact w_s1_in_eq1 m2 rest3
-            · rw [if_neg h6] at h
+            · rw [ite_eq_right h6] at h
               by_cases h7 : (v3 == [1] && m3 == 3)=true
-              · rw [if_pos h7] at h
+              · rw [ite_eq_left h7] at h
                 simp only [strictNat_eq] at h
                 injection h with hpair; injection hpair with hn hs; subst hn hs
                 simp only [Bool.and_eq_true,beq_iff_eq] at h7
                 rcases h7 with ⟨hv3,hm3⟩
                 subst hv3 hm3
                 exact w_s1_in_eq2 m2 rest3
-              · rw [if_neg h7] at h; contradiction
-          · rw [if_neg h5] at h
+              · rw [ite_eq_right h7] at h; contradiction
+          · rw [ite_eq_right h5] at h
             rcases rest3 with _ | ⟨⟨v4,_ | _ | k⟩,rest4⟩
             · contradiction
             · contradiction
             · contradiction
             · dsimp only at h
               by_cases h8 : (w == W_s0 && v1 == [1,0,1,1,0] && m1 == 1 && v2 == W_s1 && v3 == [0,1] && m3 == 1 && v4 == [1,0,1])=true
-              · rw [if_pos h8] at h
+              · rw [ite_eq_left h8] at h
                 simp only [strictNat_eq] at h
                 injection h with hpair; injection hpair with hn hs; subst hn hs
                 simp only [Bool.and_eq_true,beq_iff_eq] at h8
                 rcases h8 with ⟨⟨⟨⟨⟨⟨hw,hv1⟩,hm1⟩,hv2⟩,hv3⟩,hm3⟩,hv4⟩
                 subst hw hv1 hm1 hv2 hv3 hm3 hv4
                 exact w_s0_eq m2 (k + 1) rest4
-              · rw [if_neg h8] at h; contradiction
+              · rw [ite_eq_right h8] at h; contradiction
 def qe : ℕ → List (Fin 2) → Runs → ℕ × Runs
   | 0,_,r => (0,r)
   | fuel + 1,w,r =>
@@ -1760,7 +1758,7 @@ theorem parse_cells_rem_spec (fuel : ℕ) (r : Runs) :
     · unfold parse_cells_rem
       dsimp only
       by_cases h1 : (mv == 1 && w == W && 0 < m)=true
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         cases hmd : match_digit v with
         | none => rfl
         | some p =>
@@ -1774,9 +1772,9 @@ theorem parse_cells_rem_spec (fuel : ℕ) (r : Runs) :
           have hv:=match_digit_spec hmd
           subst hmv hw hv
           simp [Runs.denote,pow_succ_list,h_ih,q9,append_assoc]
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         by_cases h2 : (mv == 1 && w == W_rot)=true
-        · rw [if_pos h2]
+        · rw [ite_eq_left h2]
           simp only [Bool.and_eq_true,beq_iff_eq] at h2
           rcases h2 with ⟨hmv,hw⟩
           subst hmv hw
@@ -1784,24 +1782,24 @@ theorem parse_cells_rem_spec (fuel : ℕ) (r : Runs) :
           · rfl
           · dsimp only
             by_cases h3 : (v == [0] && u1 == [1] && m1 == 4)=true
-            · rw [if_pos h3]
+            · rw [ite_eq_left h3]
               dsimp only
               simp only [Bool.and_eq_true,beq_iff_eq] at h3
               rcases h3 with ⟨⟨hv,hu1⟩,hm1⟩
               subst hv hu1 hm1
               simpa [q9,append_assoc] using w_rot_end_eq m tail1
-            · rw [if_neg h3]
+            · rw [ite_eq_right h3]
               rcases tail1 with _ | ⟨⟨u2,m2⟩,_ | ⟨⟨u3,m3⟩,tail3⟩⟩
               · rfl
               · rfl
               · dsimp only
                 by_cases h4 : (u1 == [1,1,1,1] && m1 == 1 && u2 == [1,0,1,1,1,1] && m2 == 1 && u3 == [1,0] && m3 == 1)=true
-                · rw [if_pos h4]
+                · rw [ite_eq_left h4]
                   simp only [Bool.and_eq_true,beq_iff_eq] at h4
                   rcases h4 with ⟨⟨⟨⟨⟨hu1,hm1⟩,hu2⟩,hm2⟩,hu3⟩,hm3⟩
                   subst hu1 hm1 hu2 hm2 hu3 hm3
                   by_cases h5 : (v == [0])=true
-                  · rw [if_pos h5]
+                  · rw [ite_eq_left h5]
                     simp only [strictNat_eq]
                     have hv : v=[0]:=beq_iff_eq.mp h5
                     subst hv
@@ -1810,9 +1808,9 @@ theorem parse_cells_rem_spec (fuel : ℕ) (r : Runs) :
                     rw [hpcr] at h_ih
                     dsimp only at h_ih ⊢
                     rw [w_rot_d0_eq m tail3,h_ih,q9,append_assoc,append_assoc]
-                  · rw [if_neg h5]
+                  · rw [ite_eq_right h5]
                     by_cases h6 : (v == [0,1,1,1,1])=true
-                    · rw [if_pos h6]
+                    · rw [ite_eq_left h6]
                       simp only [strictNat_eq]
                       have hv : v=[0,1,1,1,1]:=beq_iff_eq.mp h6
                       subst hv
@@ -1821,9 +1819,9 @@ theorem parse_cells_rem_spec (fuel : ℕ) (r : Runs) :
                       rw [hpcr] at h_ih
                       dsimp only at h_ih ⊢
                       rw [w_rot_d2_eq m tail3,h_ih,q9,append_assoc,append_assoc]
-                    · rw [if_neg h6]; rfl
-                · rw [if_neg h4]; rfl
-        · rw [if_neg h2]; rfl
+                    · rw [ite_eq_right h6]; rfl
+                · rw [ite_eq_right h4]; rfl
+        · rw [ite_eq_right h2]; rfl
 def push_qv : Digit → ℕ → qv → qv
   | p,0,[] => [(p,0)]
   | p,n + 1,xs => (p,n + 1) :: xs
@@ -2084,7 +2082,7 @@ theorem qa3 {tm : Machine (Fin 2) (Fin 6)}
     · contradiction
     · dsimp only at h
       by_cases hw : (w == W)=true
-      · rw [if_pos hw] at h
+      · rw [ite_eq_left hw] at h
         injection h with hc'; subst hc'
         have hw_eq : w=W:=beq_iff_eq.mp hw
         subst hw_eq
@@ -2092,7 +2090,7 @@ theorem qa3 {tm : Machine (Fin 2) (Fin 6)}
         dsimp only
         rw [hl_den,Runs.denote]
         exact qa0_wk_spec hrule cnt k l rest hl_den
-      · rw [if_neg hw] at h
+      · rw [ite_eq_right hw] at h
         rcases cnt with _ | cnt'
         · contradiction
         · rcases rest with _ | ⟨⟨u1,m1⟩,_ | ⟨⟨u2,m2⟩,_ | ⟨⟨u3,m3⟩,_ | ⟨⟨u4,m4⟩,rest4⟩⟩⟩⟩
@@ -2655,8 +2653,6 @@ end Solution
 
 public section
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in

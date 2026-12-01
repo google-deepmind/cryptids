@@ -28,15 +28,11 @@ abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 end
 
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 variable {α β γ : Type*} [Inhabited α] [Inhabited β] [Inhabited γ]
 
 namespace Solution
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -108,13 +104,16 @@ theorem multiStep_map_0365 (c : Cfg (Fin 2) (Fin 6)) (n : Nat) :
   induction l₁ with
   | nil => rfl
   | cons a l₁ ih => simp [ih]
-set_option linter.unusedSectionVars false
+omit [Inhabited α] in
 @[simp] theorem zPz (l : List α) : l ^ (0 : Nat) = [] := rfl
+omit [Inhabited α] in
 @[simp] theorem z0j (l : List α) (n : Nat) : l ^ (n + 1) = l ++ l ^ n := rfl
+omit [Inhabited α] in
 theorem z0k (l : List α) (m n : Nat) : l ^ (m + n) = l ^ m ++ l ^ n := by
   induction m with
   | zero => simp
   | succ m ih => simp [z0j, Nat.succ_add, ih, List.append_assoc]
+omit [Inhabited α] in
 theorem z0l (l : List α) (n : Nat) : l ^ n ++ l = l ^ (n + 1) := by
   induction n with
   | zero => simp [z0j]
@@ -1502,12 +1501,12 @@ theorem sub_lsb_sound (fuel : Nat) (c : Bool) (xs ys out : PartList)
         dsimp [next_x, bsize_parts]
         split_ifs with hlt <;> simp [bsize_parts] <;> omega
       by_cases hn0 : min kx (head_l kx ys) = 0
-      · rw [if_pos hn0] at h
+      · rw [ite_eq_left hn0] at h
         rcases ih c (next_x px kx (min kx (head_l kx ys)) xrest) (next_y (min kx (head_l kx ys)) ys) out h with ⟨hbs_out, heval_out⟩
         rw [hn0] at hsplit_x hsplit_y hbs_nx hbs_out heval_out
         simp only [Nat.pow_zero, Nat.sub_self, ite_self, Nat.zero_add, Nat.mul_one] at hsplit_x hsplit_y hbs_nx
         exact ⟨by omega, by omega⟩
-      · rw [if_neg hn0] at h
+      · rw [ite_eq_right hn0] at h
         cases hrec : sub_lsb fuel (sub_chunk_c px (head_q ys) c (min kx (head_l kx ys)))
             (next_x px kx (min kx (head_l kx ys)) xrest) (next_y (min kx (head_l kx ys)) ys) with
         | none => rw [hrec] at h; contradiction
@@ -2554,8 +2553,6 @@ fun s =>
   | none => step_prim_f s
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 
 @[simp] theorem if_true_eq_true {α : Type} (t e : α) : (if true = true then t else e) = t := rfl
@@ -2825,8 +2822,8 @@ theorem put_l_stack_p_eq
   simp only [bool_rec_eq, nat_ble_def, nat_add_def, nat_sub_def, nat_mul_def]
   congr 1
   by_cases hlt : bsize_parts xs < n
-  · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-  · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+  · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+  · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
 
 theorem put_r_rec_p_eq
     {push_stack_f} (h1 : push_stack_f = push_stack) :
@@ -2951,16 +2948,16 @@ theorem sub_lsb_p_eq
                 sub_chunk_c px false c kx := by
               unfold sub_chunk_c subbit
               by_cases h1 : 1 < kx
-              · rw [if_pos h1, decide_eq_true (by omega), if_true_eq_true]
-              · rw [if_neg h1, decide_eq_false (by omega), if_false_eq_true]
+              · rw [ite_eq_left h1, decide_eq_true (by omega), if_true_eq_true]
+              · rw [ite_eq_right h1, decide_eq_false (by omega), if_false_eq_true]
             rw [hc_eq]
             cases sub_lsb fuel (sub_chunk_c px false c kx) xrest [] with
             | none => rfl
             | some out =>
               dsimp only; unfold sub_chunk_out subbit
               by_cases h1 : 1 < kx
-              · rw [if_pos h1, decide_eq_true (by omega), if_true_eq_true]
-              · rw [if_neg h1, decide_eq_false (by omega), if_false_eq_true]
+              · rw [ite_eq_left h1, decide_eq_true (by omega), if_true_eq_true]
+              · rw [ite_eq_right h1, decide_eq_false (by omega), if_false_eq_true]
       | cons yhd yrest =>
         rcases yhd with ⟨qy, ly⟩
         simp only [bool_rec_eq, nat_beq_def, nat_ble_def, nat_add_def, nat_sub_def,
@@ -2969,14 +2966,14 @@ theorem sub_lsb_p_eq
                    next_x px kx (min kx ly) xrest := by
           unfold next_x
           by_cases hlt : min kx ly < kx
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         have hny : (if decide (min kx ly + 1 ≤ ly) then (qy, ly - min kx ly) :: yrest else yrest) =
                    next_y (min kx ly) ((qy, ly) :: yrest) := by
           dsimp only [next_y]
           by_cases hlt : min kx ly < ly
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         rw [hnx, hny]
         by_cases hn0 : min kx ly = 0
         · simp [hn0]
@@ -2989,8 +2986,8 @@ theorem sub_lsb_p_eq
               sub_chunk_c px qy c (min kx ly) := by
             unfold sub_chunk_c subbit
             by_cases h1 : 1 < min kx ly
-            · rw [if_pos h1, decide_eq_true (by omega), if_true_eq_true]
-            · rw [if_neg h1, decide_eq_false (by omega), if_false_eq_true]
+            · rw [ite_eq_left h1, decide_eq_true (by omega), if_true_eq_true]
+            · rw [ite_eq_right h1, decide_eq_false (by omega), if_false_eq_true]
           rw [hc_eq]
           cases sub_lsb fuel (sub_chunk_c px qy c (min kx ly))
               (next_x px kx (min kx ly) xrest) (next_y (min kx ly) ((qy, ly) :: yrest)) with
@@ -2998,8 +2995,8 @@ theorem sub_lsb_p_eq
           | some out =>
             dsimp only; unfold sub_chunk_out subbit
             by_cases h1 : 1 < min kx ly
-            · rw [if_pos h1, decide_eq_true (by omega), if_true_eq_true]
-            · rw [if_neg h1, decide_eq_false (by omega), if_false_eq_true]
+            · rw [ite_eq_left h1, decide_eq_true (by omega), if_true_eq_true]
+            · rw [ite_eq_right h1, decide_eq_false (by omega), if_false_eq_true]
 
 theorem choose_limit_r_p_eq
     {drop_stack_f} (h1 : drop_stack_f = drop_stack)
@@ -3028,8 +3025,8 @@ theorem choose_limit_r_p_eq
         by_cases c2 : (top.width == 1 && (top.pat == 0 && decide (3 ≤ top.len))) = true
         · simp only [c2, ↓reduceIte]
           by_cases hlt : n < done + top.len / 3
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         · have hc2f : (top.width == 1 && (top.pat == 0 && decide (3 ≤ top.len))) = false :=
             Bool.eq_false_iff.mpr c2
           simp only [hc2f, Bool.false_eq_true, ↓reduceIte]
@@ -3060,8 +3057,8 @@ theorem build_vprime_p_eq
   unfold build_vprime_f_p build_vprime
   simp only [bool_rec_eq, nat_ble_def, nat_sub_def]
   by_cases hlt : 1 < m_use
-  · rw [if_pos hlt, if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-  · rw [if_neg hlt, if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+  · rw [ite_eq_left hlt, ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+  · rw [ite_eq_right hlt, ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
 
 theorem do_shift_right_p_eq
     {push_stack_f} (h1 : push_stack_f = push_stack)
@@ -3229,8 +3226,8 @@ theorem try_absorb_stack_p_eq
                            calc_m_init nm n1 k := by
               unfold calc_m_init
               by_cases hlt : n1 < k
-              · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-              · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+              · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+              · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
             rw [hmin_eq]
             generalize calc_m_init nm n1 k = m_init
             rw [with_nat_eq]
@@ -3252,8 +3249,8 @@ theorem try_absorb_stack_p_eq
                 | none =>
                   dsimp only
                   by_cases hle1 : m_init ≤ 1
-                  · rw [if_pos hle1, decide_eq_true hle1, if_true_eq_true]
-                  · rw [if_neg hle1, decide_eq_false hle1, if_false_eq_true]
+                  · rw [ite_eq_left hle1, decide_eq_true hle1, if_true_eq_true]
+                  · rw [ite_eq_right hle1, decide_eq_false hle1, if_false_eq_true]
               rw [hsub_eq]
               cases try_absorb_sub kfuel n1 m_init (b_hd :: b_tl) with
               | none => rfl
@@ -3773,8 +3770,6 @@ theorem reach_p20 : MReach cfg_p20 cfg_end := mreach_step_fast step_ckpt_p40 rea
 theorem reach_0 : MReach cfg_0 cfg_end := mreach_step_fast step_ckpt_p20 reach_p20
 end Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
