@@ -5,7 +5,7 @@ project:
   name: "Cryptids: Certified State Reductions and Semantics of Conjecture-Checking Turing Machines"
   description: >-
     Formal Lean 4 verification of 2-symbol Turing machines for Goldbach's
-    Conjecture (25 -> 21 states), ZF Set Theory Consistency (393 -> 380 states
+    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 states
     reducing Andrew Wade's August 2026 machine zf_393, plus Wade's August 2025
     432-state machine zf_432), and the Riemann Hypothesis (120 -> 104 -> 95
     states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
@@ -368,10 +368,10 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all ten candidate_fewer_states theorems, and syntactic
+    PAProvable), all eleven candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All ten
-    state-reduction halting equivalences (goldbach_21, zf_380, riemann_104,
+    zero axioms ([], audited via comparator/zero_axioms.json). All eleven
+    state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, riemann_104,
     riemann_95, erdos_ternary_14, weak_collatz_41, weak_collatz_27,
     weak_collatz_17, weak_collatz_16, weak_collatz_15), all three
     ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_432), Sigma_1^0
@@ -379,7 +379,7 @@ status:
     weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
     weak_collatz_16, and weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi
     Diophantine equivalences, the legendre_21 gap equivalence, the kurepa_19
-    divisibility equivalence, and the oppermann_22 gap equivalence (42 theorems
+    divisibility equivalence, and the oppermann_22 gap equivalence (44 theorems
     total) are
     proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via

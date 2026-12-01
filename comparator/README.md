@@ -37,8 +37,8 @@ that:
    the challenge module and the solution module.
 2. Only the permitted axioms for that configuration are used:
    - **`[]` (strictly zero axioms — pure CIC kernel terms):** enforced on
-     [`zero_axioms.json`](./zero_axioms.json), covering all ten `candidate_fewer_states` theorems
-     (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`,
+     [`zero_axioms.json`](./zero_axioms.json), covering all eleven `candidate_fewer_states` theorems
+     (`Goldbach21`, `Goldbach19`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`,
      `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`) and syntactic first-order
      `PA` consistency (`Semantics.PA.not_paProvable_false`). Specification definitions (`ListBlank`,
      `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`, `reference`, `PAProvable`) represent
@@ -46,14 +46,15 @@ that:
      axioms.
    - **`["propext", "Quot.sound"]` (strictly constructive — no `Classical.choice`):** enforced on
      [`constructive.json`](./constructive.json), [`goldbach_21.json`](./goldbach_21.json),
+     [`goldbach_19_reduction.json`](./goldbach_19_reduction.json),
      [`zf_380.json`](./zf_380.json), [`riemann_104.json`](./riemann_104.json),
      [`riemann_95_reduction.json`](./riemann_95_reduction.json),
      [`weak_collatz_41_reduction.json`](./weak_collatz_41_reduction.json),
      [`weak_collatz_27_reduction.json`](./weak_collatz_27_reduction.json),
      [`weak_collatz_17_reduction.json`](./weak_collatz_17_reduction.json),
      [`weak_collatz_16_reduction.json`](./weak_collatz_16_reduction.json), and
-     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all ten**
-     state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
+     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all eleven**
+     state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
      `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all
      three ZF machine-to-proof-search equivalences (`halts_zf393_iff_zfInconsistent`,
      `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
@@ -64,7 +65,7 @@ that:
      Böhm–Sontacchi Diophantine equivalences, the `legendre_21` equivalence
      `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
      `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
-     `Oppermann22.halts_oppermann22_iff_exists_gap` (42 theorems total). Disallowing
+     `Oppermann22.halts_oppermann22_iff_exists_gap` (44 theorems total). Disallowing
      `Classical.choice` blocks classical `Con(ZF)` shortcuts (`not_zfInconsistent` in `ZFSet.{0}` or
      `Classical.em` + `digama0/ConZF`) for `Halts M ↔ ZFInconsistent`, while deeply embedded
      `PAProvable` provides a weak first-order metatheory strictly below `ZF` (see
