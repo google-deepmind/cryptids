@@ -36,6 +36,7 @@ class CiPathsTest(unittest.TestCase):
             "BusyBeaver/BB6/Accelerations/OdometerReduction/README.md",
             "comparator/README.md",
             "artifacts/goldbach_21/README.md",
+            "third_party/jamesyc_busybeaver/README.md",
             "NOTES.MD",
         ),
         set(),
@@ -57,6 +58,7 @@ class CiPathsTest(unittest.TestCase):
         "verify.py",
         "comparator/all.json",
         "comparator/goldbach_21.json",
+        "third_party/jamesyc_busybeaver/ZfThirdParty/Tree.lean",
         ".github/workflows/lean_action_ci.yml",
     ):
       with self.subTest(path=path):

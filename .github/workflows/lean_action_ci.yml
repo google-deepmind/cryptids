@@ -11,6 +11,7 @@ on:
       - 'verify.py'
       - 'comparator/**'
       - '!comparator/busy_beaver.json'
+      - 'third_party/**'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'

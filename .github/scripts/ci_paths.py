@@ -47,6 +47,7 @@ CRYPTIDS_PREFIXES = (
     "artifacts/",
     "baselines/",
     "comparator/",
+    "third_party/",
 )
 
 CRYPTIDS_EXACT = (
