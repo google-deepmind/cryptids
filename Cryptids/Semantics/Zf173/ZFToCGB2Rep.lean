@@ -465,7 +465,8 @@ theorem repHC_free (v : Nat) (hv5 : v ≠ N + 5) (hv6 : v ≠ N + 6) (hv0 : v �
 
 -- Freshness side conditions for the replacement proof (unhygienic: uses the section variables).
 set_option hygiene false in
-macro "frs" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, FOFormula.hasFree,
+local macro "frs" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, FOFormula.hasFree,
     hasFree_foMemS,
   hasFree_foSingM, kB.hasFree_memQ, kB.hasFree_bisim, natEq_false_of_ne, hasFree_bI kB,
   FOFormula.hasFree_subst_ne, FOFormula.hasFree_subst_self_false,

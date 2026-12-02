@@ -26,7 +26,7 @@ open FOFormula
 
 -- Simp set for `hasFree` side conditions (unhygienic: uses the local `kB`).
 set_option hygiene false in
-macro "hf" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, hasFree_foMemS,
+local macro "hf" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, hasFree_foMemS,
     hasFree_foSingM,
   hasFree_foPairM, hasFree_foSubM, hasFree_foEmpty, natEq_false_of_ne, List.forall_mem_cons,
   kB.hasFree_memQ, kB.hasFree_bisim])

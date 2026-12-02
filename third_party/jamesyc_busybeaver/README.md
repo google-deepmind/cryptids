@@ -26,7 +26,7 @@ with a 5-axiom `{→, ∀, ∉, ≠}` system (`−19` states total; see
 [`artifacts/zf_173/README.md`](../../artifacts/zf_173/README.md)).
 
 Only files in this directory are under the upstream MIT license (with Google
-modifications). All 118 `zf_173` Lean modules under `Cryptids/`
+modifications). All 117 `zf_173` Lean modules under `Cryptids/`
 (`Cryptids/Zf173*`, `Cryptids/Semantics/Zf173*`,
 `Cryptids/Semantics/PA/Zf173*`) are authored from scratch by Google LLC under
 the repository's Apache-2.0 license.

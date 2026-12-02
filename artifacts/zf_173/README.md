@@ -36,8 +36,8 @@ DAG decoder. It saves 19 states in three places:
 The MIT-derived machine table (`machine.txt`, SHA-256
 `e8e90230d6cb91fd57b8c608b6cf0fb4ff470f68c716b4a1684717e4367f64b4`) and 7
 in-place generalized VM verification modules live in
-[`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.google.md).
-All 118 `zf_173` Lean modules under `Cryptids/` (`Cryptids/Zf173*`,
+[`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.md).
+All 117 `zf_173` Lean modules under `Cryptids/` (`Cryptids/Zf173*`,
 `Cryptids/Semantics/Zf173*`, `Cryptids/Semantics/PA/Zf173*`) are written from
 scratch under the repository's Apache-2.0 license. Specifically,
 `Cryptids/Zf173/CGB2Calc.lean` adapts `ZF192`'s `zf192.tex` Appendix A.4
@@ -75,7 +75,7 @@ Parallel recent work developed around the same time includes:
 
 ## Review entry points
 
-- [`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.google.md):
+- [`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.md):
   MIT `LICENSE`, `METADATA`, `machine.txt`, and the 7 `ZfThirdParty/` VM files.
 - [`Cryptids/Machines.lean`](../../Cryptids/Machines.lean): transition table
   `zf173` loaded from `third_party/jamesyc_busybeaver/machine.txt`.

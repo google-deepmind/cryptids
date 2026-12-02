@@ -221,7 +221,7 @@ meta def reifyPF : Nat → Expr → StateT (Array Expr) MetaM Expr
         return mkApp (mkConst ``PF.atom) (mkNatLit atoms.size)
 
 open Lean Meta Elab Tactic in
-elab "taut" : tactic => do
+scoped elab "taut" : tactic => do
   let goal ← getMainGoal
   goal.withContext do
     let ty ← instantiateMVars (← whnfR (← goal.getType))

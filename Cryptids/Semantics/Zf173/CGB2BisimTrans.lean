@@ -32,12 +32,12 @@ def outF (r₂ e₀ a₀ b₀ c₀ iq it p s : Nat) : FOFormula :=
 def unionF (U X y z : Nat) : FOFormula :=
   .all z (.iff (foMemS z U) (.ex y (.and (foMemS y X) (foMemS z y))))
 
-macro "hft" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
+local macro "hft" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
   hasFree_foMemS, hasFree_foKPairM, hasFree_foPairIn, hasFree_foBisim, hasFree_foMemQ,
   hasFree_foIsBisim, hasFree_foSingM, hasFree_foEmpty, fwdF, bwdF, foIsBisimV_eq, tcF, wrapF,
   collL, collR, kpDiag, swapF, compF, outF, unionF])
 
-macro "hftl" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hft) ?_))
+local macro "hftl" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hft) ?_))
 
 section Gen
 

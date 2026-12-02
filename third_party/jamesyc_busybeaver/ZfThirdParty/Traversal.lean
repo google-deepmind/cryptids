@@ -12,7 +12,7 @@ Modified in place from `ZF192/ProofSources/ZF192/Machine/Decoder/Traversal.lean`
 MIT-licensed `ZF192`
 (`https://github.com/jamesyc/BusyBeaver`, commit
 `bd3f7575b2277addb6c043201b0404d6016564be`).
-See `third_party/jamesyc_busybeaver/LICENSE` and `README.google.md`.
+See `third_party/jamesyc_busybeaver/LICENSE` and `README.md`.
 -/
 module
 

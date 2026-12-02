@@ -886,9 +886,10 @@ def verify_zf_173(machine: Machine, steps: int) -> dict[str, object]:
   q = 0
   head = 0
   visited: set[int] = {0}
-  for t in range(steps):
+  boot_verified = False
+  for t in range(1, steps + 1):
     tr = machine.table[q][tape.get(head, 0)]
-    assert tr is not None and tr.next_state is not None, f"zf_173 halted early at step {t}"
+    assert tr is not None and tr.next_state is not None, f"zf_173 halted early at step {t - 1}"
     if tr.write:
       tape[head] = 1
     else:
@@ -896,8 +897,16 @@ def verify_zf_173(machine: Machine, steps: int) -> dict[str, object]:
     head += tr.direction
     q = tr.next_state
     visited.add(q)
+    if t == 7334:
+      assert q == 106 and head == -8 and len(tape) == 64, (
+          f"zf_173 boot mismatch at t=7334: q={q}, head={head}, ones={len(tape)}"
+      )
+      boot_verified = True
+  if steps >= 7334:
+    assert boot_verified
   return {
       "steps_simulated": steps,
+      "boot_verified": boot_verified,
       "final_state": q,
       "final_head": head,
       "nonzero_cells": len(tape),
@@ -2504,8 +2513,9 @@ def run_verification(
   zf173_sim = verify_zf_173(cand_machines["zf_173"], steps)
   report["simulations"]["zf_173"] = zf173_sim
   if verbose:
+    boot_msg = " boot at t=7,334 (state 106, head -8, 64 ones) verified;" if zf173_sim["boot_verified"] else ""
     print(
-        f"[PASS] ZF 173 simulation ({steps:,} steps):"
+        f"[PASS] ZF 173 simulation ({steps:,} steps):{boot_msg}"
         f" halted=False, state={zf173_sim['final_state']},"
         f" {zf173_sim['visited_states']}/173 states visited,"
         f" {zf173_sim['nonzero_cells']} active cells"

@@ -25,9 +25,9 @@ open ConjectureMachines.Zf173.Logic
 
 /-- Choice-free arithmetic side-condition discharger: splits `∧`/`∨` goals structurally before
 calling `omega` (`omega` on goals with `∧` under `∨` may use `Classical.choice`). -/
-syntax "odisch" : tactic
+scoped syntax "odisch" : tactic
 
-macro_rules
+scoped macro_rules
   | `(tactic| odisch) => `(tactic| first
       | (apply And.intro <;> odisch)
       | (apply Or.inl; odisch)
@@ -35,9 +35,9 @@ macro_rules
       | omega)
 
 /-- `hyg` with the choice-free discharger `odisch`. -/
-syntax "hygs" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+scoped syntax "hygs" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
-macro_rules
+scoped macro_rules
   | `(tactic| hygs) => `(tactic| hygs [])
   | `(tactic| hygs [$xs,*]) =>
     `(tactic| (simp (disch := odisch) only [FOFormulaP.not, FOFormulaP.or,

@@ -28,27 +28,28 @@ namespace ConjectureMachines.Zf173.Logic
 namespace SOps
 
 /-- Discharge `hasFree` side conditions (variables distinct by `omega`). -/
-macro "hfs" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, hasFree_foSingM,
+scoped macro "hfs" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, hasFree_foSingM,
   hasFree_foPairM, hasFree_foEmpty, hasFree_foSubM, hasFree_foMemS, hasFree_foKPairM, foHullP,
     foHullB,
   foHullS, foSub, natEq_false_of_ne, natEq_self])
 
-syntax "hfsx" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
-macro_rules
+scoped syntax "hfsx" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+scoped macro_rules
   | `(tactic| hfsx [$ts,*]) => `(tactic| simp (disch := omega) [FOFormula.hasFree, hasFree_foSingM,
       hasFree_foPairM, hasFree_foEmpty, hasFree_foSubM, hasFree_foMemS, hasFree_foKPairM, foHullP,
         foHullB,
       foHullS, foSub, natEq_false_of_ne, natEq_self, $ts,*])
 
 /-- Discharge `∀ χ ∈ Γ, χ.hasFree v = false` for literal lists. -/
-macro "hfl" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+scoped macro "hfl" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM,
   hasFree_foPairM, hasFree_foEmpty, hasFree_foSubM, hasFree_foMemS, hasFree_foKPairM, foHullP,
     foHullB,
   foHullS, foSub, natEq_false_of_ne, natEq_self])
 
-syntax "hflx" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
-macro_rules
+scoped syntax "hflx" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+scoped macro_rules
   | `(tactic| hflx [$ts,*]) =>
     `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
       false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM,

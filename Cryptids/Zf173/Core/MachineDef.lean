@@ -17,7 +17,8 @@ binary-search dispatch tree (`O(log N)` pure-kernel reduction, zero axioms).
 ## Provenance & Lineage
 - **Machine artifact (`third_party/jamesyc_busybeaver/machine.txt`, MIT-derived):**
   Modified in place from James Chang's 192-state `ZF192` (`jamesyc/BusyBeaver`, commit
-  `bd3f7575b2277addb6c043201b0404d6016564be`, `PALOMAR-2026-11-23-000016`, MIT license),
+  `bd3f7575b2277addb6c043201b0404d6016564be`, `PALOMAR-2026-11-23-000016` on
+  https://palomar-registry.org, MIT license),
   within the `Yedidia & Aaronson → O'Rear → Riebel → Ridenour → Wade → Faldor & Firsching →
   Ketchersid → Mira & Ketchersid (m254) → Reshetnikov (244/243) → Glazer (K230) → Reshetnikov
   (K215) → Patel (K211) → Chang (ZF192)` lineage.
@@ -75,7 +76,7 @@ private def buildBst (rows : Array (TSyntax `term × TSyntax `term))
       let rightStx ← buildBst rows s b fuel mid hi
       `(if ($s).val < $midLit then $leftStx else $rightStx)
 
-elab "load_tm_bst% " path:str : term <= expectedType? => do
+scoped elab "load_tm_bst% " path:str : term <= expectedType? => do
   let contents ← liftM (m := IO) (IO.FS.readFile path.getString)
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
@@ -109,6 +110,7 @@ abbrev recordNumStates : ℕ := 173
 
 instance : NeZero recordNumStates := ⟨by decide⟩
 
+open scoped ZfcIndependentTm.MachineLoader in
 /-- The 173-state, 2-symbol standard Busy Beaver Turing machine loaded from
 `third_party/jamesyc_busybeaver/machine.txt` into a balanced `O(log N)` BST. -/
 def recordMachine : TM recordNumStates :=

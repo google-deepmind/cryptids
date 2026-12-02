@@ -44,13 +44,13 @@ def swapF (a₀ b₀ p q : Nat) : FOFormula :=
     (.and (.not (.ex a₀ (.ex b₀ (foKPairM p a₀ b₀)))) (.eq q p))
 
 /-- simp-based `hasFree` evaluator (side conditions discharged by `omega`). -/
-macro "hfs" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
+local macro "hfs" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
   hasFree_foMemS, hasFree_foKPairM, hasFree_foPairIn, hasFree_foBisim, hasFree_foMemQ,
   hasFree_foIsBisim, hasFree_foSingM, hasFree_foEmpty, fwdF, bwdF, foIsBisimV_eq, tcF, wrapF,
   collL, collR, kpDiag, swapF])
 
 /-- Context freshness: peel `hfCons` / `hfNil` with `hfs`. -/
-macro "hfl" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hfs) ?_))
+local macro "hfl" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hfs) ?_))
 
 section Inst
 

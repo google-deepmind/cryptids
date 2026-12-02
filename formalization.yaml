@@ -1187,7 +1187,7 @@ alignment:
 acknowledgements: >-
   We thank Eric Wieser for careful review, the Busy Beaver Challenge community,
   James Chang (whose MIT-licensed jamesyc/BusyBeaver ZF192 machine and VM
-  formalization zf_173 builds upon directly), Jeff Ketchersid, Mira (`Mira-Cult`), Vladimir
+  formalization zf_173 builds upon directly), Jeff Ketchersid, Mira (Mira-Cult), Vladimir
   Reshetnikov, Elliot Glazer, Shivam Patel, Yijun Leng, Stefan O'Rear, Yuri
   Matiyasevich, Scott Aaronson, Adam Yedidia, Andrew Wade, Joseph M. Shunia,
   Tristan Stérin, and Damien Woods for the Turing machines, compilers, and ZF

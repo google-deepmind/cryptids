@@ -2690,7 +2690,7 @@ theorem rmHalts_iff_cEnumHalts :
     ⟨⟨21, by decide⟩, storeToRegs cInitStore⟩
   exact hcast.symm.trans (rmHalts_tree_iff_terminates cInitStore)
 
-/-- Main constructive enumerator equivalence (`["propext", "Quot.sound"]`, no `Classical.choice`)**:
+/-- Main constructive enumerator equivalence (`["propext", "Quot.sound"]`, no `Classical.choice`):
 the 173-state `zf_173` candidate machine (`third_party/jamesyc_busybeaver/machine.txt`) halts on the
 all-blank tape
 iff `C_NEQ + G_B2` is inconsistent (`CGB2Inconsistent`). -/

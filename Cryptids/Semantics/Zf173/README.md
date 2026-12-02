@@ -23,13 +23,13 @@ theorem paProvable_halts_zf173_iff_zf380 :
 For machine construction, lineage from `ZF192`, and references, see
 [`artifacts/zf_173/README.md`](../../../artifacts/zf_173/README.md). For the MIT
 third-party boundary, see
-[`third_party/jamesyc_busybeaver/README.google.md`](../../../third_party/jamesyc_busybeaver/README.google.md).
+[`third_party/jamesyc_busybeaver/README.md`](../../../third_party/jamesyc_busybeaver/README.md).
 
 Read the proof layers in this order:
 
 | Layer | Entry points | Purpose |
 | :--- | :--- | :--- |
-| Machine & VM base (MIT) | [`third_party/jamesyc_busybeaver/ZfThirdParty/`](../../../third_party/jamesyc_busybeaver/README.google.md) | Parametric `ZfThirdParty` contextual DAG VM decoder, `recordHW`, and `zf_173` program tree data (`7` files modified in place from `ZF192`). |
+| Machine & VM base (MIT) | [`third_party/jamesyc_busybeaver/ZfThirdParty/`](../../../third_party/jamesyc_busybeaver/README.md) | Parametric `ZfThirdParty` contextual DAG VM decoder, `recordHW`, and `zf_173` program tree data (`7` files modified in place from `ZF192`). |
 | Boot & site checks | [`../../Zf173/Core/MachineDef.lean`](../../Zf173/Core/MachineDef.lean), [`Bootloader.lean`](../../Zf173/Core/Bootloader.lean), [`VMCorrectness.lean`](../../Zf173/Core/VMCorrectness.lean), [`Bridge.lean`](../../Zf173/Bridge.lean) | Loads `machine.txt`, checks the 7,334-step blank initializer, verifies all 2,626 live program sites, and bridges `Halts candidate ↔ RMHalts`. |
 | Proof enumerator | [`../../Zf173/CGB2Calc.lean`](../../Zf173/CGB2Calc.lean), [`CGB2Iso.lean`](../../Zf173/CGB2Iso.lean), [`ConstructiveEnum.lean`](../../Zf173/ConstructiveEnum.lean) | Compiles the 3-command enumerator for the 5-axiom calculus `C_NEQ + G_B2` onto `recordLogicalProg` (`Halts candidate ↔ CGB2Inconsistent`). |
 | `ZF → C_NEQ + G_B2` | [`CGB2Core.lean`](./CGB2Core.lean), [`CGB2SOps.lean`](./CGB2SOps.lean), [`CGB2BisimKit.lean`](./CGB2BisimKit.lean), [`ZFToCGB2Final.lean`](./ZFToCGB2Final.lean) | Constructive interpretation of O'Rear's `ZFProvable` inside `C_NEQ + G_B2` via Scott-free set ops and Aczel bisimulation. |

@@ -53,7 +53,8 @@ theorem sepPhi_congr_q (ψ : Nat → FOFormula) (A e z₀ : Nat) {t q₁ q₂ : 
 
 set_option hygiene false in
 /-- `hasFree` discharger for `kit_sep` (refers to local `hψ`). -/
-macro "hzs" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+local macro "hzs" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM, hasFree_foEmpty, hasFree_foMemS,
   foHullP, foHullB, foHullS, foSub, natEq_false_of_ne, natEq_self, sepPhi, hψ.free])
 
@@ -230,7 +231,8 @@ theorem infPhi_congr_q (x e m s₀ : Nat) {t q₁ q₂ : Nat} (h1 : q₁ ≠ s�
       (ND.exCongr_free (by hfl) (ND.andCongr (ND.iffRefl _) (foSingM_congr (.eqRefl s₀) ND.hyp0)))))
 
 /-- `hasFree` discharger for `kit_inf`. -/
-macro "hzi" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+local macro "hzi" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM, hasFree_foEmpty, hasFree_foMemS,
   foHullP, foHullB, foHullS, foSub, natEq_false_of_ne, natEq_self, infPhi])
 

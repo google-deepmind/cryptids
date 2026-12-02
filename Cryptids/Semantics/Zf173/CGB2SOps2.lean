@@ -23,14 +23,16 @@ namespace SOps
 
 set_option hygiene false in
 /-- `hasFree` discharger for `nd_sgen` (refers to local `hR`). -/
-macro "hz0" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+local macro "hz0" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM, hasFree_foEmpty, hasFree_foSubM,
   hasFree_foMemS, foHullP, foHullB, foHullS, foSub, natEq_false_of_ne, natEq_self, sgenPhi, sgenC1,
   sgenC2, hR.free])
 
 set_option hygiene false in
 /-- `hasFree` discharger for `nd_sgen` (refers to local `hR`, `Hs`). -/
-macro "hz" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+local macro "hz" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM, hasFree_foEmpty, hasFree_foSubM,
   hasFree_foMemS, foHullP, foHullB, foHullS, foSub, natEq_false_of_ne, natEq_self, sgenPhi, sgenC1,
   sgenC2, hR.free, Hs])

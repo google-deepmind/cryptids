@@ -31,8 +31,8 @@ theorem mem_tail' {α : Type} {a : α} (b : α) {l : List α} (h : a ∈ l) : a 
   List.Mem.tail _ h
 
 /-- Look up a hypothesis in a concrete context. -/
-syntax "nhyp" : tactic
-macro_rules
+scoped syntax "nhyp" : tactic
+scoped macro_rules
   | `(tactic| nhyp) =>
     `(tactic| (apply ND.hyp; repeat (first
       | (with_reducible exact mem_head' _ _)
@@ -211,8 +211,8 @@ theorem usesVar_subst_ne' {v x y : Nat} {φ : FOFormula} (hvy : v ≠ y)
   FOFormula.usesVar_subst_ne hvy φ h
 
 /-- Side-condition solver for `subst` / `usesVar` / `hasBound` / `freshIn` goals. -/
-syntax "fo_simp" : tactic
-macro_rules
+scoped syntax "fo_simp" : tactic
+scoped macro_rules
   | `(tactic| fo_simp) =>
     `(tactic| ((simp (disch := first | omega | assumption) only [FOFormula.subst,
       FOFormula.usesVar, FOFormula.hasBound, freshIn, natEq_false_of_ne, natEq_self,
@@ -225,8 +225,8 @@ macro_rules
       <;> try rfl))
 
 /-- `fo_simp` with extra simp lemmas/hypotheses. -/
-syntax "fo_simp_with" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
-macro_rules
+scoped syntax "fo_simp_with" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+scoped macro_rules
   | `(tactic| fo_simp_with [$extra,*]) =>
     `(tactic| ((simp (disch := first | omega | assumption) only [FOFormula.subst,
       FOFormula.usesVar, FOFormula.hasBound, freshIn, natEq_false_of_ne, natEq_self,

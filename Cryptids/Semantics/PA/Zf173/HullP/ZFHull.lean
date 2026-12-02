@@ -28,9 +28,9 @@ open ConjectureMachines
 open ConjectureMachines.Zf173.Logic
 
 /-- `hyg` with an extra `assumption` discharger. -/
-syntax "hygA" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+local syntax "hygA" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
-macro_rules
+local macro_rules
   | `(tactic| hygA) => `(tactic| hygA [])
   | `(tactic| hygA [$xs,*]) => `(tactic| (simp (disch := first | odisch | assumption) only
       [FOFormulaP.not, FOFormulaP.or, FOFormulaP.and, FOFormulaP.iff, FOFormulaP.ex,

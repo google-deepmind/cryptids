@@ -248,7 +248,8 @@ theorem fam2_collR {θ : Nat → Nat →
 
 set_option hygiene false in
 /-- `hasFree` discharger for `kit_coll` (refers to local `hθ`). -/
-macro "hzc" : tactic => `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
+local macro "hzc" : tactic =>
+  `(tactic| simp (disch := omega) [List.forall_mem_cons, List.not_mem_nil,
   false_implies, implies_true, FOFormula.hasFree, hasFree_foSingM, hasFree_foMemS,
     natEq_false_of_ne,
   natEq_self, sgenC1, sgenC2, collR, hθ.free])

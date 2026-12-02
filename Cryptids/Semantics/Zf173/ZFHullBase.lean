@@ -22,9 +22,9 @@ open ConjectureMachines
 open ConjectureMachines.Zf173.Logic
 
 /-- Hygiene side-condition discharger (substitution / binder / freeness computations). -/
-syntax "hyg" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+scoped syntax "hyg" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
-macro_rules
+scoped macro_rules
   | `(tactic| hyg) => `(tactic| hyg [])
   | `(tactic| hyg [$xs,*]) => `(tactic| (simp (disch := omega) only [FOFormula.subst,
       FOFormula.hasBound, FOFormula.hasFree, FOFormula.usesVar, natEq, ite_eq_left, ite_eq_right,

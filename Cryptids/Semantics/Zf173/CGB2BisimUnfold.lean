@@ -40,12 +40,12 @@ def unfH1 (x y u v : Nat) : FOFormula :=
 def unfH2 (x y u v : Nat) : FOFormula :=
   .all v (.imp (foMemS v y) (.ex u (.and (foMemS u x) (foBisim u v))))
 
-macro "hfu" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
+local macro "hfu" : tactic => `(tactic| simp (disch := omega) [FOFormula.hasFree, natEq_false_of_ne,
   hasFree_foMemS, hasFree_foKPairM, hasFree_foPairIn, hasFree_foBisim, hasFree_foMemQ,
   hasFree_foIsBisim, hasFree_foSingM, hasFree_foEmpty, fwdF, bwdF, foIsBisimV_eq, tcF, wrapF,
   collL, collR, kpDiag, swapF, compF, outF, unionF, uwL, uwR, singF, pairF, unfH1, unfH2])
 
-macro "hful" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hfu) ?_))
+local macro "hful" : tactic => `(tactic| repeat (first | exact hfNil | refine hfCons (by hfu) ?_))
 
 section Gen
 

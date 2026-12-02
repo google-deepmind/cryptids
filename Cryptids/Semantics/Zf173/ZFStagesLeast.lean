@@ -37,8 +37,8 @@ abbrev lsAt (K : Nat) (θ : FOFormula) (s t a : Nat) : FOFormula :=
     (.all t (.imp (fStg K t) (.imp (.mem t a) (.not (θ.subst s t))))))
 
 /-- Discharger: arithmetic, hypotheses, and `usesVar`/`hasBound` through substitutions. -/
-syntax "fo_disch" : tactic
-macro_rules
+scoped syntax "fo_disch" : tactic
+scoped macro_rules
   | `(tactic| fo_disch) => `(tactic| first
       | omega
       | assumption
@@ -47,7 +47,7 @@ macro_rules
       | (rw [FOFormula.hasBound_subst]; fo_disch))
 
 /-- Extended side-condition solver: also uses all local hypotheses (tried first). -/
-macro_rules
+scoped macro_rules
   | `(tactic| fo_simp) => `(tactic| ((simp (disch := fo_disch) only [
       lsAt, FOFormula.subst_self, subst_noop', usesVar_subst_self', ↓reduceIte,
       FOFormula.subst, FOFormula.usesVar, FOFormula.hasBound, freshIn, natEq_false_of_ne,

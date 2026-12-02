@@ -32,8 +32,8 @@ theorem mem_tail' {α : Type} {a : α} (b : α) {l : List α} (h : a ∈ l) : a 
   List.Mem.tail _ h
 
 /-- Look up a hypothesis in a concrete context. -/
-syntax "nhypP" : tactic
-macro_rules
+local syntax "nhypP" : tactic
+local macro_rules
   | `(tactic| nhypP) =>
     `(tactic| (apply NDP.hyp; repeat (first | (exact mem_head' _ _) | apply mem_tail')))
 
@@ -247,8 +247,8 @@ theorem usesVar_subst_ne' {v x y : Nat} {φ : FOFormulaP} (hvy : v ≠ y)
   FOFormulaP.usesVar_subst_ne hvy φ h
 
 /-- Side-condition solver for `subst` / `usesVar` / `hasBound` / `freshIn` goals. -/
-syntax "fo_simpP" : tactic
-macro_rules
+local syntax "fo_simpP" : tactic
+local macro_rules
   | `(tactic| fo_simpP) =>
     `(tactic| ((simp (disch := first | omega | assumption) only [FOFormulaP.not, FOFormulaP.or,
       FOFormulaP.and, FOFormulaP.iff, FOFormulaP.ex, FOFormulaP.subst,
@@ -264,8 +264,8 @@ macro_rules
       <;> try rfl))
 
 /-- `fo_simp` with extra simp lemmas/hypotheses. -/
-syntax "fo_simp_withP" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
-macro_rules
+local syntax "fo_simp_withP" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+local macro_rules
   | `(tactic| fo_simp_withP [$extra,*]) =>
     `(tactic| ((simp (disch := first | omega | assumption) only [FOFormulaP.not, FOFormulaP.or,
       FOFormulaP.and, FOFormulaP.iff, FOFormulaP.ex, FOFormulaP.subst,
@@ -603,8 +603,8 @@ abbrev lsAt (K : Nat) (θ : FOFormulaP) (s t a : Nat) : FOFormulaP :=
     (.all t (.imp (fStgP K t) (.imp (.mem t a) (.not (θ.subst s t))))))
 
 /-- Discharger: arithmetic, hypotheses, and `usesVar`/`hasBound` through substitutions. -/
-syntax "fo_dischP" : tactic
-macro_rules
+local syntax "fo_dischP" : tactic
+local macro_rules
   | `(tactic| fo_dischP) => `(tactic| first
       | omega
       | assumption
@@ -613,7 +613,7 @@ macro_rules
       | (rw [FOFormulaP.hasBound_subst]; fo_dischP))
 
 /-- Extended side-condition solver: also uses all local hypotheses (tried first). -/
-macro_rules
+local macro_rules
   | `(tactic| fo_simpP) => `(tactic| ((simp (disch := fo_dischP) only [
       lsAt, FOFormulaP.not, FOFormulaP.or, FOFormulaP.and, FOFormulaP.iff, FOFormulaP.ex,
         FOFormulaP.subst_self, subst_noop', usesVar_subst_self', ↓reduceIte,

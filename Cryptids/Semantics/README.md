@@ -407,7 +407,7 @@ Andrew Wade's `zf2.py` prior to his August 31, 2025 bugfix commit `10fcf152b3`
    - **Authors**: Maxence Faldor and Moritz Firsching, using Gemini Argon.
    - See also [`Cryptids/Semantics/Zf393.lean`](./Zf393.lean) and [`Cryptids/Zf380.lean`](../Zf380.lean) for Wade's 393-state machine (`zf_393`, 2026) and its 380-state reduction (`zf_380`).
 4. **173-state ZF consistency machine (`zf_173`, 2026)**
-   - **Upstream base (`ZF192`)**: James Chang ([`jamesyc/BusyBeaver`](https://github.com/jamesyc/BusyBeaver), commit `bd3f7575`, MIT license; third-party VM modules isolated in [`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.google.md)).
+   - **Upstream base (`ZF192`)**: James Chang ([`jamesyc/BusyBeaver`](https://github.com/jamesyc/BusyBeaver), commit `bd3f7575`, MIT license; third-party VM modules isolated in [`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.md)).
    - **Author (`zf_173`)**: H. Hernan Moraldo, largely using Gemini 4 Neon.
    - Reduces `ZF192` (`192 → 173`, and `380 → 173` vs. `zf_380`) via a 5-axiom `{→, ∀, ∉, ≠}` Hilbert system `C_NEQ + G_B2`, 0-state 7,334-step self-boot, and CP-SAT/LNS decoder merging, with constructive Foundation-free equiconsistency (`Halts candidate ↔ ZFInconsistent` using only `["propext", "Quot.sound"]`) and full `PAProvable` internalization; see [`Cryptids/Semantics/Zf173/README.md`](./Zf173/README.md) and [`artifacts/zf_173/README.md`](../../artifacts/zf_173/README.md).
 
