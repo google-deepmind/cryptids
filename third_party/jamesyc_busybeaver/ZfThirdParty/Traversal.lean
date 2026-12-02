@@ -1,106 +1,161 @@
+/-
+Copyright (c) 2026 James Chang
+Copyright 2026 Google LLC
+
+Use of this source code is governed by an MIT-style
+license that can be found in the LICENSE file or at
+https://opensource.org/licenses/MIT.
+
+SPDX-License-Identifier: MIT
+
+Modified in place from `ZF192/ProofSources/ZF192/Machine/Decoder/Traversal.lean` in James Chang's
+MIT-licensed `ZF192`
+(`https://github.com/jamesyc/BusyBeaver`, commit
+`bd3f7575b2277addb6c043201b0404d6016564be`).
+See `third_party/jamesyc_busybeaver/LICENSE` and `README.google.md`.
+-/
 module
-public import ZF192.Machine.Decoder.Window
+
+public import Cryptids.Zf173.Core.TuringMachine
+public import ZfThirdParty.Window
+public import ZfThirdParty.RegisterProtocol
+
+/-!
+# Parametric Address Traversal & Padding Accelerators (`ZfThirdParty.Traversal`)
+
+Parametric generalization of James Chang's `ZF192` leftward address traversal (`twFollow`,
+`twFollow_eq`, `twRun_leftPadding`, `twRun_rightPadding`) and fast address runner
+(`LeftShiftArithHW.runAddress`, `LeftShiftArithHW.runAddress_eq`).
+-/
+
 @[expose] public section
 
-namespace M192.Window
+namespace ZfcIndependentTm.VMCorrectness
 
-abbrev WindowRun := Nat → Nat → List Bool → List Bool → Option (Nat × List Bool × List Bool)
+open ZfcIndependentTm
 
-/-- Follow the leftward decoder along the address. The rest of the window is
-kept separate until the first turn or the padding boundary. -/
-def followAddress (stop : Nat → List Bool → Bool) (resume : WindowRun)
+/-- Fast-path leftward address traversal (provably identical to `twRun`, avoiding `++`
+re-allocation). -/
+def twFollow {N : ℕ} (M : TM N) (stop : Fin N → List Bool → Bool)
+    (resume : ℕ → Fin N → List Bool → List Bool → Option (Fin N × List Bool × List Bool))
     (padding : List Bool) :
-    List Bool → Nat → Nat → List Bool → Option (Nat × List Bool × List Bool)
-  | bit :: path, fuel + 1, q, b :: right =>
+    List Bool → ℕ → Fin N → List Bool → Option (Fin N × List Bool × List Bool)
+  | bit :: path, f + 1, q, b :: right =>
     if stop q (bit :: path ++ padding) then some (q, bit :: path ++ padding, b :: right)
     else
-      match literal q b with
-      | some (w, false, next) => followAddress stop resume padding path fuel next (bit :: w :: right)
-      | _ => resume (fuel + 1) q (bit :: path ++ padding) (b :: right)
-  | path, fuel, q, right => resume fuel q (path ++ padding) right
+      match M.trans q b with
+      | ⟨w, .L, some next⟩ => twFollow M stop resume padding path f next (bit :: w :: right)
+      | _ => resume (f + 1) q (bit :: path ++ padding) (b :: right)
+  | path, f, q, right => resume f q (path ++ padding) right
 
-theorem followAddress_eq (stop : Nat → List Bool → Bool) (resume : WindowRun)
-    (hr : resume = wrun stop) (padding path : List Bool) (fuel q : Nat) (right : List Bool) :
-    followAddress stop resume padding path fuel q right =
-      wrun stop fuel q (path ++ padding) right := by
-  subst resume
-  induction path generalizing fuel q right with
+theorem twFollow_eq {N : ℕ} (M : TM N) (stop : Fin N → List Bool → Bool)
+    (resume : ℕ → Fin N → List Bool → List Bool → Option (Fin N × List Bool × List Bool))
+    (hr : resume =
+      twRun M stop) (padding path : List Bool) (f : ℕ) (q : Fin N) (right : List Bool) :
+    twFollow M stop resume padding path f q right = twRun M stop f q (path ++ padding) right := by
+  subst hr
+  induction path generalizing f q right with
   | nil => rfl
   | cons bit path ih =>
-    cases fuel with
+    cases f with
     | zero => rfl
-    | succ fuel =>
+    | succ f =>
       cases right with
       | nil => rfl
       | cons b right =>
         by_cases hs : stop q (bit :: (path ++ padding)) = true
-        · simp [followAddress, wrun, hs]
-        · cases h : literal q b with
-          | none => simp [followAddress, hs, h]
-          | some row =>
-            obtain ⟨w, dir, next⟩ := row
-            cases dir
-            · simpa [followAddress, wrun, wstep, hs, h] using ih fuel next (bit :: w :: right)
-            · simp [followAddress, hs, h]
+        · simp [twFollow, twRun, hs]
+        · cases htr : M.trans q b with
+          | mk w d nxt =>
+            cases d with
+            | R => simp [twFollow, hs, htr]
+            | L =>
+              cases nxt with
+              | none => simp [twFollow, hs, htr]
+              | some next =>
+                simpa [twFollow, twRun, twStep, hs, htr] using ih f next (bit :: w :: right)
 
-/-- The first move is forced before testing the stopping predicate. -/
-def runAddress (stop : Nat → List Bool → Bool) (resume : WindowRun)
-    (fuel : Nat) (p : List Bool) : Option (Nat × List Bool × List Bool) :=
-  let address := ((p.drop 1).take 38).map (!·)
-  let padding := List.replicate (38 - (p.drop 1).length) true
-  match address, winR p with
-  | bit :: path, b :: right =>
-    match literal root b with
-    | some (w, false, next) => followAddress stop resume padding path fuel next (bit :: w :: right)
-    | _ => wrun1 stop fuel root (address ++ padding) (b :: right)
-  | _, right => wrun1 stop fuel root (address ++ padding) right
-
-theorem runAddress_eq (stop : Nat → List Bool → Bool) (resume : WindowRun)
-    (hr : resume = wrun stop) (fuel : Nat) (p : List Bool) :
-    runAddress stop resume fuel p = wrun1 stop fuel root (winL p) (winR p) := by
-  unfold runAddress winL
-  dsimp only
-  cases ((p.drop 1).take 38).map (!·) with
-  | nil => rfl
-  | cons bit path =>
-    cases winR p with
-    | nil => rfl
-    | cons b right =>
-      cases h : literal root b with
-      | none => simp [h]
-      | some row =>
-        obtain ⟨w, dir, next⟩ := row
-        cases dir
-        · simp [h, wrun1, wstep, followAddress_eq stop resume hr]
-        · simp [h]
-
-/-- A leftward selector crosses all remaining padding before the gate. -/
-theorem leftPadding (q : Nat) (row : literal q true = some (true, false, q))
-    (n fuel : Nat) (right : List Bool) :
-    wrun (fun _ l => l.isEmpty) (n + fuel + 1) q (List.replicate n true) (true :: right) =
+/-- Leftward padding-skipping theorem for selector states with `on1 = (true, .L, q)`. -/
+theorem twRun_leftPadding {N : ℕ} (M : TM N) (q : Fin N)
+    (hrow : M.trans q true = Transition.go true .L q) (n f : ℕ) (right : List Bool) :
+    twRun M (fun _ l => l.isEmpty) (n + f + 1) q (List.replicate n true) (true :: right) =
       some (q, [], List.replicate (n + 1) true ++ right) := by
   induction n generalizing right with
-  | zero => simp [wrun]
+  | zero => simp [twRun]
   | succ n ih =>
-    calc
-      _ = wrun (fun _ l => l.isEmpty) (n + fuel + 1) q (List.replicate n true)
-          (true :: true :: right) := by
-        simp [Nat.succ_add, wrun, wstep, row, List.replicate_succ]
-      _ = _ := by rw [ih, List.replicate_succ' (n := n + 1), List.append_assoc]; rfl
+    have hstep :
+        twRun M (fun _ l => l.isEmpty) (n + 1 + f + 1) q (List.replicate (n +
+          1) true) (true :: right) =
+          twRun M (fun _ l => l.isEmpty) (n + f +
+            1) q (List.replicate n true) (true :: true :: right) := by
+      have hadd : n + 1 + f + 1 = (n + f + 1) + 1 := by omega
+      rw [hadd]
+      simp [twRun, twStep, hrow, List.replicate_succ]
+    rw [hstep, ih (true :: right)]
+    have hrep : List.replicate (n + 1) true ++ (true :: right) =
+        List.replicate (n + 2) true ++ right := by
+      rw [← List.singleton_append, ← List.append_assoc, ← List.replicate_succ']
+    rw [hrep]
 
-/-- A rightward scan crosses the entire preserved padding prefix. -/
-theorem rightPadding (q : Nat) (row : literal q true = some (true, true, q))
-    (stop : Nat → List Bool → Bool) (live : ∀ l, stop q l = false) (n fuel : Nat)
+/-- Rightward padding-skipping theorem for return scanners with `on1 = (true, .R, q)`. -/
+theorem twRun_rightPadding {N : ℕ} (M : TM N) (q : Fin N)
+    (hrow : M.trans q true = Transition.go true .R q)
+    (stop : Fin N → List Bool → Bool) (hlive : ∀ l, stop q l = false) (n f : ℕ)
     (left right : List Bool) :
-    wrun stop (n + fuel) q left (List.replicate n true ++ right) =
-      wrun stop fuel q (List.replicate n true ++ left) right := by
+    twRun M stop (n + f) q left (List.replicate n true ++ right) =
+      twRun M stop f q (List.replicate n true ++ left) right := by
   induction n generalizing left with
   | zero => simp
   | succ n ih =>
-    calc
-      _ = wrun stop (n + fuel) q (true :: left) (List.replicate n true ++ right) := by
-        simp only [Nat.succ_add, List.replicate_succ, List.cons_append, wrun, live,
-          Bool.false_eq_true, ite_false, wstep, row]
-      _ = _ := by rw [ih, List.replicate_succ', List.append_assoc]; rfl
+    have hadd : n + 1 + f = (n + f) + 1 := by omega
+    rw [hadd, List.replicate_succ, List.cons_append]
+    simp only [twRun, hlive, Bool.false_eq_true, ↓reduceIte, twStep, hrow]
+    rw [ih (true :: left)]
+    have hrep : List.replicate n true ++ (true :: left) = true :: List.replicate n true ++ left :=
+      by
+      rw [← List.singleton_append, ← List.append_assoc, ← List.replicate_succ', List.replicate_succ]
+    rw [hrep]
 
-end M192.Window
+namespace LeftShiftArithHW
+
+/-- Fast address-to-gate / address-to-root runner. -/
+def runAddress {N R : ℕ} (M : TM N) (hw : LeftShiftArithHW N R)
+    (stop : Fin N → List Bool → Bool)
+    (resume : ℕ → Fin N → List Bool → List Bool → Option (Fin N × List Bool × List Bool))
+    (f : ℕ) (p : List Bool) : Option (Fin N × List Bool × List Bool) :=
+  let addr := ((p.drop 1).take hw.winWidth).map (!·)
+  let pad := List.replicate (hw.winWidth - (p.drop 1).length) true
+  match addr, treeWinR hw.homeGuard p with
+  | bit :: path, b :: right =>
+    match M.trans hw.root b with
+    | ⟨w, .L, some next⟩ => twFollow M stop resume pad path f next (bit :: w :: right)
+    | _ => twRun1 M stop f hw.root (addr ++ pad) (b :: right)
+  | _, right => twRun1 M stop f hw.root (addr ++ pad) right
+
+theorem runAddress_eq {N R : ℕ} (M : TM N) (hw : LeftShiftArithHW N R)
+    (stop : Fin N → List Bool → Bool)
+    (resume : ℕ → Fin N → List Bool → List Bool → Option (Fin N × List Bool × List Bool))
+    (hr : resume = twRun M stop) (f : ℕ) (p : List Bool) :
+    hw.runAddress M stop resume f p =
+      twRun1 M stop f hw.root (treeWinL hw.winWidth p) (treeWinR hw.homeGuard p) := by
+  unfold runAddress treeWinL
+  dsimp only
+  cases ((p.drop 1).take hw.winWidth).map (!·) with
+  | nil => rfl
+  | cons bit path =>
+    cases treeWinR hw.homeGuard p with
+    | nil => rfl
+    | cons b right =>
+      cases htr : M.trans hw.root b with
+      | mk w d nxt =>
+        cases d with
+        | R => simp [htr]
+        | L =>
+          cases nxt with
+          | none => simp [htr]
+          | some next =>
+            simp [htr, twRun1, twStep, twFollow_eq M stop resume hr]
+
+end LeftShiftArithHW
+
+end ZfcIndependentTm.VMCorrectness

@@ -12,13 +12,14 @@ public import Cryptids.Semantics.PA.Zf380
 public import Cryptids.Semantics.PA.Zf393.Backend
 public import Cryptids.Semantics.PA.Zf393.Program
 public import Cryptids.Semantics.PA.Zf393.Soundness
+public import Cryptids.Semantics.PA.Zf173
 
 /-!
 # First-Order Peano Arithmetic Semantics & Internalized `ZF` Reductions (`Cryptids.Semantics.PA`)
 
 Re-exports the foundational metatheory of the deeply embedded Peano Arithmetic system `PAProvable`
-(`Cryptids.Propositions`) together with the full first-order `PA` internalization of `zf_393` and
-`zf_380`:
+(`Cryptids.Propositions`) together with the full first-order `PA` internalization of `zf_393`,
+`zf_380`, and `zf_173`:
 
 1. [`Cryptids.Semantics.PA.Syntax`](./PA/Syntax.lean):
    General $\mathcal{L}_{\mathrm{PA}}$-structures (`PAStructure`), models (`PAModel`), classical
@@ -43,4 +44,7 @@ Re-exports the foundational metatheory of the deeply embedded Peano Arithmetic s
    [`Cryptids.Semantics.PA.Zf393.Soundness`](./PA/Zf393/Soundness.lean):
    Full Layer 1–3 internalization of `zf_393` and `zf_380` inside `PAProvable`:
    `paProvable_halts_zf393_iff_zfInconsistent` and `paProvable_halts_zf380_iff_zfInconsistent`.
+7. [`Cryptids.Semantics.PA.Zf173`](./PA/Zf173.lean):
+   Full internalization of `zf_173` inside `PAProvable`:
+   `paProvable_halts_zf173_iff_zfInconsistent` and `paProvable_halts_zf173_iff_zf380`.
 -/

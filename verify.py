@@ -219,6 +219,24 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_173",
+        "instance": "zf_380",
+        "path": "third_party/jamesyc_busybeaver",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf173",
+        "definition_path": "Cryptids/Zf173/Bridge.lean",
+        "proof_path": "Cryptids/Zf173.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 173,
+        "baseline_states": 380,
+        "machine_sha256": (
+            "e8e90230d6cb91fd57b8c608b6cf0fb4ff470f68c716b4a1684717e4367f64b4"
+        ),
+        "table_file_sha256": (
+            "e8e90230d6cb91fd57b8c608b6cf0fb4ff470f68c716b4a1684717e4367f64b4"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -839,6 +857,51 @@ def verify_zf_380_simulation(
       "checkpoints_verified": common,
       "visited_states_ref": vis_r,
       "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_173(machine: Machine, steps: int) -> dict[str, object]:
+  """Verifies Cryptids/Zf173.lean theorem declarations and simulates zf_173 from blank tape."""
+  assert machine.states == 173 and machine.symbols == 2
+  halting_entries = [
+      (q, a)
+      for q, row in enumerate(machine.table)
+      for a, tr in enumerate(row)
+      if tr is None or tr.next_state is None
+  ]
+  assert halting_entries == [(122, 0)], f"Unexpected zf_173 halting entries: {halting_entries}"
+  proof_text = (ROOT / "Cryptids/Zf173.lean").read_text(encoding="utf-8")
+  equiv_text = (ROOT / "Cryptids/Zf173/Equiv.lean").read_text(encoding="utf-8")
+  for decl in (
+      "theorem candidate_fewer_states : candidate.states < reference.states",
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference",
+  ):
+    assert decl in proof_text, f"Cryptids/Zf173.lean missing `{decl}`"
+  for decl in (
+      "theorem halts_candidate_iff_zfInconsistent :",
+      "theorem not_halts_candidate : ¬ Halts candidate",
+  ):
+    assert decl in equiv_text, f"Cryptids/Zf173/Equiv.lean missing `{decl}`"
+  tape: dict[int, int] = {}
+  q = 0
+  head = 0
+  visited: set[int] = {0}
+  for t in range(steps):
+    tr = machine.table[q][tape.get(head, 0)]
+    assert tr is not None and tr.next_state is not None, f"zf_173 halted early at step {t}"
+    if tr.write:
+      tape[head] = 1
+    else:
+      tape.pop(head, None)
+    head += tr.direction
+    q = tr.next_state
+    visited.add(q)
+  return {
+      "steps_simulated": steps,
+      "final_state": q,
+      "final_head": head,
+      "nonzero_cells": len(tape),
+      "visited_states": len(visited),
   }
 
 
@@ -2436,6 +2499,16 @@ def run_verification(
         " boot tape identical at t=39,753 +"
         f" {zf_sim['checkpoints_verified']}/{zf_sim['checkpoints_verified']}"
         " post-boot checkpoints match 1-to-1"
+    )
+
+  zf173_sim = verify_zf_173(cand_machines["zf_173"], steps)
+  report["simulations"]["zf_173"] = zf173_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 173 simulation ({steps:,} steps):"
+        f" halted=False, state={zf173_sim['final_state']},"
+        f" {zf173_sim['visited_states']}/173 states visited,"
+        f" {zf173_sim['nonzero_cells']} active cells"
     )
 
   riemann_sim = verify_riemann_104_simulation(

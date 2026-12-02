@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Zf173",
+  "theorem_names": [
+    "ConjectureMachines.Zf173.candidate_fewer_states",
+    "ConjectureMachines.Zf173.candidate_equivalent",
+    "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}

@@ -1,96 +1,247 @@
+/-
+Copyright (c) 2026 James Chang
+Copyright 2026 Google LLC
+
+Use of this source code is governed by an MIT-style
+license that can be found in the LICENSE file or at
+https://opensource.org/licenses/MIT.
+
+SPDX-License-Identifier: MIT
+
+Modified in place from `ZF192/ProofSources/ZF192/Machine/Decoder/Window.lean` in James Chang's
+MIT-licensed `ZF192`
+(`https://github.com/jamesyc/BusyBeaver`, commit
+`bd3f7575b2277addb6c043201b0404d6016564be`).
+See `third_party/jamesyc_busybeaver/LICENSE` and `README.google.md`.
+-/
 module
-public import ZF192.Machine.RegisterProtocol
+
+public import Cryptids.Zf173.Core.TuringMachine
+
+/-!
+# Parametric Contextual-Decoder Program Window (`ZfThirdParty.Window`)
+
+Parametric generalization of James Chang's `ZF192` fixed program window (`treeWinL`,
+`treeWinR`, `twStep`, `twRun`, `twRun1`, `twRunHalt`) and outer-tape soundness lemmas.
+-/
+
 @[expose] public section
-/-! # The program window
 
-The program side of ZF192 is a fixed finite word of 47 cells around the root (cell 38): the
-address occupies cells 38, 37, … leftward, cells 0–37 beyond the address are padding (physical
-1), cell 39 is the home marker (0) and cells 40–45 the guard (1), and cell 46 the guard endpoint (0). Further left lie a run of
-padding of arbitrary length, the two gate cells and the register file; further right the tape
-is arbitrary. A window configuration is a zipper `(wl, wr)` of the word: `wl` lists the cells
-left of the head, nearest first, and the head reads the first cell of `wr`. `wrun` executes
-literal rows on the window and fails if the head would read outside it, and `wrun1` forces a step before testing the stop condition.
-The common soundness proof in `ZF192.Simulation.Window` allows arbitrary tape outside the window. -/
-namespace M192.Window
+namespace ZfcIndependentTm.VMCorrectness
 
-/-- Physical cell `i` of the window when the program address is `p` (cell `38-k` holds the
-complement of address bit `k`; unused address cells hold 1). -/
-def cellAt (p : List Bool) (i : Nat) : Bool :=
-  if i = 39 ∨ i = 46 then false
-  else if i ≤ 38 ∧ 38 - i < p.length then !(p.getD (38 - i) false) else true
+open ZfcIndependentTm
 
-/-- Cells 37, …, 0, traversing the address once and filling the remaining cells. -/
-def winL (p : List Bool) : List Bool :=
-  ((p.drop 1).take 38).map (!·) ++ List.replicate (38 - (p.drop 1).length) true
+/-! ## 1. Parametric Contextual-Decoder Program Window & Padding-Skipping Accelerators -/
 
-/-- The home marker, six guard bits, and the endpoint. -/
-def homeGuard : List Bool := false :: List.replicate 6 true ++ [false]
+/-- Left side of the program window of width `W` for complemented tree path `p` (nearest-to-root
+first). -/
+def treeWinL (W : ℕ) (p : List Bool) : List Bool :=
+  ((p.drop 1).take W).map (!·) ++ List.replicate (W - (p.drop 1).length) true
 
-/-- Cells 38, …, 46, from the root through the guard endpoint. -/
-def winR (p : List Bool) : List Bool := (!(p.headD false)) :: homeGuard
+/-- Right side of the program window (root cell + `homeGuard`). -/
+def treeWinR (guard p : List Bool) : List Bool :=
+  (!(p.headD false)) :: guard
 
-theorem winL_cells (p : List Bool) :
-    winL p = (List.range 38).reverse.map (cellAt p) := by
-  apply List.ext_getElem
-  · simp [winL]
-    omega
-  · intro i hi hj
-    have hi38 : i < 38 := by simpa using hj
-    simp only [List.getElem_map, List.getElem_reverse, List.getElem_range, List.length_range] at ⊢
-    have dist : 38 - (38 - 1 - i) = 1 + i := by omega
-    have view : 38 - 1 - i ≤ 38 := by omega
-    have away : ¬ (38 - 1 - i = 39 ∨ 38 - 1 - i = 46) := by omega
-    simp only [winL] at hi ⊢
-    rw [cellAt, if_neg away, dist]
-    by_cases present : 1 + i < p.length
-    · have h : i < (((p.drop 1).take 38).map (!·)).length := by
-        simp
-        omega
-      rw [List.getElem_append_left h]
-      rw [ite_eq_left (show 38 - 1 - i ≤ 38 ∧ 1 + i < p.length from ⟨view, present⟩)]
-      have within : i + 1 < p.length := by omega
-      simp [List.getD_eq_getElem?_getD, Nat.add_comm, getElem?_pos p (i + 1) within]
-    · have h : (((p.drop 1).take 38).map (!·)).length ≤ i := by
-        simp
-        omega
-      rw [List.getElem_append_right h]
-      rw [ite_eq_right (fun ha : 38 - 1 - i ≤ 38 ∧ 1 + i < p.length => present ha.2)]
-      exact List.getElem_replicate _
+theorem treeWinL_length (W : ℕ) (p : List Bool) : (treeWinL W p).length = W := by
+  simp only [treeWinL, List.length_append, List.length_map, List.length_take, List.length_replicate]
+  omega
 
-theorem winR_cells (p : List Bool) :
-    winR p = (List.range 9).map (fun j => cellAt p (38 + j)) := by
-  cases p with
-  | nil => rfl
-  | cons b p =>
-    cases b <;> rfl
-
-def wstep (q : Nat) (wl wr : List Bool) : Option (Nat × List Bool × List Bool) :=
+/-- Single step inside a finite program window `(wl, wr)` (returns `none` if the head leaves the
+window). -/
+def twStep {N : ℕ} (M : TM N) (q : Fin N) (wl wr : List Bool) :
+    Option (Option (Fin N) × List Bool × List Bool) :=
   match wr with
   | [] => none
   | c :: rs =>
-    match literal q c with
-    | none => none
-    | some (b, true, q') => some (q', b :: wl, rs)
-    | some (b, false, q') =>
+    let tr := M.trans q c
+    match tr.dir with
+    | .R => some (tr.next, tr.write :: wl, rs)
+    | .L =>
       match wl with
       | [] => none
-      | a :: ls => some (q', ls, a :: b :: rs)
+      | a :: ls => some (tr.next, ls, a :: tr.write :: rs)
 
-/-- Run until `stop` holds (checked before every step). -/
-def wrun (stop : Nat → List Bool → Bool) : Nat → Nat → List Bool → List Bool →
-    Option (Nat × List Bool × List Bool)
+/-- Run inside the program window until `stop q wl` holds (checked before each step). -/
+def twRun {N : ℕ} (M : TM N) (stop : Fin N → List Bool → Bool) :
+    ℕ → Fin N → List Bool → List Bool → Option (Fin N × List Bool × List Bool)
   | 0, _, _, _ => none
   | f + 1, q, wl, wr =>
     if stop q wl then some (q, wl, wr)
-    else match wstep q wl wr with
-      | none => none
-      | some (q', wl', wr') => wrun stop f q' wl' wr'
+    else match twStep M q wl wr with
+      | some (some q', wl', wr') => twRun M stop f q' wl' wr'
+      | _ => none
 
-/-- One forced step, then `wrun`. -/
-def wrun1 (stop : Nat → List Bool → Bool) (f q : Nat) (wl wr : List Bool) :
-    Option (Nat × List Bool × List Bool) :=
-  match wstep q wl wr with
-  | none => none
-  | some (q', wl', wr') => wrun stop f q' wl' wr'
+/-- Force one step inside the program window, then run `twRun`. -/
+def twRun1 {N : ℕ} (M : TM N) (stop : Fin N → List Bool → Bool) (f : ℕ)
+    (q : Fin N) (wl wr : List Bool) : Option (Fin N × List Bool × List Bool) :=
+  match twStep M q wl wr with
+  | some (some q', wl', wr') => twRun M stop f q' wl' wr'
+  | _ => none
 
-end M192.Window
+/-- Decidable check that `M` halts inside the program window within `fuel` steps. -/
+def twRunHalt {N : ℕ} (M : TM N) : ℕ → Fin N → List Bool → List Bool → Bool
+  | 0, _, _, _ => false
+  | f + 1, q, wl, wr =>
+    match twStep M q wl wr with
+    | some (none, _, _) => true
+    | some (some q', wl', wr') => twRunHalt M f q' wl' wr'
+    | none => false
+
+/-- Soundness of a single `twStep` lifted to arbitrary outer tapes `(L, R)`. -/
+theorem twStep_sound {N : ℕ} (M : TM N) (W : ℕ) (base : ℤ) (L R : List Bool)
+    {q : Fin N} {wl c_rs : List Bool} {q' : Option (Fin N)} {wl' wr' : List Bool}
+    (hstep : twStep M q wl c_rs = some (q', wl', wr')) :
+    ∃ c rs, c_rs = c :: rs ∧
+      match q', wr' with
+      | none, _ =>
+        (M.zstep ⟨some q, base + (wl.length : ℤ) - (W : ℤ), ⟨wl ++ L, c, rs ++ R⟩⟩).IsHalted
+      | some qn, c' :: rs' =>
+        M.zstep ⟨some q, base + (wl.length : ℤ) - (W : ℤ), ⟨wl ++ L, c, rs ++ R⟩⟩ =
+          ⟨some qn, base + (wl'.length : ℤ) - (W : ℤ), ⟨wl' ++ L, c', rs' ++ R⟩⟩
+      | some _, [] => True := by
+  cases c_rs with
+  | nil => simp [twStep] at hstep
+  | cons c rs =>
+    refine ⟨c, rs, rfl, ?_⟩
+    unfold twStep at hstep
+    dsimp only at hstep
+    cases htr : M.trans q c with
+    | mk w d nxt =>
+      rw [htr] at hstep
+      cases d with
+      | R =>
+        simp only [Option.some.injEq, Prod.mk.injEq] at hstep
+        rcases hstep with ⟨rfl, rfl, rfl⟩
+        cases nxt with
+        | none =>
+          simp [TM.zstep, htr, ZConfig.IsHalted]
+        | some qn =>
+          cases rs with
+          | nil => trivial
+          | cons c' rs' =>
+            simp only [TM.zstep, htr, Zipper.step, Zipper.write, Zipper.move, Zipper.moveRight,
+              List.cons_append, List.headD_cons, List.tail_cons, Dir.delta]
+            exact ZConfig.ext rfl (by dsimp only; simp; omega) rfl
+      | L =>
+        cases wl with
+        | nil => simp at hstep
+        | cons a ls =>
+          simp only [Option.some.injEq, Prod.mk.injEq] at hstep
+          rcases hstep with ⟨rfl, rfl, rfl⟩
+          cases nxt with
+          | none =>
+            simp [TM.zstep, htr, ZConfig.IsHalted]
+          | some qn =>
+            simp only [TM.zstep, htr, Zipper.step, Zipper.write, Zipper.move, Zipper.moveLeft,
+              List.cons_append, List.headD_cons, List.tail_cons, Dir.delta]
+            exact ZConfig.ext rfl (by dsimp only; simp; omega) rfl
+
+/-- Soundness of `twRun` lifted to arbitrary outer tapes `(L, R)`. -/
+theorem twRun_sound {N : ℕ} (M : TM N) (W : ℕ) (base : ℤ) (L R : List Bool)
+    (stop : Fin N → List Bool → Bool) (f : ℕ)
+    {q q' : Fin N} {wl wl' : List Bool} {c c' : Bool} {rs rs' : List Bool}
+    (hrun : twRun M stop f q wl (c :: rs) = some (q', wl', c' :: rs')) :
+    ∃ k : ℕ,
+      M.zsteps k ⟨some q, base + (wl.length : ℤ) - (W : ℤ), ⟨wl ++ L, c, rs ++ R⟩⟩ =
+        ⟨some q', base + (wl'.length : ℤ) - (W : ℤ), ⟨wl' ++ L, c', rs' ++ R⟩⟩ := by
+  induction f generalizing q wl c rs with
+  | zero => simp [twRun] at hrun
+  | succ f ih =>
+    unfold twRun at hrun
+    split at hrun
+    · simp only [Option.some.injEq, Prod.mk.injEq] at hrun
+      rcases hrun with ⟨rfl, rfl, hwr⟩
+      injection hwr with hc hrs
+      subst hc; subst hrs
+      exact ⟨0, rfl⟩
+    · cases hst : twStep M q wl (c :: rs) with
+      | none => simp [hst] at hrun
+      | some res =>
+        rcases res with ⟨optQ, wl1, wr1⟩
+        cases optQ with
+        | none => simp [hst] at hrun
+        | some q1 =>
+          simp only [hst] at hrun
+          cases wr1 with
+          | nil =>
+            -- Notice `twRun` could only stop immediately if `stop q1 wl1` held, which would give
+            -- `wr' = []`,
+            -- contradicting `wr' = c' :: rs'`!
+            cases f with
+            | zero => simp [twRun] at hrun
+            | succ f' =>
+              unfold twRun at hrun
+              split at hrun
+              · simp at hrun
+              · simp [twStep] at hrun
+          | cons c1 rs1 =>
+            rcases twStep_sound M W base L R hst with ⟨_, _, hcr, hzs⟩
+            injection hcr with h1 h2; subst h1; subst h2
+            rcases ih hrun with ⟨k', hk'⟩
+            exact ⟨1 + k', by rw [TM.zsteps_add, TM.zsteps_one, hzs, hk']⟩
+
+/-- Soundness of `twRun1` (strictly positive step count `0 < k`!). -/
+theorem twRun1_sound {N : ℕ} (M : TM N) (W : ℕ) (base : ℤ) (L R : List Bool)
+    (stop : Fin N → List Bool → Bool) (f : ℕ)
+    {q q' : Fin N} {wl wl' : List Bool} {c c' : Bool} {rs rs' : List Bool}
+    (hrun : twRun1 M stop f q wl (c :: rs) = some (q', wl', c' :: rs')) :
+    ∃ k : ℕ, 0 < k ∧
+      M.zsteps k ⟨some q, base + (wl.length : ℤ) - (W : ℤ), ⟨wl ++ L, c, rs ++ R⟩⟩ =
+        ⟨some q', base + (wl'.length : ℤ) - (W : ℤ), ⟨wl' ++ L, c', rs' ++ R⟩⟩ := by
+  unfold twRun1 at hrun
+  cases hst : twStep M q wl (c :: rs) with
+  | none => simp [hst] at hrun
+  | some res =>
+    rcases res with ⟨optQ, wl1, wr1⟩
+    cases optQ with
+    | none => simp [hst] at hrun
+    | some q1 =>
+      simp only [hst] at hrun
+      cases wr1 with
+      | nil =>
+        cases f with
+        | zero => simp [twRun] at hrun
+        | succ f' =>
+          unfold twRun at hrun
+          split at hrun
+          · simp at hrun
+          · simp [twStep] at hrun
+      | cons c1 rs1 =>
+        rcases twStep_sound M W base L R hst with ⟨_, _, hcr, hzs⟩
+        injection hcr with h1 h2; subst h1; subst h2
+        rcases twRun_sound M W base L R stop f hrun with ⟨k', hk'⟩
+        exact ⟨1 + k', by omega, by rw [TM.zsteps_add, TM.zsteps_one, hzs, hk']⟩
+
+/-- Soundness of `twRunHalt` lifted to arbitrary outer tapes `(L, R)`. -/
+theorem twRunHalt_sound {N : ℕ} (M : TM N) (W : ℕ) (base : ℤ) (L R : List Bool)
+    (f : ℕ) {q : Fin N} {wl : List Bool} {c : Bool} {rs : List Bool}
+    (hh : twRunHalt M f q wl (c :: rs) = true) :
+    ∃ k : ℕ,
+      (M.zsteps k ⟨some q, base + (wl.length : ℤ) - (W : ℤ), ⟨wl ++ L, c, rs ++ R⟩⟩).IsHalted := by
+  induction f generalizing q wl c rs with
+  | zero => simp [twRunHalt] at hh
+  | succ f ih =>
+    unfold twRunHalt at hh
+    cases hst : twStep M q wl (c :: rs) with
+    | none => simp [hst] at hh
+    | some res =>
+      rcases res with ⟨optQ, wl1, wr1⟩
+      cases optQ with
+      | none =>
+        rcases twStep_sound M W base L R hst with ⟨_, _, hcr, hzs⟩
+        injection hcr with h1 h2; subst h1; subst h2
+        exact ⟨1, by rw [TM.zsteps_one]; exact hzs⟩
+      | some q1 =>
+        simp only [hst] at hh
+        cases wr1 with
+        | nil =>
+          cases f with
+          | zero => simp [twRunHalt] at hh
+          | succ _ => simp [twRunHalt, twStep] at hh
+        | cons c1 rs1 =>
+          rcases twStep_sound M W base L R hst with ⟨_, _, hcr, hzs⟩
+          injection hcr with h1 h2; subst h1; subst h2
+          rcases ih hh with ⟨k', hk'⟩
+          exact ⟨1 + k', by rw [TM.zsteps_add, TM.zsteps_one, hzs]; exact hk'⟩
+
+end ZfcIndependentTm.VMCorrectness
