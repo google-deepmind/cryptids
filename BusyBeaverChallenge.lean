@@ -9685,6 +9685,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
 
 
@@ -9700,6 +9701,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH
@@ -9714,6 +9716,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH
@@ -9728,6 +9731,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH
@@ -9742,6 +9746,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH
@@ -9756,6 +9761,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH
@@ -9770,6 +9776,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH
 
 namespace BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH
@@ -9784,6 +9791,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_stack_cryptid : IsStackCryptid target := by sorry
+theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH
 
 namespace BusyBeaver.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE
@@ -11715,3 +11723,255 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA
+
+namespace BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1LE0RF_1RA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF"
+
+/-- `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1LE0RF_1RA0LF
+
+namespace BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1RE0RF_1RA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+
+/-- `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LB_1RC1LC_1LD1RE_HHH0LA_1RE0RF_1RA0LF
+
+namespace BusyBeaver.M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB
+open Turing BusyBeaver
+
+/-- `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+
+/-- `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB
+
+namespace BusyBeaver.M_1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_HHH1RA
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
+
+/-- `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_HHH1RA
+
+namespace BusyBeaver.M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_1LC0LF_0RC1LC
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC"
+
+/-- `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_1LC0LF_0RC1LC
+
+namespace BusyBeaver.M_1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---"
+
+/-- `1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LAHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD"
+
+/-- `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RB_1RE1LD_0LB0LF_HHH0RA_1LB1LD
+
+namespace BusyBeaver.M_1RB0RF_0LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA
+open Turing BusyBeaver
+
+/-- `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+
+/-- `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_0LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA
+
+namespace BusyBeaver.M_1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LBHHH_0LB1RB
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB"
+
+/-- `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LBHHH_0LB1RB
+
+namespace BusyBeaver.M_1RB1LA_1LC0RE_HHH0LD_1LA0LF_1RA1RE_1LA0LB
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB"
+
+/-- `1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LA_1LC0RE_HHH0LD_1LA0LF_1RA1RE_1LA0LB
+
+namespace BusyBeaver.M_1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_HHH0RA
+open Turing BusyBeaver
+
+/-- `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA"
+
+/-- `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_HHH0RA
+
+namespace BusyBeaver.M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RD
+open Turing BusyBeaver
+
+/-- `1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD"
+
+/-- `1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_HHH1RD
+
+namespace BusyBeaver.M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC
+open Turing BusyBeaver
+
+/-- `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC"
+
+/-- `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC
+
+namespace BusyBeaver.M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE
+open Turing BusyBeaver
+
+/-- `1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE"
+
+/-- `1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_HHH1LE
+
+namespace BusyBeaver.M_1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_HHH1LD
+open Turing BusyBeaver
+
+/-- `1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
+
+/-- `1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_HHH1LD
+
+namespace BusyBeaver.M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC
+open Turing BusyBeaver
+
+/-- `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+
+/-- `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC
+
+namespace BusyBeaver.M_1RB1RE_1LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA
+open Turing BusyBeaver
+
+/-- `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+
+/-- `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1RE_1LC1RE_HHH1LD_1LE0LB_0RF0LD_1RD1RA
+
+namespace BusyBeaver.M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"
+
+/-- `1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB

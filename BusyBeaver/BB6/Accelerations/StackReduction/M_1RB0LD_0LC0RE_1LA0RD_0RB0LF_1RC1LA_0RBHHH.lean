@@ -6,20 +6,22 @@ module
 
 public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
-public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.Stack
-public import BusyBeaver.WordRunStack
+
+/-!
+# Busy Beaver Holdout `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---`
+
+Formal `HasStackReduction` proof (with backward-compatible `IsStackCryptid` corollary)
+for the 6-state, 2-symbol Busy Beaver holdout `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---`.
+
+Single-mode (`M0`) interleaved `(4, 4)` multi-layer pair-stack odometer from the
+hard multi-layer stack cluster, upgraded to full `HasStackReduction` with non-trivial
+blank-tape multi-block reachability and explicit stack-transfer transitions.
+-/
 
 @[expose] public section
 
-
-/-!
-# Busy Beaver Machine `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---` (`IsStackCryptid`)
-
-Formal `IsStackCryptid` proof for `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---` (`target`).
--/
-
-open Mathlib Relation Nat Turing BusyBeaver
+open Relation Nat Turing BusyBeaver
 
 namespace BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
 
@@ -49,6 +51,9 @@ private theorem target_eq_target_tm : target = target_tm := by
   funext q s
   fin_cases q <;> fin_cases s <;> rfl
 
+variable {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
+open BusyBeaver.PairStack
+
 private def A : Fin 6 := 2
 private def B : Fin 6 := 0
 private def C : Fin 6 := 1
@@ -56,27 +61,27 @@ private def D : Fin 6 := 4
 private def E : Fin 6 := 3
 private def F : Fin 6 := 5
 
-open BusyBeaver.PairStack Counter
-
 @[simp] private theorem pow_zero_list (u : List (Fin 2)) : u ^ (0 : Nat) = [] := rfl
 @[simp] private theorem pow_succ_list (u : List (Fin 2)) (n : Nat) : u ^ (n + 1) = u ++ u ^ n := rfl
 @[simp] private theorem nil_append_list (l : List (Fin 2)) : ([] : List (Fin 2)) ++ l = l := rfl
-@[simp] private theorem cons_append_list (x : Fin 2) (xs ys : List (Fin 2)) :
-  (x :: xs) ++ ys = x :: (xs ++ ys) := rfl
+@[simp] private theorem cons_append_list (x : Fin 2) (xs ys : List (Fin 2)) : (x :: xs) ++ ys = x
+  :: (xs ++ ys) := rfl
 @[simp] private theorem append_nil_list (l : List (Fin 2)) : l ++ [] = l := List.append_nil l
 @[simp] private theorem listblank_append_nil (b : ListBlank (Fin 2)) : ([] : List (Fin 2)) +>
   b = b := rfl
-@[simp] private theorem listblank_append_cons (x : Fin 2) (xs : List (Fin 2)) (b :
-  ListBlank (Fin 2)) :
+@[simp] private theorem listblank_append_cons (x : Fin 2) (xs : List (Fin 2)) (b : ListBlank (Fin
+  2)) :
     (x :: xs) +> b = x >> (xs +> b) := rfl
 @[simp] private theorem zero_cons_default : (0 : Fin 2) >> default = default := by
   apply Turing.ListBlank.ext; intro i; cases i <;> rfl
 @[simp] private theorem default_head : (default : ListBlank (Fin 2)).head = 0 := rfl
 @[simp] private theorem default_tail : (default : ListBlank (Fin 2)).tail = default := rfl
-@[simp] private theorem init_nil : (init ([] : List (Fin 2))) = ⟨some B, ⟨0, default, default⟩⟩ :=
-  rfl
+@[simp] private theorem init_nil : (init ([] : List (Fin 2))) =
+  ⟨some B, ⟨0, default, default⟩⟩ := rfl
 
-private theorem list_pow_add {Γ : Type*} (l : List Γ) (n m : Nat) : l^(n + m) = l^n ++ l^m :=
+omit [Inhabited Γ] in
+@[simp]
+private theorem list_pow_add (l : List Γ) (n m : Nat) : l^(n + m) = l^n ++ l^m :=
   BusyBeaver.list_pow_add l n m
 
 @[simp] private theorem zero_pow_append_default (n : ℕ) :
@@ -109,13 +114,14 @@ private def encTail (S : List (ℕ × ℕ)) : ListBlank (Fin 2) := (encRight S).
 
 @[simp] private theorem encLeft_nil : encLeft [] = default := rfl
 @[simp] private theorem encLeft_cons (a b : ℕ) (L : List (ℕ × ℕ)) :
-    encLeft ((a, b) :: L) = (encLeft L <+ (([0] : List (Fin 2)) ^ (1 + b % 4))) <+
-      (([1] : List (Fin 2)) ^ (1 * a + 1)) := rfl
+    encLeft ((a,
+      b) :: L) = (encLeft L <+ (([0] : List (Fin 2)) ^ (1 + b % 4))) <+
+        (([1] : List (Fin 2)) ^ (1 * a + 1)) := rfl
 @[simp] private theorem encRight_nil : encRight [] = default := rfl
 @[simp] private theorem encRight_cons (d b : ℕ) (R : List (ℕ × ℕ)) :
     encRight ((d,
-      b) :: R) = (([1] : List (Fin 2)) ^ (1 * d + 1)) +> ((([0] : List (Fin 2)) ^ (1 + b % 4)) +>
-        encRight R) := rfl
+      b) :: R) = (([1] : List (Fin 2)) ^ (1 * d + 1)) +>
+        ((([0] : List (Fin 2)) ^ (1 + b % 4)) +> encRight R) := rfl
 
 private theorem encLeft_eq_encRight (S : List (ℕ × ℕ)) : encLeft S = encRight S := by
   induction S with
@@ -146,8 +152,9 @@ private theorem encRight_succ (d b : ℕ) (R : List (ℕ × ℕ)) :
   rfl
 
 private theorem encTail_cons (a b : ℕ) (S : List (ℕ × ℕ)) :
-    encTail ((a, b) :: S) = (([1] : List (Fin 2)) ^ a) +> ((([0] : List (Fin 2)) ^ (1 + b % 4)) +>
-      encRight S) := by
+    encTail ((a,
+      b) :: S) = (([1] : List (Fin 2)) ^ a) +>
+        ((([0] : List (Fin 2)) ^ (1 + b % 4)) +> encRight S) := by
   unfold encTail
   rw [encRight_cons_simp, Turing.ListBlank.tail_cons]
 
@@ -255,8 +262,8 @@ private theorem encRight_zero_peelInner (b : ℕ) (S : List (ℕ × ℕ)) (h : S
 
 private theorem encRight_one_peelInner (b : ℕ) (S : List (ℕ × ℕ)) (h : S = [] ∨ b % 4 ≠ 0) :
     encRight ((1,
-      b) :: S) = (1 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >>
-        encTail (peelInner b S) := by
+      b) :: S) = (1 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> encTail (peelInner b
+        S) := by
   rw [encRight_succ 0 b S, encRight_zero_peelInner b S h]
 
 -- ============================================================================
@@ -304,8 +311,9 @@ private theorem audit_encLeft_head (a b : ℕ) (L : List (ℕ × ℕ)) :
 
 private theorem audit_encRight_not_surjective :
     ∃ t : ListBlank (Fin 2), t.head = 1 ∧ ∀ R : List (ℕ × ℕ), encRight R ≠ t := by
-  refine ⟨(1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >>
-    (0 : Fin 2) >> (1 : Fin 2) >> default, rfl, ?_⟩
+  refine
+    ⟨(1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (1 :
+      Fin 2) >> default, rfl, ?_⟩
   intro R h
   rcases R with _ | ⟨⟨_ | d, b⟩, R'⟩
   · have h1 := congrArg (fun s => s.head) h
@@ -353,14 +361,14 @@ private theorem audit_encLeft_not_surjective :
 -- Execution Tactics & Initial Reachability
 -- ============================================================================
 
-macro "finish" : tactic => `(tactic| (
+local macro "finish" : tactic => `(tactic| (
   refine ⟨0, ?_⟩
   simp only [pow_zero_list, pow_succ_list, nil_append_list, cons_append_list,
     zero_cons_default, listblank_append_cons, listblank_append_nil,
     Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, multiStep_zero]
   try rfl))
 
-macro "step" : tactic => `(tactic| (
+local macro "step" : tactic => `(tactic| (
   try refine stepPlus_stepStar ?_
   try simp only [pow_zero_list, pow_succ_list, nil_append_list, cons_append_list,
     listblank_append_cons, listblank_append_nil,
@@ -372,7 +380,7 @@ macro "step" : tactic => `(tactic| (
     Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
     zero_cons_default, default_head, default_tail]))
 
-macro "execute" n:num : tactic => `(tactic| (
+local macro "execute" n:num : tactic => `(tactic| (
   iterate $n step
   finish))
 
@@ -382,10 +390,15 @@ private theorem F_halt_head_one (l r : ListBlank (Fin 2)) :
   simp only [F, target_tm, Option.map_none, Option.isNone_none]
 
 private theorem init_reaches_stack_system :
-    ∃ cfg₀, ((init []) [target_tm]⊢⁺ cfg₀) ∧ IsInStackSystem cfg₀ := by
-  refine ⟨cfg_M0 [] [], ?_, in_stack_M0 [] []⟩
-  rw [init_nil, cfg_M0_eq, encTail_nil]
-  execute 5
+    ∃ (m_g : StackMode) (L_g R_g : List (ℕ × ℕ)),
+      ReachesPlus target_tm (init []) (evalStackCfg m_g L_g R_g) ∧
+      3 ≤ L_g.length + R_g.length ∧ (∃ x ∈ L_g ++ R_g, 1 ≤ x.1) := by
+  refine ⟨.M0, [(1, 0)], [(0, 0), (0, 0)], ?_, by decide, ⟨(1, 0), by simp, le_rfl⟩⟩
+  have hcfg : evalStackCfg .M0 [(1, 0)] [(0, 0), (0, 0)] = cfg_M0 [(0, 0), (0, 0)] [(1, 0)] := rfl
+  rw [hcfg, init_nil, cfg_M0_eq]
+  simp only [encTail_succ, encTail_zero, encRight_cons_simp, encRight_nil,
+    Nat.zero_mod, Nat.add_zero]
+  execute 13
 
 -- ============================================================================
 -- Intermediate Configurations (`cfg_D`, `wall`, `P_cfg`, `F_cfg`)
@@ -395,11 +408,11 @@ private def cfg_D (c : ℕ) (L R : List (ℕ × ℕ)) : Cfg (Fin 2) (Fin 6) :=
   (encTail L) <{{D}}ₘ ((([0] : List (Fin 2)) ^ (1 + c)) +> ((1 : Fin 2) >> encTail R))
 
 private def wall (L'' : List (ℕ × ℕ)) : ListBlank (Fin 2) :=
-  (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >>
-    encTail L''
+  (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> encTail
+    L''
 
-private def P_cfg (L'' : List (ℕ × ℕ)) (W : List (Fin 2)) (R : List (ℕ × ℕ))
-    : Cfg (Fin 2) (Fin 6) :=
+private def P_cfg (L'' : List (ℕ × ℕ)) (W : List (Fin 2)) (R : List (ℕ × ℕ)) : Cfg (Fin 2) (Fin 6)
+  :=
   cfgA (W +> wall L'') (encRight R)
 
 private inductive FState
@@ -447,8 +460,8 @@ private theorem M0_two (L : List (ℕ × ℕ)) (bR : ℕ) (R' : List (ℕ × ℕ
 
 private theorem M0_add3 (L : List (ℕ × ℕ)) (d bR : ℕ) (R' : List (ℕ × ℕ)) :
     (cfg_M0 L ((d + 3, bR) :: R')) [target_tm]⊢⁺
-      ⟨some F, ⟨1, encTail ((d, bR) :: R'),
-        (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> encTail L⟩⟩ := by
+      ⟨some F,
+        ⟨1, encTail ((d, bR) :: R'), (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> encTail L⟩⟩ := by
   rw [cfg_M0_eq, encTail_succ (d + 2), encTail_succ (d + 1), encTail_succ d]
   execute 3
 
@@ -521,14 +534,14 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
   set rD := (([0] : List (Fin 2)) ^ (1 + c)) +> ((1 : Fin 2) >> encTail R)
   have hrD_right : (1 : Fin 2) >> rD = encRight ((0, c) :: tailAsRight R) := RD_eq_encRight c hc R
   have hrD_tail : (1 : Fin 2) >> rD = encTail ((1, c) :: tailAsRight R) := RD_eq_encTail_one c hc R
-  have hrD_one : (1 : Fin 2) >> rD = (1 : Fin 2) >> encTail ((0, c) :: tailAsRight R) :=
-    one_cons_RD_eq c hc R
+  have hrD_one : (1 : Fin 2) >> rD = (1 : Fin 2) >> encTail ((0,
+    c) :: tailAsRight R) := one_cons_RD_eq c hc R
   rcases L with _ | ⟨⟨a₁, b₁⟩, L'⟩
   · -- L = []
     have hL : encTail [] = (0 : Fin 2) >> (0 : Fin 2) >> encTail [] := by simp
     rw [hL]
-    refine ⟨cfg_M0 [] ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 [] ((1,
-      c) :: tailAsRight R))⟩
+    refine
+      ⟨cfg_M0 [] ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 [] ((1, c) :: tailAsRight R))⟩
     rw [cfg_M0_eq, ← hrD_tail]
     exact D_leaf_00 (encTail []) rD
   · rcases a₁ with _ | a₁'
@@ -538,8 +551,9 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
         have hL : encTail [(0, b₁)] = (0 : Fin 2) >> (0 : Fin 2) >> encTail [] := by
           simp [encTail_zero]
         rw [hL]
-        refine ⟨cfg_M0 [] ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 [] ((1,
-          c) :: tailAsRight R))⟩
+        refine
+          ⟨cfg_M0 [] ((1, c) :: tailAsRight R), ?_,
+            Or.inl (in_stack_M0 [] ((1, c) :: tailAsRight R))⟩
         rw [cfg_M0_eq, ← hrD_tail]
         exact D_leaf_00 (encTail []) rD
       · rcases mod4_cases b₁ with hb0 | hb1 | hb2 | hb3
@@ -567,8 +581,9 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   rfl
                 rw [hL]
                 refine ⟨cfg_D 2 ((a₃, b₃) :: L''') ((0, c) :: tailAsRight R), ?_,
-                  Or.inr (Or.inr (Or.inr ⟨2, (a₃, b₃) :: L''', (0, c) :: tailAsRight R,
-                    by decide, by simp [measureD]; omega, rfl⟩))⟩
+                  Or.inr (Or.inr (Or.inr
+                    ⟨2, (a₃, b₃) :: L''', (0, c) :: tailAsRight R, by decide,
+                      by simp [measureD]; omega, rfl⟩))⟩
                 unfold cfg_D
                 dsimp only [pow_succ_list, pow_zero_list, cons_append_list, nil_append_list,
                   listblank_append_cons, listblank_append_nil]
@@ -582,10 +597,11 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   rw [encTail_zero, hb0, encRight_cons_eq_one_cons_encTail, encTail_zero, h21]
                   rfl
                 rw [hL]
-                refine ⟨cfg_M0 ((0, 0) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
-                  ?_, Or.inl (in_stack_M0 _ _)⟩
-                rw [cfg_M0_eq, encTail_zero 0 ((a₃, b₃) :: L'''), encTail_zero 0 ((0,
-                  c) :: tailAsRight R)]
+                refine
+                  ⟨cfg_M0 ((0, 0) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
+                    ?_, Or.inl (in_stack_M0 _ _)⟩
+                rw [cfg_M0_eq, encTail_zero 0 ((a₃, b₃) :: L'''),
+                  encTail_zero 0 ((0, c) :: tailAsRight R)]
                 simpa [hrD_right] using D_leaf_0100 (encRight ((a₃, b₃) :: L''')) rD
               · -- b₂ % 4 = 2 -> cfg_M0 ((0, 1) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) ::
                 -- tailAsRight R)
@@ -595,25 +611,27 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   rw [encTail_zero, hb0, encRight_cons_eq_one_cons_encTail, encTail_zero, h22]
                   rfl
                 rw [hL]
-                refine ⟨cfg_M0 ((0, 1) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
-                  ?_, Or.inl (in_stack_M0 _ _)⟩
-                rw [cfg_M0_eq, encTail_zero 1 ((a₃, b₃) :: L'''), encTail_zero 0 ((0,
-                  c) :: tailAsRight R)]
+                refine
+                  ⟨cfg_M0 ((0, 1) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
+                    ?_, Or.inl (in_stack_M0 _ _)⟩
+                rw [cfg_M0_eq, encTail_zero 1 ((a₃, b₃) :: L'''),
+                  encTail_zero 0 ((0, c) :: tailAsRight R)]
                 simpa [hrD_right] using D_leaf_0100 ((0 : Fin 2) >> encRight ((a₃, b₃) :: L''')) rD
               · -- b₂ % 4 = 3 -> cfg_M0 ((0, 2) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) ::
                 -- tailAsRight R)
                 have hL : encTail ((0, b₁) :: (0, b₂) :: (a₃, b₃) :: L''') =
-                    (0 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> ((0 : Fin 2) >>
-                      (0 : Fin 2) >> encRight ((a₃, b₃) :: L''')) := by
+                    (0 : Fin 2) >> (1 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> ((0 : Fin 2) >> (0
+                      : Fin 2) >> encRight ((a₃, b₃) :: L''')) := by
                   rw [encTail_zero, hb0, encRight_cons_eq_one_cons_encTail, encTail_zero, h23]
                   rfl
                 rw [hL]
-                refine ⟨cfg_M0 ((0, 2) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
-                  ?_, Or.inl (in_stack_M0 _ _)⟩
-                rw [cfg_M0_eq, encTail_zero 2 ((a₃, b₃) :: L'''), encTail_zero 0 ((0,
-                  c) :: tailAsRight R)]
-                simpa [hrD_right] using D_leaf_0100 ((0 : Fin 2) >> (0 : Fin 2) >>
-                  encRight ((a₃, b₃) :: L''')) rD
+                refine
+                  ⟨cfg_M0 ((0, 2) :: (a₃, b₃) :: L''') ((0, 0) :: (0, c) :: tailAsRight R),
+                    ?_, Or.inl (in_stack_M0 _ _)⟩
+                rw [cfg_M0_eq, encTail_zero 2 ((a₃, b₃) :: L'''),
+                  encTail_zero 0 ((0, c) :: tailAsRight R)]
+                simpa [hrD_right] using D_leaf_0100 ((0 : Fin 2) >> (0 : Fin 2) >> encRight ((a₃,
+                  b₃) :: L''')) rD
           · -- a₂ = 1
             rcases mod4_cases b₂ with h20 | h21 | h22 | h23
             · -- b₂ % 4 = 0 -> pushZeroSep 1 L''
@@ -623,8 +641,8 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   encTail_zero, h20]
                 rfl
               rw [hL]
-              refine ⟨cfg_M0 (pushZeroSep 1 L'') ((1, c) :: tailAsRight R), ?_,
-                Or.inl (in_stack_M0 _ _)⟩
+              refine
+                ⟨cfg_M0 (pushZeroSep 1 L'') ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 _ _)⟩
               rw [cfg_M0_eq, encTail_pushZeroSep 1 (by decide) L'', ← hrD_tail]
               simpa using D_leaf_011 ((0 : Fin 2) >> encRight L'') rD
             · -- b₂ % 4 = 1 -> pushZeroSep 2 L''
@@ -635,20 +653,20 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   encTail_zero, h21]
                 rfl
               rw [hL]
-              refine ⟨cfg_M0 (pushZeroSep 2 L'') ((1, c) :: tailAsRight R), ?_,
-                Or.inl (in_stack_M0 _ _)⟩
+              refine
+                ⟨cfg_M0 (pushZeroSep 2 L'') ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 _ _)⟩
               rw [cfg_M0_eq, encTail_pushZeroSep 2 (by decide) L'', ← hrD_tail]
               simpa using D_leaf_011 ((0 : Fin 2) >> (0 : Fin 2) >> encRight L'') rD
             · -- b₂ % 4 = 2 -> pushZeroSep 3 L''
               have hL : encTail ((0, b₁) :: (1, b₂) :: L'') =
-                  (0 : Fin 2) >> (1 : Fin 2) >> (1 : Fin 2) >> ((0 : Fin 2) >> (0 : Fin 2) >>
-                    (0 : Fin 2) >> encRight L'') := by
+                  (0 : Fin 2) >> (1 : Fin 2) >> (1 : Fin 2) >> ((0 : Fin 2) >> (0 : Fin 2) >> (0 :
+                    Fin 2) >> encRight L'') := by
                 rw [encTail_zero, hb0, encRight_cons_eq_one_cons_encTail, encTail_succ,
                   encTail_zero, h22]
                 rfl
               rw [hL]
-              refine ⟨cfg_M0 (pushZeroSep 3 L'') ((1, c) :: tailAsRight R), ?_,
-                Or.inl (in_stack_M0 _ _)⟩
+              refine
+                ⟨cfg_M0 (pushZeroSep 3 L'') ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 _ _)⟩
               rw [cfg_M0_eq, encTail_pushZeroSep 3 (by decide) L'', ← hrD_tail]
               simpa using D_leaf_011 ((0 : Fin 2) >> (0 : Fin 2) >> (0 : Fin 2) >> encRight L'') rD
             · -- b₂ % 4 = 3: split L'' = [] vs (a₃, b₃) :: L'''
@@ -670,8 +688,8 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                   rfl
                 rw [hL]
                 refine ⟨P_cfg ((a₃, b₃) :: L''') [] ((0, c) :: tailAsRight R), ?_,
-                  Or.inr (Or.inr (Or.inl ⟨(a₃, b₃) :: L''', (0, c) :: tailAsRight R, by simp,
-                    rfl⟩))⟩
+                  Or.inr (Or.inr (Or.inl
+                    ⟨(a₃, b₃) :: L''', (0, c) :: tailAsRight R, by simp, rfl⟩))⟩
                 unfold P_cfg wall
                 rw [listblank_append_nil, ← hrD_right]
                 exact D_leaf_011 _ rD
@@ -683,8 +701,9 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
                 encTail_succ a₂']
               rfl
             rw [hL]
-            refine ⟨cfg_M0 ((0, 0) :: (a₂', b₂) :: L'') ((1, c) :: tailAsRight R), ?_,
-              Or.inl (in_stack_M0 _ _)⟩
+            refine
+              ⟨cfg_M0 ((0, 0) :: (a₂', b₂) :: L'') ((1, c) :: tailAsRight R), ?_,
+                Or.inl (in_stack_M0 _ _)⟩
             rw [cfg_M0_eq, encTail_zero 0 ((a₂', b₂) :: L''), encRight_cons_eq_one_cons_encTail,
               ← hrD_tail]
             simpa using D_leaf_011 ((1 : Fin 2) >> encTail ((a₂', b₂) :: L'')) rD
@@ -694,8 +713,8 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
             rw [encTail_zero, hb1, encTail_succ, encRight_cons_eq_one_cons_encTail]
             rfl
           rw [hL]
-          refine ⟨cfg_M0 ((a₂ + 1, b₂) :: L'') ((1, c) :: tailAsRight R), ?_,
-            Or.inl (in_stack_M0 _ _)⟩
+          refine
+            ⟨cfg_M0 ((a₂ + 1, b₂) :: L'') ((1, c) :: tailAsRight R), ?_, Or.inl (in_stack_M0 _ _)⟩
           rw [cfg_M0_eq, ← hrD_tail]
           exact D_leaf_00 _ rD
         · -- b₁ % 4 = 2 -> Leaf 00, L' = (0, 0) :: (a₂, b₂) :: L''
@@ -704,8 +723,9 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
             rw [encTail_zero, hb2, encTail_zero]
             rfl
           rw [hL]
-          refine ⟨cfg_M0 ((0, 0) :: (a₂, b₂) :: L'') ((1, c) :: tailAsRight R), ?_,
-            Or.inl (in_stack_M0 _ _)⟩
+          refine
+            ⟨cfg_M0 ((0, 0) :: (a₂, b₂) :: L'') ((1, c) :: tailAsRight R),
+              ?_, Or.inl (in_stack_M0 _ _)⟩
           rw [cfg_M0_eq, ← hrD_tail]
           exact D_leaf_00 _ rD
         · -- b₁ % 4 = 3 -> Leaf 00, L' = (0, 1) :: (a₂, b₂) :: L''
@@ -714,8 +734,9 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
             rw [encTail_zero, hb3, encTail_zero]
             rfl
           rw [hL]
-          refine ⟨cfg_M0 ((0, 1) :: (a₂, b₂) :: L'') ((1, c) :: tailAsRight R), ?_,
-            Or.inl (in_stack_M0 _ _)⟩
+          refine
+            ⟨cfg_M0 ((0, 1) :: (a₂, b₂) :: L'') ((1, c) :: tailAsRight R),
+              ?_, Or.inl (in_stack_M0 _ _)⟩
           rw [cfg_M0_eq, ← hrD_tail]
           exact D_leaf_00 _ rD
     · -- a₁ = a₁' + 1 -> D_leaf_1
@@ -725,8 +746,8 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
       rcases c with _ | c'
       · -- c = 0
         refine ⟨cfg_D 0 ((a₁', b₁) :: L') (rightAsTail (tailAsRight R)), ?_,
-          Or.inr (Or.inr (Or.inr ⟨0, (a₁', b₁) :: L', rightAsTail (tailAsRight R), by decide,
-            by simp [measureD], rfl⟩))⟩
+          Or.inr (Or.inr (Or.inr
+            ⟨0, (a₁', b₁) :: L', rightAsTail (tailAsRight R), by decide, by simp [measureD], rfl⟩))⟩
         unfold cfg_D
         rw [encTail_rightAsTail, encRight_tailAsRight]
         dsimp only [rD, pow_succ_list, pow_zero_list, cons_append_list, nil_append_list,
@@ -735,8 +756,8 @@ private theorem D_step_one (c : ℕ) (hc : c < 4) (L R : List (ℕ × ℕ)) :
       · -- c = c' + 1
         have hc' : c' < 4 := by omega
         refine ⟨cfg_D 0 ((a₁', b₁) :: L') ((0, c') :: tailAsRight R), ?_,
-          Or.inr (Or.inr (Or.inr ⟨0, (a₁', b₁) :: L', (0, c') :: tailAsRight R, by decide,
-            by simp [measureD], rfl⟩))⟩
+          Or.inr (Or.inr (Or.inr
+            ⟨0, (a₁', b₁) :: L', (0, c') :: tailAsRight R, by decide, by simp [measureD], rfl⟩))⟩
         unfold cfg_D
         rw [← one_cons_RD_eq c' hc' R]
         dsimp only [rD, pow_succ_list, pow_zero_list, cons_append_list, nil_append_list,
@@ -814,8 +835,8 @@ private theorem w_peelInner_zero (b : ℕ) (S : List (ℕ × ℕ)) (h : S = [] �
     · have hb2 : b % 2 = 1 := by omega
       have hne : ((a₂ + 1, b₂) :: rs) ≠ [] := by simp
       rw [peelInner, ite_eq_left h1, w_cons_nonempty 0 0 _ hne, w_cons_nonempty 0 b _ (by simp)]
-      have hbmp : w ((a₂ + 1, b₂) :: rs) = 1 + w ((a₂, b₂) :: rs) :=
-        w_bumpHead ((a₂, b₂) :: rs) (by simp)
+      have hbmp : w ((a₂ + 1, b₂) :: rs) = 1 + w ((a₂, b₂) :: rs) := w_bumpHead ((a₂, b₂) :: rs)
+        (by simp)
       rw [hbmp, hb2]; omega
     · have hb2 : b % 2 = 0 := by omega
       have h1 : b % 4 ≠ 1 := by omega
@@ -875,11 +896,12 @@ private theorem P_step_1_other (L'' : List (ℕ × ℕ)) (W : List (Fin 2)) (b :
   · rw [encRight_cons_simp 0 0, encRight_cons_eq_one_cons_encTail ai bi rsi]
     execute 9
 
-private theorem P_step_ge2 (L'' : List (ℕ × ℕ)) (W : List (Fin 2)) (a b : ℕ) (R_tail :
-  List (ℕ × ℕ)) :
+private theorem P_step_ge2 (L'' : List (ℕ × ℕ)) (W : List (Fin 2)) (a b : ℕ) (R_tail : List (ℕ ×
+  ℕ)) :
     (P_cfg L'' W ((a + 2, b) :: R_tail)) [target_tm]⊢⁺
-      ⟨some F, ⟨1, encTail ((a, b) :: R_tail),
-        (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> (W +> wall L'')⟩⟩ := by
+      ⟨some F,
+        ⟨1, encTail ((a, b) :: R_tail),
+          (0 : Fin 2) >> (0 : Fin 2) >> (1 : Fin 2) >> (W +> wall L'')⟩⟩ := by
   dsimp only [P_cfg]
   rw [encRight_succ (a + 1) b, encRight_succ a b, encRight_cons_eq_one_cons_encTail a b R_tail]
   execute 3
@@ -944,16 +966,16 @@ private theorem step_bit0 {start : Cfg (Fin 2) (Fin 6)} {L'' : List (ℕ × ℕ)
     Stage3Out start L'' W_out W_bound C1 := by
   cases s with
   | F00 =>
-    exact Or.inr ⟨.F02, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
-      stepPlus_trans h_reach (F00_bit0 L'' W_out R₁)⟩
+    exact Or.inr
+      ⟨.F02, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
+        stepPlus_trans h_reach (F00_bit0 L'' W_out R₁)⟩
   | F01 =>
-    exact Or.inr ⟨.F04, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
-      stepPlus_trans h_reach (F01_bit0 L'' W_out R₁)⟩
+    exact Or.inr
+      ⟨.F04, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
+        stepPlus_trans h_reach (F01_bit0 L'' W_out R₁)⟩
   | F02 =>
     have hne : bumpHead R₁ ≠ [] := by
-      rcases R₁ with _ | ⟨_, _⟩
-      · exact False.elim (hR₁ rfl)
-      · simp [bumpHead]
+      rcases R₁ with _ | ⟨⟨a, b⟩, rs⟩ <;> [contradiction; simp [bumpHead]]
     refine Or.inr ⟨.F04, bumpHead R₁, hne, ?_, stepPlus_trans h_reach (F02_bit0 L'' W_out R₁)⟩
     rw [w_bumpHead R₁ hR₁]; dsimp [C0, C1] at hw₁ ⊢; omega
   | F04 =>
@@ -964,11 +986,12 @@ private theorem step_bit0 {start : Cfg (Fin 2) (Fin 6)} {L'' : List (ℕ × ℕ)
     · have hc := C1_le_C0_succ s'
       exact Or.inr ⟨s', R_out, hne, by dsimp [C0] at hw₁; omega, stepPlus_trans h_p h1⟩
   | F05 =>
-    exact Or.inr ⟨.F07, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
-      stepPlus_trans h_reach (F05_bit0 L'' W_out R₁)⟩
+    exact Or.inr
+      ⟨.F07, R₁, hR₁, by dsimp [C0, C1] at hw₁ ⊢; omega,
+        stepPlus_trans h_reach (F05_bit0 L'' W_out R₁)⟩
   | F07 =>
-    refine Or.inr ⟨.F00, (0, 0) :: (0, 0) :: R₁, by simp, ?_,
-      stepPlus_trans h_reach (F07_bit0 L'' W_out R₁)⟩
+    refine Or.inr
+      ⟨.F00, (0, 0) :: (0, 0) :: R₁, by simp, ?_, stepPlus_trans h_reach (F07_bit0 L'' W_out R₁)⟩
     rw [w_cons_nonempty 0 0 _ (by simp), w_cons_nonempty 0 0 R₁ hR₁]; dsimp [C0, C1] at hw₁ ⊢; omega
 
 private theorem step_bit1 {start : Cfg (Fin 2) (Fin 6)} {L'' : List (ℕ × ℕ)} {W_out : List (Fin 2)}
@@ -987,14 +1010,13 @@ private theorem step_bit1 {start : Cfg (Fin 2) (Fin 6)} {L'' : List (ℕ × ℕ)
       exact Or.inr ⟨s', R_out, hne, by dsimp [C1] at hw₁; omega, stepPlus_trans h_p h1⟩
   | F01 =>
     have hne : bumpHead R₁ ≠ [] := by
-      rcases R₁ with _ | ⟨_, _⟩
-      · exact False.elim (hR₁ rfl)
-      · simp [bumpHead]
+      rcases R₁ with _ | ⟨⟨a, b⟩, rs⟩ <;> [contradiction; simp [bumpHead]]
     refine Or.inr ⟨.F01, bumpHead R₁, hne, ?_, stepPlus_trans h_reach (F01_bit1 L'' W_out R₁)⟩
     rw [w_bumpHead R₁ hR₁]; dsimp [C1, C0] at hw₁ ⊢; omega
   | F02 =>
-    exact Or.inr ⟨.F05, R₁, hR₁, by dsimp [C1, C0] at hw₁ ⊢; omega,
-      stepPlus_trans h_reach (F02_bit1 L'' W_out R₁)⟩
+    exact Or.inr
+      ⟨.F05, R₁, hR₁, by dsimp [C1, C0] at hw₁ ⊢; omega,
+        stepPlus_trans h_reach (F02_bit1 L'' W_out R₁)⟩
   | F04 =>
     refine Or.inr ⟨.F00, (0, 0) :: R₁, by simp, ?_, stepPlus_trans h_reach (F04_bit1 L'' W_out R₁)⟩
     rw [w_cons_nonempty 0 0 R₁ hR₁]; dsimp [C1, C0] at hw₁ ⊢; omega
@@ -1110,31 +1132,37 @@ private theorem stage3_ind (W_val : ℕ) :
 -- Stage 3 exit: `F_cfg s L'' [] R` -> `cfg_M0`
 private theorem F00_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F00 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 3) :: tailAsRight L'') ((0, 0) :: R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 3,
-    encRight_tailAsRight, encTail_zero 0]; execute 2
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 3, encRight_tailAsRight, encTail_zero 0];
+      execute 2
 private theorem F01_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F01 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 2) :: tailAsRight L'') ((1, 0) :: R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2,
-    encRight_tailAsRight, encTail_succ 0, encTail_zero 0]; execute 1
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2, encRight_tailAsRight, encTail_succ 0,
+      encTail_zero 0]; execute 1
 private theorem F02_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F02 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 2) :: tailAsRight L'') ((1,
       0) :: bumpHead R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2,
-    encRight_tailAsRight, encTail_succ 0, encTail_zero 0, encRight_bumpHead]; execute 5
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2, encRight_tailAsRight, encTail_succ 0,
+      encTail_zero 0, encRight_bumpHead]; execute 5
 private theorem F04_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F04 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 0) :: (0,
       3) :: tailAsRight L'') (rightAsTail R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 0,
-    encRight_cons_simp 0 3, encRight_tailAsRight, encTail_rightAsTail]; execute 4
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 0, encRight_cons_simp 0 3,
+      encRight_tailAsRight, encTail_rightAsTail]; execute 4
 private theorem F05_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F05 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 2) :: tailAsRight L'') ((1, 2) :: R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2,
-    encRight_tailAsRight, encTail_succ 0, encTail_zero 2]; execute 1
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 2, encRight_tailAsRight, encTail_succ 0,
+      encTail_zero 2]; execute 1
 private theorem F07_exit (L'' R : List (ℕ × ℕ)) :
     (F_cfg .F07 L'' [] R) [target_tm]⊢⁺ cfg_M0 ((0, 0) :: (0, 3) :: tailAsRight L'') ((0,
       1) :: R) := by
-  dsimp only [F_cfg, wall]; rw [cfg_M0_eq, listblank_append_nil, encTail_zero 0,
-    encRight_cons_simp 0 3, encRight_tailAsRight, encTail_zero 1]; execute 4
+  dsimp only [F_cfg, wall];
+    rw [cfg_M0_eq, listblank_append_nil, encTail_zero 0, encRight_cons_simp 0 3,
+      encRight_tailAsRight, encTail_zero 1]; execute 4
 
 private theorem F_exit_all (s : FState) (L'' R : List (ℕ × ℕ)) :
     ∃ L_out R_out, (F_cfg s L'' [] R) [target_tm]⊢⁺ cfg_M0 L_out R_out := by
@@ -1179,9 +1207,27 @@ private theorem stack_system_closed :
       · obtain ⟨cfg₃, h₃, hout₃⟩ := stage3_closed L'' R_P hRP
         exact ⟨cfg₃, stepPlus_trans (stepPlus_trans h₁ h₂) h₃, hout₃⟩
 
+-- END EXPLORATORY DEFINITIONS AND LEMMAS
 
-theorem is_stack_cryptid : IsStackCryptid target := by
-  rw [target_eq_target_tm]
+private theorem stack_transfer :
+    (∃ (m m' : StackMode) (x : ℕ × ℕ) (g : ℕ × ℕ → ℕ × ℕ) (f : List (ℕ × ℕ) → List (ℕ × ℕ)),
+      (∀ s, s.length ≤ (f s).length) ∧
+      ∀ z L R,
+        ReachesPlus target_tm (evalStackCfg m (x :: z :: L) R) (evalStackCfg m' (g z :: L) (f R))) ∨
+    (∃ (m m' : StackMode) (x : ℕ × ℕ) (g : ℕ × ℕ → ℕ × ℕ) (f : List (ℕ × ℕ) → List (ℕ × ℕ)),
+      (∀ s, s.length ≤ (f s).length) ∧
+      ∀ z L R,
+        ReachesPlus target_tm (evalStackCfg m L (x :: z :: R)) (evalStackCfg m' (f L) (g z :: R)))
+          := by
+  refine Or.inl ⟨.M0, .M0, (1, 0), fun z => (z.1 + 1, z.2),
+    fun s => (0, 0) :: tailAsRight s, ?_, ?_⟩
+  · intro s; cases s <;> simp [tailAsRight]
+  · intro z L R
+    have h := M0_one R 0 (z :: L)
+    simpa [cfg_M0, peelSep] using h
+
+theorem has_stack_reduction : HasStackReduction target :=
+  target_eq_target_tm ▸ by
   refine ⟨StackMode, 1, 0, encLeft, encRight, evalStackCfg, IsInStackSystem,
     Or.inl ⟨rfl, rfl⟩,
     rfl, rfl, audit_encLeft_head, audit_encRight_head,
@@ -1195,6 +1241,7 @@ theorem is_stack_cryptid : IsStackCryptid target := by
     fun _ => Iff.rfl,
     fun m L R => ⟨m, L, R, rfl⟩,
     init_reaches_stack_system,
+    stack_transfer,
     stack_system_closed⟩
 
 -- ============================================================================
@@ -1206,7 +1253,7 @@ private theorem stepPlus_stepStar_trans {c₁ c₂ c₃ : Cfg (Fin 2) (Fin 6)}
   stepPlus_stepStar (stepPlus_stepStar_stepPlus h₁ h₂)
 
 /-- Multi-step Stage 3 pushdown contraction: draining `k` leading `(0, 0)` pairs
-    in front of a non-empty tail `R_tail` pushes `0 :: 1` onto `W` `k` times. -/
+ in front of a non-empty tail `R_tail` pushes `0 :: 1` onto `W` `k` times. -/
 private theorem P_drain_0_rec_steps (k : ℕ) (L'' : List (ℕ × ℕ)) (W : List (Fin 2))
     (R_tail : List (ℕ × ℕ)) (hR : R_tail ≠ []) :
     (P_cfg L'' W (List.replicate k (0, 0) ++ R_tail)) [target_tm]⊢*
@@ -1224,7 +1271,7 @@ private theorem P_drain_0_rec_steps (k : ℕ) (L'' : List (ℕ × ℕ)) (W : Lis
       (ih (0 :: 1 :: W))
 
 /-- Multi-step Stage 3 pushdown contraction: draining `k` leading `(1, 0)` pairs
-    in front of a non-empty tail `R_tail` pushes `0 :: 0 :: 1` onto `W` `k` times. -/
+ in front of a non-empty tail `R_tail` pushes `0 :: 0 :: 1` onto `W` `k` times. -/
 private theorem P_drain_1_rec_steps (k : ℕ) (L'' : List (ℕ × ℕ)) (W : List (Fin 2))
     (R_tail : List (ℕ × ℕ)) (hR : R_tail ≠ []) :
     (P_cfg L'' W (List.replicate k (1, 0) ++ R_tail)) [target_tm]⊢*
@@ -1242,8 +1289,8 @@ private theorem P_drain_1_rec_steps (k : ℕ) (L'' : List (ℕ × ℕ)) (W : Lis
       (ih (0 :: 0 :: 1 :: W))
 
 /-- Single-step Stage 2 double-zero pop on `cfg_D`. -/
-private theorem D_pop_double_zero (c : ℕ) (hc : c < 4) (L_rest R : List (ℕ × ℕ)) (hL :
-  L_rest ≠ []) :
+private theorem D_pop_double_zero (c : ℕ) (hc : c < 4) (L_rest R : List (ℕ × ℕ)) (hL : L_rest ≠ [])
+  :
     (cfg_D c ((0, 0) :: (0, 0) :: L_rest) R) [target_tm]⊢⁺
       cfg_D 2 L_rest ((0, c) :: tailAsRight R) := by
   rcases L_rest with _ | ⟨⟨a₃, b₃⟩, L'''⟩
@@ -1319,8 +1366,8 @@ private theorem mode_M0_nil_nil_nonhalting :
    stepPlus_trans (M0_nil []) (D_nil_return 0 (by decide) []),
    in_stack_M0 [] ((1, 0) :: tailAsRight [])⟩
 
-/-- Refined reachable stack subset for Holdout `#278`: canonical `evalStackCfg m L R`
-    configurations with at least one non-empty stack (`L ≠ [] ∨ R ≠ []`). -/
+/-- Refined reachable stack subset for Holdout ``: canonical `evalStackCfg m L R`
+ configurations with at least one non-empty stack (`L ≠ [] ∨ R ≠ []`). -/
 private def ValidStack278 (cfg : Cfg (Fin 2) (Fin 6)) : Prop :=
   ∃ m L R, cfg = evalStackCfg m L R ∧ (L ≠ [] ∨ R ≠ [])
 
@@ -1413,8 +1460,8 @@ private theorem mode_M0_nil_singleton_zero_nonhalting (b₁ : ℕ) :
    ⟨.M0, (1, 0) :: tailAsRight [], [], rfl, Or.inl (by simp)⟩⟩
 
 /-- Stage 1 halting counterexample family in `ValidStack278`: any
-    `evalStackCfg .M0 ((d + 3, bR) :: R') L` satisfies `ValidStack278` and halts
-    in 3 steps via `M0_add3` and `F_halt_head_one`. -/
+ `evalStackCfg .M0 ((d + 3, bR) :: R') L` satisfies `ValidStack278` and halts
+ in 3 steps via `M0_add3` and `F_halt_head_one`. -/
 private theorem counterexample_validStack278_M0_add3_halts
     (L : List (ℕ × ℕ)) (d bR : ℕ) (R' : List (ℕ × ℕ)) :
     ValidStack278 (evalStackCfg .M0 ((d + 3, bR) :: R') L) ∧
@@ -1426,9 +1473,9 @@ private theorem counterexample_validStack278_M0_add3_halts
     M0_add3 L d bR R', F_halt_head_one _ _⟩⟩
 
 /-- Stage 3 halting counterexample family in `ValidStack278`: any
-    `evalStackCfg .M0 ((0, 0) :: (a + 1, b) :: R_tail) ((0, 0) :: (1, 3) :: (a₃, b₃) :: L''')`
-    satisfies `ValidStack278`, enters Stage 2 via `M0_zero`, transitions to Stage 3 via
-    `D_00_13_to_P`, pops `(0, 0)` via `P_step_0_rec`, and halts via `P_step_ge2`. -/
+ `evalStackCfg .M0 ((0, 0) :: (a + 1, b) :: R_tail) ((0, 0) :: (1, 3) :: (a₃, b₃) :: L''')`
+ satisfies `ValidStack278`, enters Stage 2 via `M0_zero`, transitions to Stage 3 via
+ `D_00_13_to_P`, pops `(0, 0)` via `P_step_0_rec`, and halts via `P_step_ge2`. -/
 private theorem counterexample_validStack278_stage3_P_ge2_halts
     (a b a₃ b₃ : ℕ) (R_tail L''' : List (ℕ × ℕ)) :
     ValidStack278 (evalStackCfg .M0 ((0, 0) :: (a + 1, b) :: R_tail)
@@ -1450,5 +1497,11 @@ private theorem counterexample_validStack278_stage3_P_ge2_halts
     P_step_0_rec ((a₃, b₃) :: L''') [] 0 rfl ((a + 2, b) :: R_tail) (by simp)
   have h4 := P_step_ge2 ((a₃, b₃) :: L''') [0, 1] a b R_tail
   exact ⟨_, stepPlus_trans (stepPlus_trans (stepPlus_trans h1 h2) h3) h4, F_halt_head_one _ _⟩
+/-- Compatibility corollary retaining `IsStackCryptid` for this upgraded stack reduction. -/
+theorem is_stack_cryptid : IsStackCryptid target :=
+  let ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
+    ⟨mg, Lg, Rg, hre, _, _⟩, _, hcl⟩ := has_stack_reduction
+  ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
+    ⟨eval mg Lg Rg, hre, h12 mg Lg Rg⟩, hcl⟩
 
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
