@@ -35,8 +35,6 @@ abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 open Counter
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1920,12 +1918,12 @@ theorem loc_z2Z (fuel : WordList) :
         | V =>
           dsimp at hE
           by_cases h3 : 3 <= k
-          · rw [if_pos h3] at hE
+          · rw [ite_eq_left h3] at hE
             rcases ih u (2 + (k - 3) * 2) (V :: acc) k' out hE with ⟨v,a,b,rfl,hI⟩
             have hk_eq : k = 3 + (k - 3) := by omega
             rw [hk_eq]
             exact ⟨V :: v,a * (1 / 2),b * (1 / 2),rfl,PhaseScan.T hI⟩
-          · rw [if_neg h3] at hE; contradiction
+          · rw [ite_eq_right h3] at hE; contradiction
         | K =>
           dsimp at hE
           cases hS : loc_z2V false k with
@@ -2911,8 +2909,6 @@ theorem z42 (m : Nat) :
       zMt target_tm _ _ _ N k h_ms h_step_k,h_good'⟩
 
 end Solution
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 

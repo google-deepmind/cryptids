@@ -28,8 +28,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -431,7 +429,7 @@ theorem qag {x : ℤ} (hx : 0 < x) :
     q0 (qH x) ≤ x ∧ x < q0 (qH x + 1):= by
   have hle : ¬ x ≤ 0:= by omega
   unfold qH
-  rw [if_neg hle]
+  rw [ite_eq_right hle]
   rcases qcb (fuel:=x.toNat) (n:=x.toNat) (by omega) (le_refl _) with ⟨hlo,hhi⟩
   rw [qe (by positivity),qe (by positivity)]
   have h1 : ((qS x.toNat x.toNat : ℤ) + 1).toNat=qS x.toNat x.toNat + 1:= by omega
@@ -443,7 +441,7 @@ theorem qag {x : ℤ} (hx : 0 < x) :
   exact ⟨hlo',hhi'⟩
 theorem qas {x y : ℤ} (hxy : x ≤ y) : qH x ≤ qH y:= by
   by_cases hx : x ≤ 0
-  · have : qH x=0:= by unfold qH; rw [if_pos hx]
+  · have : qH x=0:= by unfold qH; rw [ite_eq_left hx]
     have:=qM y
     omega
   · push Not at hx
@@ -472,7 +470,7 @@ theorem qh (x : ℤ) : 0 ≤ q1 x:= by
 theorem qy {x : ℤ} (hx : 1 < x) :
     q0 (q1 x - 1) < x ∧ x ≤ q0 (q1 x):= by
   unfold q1
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   have hsub : qH (x - 1) + 1 - 1=qH (x - 1):= by ring
   rw [hsub]
   rcases qag (by omega : 0 < x - 1) with ⟨h1,h2⟩
@@ -1158,7 +1156,7 @@ theorem qb0 {k : ℤ} {x : pair} {s r : ℤ}
   rcases hs with ⟨hs1,hsk,_⟩
   unfold q3 qk at he
   have hdk : x.d < k:= by omega
-  rw [if_pos hdk] at he
+  rw [ite_eq_left hdk] at he
   exact (qa9 x.b).mp he
 inductive entry where
   | One (const_val count : ℤ)
@@ -2028,7 +2026,7 @@ theorem q3_nat_eq (k p d b : ℕ) (c : ℤ) :
   by_cases hlt : (d : ℤ) < (k : ℤ)
   · have hble : Nat.ble (Nat.add d 1) k = true := by
       rw [Nat.ble_eq, nat_add_eq]; omega
-    rw [if_pos hble, if_pos hlt]
+    rw [ite_eq_left hble, ite_eq_left hlt]
     by_cases hev : (b : ℤ) % 2 = 0
     · have hbeq : Nat.beq (Nat.mod b 2) 0 = true := by
         rw [Nat.beq_eq, nat_mod_eq]; omega
@@ -2038,7 +2036,7 @@ theorem q3_nat_eq (k p d b : ℕ) (c : ℤ) :
       rw [hbeq, decide_eq_false hev]
   · have hble : ¬ Nat.ble (Nat.add d 1) k = true := by
       rw [Nat.ble_eq, nat_add_eq]; omega
-    rw [if_neg hble, if_neg hlt]
+    rw [ite_eq_right hble, ite_eq_right hlt]
     by_cases hev : ((p : ℤ) + (b : ℤ)) % 2 = 0
     · have hbeq : Nat.beq (Nat.mod (Nat.add p b) 2) 0 = true := by
         rw [Nat.beq_eq, nat_mod_eq, nat_add_eq]; omega
@@ -2564,11 +2562,11 @@ theorem ctz_nat_eq_q4 (fuel : ℕ) (x : ℤ) :
     by_cases hmod : x % 2 = 0
     · have hnat : x.natAbs % 2 = 0 := by omega
       have hdiv : (x / 2).natAbs = x.natAbs / 2 := by omega
-      rw [if_pos hmod, if_pos hnat, ← hdiv]
+      rw [ite_eq_left hmod, ite_eq_left hnat, ← hdiv]
       push_cast
       rw [ih (x / 2)]
     · have hnat : x.natAbs % 2 ≠ 0 := by omega
-      rw [if_neg hmod, if_neg hnat]
+      rw [ite_eq_right hmod, ite_eq_right hnat]
       rfl
 theorem mod_two_mul_mod_two (x m : ℕ) : (x % (2 * m)) % 2 = x % 2 := by
   have h := Nat.div_add_mod x (2 * m)
@@ -2603,30 +2601,30 @@ theorem ctz_nat_step_k (k : ℕ) :
     conv_lhs => rw [Nat.succ_add, ctz_nat]
     have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [Nat.pow_succ, Nat.mul_comm]
     by_cases hx2 : x % 2 = 0
-    · rw [if_pos hx2, ih fuel (x / 2)]
+    · rw [ite_eq_left hx2, ih fuel (x / 2)]
       have hdiv_mod : (x / 2) % (2 ^ k) = 0 ↔ x % (2 ^ (k + 1)) = 0 := by
         rw [hpow]; exact div_two_mod_eq_zero x (2 ^ k) hx2
       by_cases hxk : (x / 2) % (2 ^ k) = 0
       · have hxk' : x % (2 ^ (k + 1)) = 0 := hdiv_mod.mp hxk
-        rw [if_pos hxk, if_pos hxk']
+        rw [ite_eq_left hxk, ite_eq_left hxk']
         have hdiv2 : (x / 2) / (2 ^ k) = x / (2 ^ (k + 1)) := by
           rw [hpow, Nat.div_div_eq_div_mul]
         rw [hdiv2]
         omega
       · have hxk' : x % (2 ^ (k + 1)) ≠ 0 := fun h => hxk (hdiv_mod.mpr h)
-        rw [if_neg hxk, if_neg hxk']
+        rw [ite_eq_right hxk, ite_eq_right hxk']
         conv_rhs => unfold ctz_nat
         have hmod2 : (x % (2 ^ (k + 1))) % 2 = 0 := by
           rw [hpow, mod_two_mul_mod_two, hx2]
         have hmod_div : (x % (2 ^ (k + 1))) / 2 = (x / 2) % (2 ^ k) := by
           rw [hpow, mod_two_mul_div_two]
-        rw [if_pos hmod2, hmod_div]
+        rw [ite_eq_left hmod2, hmod_div]
     · have hmod2 : (x % (2 ^ (k + 1))) % 2 ≠ 0 := by
         rw [hpow, mod_two_mul_mod_two]; exact hx2
       have hxk' : x % (2 ^ (k + 1)) ≠ 0 := by omega
-      rw [if_neg hx2, if_neg hxk']
+      rw [ite_eq_right hx2, ite_eq_right hxk']
       conv_rhs => unfold ctz_nat
-      rw [if_neg hmod2]
+      rw [ite_eq_right hmod2]
 def ctz_0 : ℕ → ℕ → ℕ
   | 0, _ => 0
   | fuel + 1, x =>
@@ -2637,11 +2635,11 @@ theorem ctz_0_eq : ∀ fuel x, ctz_0 fuel x = ctz_nat fuel x
     unfold ctz_0 ctz_nat
     by_cases h : x % 2 = 0
     · have hb : Nat.beq (Nat.mod x 2) 0 = true := Nat.beq_eq.mpr h
-      rw [hb, if_pos rfl, if_pos h, ctz_0_eq fuel (Nat.div x 2)]
+      rw [hb, ite_eq_left rfl, ite_eq_left h, ctz_0_eq fuel (Nat.div x 2)]
       rfl
     · have hb : Nat.beq (Nat.mod x 2) 0 = false := by
         rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq]; exact h
-      rw [hb, if_neg Bool.false_ne_true, if_neg h]
+      rw [hb, ite_eq_right Bool.false_ne_true, ite_eq_right h]
 def ctz_split (k pk : ℕ) (f_low f_high : ℕ → ℕ → ℕ) (fuel x : ℕ) : ℕ :=
   match Nat.ble fuel k with
   | true => f_low fuel x
@@ -2669,12 +2667,12 @@ theorem ctz_split_eq (k pk : ℕ) (f_low f_high : ℕ → ℕ → ℕ) (hpk : pk
         rw [hmod] at h1; contradiction
       try dsimp -failIfUnchanged only
       rw [hlow]
-      conv_rhs => rw [hfuel, ctz_nat_step_k k (fuel - k) x, if_neg hmod']
+      conv_rhs => rw [hfuel, ctz_nat_step_k k (fuel - k) x, ite_eq_right hmod']
       rfl
     · have hmod' : x % 2 ^ k = 0 := Nat.beq_eq.mp hmod
       try dsimp -failIfUnchanged only
       rw [hhigh]
-      conv_rhs => rw [hfuel, ctz_nat_step_k k (fuel - k) x, if_pos hmod']
+      conv_rhs => rw [hfuel, ctz_nat_step_k k (fuel - k) x, ite_eq_left hmod']
       rfl
   · try dsimp -failIfUnchanged only
     rw [hlow]
@@ -2714,7 +2712,7 @@ theorem qq_eq_orig (n x : ℤ) :
   · subst hx; simp
   · have hna : Nat.beq x.natAbs 0 = false := by
       rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq, Int.natAbs_eq_zero]; exact hx
-    rw [hna, if_neg Bool.false_ne_true, if_neg hx]
+    rw [hna, ite_eq_right Bool.false_ne_true, ite_eq_right hx]
     change ((ctz_fast n.toNat x.natAbs : ℕ) : ℤ) = (q4 n.toNat x).1
     rw [ctz_fast_eq, ctz_nat_eq_q4]
 theorem qal {n : ℤ} (x : ℤ) (hn : 0 ≤ n) :
@@ -2917,7 +2915,7 @@ theorem qce (z : relation) (A Q C N S U : ℤ)
   try dsimp -failIfUnchanged only
   have htest : qbg (qq (min N z.n) (Q * z.a - z.q * A)) (z.q * C - Q * z.c)=true :=
     (qbs hv.1).mpr hB
-  rw [htest,if_pos rfl]
+  rw [htest,ite_eq_left rfl]
   split_ifs with hlt hctest hsn
   · have hlt' : qq (min N z.n) (Q * z.a - z.q * A) < min N z.n:=of_decide_eq_true hlt
     have hO:=qbO hm hlt'
@@ -3125,7 +3123,7 @@ theorem qbB (k : ℤ) (xs : List entry) (i : ℕ) (x : Table.pair) (e : ℤ)
       simp only [Nat.cast_zero,add_zero] at hk he ⊢
       unfold qaI
       try dsimp -failIfUnchanged only
-      rw [if_pos (decide_eq_true hk),he]
+      rw [ite_eq_left (decide_eq_true hk),he]
       simp
     | succ i =>
       unfold CheckTable.nth_entry at hget
@@ -3913,14 +3911,14 @@ theorem step_base_sound {base m1 m2 S U S' U' : ℤ} {k_next : kernel}
     rw [int_min_eq]
     by_cases h12 : m1 = m2
     · have h12' : int_eq m1 m2 = true := (int_eq_iff m1 m2).mpr h12
-      rw [if_pos h12', if_pos h12]
+      rw [ite_eq_left h12', ite_eq_left h12]
     · have h12' : ¬ int_eq m1 m2 = true := fun h => h12 ((int_eq_iff m1 m2).mp h)
-      rw [if_neg h12', if_neg h12]
+      rw [ite_eq_right h12', ite_eq_right h12]
       by_cases hle : min m1 m2 ≤ 14
       · have hle' : int_le (min m1 m2) 14 = true := (int_le_iff _ _).mpr hle
-        rw [if_pos hle', if_pos hle]
+        rw [ite_eq_left hle', ite_eq_left hle]
       · have hle' : ¬ int_le (min m1 m2) 14 = true := fun h => hle ((int_le_iff _ _).mp h)
-        rw [if_neg hle', if_neg hle]
+        rw [ite_eq_right hle', ite_eq_right hle]
   rw [hm_eq, hadj_eq]
   set m := min 15 (min m1 m2 + 1)
   set adj := if m1 = m2 then 0 else if min m1 m2 ≤ 14 then q0 (min m1 m2) else 0
@@ -4239,7 +4237,7 @@ theorem kernel_term_mod32 {k0 : kernel} {u : ℤ}
   · have hm4 : k0.index - k0.pair.d = 4 := hm_iff.mpr h5
     have h5' : int_eq k0.index 5 = true := (int_eq_iff _ _).mpr h5
     have hq0_4 : q0 4 = 16 := by decide
-    rw [hm4, h5', if_pos rfl, hq0_4]
+    rw [hm4, h5', ite_eq_left rfl, hq0_4]
     exact ⟨a, by ring⟩
   · have hm5 : 5 ≤ k0.index - k0.pair.d := by omega
     have h5' : ¬ int_eq k0.index 5 = true := fun h => h5 ((int_eq_iff _ _).mp h)
@@ -4247,7 +4245,7 @@ theorem kernel_term_mod32 {k0 : kernel} {u : ℤ}
       rw [pow_split (by omega : 0 ≤ (5 : ℤ)) hm5]
       have hq0_5 : q0 5 = 32 := by decide
       rw [hq0_5]
-    rw [if_neg h5', hsplit]
+    rw [ite_eq_right h5', hsplit]
     exact ⟨q0 (k0.index - k0.pair.d - 5) * (2 * a + 1), by ring⟩
 
 theorem two_step_bkt {kp k k_next : kernel} {S_prev U_prev S U S' U' S'' U'' : ℤ}
@@ -4299,11 +4297,11 @@ theorem mem_kernel_iff (k : kernel) (xs : List kernel) :
     by_cases h : k = x
     · subst h
       have heq : eq_kernel k k = true := (eq_kernel_iff k k).mpr rfl
-      rw [heq, if_pos rfl]
+      rw [heq, ite_eq_left rfl]
       simp
     · have heq : eq_kernel k x = false := by
         rw [Bool.eq_false_iff, ne_eq, eq_kernel_iff]; exact h
-      rw [heq, if_neg Bool.false_ne_true, ih]
+      rw [heq, ite_eq_right Bool.false_ne_true, ih]
       simp [h]
 
 def cs2_small (k k3 : kernel) : Bool :=
@@ -4456,7 +4454,7 @@ theorem get_cands_sound (fuel : ℕ) (kp k : kernel)
       · exact hmem
       · have hmem_f : mem_kernel k (get_cands_3 kp) = false := by
           rw [Bool.eq_false_iff, ne_eq, mem_kernel_iff]; exact hmem
-        rw [hmem_f, if_neg Bool.false_ne_true, chain_simple_3_fast_eq kp hk, hcs3] at h4
+        rw [hmem_f, ite_eq_right Bool.false_ne_true, chain_simple_3_fast_eq kp hk, hcs3] at h4
         contradiction
 
 theorem qJ_cands_sound (fuel : ℕ) (min_idx : ℤ) (kp2 : Option kernel) (kp : kernel)
@@ -4526,15 +4524,15 @@ theorem refute_spec_c (fuel : ℕ) (z : state) (kp2 : Option kernel) (kp : kerne
             have hvb' : ¬ (decide (qq (qa2 r (A z) z.Q) (qa6 r (A z) (B z) z.Q) < qa2 r (A z) z.Q) = true) := by
               rw [decide_eq_true_iff, ← int_lt_iff, hvb]
               decide
-            rw [if_neg hvb'] at hin
+            rw [ite_eq_right hvb'] at hin
             rcases List.mem_filter.mp hin with ⟨_, hmin⟩
             rw [decide_eq_true_iff] at hmin
             exact qJ_cands_sound fuel (qa2 r (A z) z.Q - z.D) kp2 kp _ (get_cands fuel kp) hcheck k hcands hmin hchk
-          · rw [hvb, if_pos rfl] at hcheck
+          · rw [hvb, ite_eq_left rfl] at hcheck
             have hvb' : decide (qq (qa2 r (A z) z.Q) (qa6 r (A z) (B z) z.Q) < qa2 r (A z) z.Q) = true := by
               rw [decide_eq_true_iff]
               exact (int_lt_iff _ _).mp hvb
-            rw [if_pos hvb'] at hin
+            rw [ite_eq_left hvb'] at hin
             exact qJ_cands_sound fuel 0 kp2 kp _ _ hcheck k hin hi_ge0 hchk
       rcases advance_spec z k S0 U0 S U S' U' hz hk_cont hstep with ⟨z', hadvance, hz'⟩
       unfold qB at hnext
@@ -4654,7 +4652,7 @@ theorem qaT (s r gap : ℤ) (x : pair) (K : ℤ) (y : pair)
   rcases hx with ⟨hdx0,hdxs,hpx0,hpxd,hpodd,hbx,hcx⟩
   have hlt : y.d < K:= by omega
   unfold q3 qk
-  rw [if_pos hlt,hb]
+  rw [ite_eq_left hlt,hb]
   exact Bridge.head_value ⟨hdx0,hdxs,hpx0,hpxd,hpodd,hbx,hcx⟩ hr
 theorem qay (s r gap : ℤ) (x : pair) (K : ℤ) (y : pair) (t u : ℤ)
     (hx : qaB s x) (hr : 1 ≤ r) (ho : qW r) (hg : 1 ≤ gap)
@@ -4788,7 +4786,7 @@ theorem qbp (l B : ℤ) (hl : 1 ≤ l) :
     q3 (l + 1) ⟨1,1,B,0⟩=qb6 B:= by
   unfold q3 qk
   dsimp -failIfUnchanged
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
 theorem qbc (l B s r : ℤ) (hs : 1 ≤ s ∧ s < l)
     (hB : B + 3 = q0 s * r) (hr : qW r) :
     qa (l + 1) ⟨1,1,B,0⟩ s r:= by
@@ -5123,7 +5121,7 @@ theorem qbJ (k : ℤ) (x : pair) (L : ℤ)
   have hpos : 0 < h x:= by unfold h; omega
   have hbodd : qW x.b:= by
     unfold q3 qk at he
-    rw [if_pos (by omega : x.d < k)] at he
+    rw [ite_eq_left (by omega : x.d < k)] at he
     exact (qa9 x.b).mp he
   rcases Stages.split2_spec (h x) hpos with ⟨hs,hr,hro,hfactor⟩
   set s:=(q4 (h x).toNat (h x)).1
@@ -6782,8 +6780,6 @@ theorem nonhalt_of_returns (hreturn : ∀ k : ℕ,∃ e m : ℕ,Prefix.Exec (1 +
 end TM1
 
 end Solution
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 

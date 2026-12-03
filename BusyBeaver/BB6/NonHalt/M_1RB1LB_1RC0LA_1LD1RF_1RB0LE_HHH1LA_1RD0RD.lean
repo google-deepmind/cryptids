@@ -43,7 +43,6 @@ open BusyBeaver.Longitudinal
 local notation "Γ" => Fin 2
 local notation "Λ" => Fin 6
 
-set_option linter.unusedSectionVars false
 set_option maxRecDepth 200000
 
 abbrev O : Fin 2 := 0

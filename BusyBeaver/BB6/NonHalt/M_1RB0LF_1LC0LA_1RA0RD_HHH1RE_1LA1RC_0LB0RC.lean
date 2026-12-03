@@ -2499,7 +2499,7 @@ private theorem checkTurn_all (u : ℕ) (hu : u < 62) : checkTurn u = true := by
                                 · by_cases h16 : u < 59
                                   · exact checkRange_spec checkTurn 4 55 u checkTurn_16_ok
                                       (by omega) (by omega)
-                                  · exact checkRange_spec checkTurn 3 59 u checkTurn_17_ok 
+                                  · exact checkRange_spec checkTurn 3 59 u checkTurn_17_ok
                                       (by omega) (by omega)
 
 private theorem checkMerge_all (i : ℕ) (hi : i < 36) : checkMerge i = true := by

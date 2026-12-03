@@ -2266,8 +2266,6 @@ theorem is_halt_m_sound (s : MState) (h : is_halt_m s = true) :
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 
 noncomputable def bnot_fast (x : Bool) : Bool :=
@@ -3451,8 +3449,8 @@ theorem put_l_stack_p_eq
   simp only [withNatFast_eq, withStackFast_eq, bool_rec_eq, nat_ble_def, nat_add_def, nat_sub_def, nat_mul_def]
   congr 1
   by_cases hlt : bsize_parts xs < n
-  · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-  · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+  · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+  · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
 
 theorem put_r_rec_p_eq
     {push_stack_f} (h1 : push_stack_f = push_stack) :
@@ -3593,22 +3591,22 @@ theorem sub_lsb_p_eq
               · have hd2 : decide (2 ≤ kx) = true := decide_eq_true (by omega)
                 rw [hd2, if_true_eq_true]
                 have hc2 : (!px && (!px && true)) = sub_chunk_c px false true kx := by
-                  unfold sub_chunk_c subbit; rw [if_pos h1]; cases px <;> rfl
+                  unfold sub_chunk_c subbit; rw [ite_eq_left h1]; cases px <;> rfl
                 rw [hc2]
                 cases sub_lsb fuel (sub_chunk_c px false true kx) xrest [] with
                 | none => rfl
                 | some out =>
-                  dsimp only; unfold sub_chunk_out subbit; rw [if_pos h1]
+                  dsimp only; unfold sub_chunk_out subbit; rw [ite_eq_left h1]
                   cases px <;> rfl
               · have hd2 : decide (2 ≤ kx) = false := decide_eq_false (by omega)
                 rw [hd2, if_false_eq_true]
                 have hc1 : (!px && true) = sub_chunk_c px false true kx := by
-                  unfold sub_chunk_c subbit; rw [if_neg h1]; cases px <;> rfl
+                  unfold sub_chunk_c subbit; rw [ite_eq_right h1]; cases px <;> rfl
                 rw [hc1]
                 cases sub_lsb fuel (sub_chunk_c px false true kx) xrest [] with
                 | none => rfl
                 | some out =>
-                  dsimp only; unfold sub_chunk_out subbit; rw [if_neg h1]
+                  dsimp only; unfold sub_chunk_out subbit; rw [ite_eq_right h1]
                   cases px <;> rfl
       | cons yhd yrest =>
         rcases yhd with ⟨qy, ly⟩
@@ -3622,14 +3620,14 @@ theorem sub_lsb_p_eq
                    next_x px kx (min kx ly) xrest := by
           unfold next_x
           by_cases hlt : min kx ly < kx
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         have hny : (if decide (min kx ly + 1 ≤ ly) then (qy, ly - min kx ly) :: yrest else yrest) =
                    next_y (min kx ly) ((qy, ly) :: yrest) := by
           dsimp only [next_y]
           by_cases hlt : min kx ly < ly
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         rw [hnx, hny]
         by_cases hn0 : min kx ly = 0
         · simp [hn0]
@@ -3641,24 +3639,24 @@ theorem sub_lsb_p_eq
             have hc2 : ((!px && (qy || ((!px && (qy || c)) || (qy && c)))) ||
                         (qy && ((!px && (qy || c)) || (qy && c)))) =
                        sub_chunk_c px qy c (min kx ly) := by
-              unfold sub_chunk_c subbit; rw [if_pos h1]
+              unfold sub_chunk_c subbit; rw [ite_eq_left h1]
             rw [hc2]
             cases sub_lsb fuel (sub_chunk_c px qy c (min kx ly))
                 (next_x px kx (min kx ly) xrest) (next_y (min kx ly) ((qy, ly) :: yrest)) with
             | none => rfl
             | some out =>
-              dsimp only; unfold sub_chunk_out subbit; rw [if_pos h1]
+              dsimp only; unfold sub_chunk_out subbit; rw [ite_eq_left h1]
           · have hd2 : decide (2 ≤ min kx ly) = false := decide_eq_false (by omega)
             rw [hd2, if_false_eq_true]
             have hc1 : ((!px && (qy || c)) || (qy && c)) =
                        sub_chunk_c px qy c (min kx ly) := by
-              unfold sub_chunk_c subbit; rw [if_neg h1]
+              unfold sub_chunk_c subbit; rw [ite_eq_right h1]
             rw [hc1]
             cases sub_lsb fuel (sub_chunk_c px qy c (min kx ly))
                 (next_x px kx (min kx ly) xrest) (next_y (min kx ly) ((qy, ly) :: yrest)) with
             | none => rfl
             | some out =>
-              dsimp only; unfold sub_chunk_out subbit; rw [if_neg h1]
+              dsimp only; unfold sub_chunk_out subbit; rw [ite_eq_right h1]
 
 theorem sub_lsb_checked_p_eq
     {sub_lsb_f} (h1 : sub_lsb_f = sub_lsb) :
@@ -3667,8 +3665,8 @@ theorem sub_lsb_checked_p_eq
   unfold sub_lsb_checked_f_p sub_lsb_checked
   simp only [bool_rec_eq, nat_ble_def, nat_add_def]
   by_cases hlt : n < k
-  · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-  · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+  · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+  · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
 
 theorem drop_mult3_fast_eq : drop_mult3_fast = drop_mult3 := by
   funext top rest
@@ -3705,8 +3703,8 @@ theorem choose_limit_r_p_eq
         by_cases c2 : (top.width == 1 && (top.pat == 0 && decide (3 ≤ top.len))) = true
         · simp only [c2, ↓reduceIte]
           by_cases hlt : n < done + top.len / 3
-          · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-          · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+          · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+          · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
         · have hc2f : (top.width == 1 && (top.pat == 0 && decide (3 ≤ top.len))) = false :=
             Bool.eq_false_iff.mpr c2
           simp only [hc2f, Bool.false_eq_true, ↓reduceIte]
@@ -3737,8 +3735,8 @@ theorem build_vprime_p_eq
   unfold build_vprime_f_p build_vprime
   simp only [bool_rec_eq, nat_ble_def, nat_sub_def]
   by_cases hlt : 1 < m_use
-  · rw [if_pos hlt, if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-  · rw [if_neg hlt, if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+  · rw [ite_eq_left hlt, ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+  · rw [ite_eq_right hlt, ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
 
 theorem can_pair_f_eq : can_pair_f = can_pair := by
   funext s; unfold can_pair_f
@@ -3887,10 +3885,10 @@ theorem try_pair_stack_p_eq
   unfold try_pair_stack_f_p try_pair_stack put_r_stack choose_limit_r
   by_cases hq0 : s.q = 0
   · have hqb : Nat.beq s.q.val 0 = true := by rw [nat_beq_def, beq_iff_eq]; exact congrArg Fin.val hq0
-    rw [hqb, if_pos hq0]; dsimp only
+    rw [hqb, ite_eq_left hq0]; dsimp only
     by_cases hpre : (pre_pair_l s.l && can_parse_r s.r) = true
     · have hpreb : band_fast (pre_pair_l s.l) (can_parse_r s.r) = true := by rw [band_fast_eq]; exact hpre
-      rw [hpreb, if_pos hpre]; dsimp only
+      rw [hpreb, ite_eq_left hpre]; dsimp only
       cases pop_word 29 5 s.l with
       | none => rfl
       | some lc =>
@@ -3913,7 +3911,7 @@ theorem try_pair_stack_p_eq
             by_cases hlim : lim_r = 0
             · subst hlim; rfl
             · have hne : Nat.beq lim_r 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; exact hlim
-              rw [hne, if_neg hlim]; dsimp only
+              rw [hne, ite_eq_right hlim]; dsimp only
               generalize parse_r kfuel lim_r s.r = res_r
               rcases res_r with ⟨b_list, r_tail⟩
               rw [withProdFast_eq, with_prod_eq]; dsimp only
@@ -3931,9 +3929,9 @@ theorem try_pair_stack_p_eq
         · have hcpf : can_pair lc = false := Bool.eq_false_iff.mpr hcp
           rw [hcpf, if_false_eq_true]
     · have hpreb : band_fast (pre_pair_l s.l) (can_parse_r s.r) = false := by rw [band_fast_eq]; exact Bool.eq_false_iff.mpr hpre
-      rw [hpreb, if_neg hpre]
+      rw [hpreb, ite_eq_right hpre]
   · have hqb : Nat.beq s.q.val 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; intro h; exact hq0 (Fin.ext h)
-    rw [hqb, if_neg hq0]
+    rw [hqb, ite_eq_right hq0]
 
 theorem try_absorb_stack_p_eq
     {pre_absorb_l_fn} (h0a : pre_absorb_l_fn = pre_absorb_l)
@@ -3959,10 +3957,10 @@ theorem try_absorb_stack_p_eq
   unfold try_absorb_stack_f_p try_absorb_stack put_r_stack choose_limit_r
   by_cases hq0 : s.q = 0
   · have hqb : Nat.beq s.q.val 0 = true := by rw [nat_beq_def, beq_iff_eq]; exact congrArg Fin.val hq0
-    rw [hqb, if_pos hq0]; dsimp only
+    rw [hqb, ite_eq_left hq0]; dsimp only
     by_cases hpre : (pre_absorb_l s.l && can_parse_r s.r) = true
     · have hpreb : band_fast (pre_absorb_l s.l) (can_parse_r s.r) = true := by rw [band_fast_eq]; exact hpre
-      rw [hpreb, if_pos hpre]; dsimp only
+      rw [hpreb, ite_eq_left hpre]; dsimp only
       cases pop_word 29 5 s.l with
       | none => rfl
       | some lc0 =>
@@ -3979,13 +3977,13 @@ theorem try_absorb_stack_p_eq
           by_cases hm0 : nm = 0
           · subst hm0; rfl
           · have hne_m : Nat.beq nm 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; exact hm0
-            rw [hne_m, if_neg hm0]; dsimp only
+            rw [hne_m, ite_eq_right hm0]; dsimp only
             rw [nat_add_def, withNatFast_eq, with_nat_eq]
             generalize choose_limit_r_loop (n1 + nm) kfuel 0 s.r = lim_r
             by_cases hlim0 : lim_r = 0
             · subst hlim0; rfl
             · have hne_l : Nat.beq lim_r 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; exact hlim0
-              rw [hne_l, if_neg hlim0]; dsimp only
+              rw [hne_l, ite_eq_right hlim0]; dsimp only
               generalize parse_r kfuel lim_r s.r = res_r
               rcases res_r with ⟨b_list, r_tail⟩
               rw [withProdFast_eq, with_prod_eq]; dsimp only
@@ -4001,14 +3999,14 @@ theorem try_absorb_stack_p_eq
                   unfold calc_m_init
                   simp only [nat_min_fast_eq, bool_rec_eq, nat_ble_def, nat_add_def, nat_sub_def]
                   by_cases hlt : n1 < k
-                  · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]
-                  · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]
+                  · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]
+                  · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]
                 rw [hmin_eq, withNatFast_eq, with_nat_eq]
                 generalize calc_m_init nm n1 k = m_init
                 by_cases hmi0 : m_init = 0
                 · subst hmi0; rfl
                 · have hne_i : Nat.beq m_init 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; exact hmi0
-                  rw [hne_i, if_neg hmi0]; dsimp only
+                  rw [hne_i, ite_eq_right hmi0]; dsimp only
                   have hsub_eq :
                       withOptionFast (sub_lsb kfuel false (b_hd :: b_tl) (build_vprime n1 m_init))
                         (@Bool.rec (fun _ => Option (Nat × PartList))
@@ -4027,8 +4025,8 @@ theorem try_absorb_stack_p_eq
                     | none =>
                       dsimp only
                       by_cases hle1 : m_init ≤ 1
-                      · rw [if_pos hle1, decide_eq_true hle1, if_true_eq_true]
-                      · rw [if_neg hle1, decide_eq_false hle1, if_false_eq_true]
+                      · rw [ite_eq_left hle1, decide_eq_true hle1, if_true_eq_true]
+                      · rw [ite_eq_right hle1, decide_eq_false hle1, if_false_eq_true]
                         cases sub_lsb kfuel false (b_hd :: b_tl) (build_vprime n1 (m_init - 1)) <;> rfl
                   rw [hsub_eq]
                   cases try_absorb_sub kfuel n1 m_init (b_hd :: b_tl) with
@@ -4047,9 +4045,9 @@ theorem try_absorb_stack_p_eq
         · have hcaf : can_absorb lc0 = false := Bool.eq_false_iff.mpr hca
           rw [hcaf, if_false_eq_true]
     · have hpreb : band_fast (pre_absorb_l s.l) (can_parse_r s.r) = false := by rw [band_fast_eq]; exact Bool.eq_false_iff.mpr hpre
-      rw [hpreb, if_neg hpre]
+      rw [hpreb, ite_eq_right hpre]
   · have hqb : Nat.beq s.q.val 0 = false := by rw [nat_beq_def, beq_eq_false_iff_ne]; intro h; exact hq0 (Fin.ext h)
-    rw [hqb, if_neg hq0]
+    rw [hqb, ite_eq_right hq0]
 
 theorem step_prim_p_eq
     {push_stack_f} (h1 : push_stack_f = push_stack)
@@ -4108,8 +4106,8 @@ theorem can_any_macro_f_eq
       by_cases c1 : (top.width == 1 && top.pat == 0) = true
       · simp only [c1, ↓reduceIte]
         by_cases hlt : 1 < top.len
-        · rw [if_pos hlt, decide_eq_true (by omega), if_true_eq_true]; rfl
-        · rw [if_neg hlt, decide_eq_false (by omega), if_false_eq_true]; rfl
+        · rw [ite_eq_left hlt, decide_eq_true (by omega), if_true_eq_true]; rfl
+        · rw [ite_eq_right hlt, decide_eq_false (by omega), if_false_eq_true]; rfl
       · have hc1f : (top.width == 1 && top.pat == 0) = false := Bool.eq_false_iff.mpr c1
         simp only [hc1f, Bool.false_eq_true, ↓reduceIte]
         cases rest <;> rfl

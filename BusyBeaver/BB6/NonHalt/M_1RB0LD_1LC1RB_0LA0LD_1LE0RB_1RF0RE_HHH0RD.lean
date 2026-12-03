@@ -330,7 +330,7 @@ theorem R1 (N a e : ℕ) (zs : List ℕ) :
         ([0] +> ((([1] : List (Fin 2)) ^ e ++ reg zs) +> default))) := by
     dsimp only [reg]
     rw [pow_one_add_7 a]
-    simp only [List.nil_append, List.cons_append, 
+    simp only [List.nil_append, List.cons_append,
       ListBlank.append_nil, ListBlank.append_cons, ListBlank.append_assoc]
   have h_r2 : reg (4 :: (List.replicate a 1 ++ (e + 2) :: zs)) +> default =
       [0, 1, 1, 1, 1] +> (([0, 1] : List (Fin 2)) ^ a +>
@@ -339,7 +339,7 @@ theorem R1 (N a e : ℕ) (zs : List ℕ) :
     rw [reg_ones a ((e + 2) :: zs)]
     dsimp only [reg]
     rw [pow_one_add_2 e]
-    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append, 
+    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append,
       ListBlank.append_nil, ListBlank.append_cons, ListBlank.append_assoc]
   have hN : N + 8 + 2 = N + 2 + 8 := by omega
   unfold recCfg
@@ -358,7 +358,7 @@ theorem R2 (N y : ℕ) (zs : List ℕ) :
       [0, 1, 1, 1, 1, 1, 1, 1, 1] +> ((([1] : List (Fin 2)) ^ y ++ reg zs) +> default) := by
     dsimp only [reg]
     rw [pow_one_add_8 y]
-    simp only [List.nil_append, List.cons_append, 
+    simp only [List.nil_append, List.cons_append,
       ListBlank.append_nil, ListBlank.append_cons, ListBlank.append_assoc]
   have hN : N + 8 + 1 = N + 1 + 8 := by omega
   unfold recCfg
@@ -376,7 +376,7 @@ theorem RB (N b y : ℕ) (zs : List ℕ) :
         ([0] +> ((([1] : List (Fin 2)) ^ y ++ reg zs) +> default))) := by
     dsimp only [reg]
     rw [pow_one_add_3 b]
-    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append, 
+    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append,
       ListBlank.append_nil, ListBlank.append_cons, ListBlank.append_assoc]
   have h_r2 : reg (7 :: (List.replicate b 1 ++ (y + 2) :: zs)) +> default =
       [0, 1, 1, 1, 1, 1, 1, 1] +> (([0, 1] : List (Fin 2)) ^ b +>
@@ -385,7 +385,7 @@ theorem RB (N b y : ℕ) (zs : List ℕ) :
     rw [reg_ones b ((y + 2) :: zs)]
     dsimp only [reg]
     rw [pow_one_add_2 y]
-    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append, 
+    simp only [pow_succ_list, pow_zero_list, List.nil_append, List.cons_append,
       ListBlank.append_nil, ListBlank.append_cons, ListBlank.append_assoc]
   have hN : N + 8 + 1 = N + 1 + 8 := by omega
   unfold recCfg

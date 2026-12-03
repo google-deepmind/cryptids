@@ -11,31 +11,54 @@ on:
       - 'verify.py'
       - 'comparator/**'
       - '!comparator/busy_beaver.json'
+      - 'third_party/**'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
       - '.github/workflows/lean_action_ci.yml'
+      - '.github/scripts/ci_paths.py'
+      - '.github/scripts/test_ci_paths.py'
+      - '!**/*.md'
   pull_request:
-    paths:
-      - 'Cryptids/**'
-      - 'Cryptids.lean'
-      - 'Challenge.lean'
-      - 'artifacts/**'
-      - 'baselines/**'
-      - 'verify.py'
-      - 'comparator/**'
-      - '!comparator/busy_beaver.json'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - '.github/workflows/lean_action_ci.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect relevant changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
+    steps:
+      - name: Checkout PR merge commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git rev-parse --verify -q HEAD^2 >/dev/null && \
+              [ -n "$(git diff --name-only HEAD^1 HEAD -- .github/scripts/ci_paths.py .github/scripts/test_ci_paths.py)" ]; then
+            python3 .github/scripts/test_ci_paths.py -v
+          fi
+          python3 .github/scripts/ci_paths.py --suite cryptids --github-output "$GITHUB_OUTPUT"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -64,3 +87,34 @@ jobs:
 
       - name: Verify machine tables and blank initializers
         run: python3 verify.py
+
+  ci:
+    name: cryptids-ci
+    needs: [changes, build]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      SHOULD_RUN: ${{ needs.changes.outputs.run }}
+      BUILD_RESULT: ${{ needs.build.result }}
+    steps:
+      - name: Verify Cryptids CI status
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "Path detection job did not succeed (result=$CHANGES_RESULT)." >&2
+            exit 1
+          fi
+          if [ "$SHOULD_RUN" = "false" ]; then
+            echo "No Cryptids CI-relevant files changed; skipping full build."
+            exit 0
+          fi
+          if [ "$SHOULD_RUN" != "true" ]; then
+            echo "Unexpected changes output: '$SHOULD_RUN'." >&2
+            exit 1
+          fi
+          if [ "$BUILD_RESULT" != "success" ]; then
+            echo "Cryptids CI build did not succeed (result=$BUILD_RESULT)." >&2
+            exit 1
+          fi
+          echo "Cryptids CI succeeded."

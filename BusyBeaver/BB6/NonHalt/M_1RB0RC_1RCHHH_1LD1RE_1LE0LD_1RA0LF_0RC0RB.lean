@@ -689,7 +689,7 @@ theorem k5_gen (L1 : List ℕ) (m p : ℕ) (rest : List ℕ)
   refine tg OK 5 p rest L1 m ?_ ?_
   · intro i a L3
     refine ⟨_, rfl, ?_⟩
-    simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append, 
+    simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append,
       nth0_zero_cons, nth0_succ_cons]
     exact Hub.H4 _ (i + m) _ rfl (by simp) ⟨by omega, hrest⟩ (fun hq => by omega)
   · intro i L4 _ _
@@ -697,7 +697,7 @@ theorem k5_gen (L1 : List ℕ) (m p : ℕ) (rest : List ℕ)
     have het : ns + (i + m) = (ns + (i + m) - 1) + 1 := by omega
     rw [Aout_S _ _ _ 4 _ _ _ het]
     refine ⟨_, rfl, ?_⟩
-    simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append, 
+    simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append,
       nth0_zero_cons, nth0_succ_cons]
     rcases nat_even_or_odd_two_mul (i + m) with ⟨e, he⟩ | ⟨e, he⟩
     · refine Hub.H3e _ e _ (by omega) (by simp) ⟨by omega, hrest⟩ ?_
@@ -763,7 +763,7 @@ theorem k5_zero (L1 : List ℕ) (p : ℕ) (rest : List ℕ)
         have het : ns + 0 = (ns - 1) + 1 := by omega
         rw [Aout_S 0 ns L4 4 p rest (ns - 1) het]
         refine ⟨_, rfl, ?_⟩
-        simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append, 
+        simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append,
           nth0_zero_cons, nth0_succ_cons]
         refine Hub.H3e _ 0 _ rfl (by simp) ⟨by omega, hrest⟩ ?_
         dsimp only [S3e]
@@ -774,7 +774,7 @@ theorem k5_zero (L1 : List ℕ) (p : ℕ) (rest : List ℕ)
     · dsimp only [mturnE]
       exact k5_gen L1 1 p rest (by omega) hrest hne
     · refine ⟨_, rfl, ?_⟩
-      simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append, 
+      simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append,
         nth0_zero_cons, nth0_succ_cons]
       refine Hub.H4 _ 0 _ rfl (by simp) ⟨by omega, hrest⟩ (fun _ => ?_)
       simp only [nth0_zero_cons, nth0_succ_cons, Zr] at hz ⊢
@@ -800,7 +800,7 @@ theorem inv_t5 (L2 : List ℕ) (w : ℕ) (W : List ℕ)
       cases W with
       | nil =>
         refine ⟨_, rfl, ?_⟩
-        simp only [Inv, pushB, List.replicate, List.nil_append, 
+        simp only [Inv, pushB, List.replicate, List.nil_append,
           nth0_zero_cons, nth0_succ_cons]
         exact Hub.H0 _ _ (by omega) ⟨by omega, trivial⟩
           (fun _ => ⟨by omega, by simp⟩) (fun h2 => by omega)
@@ -808,7 +808,7 @@ theorem inv_t5 (L2 : List ℕ) (w : ℕ) (W : List ℕ)
       | cons p rest =>
         obtain ⟨hp, hrest⟩ := hW
         refine ⟨_, rfl, ?_⟩
-        simp only [Inv, pushB, List.replicate, List.nil_append, 
+        simp only [Inv, pushB, List.replicate, List.nil_append,
           nth0_zero_cons, nth0_succ_cons]
         exact Hub.H0 _ _ (by omega) ⟨by omega, hrest⟩
           (fun _ => ⟨by omega, by simp⟩) (fun h2 => by omega)
@@ -934,7 +934,7 @@ theorem inv_t0 (a : ℕ) (L2 : List ℕ) (p : ℕ) (W : List ℕ)
             have het : (a + 2) + (q + 0) = ((a + 1) + (q + 0)) + 1 := by omega
             rw [Aout_S _ _ _ 4 _ _ _ het]
             refine ⟨_, rfl, ?_⟩
-            simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append, 
+            simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append,
               nth0_zero_cons, nth0_succ_cons]
             rcases nat_even_or_odd_two_mul (q + 0) with ⟨e, he⟩ | ⟨e, he⟩
             · refine Hub.H3e _ e _ (by omega) (by simp) ⟨by omega, trivial⟩ ?_
@@ -1024,7 +1024,7 @@ theorem inv_hub (L1 : List ℕ) (z : ℕ) (R1 : List ℕ)
           refine tg OK 5 0 [] L1 (q + 0 + 1) ?_ ?_
           · intro i a L3
             refine ⟨_, rfl, ?_⟩
-            simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append, 
+            simp only [Inv, pushB, List.replicate, List.cons_append, List.nil_append,
               nth0_zero_cons, nth0_succ_cons]
             exact Hub.H4 _ (i + (q + 0 + 1)) _ rfl (by simp) ⟨by omega, trivial⟩ (fun hq0 => by
               omega)
@@ -1033,7 +1033,7 @@ theorem inv_hub (L1 : List ℕ) (z : ℕ) (R1 : List ℕ)
             have het : ns + (i + (q + 0 + 1)) = (ns + (i + (q + 0 + 1)) - 1) + 1 := by omega
             rw [Aout_S _ _ _ 4 _ _ _ het]
             refine ⟨_, rfl, ?_⟩
-            simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append, 
+            simp only [Inv, pushC, List.replicate, List.cons_append, List.nil_append,
               nth0_zero_cons, nth0_succ_cons]
             rcases nat_even_or_odd_two_mul (i + (q + 0 + 1)) with ⟨e, he⟩ | ⟨e, he⟩
             · refine Hub.H3e _ e _ (by omega) (by simp) ⟨by omega, trivial⟩ ?_
@@ -1101,7 +1101,7 @@ theorem inv_hub (L1 : List ℕ) (z : ℕ) (R1 : List ℕ)
       · omega
       · omega
       · refine ⟨_, rfl, ?_⟩
-        simp only [Inv, pushB, List.replicate, List.nil_append, 
+        simp only [Inv, pushB, List.replicate, List.nil_append,
           nth0_zero_cons, nth0_succ_cons]
         exact Hub.HQ _ (q + 0) _ (by omega) hn hW
   | H2o q W he hn hW hne =>
@@ -1150,7 +1150,7 @@ theorem inv_hub (L1 : List ℕ) (z : ℕ) (R1 : List ℕ)
             · omega
             · omega
             · refine ⟨_, rfl, ?_⟩
-              simp only [Inv, pushB, List.replicate, List.nil_append, 
+              simp only [Inv, pushB, List.replicate, List.nil_append,
                 nth0_zero_cons, nth0_succ_cons]
               exact Hub.HP _ 1 _ (by omega) hn hW
         · simp only [S3e, nth0_zero_cons] at hs
@@ -1173,7 +1173,7 @@ theorem inv_hub (L1 : List ℕ) (z : ℕ) (R1 : List ℕ)
         · simp only [S3e, nth0_zero_cons] at hs
           omega
       · refine ⟨_, rfl, ?_⟩
-        simp only [Inv, pushB, List.replicate, List.nil_append, 
+        simp only [Inv, pushB, List.replicate, List.nil_append,
           nth0_zero_cons, nth0_succ_cons]
         exact Hub.HP _ (q + 0) _ (by omega) hn hW
   | H3o q W he hn hW hq =>

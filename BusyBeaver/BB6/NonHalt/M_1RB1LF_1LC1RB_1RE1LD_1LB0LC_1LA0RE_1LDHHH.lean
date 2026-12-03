@@ -28,9 +28,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
-set_option linter.unnecessarySimpa false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -1174,7 +1171,7 @@ theorem z1S (a b : Nat) : 2 ^ (a + b) = 2 ^ a * 2 ^ b := Nat.pow_add 2 a b
 theorem z1T {a b : Nat} (h : a <= b) : 2 ^ a <= 2 ^ b :=
   Nat.pow_le_pow_right (by omega) h
 theorem z1U : z +> (default : zB) = default := by
-  simpa using z0g 3
+  simp
 theorem z1V (l r : zB) (n : Nat) :
     (z19 l ((d ^ n) +> z +> r)) [z00]⊢⁺ (z18 l ((z ^ n) +> d +> r)) := by
   have h1 : z +> r = [0] +> ([0,0] +> r) := rfl
@@ -1721,7 +1718,7 @@ theorem z2t : ([1] : zF) +> default = RC 1 := by
   rw [z0s]
   have hd : (d : zF) +> default = [1] +> ([0,0] +> default) := rfl
   have hz : ([0,0] : zF) +> default = default := by
-    simpa using z0g 2
+    simp
   rw [hd,hz]
 theorem z2u (len k J V : Nat) (w : zF) (l : zB)
     (hk : k < 2 ^ len) (hV : V < 2 ^ (J + 1)) (hlo : 2 ^ J <= V + k) (hm : Marked J V w) :
@@ -4878,8 +4875,6 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in

@@ -1,10 +1,79 @@
 # Fixed-Arity Counter Reductions (`FixedArityReduction/`)
 
-<!-- TODO (Marco): Overview of fixed-arity Collatz-like reductions (`HasCollatzReduction`, `IsCryptid`). -->
+Fixed-arity reductions are the most common type of reduction found by the Busy Beaver community.
 
-This directory holds **`52` `BB(6)` machines** (`32` community `Wiki`/`busycoq` holdouts and `20` novel reductions) whose blank-tape dynamics reduce to **fixed-arity integer counter tuples** over a finite `TapePatternSet` (`IsClosedPatternSet`, `HasCollatzReduction`), rather than unbounded stacks, odometers, or transducers. Fifty-one export explicit counter-level `IsValidAcceleration` maps (`30` with contracted `HighLevelState` Poincaré maps), and two ([`1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`](./M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE.lean) and [`1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`](./M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean)) additionally carry compact `IsCryptid` (`≤ 16` patterns) certificates. Many of these machines are **potential cryptids**; see [`BusyBeaver/BB6/Hardness.lean`](../../Hardness.lean) for hardness dossiers and [`BusyBeaver/BB6/NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean`](../../NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean) (*Pomme*) for a resolved machine whose counter acceleration is paired with a Baker-free `IsNotHalt` proof.
+The most famous example is [Antihydra](./M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean) (`1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA`), the first Cryptid found in BB(6). We will use it as a guiding example to explain what a fixed-arity reduction is and how it can be found.
 
-## Machines (52 Total: 32 Wiki / Community, 20 Ours)
+If we run Antihydra from a blank tape, we observe that one configuration keeps coming back:
+```
+step       58:   0^inf 1^2 0 1^8 E> 0^inf
+step      169:   0^inf 1^4 0 1^14 E> 0^inf
+step      419:   0^inf 1^6 0 1^23 E> 0^inf
+```
+
+Let's denote it by:
+```
+A(a, b) = 0^inf 1^a 0 1^b E> 0^inf
+```
+with `a >= 0` and `b >= 2`.
+
+If we watch closely, we find more and more instances of `A(a, b)`:
+```
+step       11:   0^inf 1^4 E> 0^inf = A(0, 4)
+step       58:   0^inf 1^2 0 1^8 E> 0^inf = A(2, 8)
+step      169:   0^inf 1^4 0 1^14 E> 0^inf = A(4, 14)
+step      419:   0^inf 1^6 0 1^23 E> 0^inf = A(6, 23)
+step      919:   0^inf 1^5 0 1^36 E> 0^inf = A(5, 36)
+step     2128:   0^inf 1^7 0 1^56 E> 0^inf = A(7, 56)
+step     4841:   0^inf 1^9 0 1^86 E> 0^inf = A(9, 86)
+step    10933:   0^inf 1^11 0 1^131 E> 0^inf = A(11, 131)
+```
+
+We can then show three things:
+1. The machine reaches an instance of `A(a, b)`: here, it reaches `A(0, 4)` in 11 steps.
+2. Once the machine reaches one instance of `A(a, b)`, it will necessarily either reach a new instance of `A(a, b)` or halt: in other words, the family of configurations `A(a, b)` is closed.
+3. To determine the next instance `A(a', b')` from `A(a, b)`, there exist simple rules for `k >= 1`:
+```
+Start: A(0, 4)
+A(a, 2k)         -> A(a + 2, 3k + 2)
+A(0, 2k + 1)     -> halt
+A(a, 2k + 1) -> A(a - 1, 3k + 3) for a >= 1
+```
+
+Once these three facts are proved, we can forget the machine entirely! We have obtained a fixed-arity reduction: the halting problem of the machine is strictly equivalent to the halting problem of the `A(0, 4)` trajectory in the arithmetic system of the simple rules.
+
+Antihydra is just one example: more than 50 fixed-arity reductions have been found in BB(6). Their mathematical problems are all of the same kind: the halting problem of a Collatz-like sequence on a fixed number of integers. Another example is [Space Needle](./M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean) (`1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`), whose halting problem is equivalent to the halting problem of the following sequence:
+
+```
+Start: S(3, 1)
+
+S(1, c)      -> halt
+S(2b, c)     -> S(2 + 5b + c, 1)
+S(2b + 3, c) -> S(b, 4 + b + c)
+```
+
+Fixed-arity reductions have enabled us to prove the non-halting of previously open machines such as [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) and [`1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean). For example, for [`1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean), the main recurring configuration is:
+```
+F(b, k, c) = 0^inf 1^b (01)^k F> 00 1^c 0^inf
+```
+
+Starting from `F(5, 0, 2)`, its main rules are:
+```
+F(b + 3, k, c + 2) -> F(b + 1, k + 2, c)
+F(b + 5, k, 1)     -> F(b + 1, 0, 2k + 7)
+F(b, k + 1, 0)     -> F(b, k, 1)
+F(4, k, 1)         -> halt
+F(4, 0, 0)         -> halt
+```
+(together with boundary rules for `b < 4` that never halt and reload to `F(a - 2, 0, 3)`).
+
+From a configuration `F(a - 2, 0, 3)`, repeated applications of the main rules grow `c` while eating down `b`, until `b` runs out and either halts or reloads to a new `F(a' - 2, 0, 3)`. After 10 such rounds, `a` can be written as a dominant power of 2 plus a small remainder: `a = 12 * 2^(2M - 3) + 4K - 2`, for integers `M >= 128` and `K >= 2` satisfying `4K + 4M + 4 <= 2^(M - 2)`. The proof shows that from any such `a`, the machine always misses the halting configurations and reloads to a new value of the same form with `M' = 2^(M - 1)` and a new remainder `K'` still satisfying the bound. Therefore, this invariant holds forever and the machine never halts.
+
+## Contents
+
+This directory holds **`48` `BB(6)` machines** (`29` community `Wiki` holdouts and `19` novel reductions) whose blank-tape dynamics reduce to **fixed-arity integer counter tuples** over a finite `TapePatternSet` (`IsClosedPatternSet`, `HasCollatzReduction`), rather than unbounded stacks, odometers, or transducers. Forty-seven export explicit counter-level `IsValidAcceleration` maps (`27` with contracted `HighLevelState` Poincaré maps), and two ([`1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`](./M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE.lean) and [`1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`](./M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean)) additionally carry compact `IsCryptid` (`≤ 16` patterns) certificates. Many of these machines are **potential cryptids**; see [`BusyBeaver/BB6/Hardness.lean`](../../Hardness.lean) for hardness dossiers and [Resolved, Lifted, and Excluded Fixed-Arity Machines](#resolved-lifted-and-excluded-fixed-arity-machines) below for fixed-arity machines proved or being reproduced to halt or not halt.
+
+## Machines (48 Total: 29 Wiki, 19 Ours)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | Wiki / Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -14,14 +83,11 @@ This directory holds **`52` `BB(6)` machines** (`32` community `Wiki`/`busycoq` 
 | `1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE) | [`M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean`](./M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean) |
 | `1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA) (BMO base-3) | [`M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean`](./M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA.lean) |
 | `1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE) (BMO5) | [`M_1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_HHH0RE.lean`](./M_1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_HHH0RE.lean) |
-| `1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_---1RE` | Community (`busycoq`) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [busycoq `CubicCapLoop_v2.v` (`TM1`)](https://github.com/ccz181078/busycoq/blob/BB6/verify/CubicCapLoop_v2.v) (**resolved non-halting**) | [`M_1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_HHH1RE.lean`](./M_1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_HHH1RE.lean) |
 | `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE) | [`M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean`](./M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean) |
 | `1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---) | [`M_1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RBHHH.lean`](./M_1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RBHHH.lean) |
-| `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean) |
-| `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` | Community (`busycoq`) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | equivalent to `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` (same orbit after two macro-steps; busycoq [`Eqv_RegularPairs.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_RegularPairs.v)); the machine-level halting equivalence is proved in [`Equivalences.lean`](../../Equivalences.lean) (`BusyBeaver.BB6.isHalt_HHH1LC_iff_HHH0LA`) | [`M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH1LC.lean`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH1LC.lean) |
+| `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | Equivalent to `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` (`#568`, same orbit after two macro-steps per busycoq [`Eqv_RegularPairs.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_RegularPairs.v)) | [`M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean) |
 | `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki (`User:RobinCodes/Next_Steps`)](https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps) | [`M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean`](./M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH.lean) |
 | `1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean`](./M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean) |
-| `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean`](./M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean) |
 | `1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB) | [`M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean`](./M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean) |
 | `1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC) (*Space Needle* family) | [`M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean`](./M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean) |
 | `1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean`](./M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean) |
@@ -31,7 +97,6 @@ This directory holds **`52` `BB(6)` machines** (`32` community `Wiki`/`busycoq` 
 | `1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE) (*The Sheep Machine*) | [`M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean`](./M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean) |
 | `1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD) (*Space Needle* / BMO6) | [`M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean`](./M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean) |
 | `1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean`](./M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean) |
-| `1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC) | [`M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean`](./M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC.lean) |
 | `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` | Wiki | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | [Wiki](https://wiki.bbchallenge.org/wiki/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE) (redirects to BMO5) | [`M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean`](./M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean) |
 | `1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean`](./M_1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LFHHH_0RA1LA.lean) |
 | `1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean`](./M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean) |
@@ -61,7 +126,22 @@ This directory holds **`52` `BB(6)` machines** (`32` community `Wiki`/`busycoq` 
 | `1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean`](./M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean) |
 | `1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean`](./M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean) |
 
-## High-Level Acceleration Equations (30 Examples)
+## Resolved, Lifted, and Excluded Fixed-Arity Machines
+
+To avoid classifying proved or community-resolved machines as open cryptids, fixed-arity machines with halting or non-halting proofs—or active Lean 4 reproductions of community proofs—are excluded from `FixedArityReduction/`:
+
+- **Three fixed-arity machines already formalized with pure-kernel `IsNotHalt` proofs in [`BusyBeaver/BB6/NonHalt/`](../../NonHalt/):**
+  - `1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE` ([`M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean)): **Non-halting (lifted from fixed-arity reduction)** — `SubTowerInv` closure ($4K + 4M + 4 \le 2^{M-2}$), directly lifting the prior fixed-arity reduction (`F(b, k, c)`); also [`busycoq` PR #67](https://github.com/ccz181078/busycoq/pull/67) (merged).
+  - `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` ([`M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean)): **Non-halting (lifted from fixed-arity reduction)** — mirror hub soundness and `TowerInv` closure ($3M \le k^2,\; 4k^2 \le 2^{M-2}$), directly lifting the prior fixed-arity reduction; also [`busycoq` PR #67](https://github.com/ccz181078/busycoq/pull/67) (merged).
+  - `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` ([`M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean`](../../NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean), *Pomme* / Baker machine): **Non-halting** — pairs its fixed-arity `HasCollatzReduction` / `HighLevelState` acceleration with a Baker-free 2-adic Laurent-determinant `IsNotHalt` proof.
+- **Five additional fixed-arity machines excluded/removed:**
+  - `1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_---1RE` (pre-797 `#185`): resolved **non-halting** in [busycoq `CubicCapLoop_v2.v` (`TM1`)](https://github.com/ccz181078/busycoq/blob/BB6/verify/CubicCapLoop_v2.v) and reproduced as a pure-kernel `IsNotHalt` proof **lifted directly from its fixed-arity counter reduction** via bucket descent and cubic-cap reset invariance.
+  - `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA` (`#429`): proved **halting** via Coq `native_compute` (`A_HALT = 1,083,197,534,374,707,740,536,733,690`) in open [`busycoq` PR #60](https://github.com/ccz181078/busycoq/pull/60) (`verify/Halt_1RB0LF_1RC1RA/`), with a 721-shard Stage-1 Lean 4 `native_decide` reproduction (omitted from this repository so `BusyBeaver` remains `native_decide`-free and within CI size/time limits, cf. [`BusyBeaver/BB6/README.md`](../../README.md)).
+  - `1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE` (*Lopsided Camper*, `#523`): proved **halting** via Coq `native_compute` (`71,755,048,174,256` accelerated / $\approx 8.31 \times 10^{41}$ raw steps) in open [`busycoq` PR #60](https://github.com/ccz181078/busycoq/pull/60) (`verify/LopsidedCamper/`), with a 66-shard Stage-1 Lean 4 `native_decide` reproduction (likewise omitted for `native_decide`-free verification and CI limits).
+  - `1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC` (`#39`): proved **halting** via Coq `native_compute` (`79,859,656,218,973` visits / $\approx 3.47 \times 10^{41}$ raw steps) in open [`busycoq` PR #120](https://github.com/ccz181078/busycoq/pull/120), with a 50-shard Stage-1 Lean 4 `native_decide` reproduction (likewise omitted for `native_decide`-free verification and CI limits).
+  - `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` (`#568`): equivalent to [`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean) (`#623`, merged in [`busycoq` `Eqv_RegularPairs.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_RegularPairs.v)) and excluded while proof work continues.
+
+## High-Level Acceleration Equations (27 Examples)
 
 ### [`1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`](./M_1RB0LB_1LC0RE_1LA1LD_0LCHHH_0RB0RF_1RE1RB.lean)
 
@@ -139,30 +219,6 @@ G(r, f, g, d) = \begin{cases}
 \end{cases}
 $$
 
-### [`1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_---1RE`](./M_1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_HHH1RE.lean)
-
-Eliminating `H3`, `H2_even`, `H2_odd0`, and `H1_even` reduces the 5-constructor `CubicCapLoop_v2` system to a single-family 2-counter map on $H(a, g) := 0^\infty \ (01)^a \ 1^{g+1} \ \mathrm{A}{>} \ 0^\infty$, starting from $H(0, 3)$:
-
-$$
-T(H(a, g)) = \begin{cases}
-  D(0, 1, g) & \text{if } a = 0, \\
-  D(0, 1, g + 1) & \text{if } a = 1, \\
-  D(2, 0, g + 1) & \text{if } a = 2, \\
-  D(a', k' - 1, g + 1) & \text{if } a \ge 3,
-\end{cases}
-$$
-
-where for $a_0 = a - 1 \ge 2$, $S(j) = 2^{j+1} - j - 1$, and $S(j) \le a_0 < S(j + 1)$, we set $(a', k') = (2^{j+1}, 1)$ if $a_0 = S(j)$ and $(a', k') = (S(j + 1) - 1 - a_0,\ a_0 + j + 2 - a')$ otherwise, and `drainEven` ($D(a, k, h)$) is defined recursively on $h$:
-
-$$
-D(a, k, h) = \begin{cases}
-  \text{Halt} & \text{if } h \le 1 \text{ and } a = 0, \\
-  H(a - 1,\ 2k + 3 + 2h) & \text{if } h \le 1 \text{ and } a \ge 1, \\
-  D(k + 2,\ 0,\ h - 2) & \text{if } h \ge 2 \text{ and } a = 0, \\
-  D(a - 1,\ k + 2,\ h - 2) & \text{if } h \ge 2 \text{ and } a \ge 1.
-\end{cases}
-$$
-
 ### [`1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---`](./M_1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RBHHH.lean)
 
 Contracting all five $\bmod\ 3$ sweeps reduces the 12-constructor `State` system to the exact same closed-form transition map $T_{\mathrm{HL}}$ over $\lbrace S(b, c),\ T(m),\ T_n(j),\ E_b(k, t),\ E_d(k, t) \rbrace$ (with zero recursive helpers) as [`1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`](./M_1RB0LB_1LC0RE_1LA1LD_0LCHHH_0RB0RF_1RE1RB.lean), starting from $S(1, 3)$.
@@ -201,11 +257,7 @@ B(a, b, d) = \begin{cases}
 \end{cases}
 $$
 
-This 2-counter system is identical to that of [`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH1LC.lean), proving that the two machines have identical halting behavior. The machine-level statement `IsHalt` (`---1LC`) `↔` `IsHalt` (`---0LA`) is formalized as `BusyBeaver.BB6.isHalt_HHH1LC_iff_HHH0LA` in [`Equivalences.lean`](../../Equivalences.lean), by transporting `CollatzHalts` along the identity of the two `HighLevelState` counter spaces.
-
-### [`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH1LC.lean)
-
-Restricting $D(a, b, d) := 0^\infty \ \mathrm{D}{>} \ (10)^{a+1} \ (110)^b \ 0 \ 1^d \ 0^\infty$ to the $b = 0$ Poincaré section $D(a, d) := D(a, 0, d)$ gives the exact same 2-counter map $T$ (with initial state $D(0, 7)$, reached after 68 steps, and helpers $A$ and $B$) as [`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`](./M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean).
+This 2-counter system is identical to that of `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` (`#568`, excluded while proof work continues, whose `busycoq` [`Eqv_RegularPairs.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_RegularPairs.v) reduction shares the exact same orbit).
 
 ### [`1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA`](./M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean)
 
@@ -226,33 +278,6 @@ T(C(a, b)) = \begin{cases}
     & \text{if } a \ge 1,\ b = 2k,\ 2 \le k \le a+1, \\
   C(\lfloor(6a+2k+6)/4\rfloor, (6a+2k+6) \bmod 4 + 1)
     & \text{if } a \ge 1,\ b = 2k+1,\ 1 \le k \le a.
-\end{cases}
-$$
-
-### [`1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA`](./M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean)
-
-We define the configuration for $u, w \ge 0$:
-
-$$
-J(u, w) := 0^\infty \ 1^5 \ (10)^u \ 1 \ \mathrm{A}{>} \ 1^{w+2} \ 01 \ 0^\infty.
-$$
-
-Starting from $J(0, 0)$ (reached after 35 steps from the blank tape), with $m = \lfloor w/2 \rfloor$ and $d = u - m$, the machine follows the map $T$:
-
-$$
-T(J(u, w)) = \begin{cases}
-  J(2u+3, w-2u-3) & \text{if } w \ge 2u+3, \\
-  J(0, 4u+18) & \text{if } w = 2u+2, \\
-  J(11, 4u+2) & \text{if } w = 2u+1, \\
-  J(0, 4u+12) & \text{if } w = 2u, \\
-  J(0, 2w+12) & \text{if } w = 2m < 2u \text{ and } d = 1, \\
-  J(11, 2u+w-2) & \text{if } w = 2m < 2u \text{ and } d \ge 2 \text{ is even}, \\
-  J(0, 2u+w+10) & \text{if } w = 2m < 2u \text{ and } d \ge 3 \text{ is odd}, \\
-  \text{Halt} & \text{if } w = 2m+1 < 2u \text{ and } d = 1, \\
-  J(0, 2w+8) & \text{if } w = 2m+1 < 2u \text{ and } d = 2, \\
-  J(11, 2u+10) & \text{if } w = 1 < 2u \text{ and } d \ge 4 \text{ is even}, \\
-  J(d+7, 2w-4) & \text{if } w = 2m+1 \ge 3,\ w < 2u,\text{ and } d \ge 4 \text{ is even}, \\
-  J(d+3, 2w) & \text{if } w = 2m+1 < 2u \text{ and } d \ge 3 \text{ is odd}.
 \end{cases}
 $$
 

@@ -14,7 +14,6 @@ order = [
   "BusyBeaver.Defs.WordRun",
   "BusyBeaver.Defs.Segmented",
   # BusyBeaver.BB6
-  "BusyBeaver.BB6.Equivalences",
   "BusyBeaver.BB6.Hardness",
   "BusyBeaver.BB6.HardnessEvidence",
   # Cryptids.Semantics
@@ -116,10 +115,6 @@ module = "BusyBeaver.WordRunStack"
 [[targets]]
 library = "BusyBeaver"
 module = "BusyBeaver.ElabRLE"
-
-[[targets]]
-library = "BusyBeaver"
-module = "BusyBeaver.BB6.Equivalences"
 
 [[targets]]
 library = "BusyBeaver"

@@ -37,8 +37,6 @@ abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
 noncomputable section
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 

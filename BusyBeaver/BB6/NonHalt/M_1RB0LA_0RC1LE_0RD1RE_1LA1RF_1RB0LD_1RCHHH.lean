@@ -30,8 +30,6 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 
@@ -941,12 +939,12 @@ def four_clock (n : Nat) : Nat :=
 theorem four_clock_even (m : Nat) : four_clock (2 * m) = m + 1 := by
   unfold four_clock
   have h : ((2 * m) % 2 == 0) = true := by rw [beq_iff_eq]; omega
-  rw [if_pos h]; omega
+  rw [ite_eq_left h]; omega
 
 theorem four_clock_odd (m : Nat) : four_clock (2 * m + 1) = m := by
   unfold four_clock
   have h : ¬ (((2 * m + 1) % 2 == 0) = true) := by rw [beq_iff_eq]; omega
-  rw [if_neg h]; omega
+  rw [ite_eq_right h]; omega
 
 theorem H_four (n : Nat) (x : result) (hn : 1 ≤ n) :
     H n (pfx 4 x) = pfx 4 (power opF (four_clock n) (G x)) := by
@@ -1006,7 +1004,7 @@ theorem numeral_double (n : Nat) : numeral (2 * n) = first_plus 4 (numeral n) :=
     have hmod : ¬ (((2 * m + 1 + 1) % 2 == 1) = true) := by
       rw [beq_iff_eq]; omega
     have hdiv : (2 * m + 1 + 1) / 2 = m + 1 := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     rw [numeral_fuel_eq (2 * m + 1) (m + 1) (m + 1) (by omega) (by omega)]
     rfl
 
@@ -1016,7 +1014,7 @@ theorem numeral_odd (n : Nat) : numeral (2 * n + 1) = 1 :: numeral n := by
   have hmod : ((2 * n + 1) % 2 == 1) = true := by
     rw [beq_iff_eq]; omega
   have hdiv : (2 * n + 1) / 2 = n := by omega
-  rw [if_pos hmod, hdiv]
+  rw [ite_eq_left hmod, hdiv]
   rw [numeral_fuel_eq (2 * n) n n (by omega) (by omega)]
 
 theorem numeral_nonempty (n : Nat) (hn : 0 < n) : numeral n ≠ [] := by
@@ -1169,11 +1167,11 @@ theorem acc_D_binary (n : Nat) {x : result} (hx : x ≠ some []) :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · have hmod : ¬ (((2 * k) % 2 == 1) = true) := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k) / 2 = k := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     exact acc_D_even k hx
   · have hmod : ((2 * k + 1) % 2 == 1) = true := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k + 1) / 2 = k := by omega
-    rw [if_pos hmod, hdiv]
+    rw [ite_eq_left hmod, hdiv]
     exact acc_D_odd k hx
 
 theorem acc_L_binary (n : Nat) (x : result) :
@@ -1183,11 +1181,11 @@ theorem acc_L_binary (n : Nat) (x : result) :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · have hmod : ¬ (((2 * k) % 2 == 1) = true) := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k) / 2 = k := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     exact acc_L_even k x
   · have hmod : ((2 * k + 1) % 2 == 1) = true := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k + 1) / 2 = k := by omega
-    rw [if_pos hmod, hdiv]
+    rw [ite_eq_left hmod, hdiv]
     exact acc_L_odd k x
 
 theorem fast_power_sound (fuel : Nat) :
@@ -1210,11 +1208,11 @@ theorem fast_power_sound (fuel : Nat) :
           · rcases hfp : fast_power fuel ((p + 1) / 2 + 1) u with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_pos hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_left hcond, ih _ _ _ hfp]; rfl
           · rcases hfp : fast_power fuel ((p + 1) / 2) u with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_neg hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_right hcond, ih _ _ _ hfp]; rfl
         · simp only [fast_power] at h
           change power opF (p + 1) (pfx 2 (some u)) = some v
           rw [acc_power_two]
@@ -1236,11 +1234,11 @@ theorem fast_power_sound (fuel : Nat) :
           · rcases hfp : fast_power fuel ((p + 1) / 2) (g' :: u) with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_pos hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_left hcond, ih _ _ _ hfp]; rfl
           · rcases hfp : fast_power fuel ((p + 1) / 2) (g' :: u) with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_neg hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_right hcond, ih _ _ _ hfp]; rfl
 
 theorem checked_f_sound (accel fuel : Nat) :
     ∀ (w : word) (r : result), checked_f accel fuel w = some r → f w = r := by
@@ -2227,8 +2225,6 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
 open Solution in
