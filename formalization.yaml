@@ -5,7 +5,7 @@ project:
   name: "Cryptids: Certified State Reductions and Semantics of Conjecture-Checking Turing Machines"
   description: >-
     Formal Lean 4 verification of 2-symbol Turing machines for Goldbach's
-    Conjecture (25 -> 21 states), ZF Set Theory Consistency (393 -> 380 -> 173
+    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 -> 173
     states, including Andrew Wade's August 2026 machine zf_393, Wade's August
     2025 432-state machine zf_432, and zf_173 reducing James Chang's 192-state
     ZF192 from 192 -> 173 states), and the Riemann Hypothesis (120 -> 104 -> 95
@@ -394,10 +394,10 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all eleven candidate_fewer_states theorems, and syntactic
+    PAProvable), all twelve candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All eleven
-    state-reduction halting equivalences (goldbach_21, zf_380, zf_173,
+    zero axioms ([], audited via comparator/zero_axioms.json). All twelve
+    state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, erdos_ternary_14, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15), all
     four ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173,
@@ -406,7 +406,7 @@ status:
     weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
     Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
     the kurepa_19 divisibility equivalence, and the oppermann_22 gap
-    equivalence (45 theorems total) are proved constructively using at most
+    equivalence (47 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -470,6 +470,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/goldbach_semantics.json"
+    - declaration: "ConjectureMachines.Goldbach19.candidate_fewer_states"
+      file: "Cryptids/Goldbach19.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Goldbach19.candidate_equivalent"
+      file: "Cryptids/Goldbach19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/goldbach_19_reduction.json"
+    - declaration: "ConjectureMachines.Goldbach19.Semantics.halts_candidate_iff_not_goldbach"
+      file: "Cryptids/Semantics/Goldbach19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/goldbach_19.json"
     - declaration: "ConjectureMachines.Zf393.halts_zf393_iff_zfInconsistent"
       file: "Cryptids/Semantics/Zf393.lean"
       sorry_count: 0
@@ -868,6 +883,16 @@ automation:
         Cryptids/Semantics/Zf173/, Cryptids/Semantics/PA/Zf173.lean,
         Cryptids/Semantics/PA/Zf173/, and
         third_party/jamesyc_busybeaver/ZfThirdParty/).
+    - method: "agent"
+      models:
+        - "Gemini-neon"
+      framework: "Antigravity"
+      tool_setup: "Lean 4 (v4.35.0-rc4), Mathlib"
+      prompting_notes: >-
+        Assisted Teruhashisama in constructing, verifying, and formalizing the
+        19-state blank-tape Goldbach Turing machine goldbach_19
+        (artifacts/goldbach_19/machine.txt, Cryptids/Goldbach19.lean,
+        Cryptids/Semantics/Goldbach19.lean).
   spend_usd: ""
   notes: >-
     Candidate state reductions and halting-equivalence proofs were discovered
@@ -918,6 +943,18 @@ alignment:
     - source: "goldbach_21 <-> ¬ GoldbachConjecture"
       lean: "ConjectureMachines.Goldbach21.Semantics.halts_candidate_iff_not_goldbach"
       module: "Cryptids.Semantics.Goldbach"
+      status: "proved"
+    - source: "goldbach_19 < goldbach_21 state reduction"
+      lean: "ConjectureMachines.Goldbach19.candidate_fewer_states"
+      module: "Cryptids.Goldbach19"
+      status: "proved"
+    - source: "goldbach_19 <-> goldbach_21 halting equivalence"
+      lean: "ConjectureMachines.Goldbach19.candidate_equivalent"
+      module: "Cryptids.Goldbach19"
+      status: "proved"
+    - source: "goldbach_19 <-> ¬ GoldbachConjecture"
+      lean: "ConjectureMachines.Goldbach19.Semantics.halts_candidate_iff_not_goldbach"
+      module: "Cryptids.Semantics.Goldbach19"
       status: "proved"
     - source: "zf_393 <-> ZFInconsistent"
       lean: "ConjectureMachines.Zf393.halts_zf393_iff_zfInconsistent"

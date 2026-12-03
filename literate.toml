@@ -18,6 +18,7 @@ order = [
   "BusyBeaver.BB6.HardnessEvidence",
   # Cryptids.Semantics
   "Cryptids.Semantics.Goldbach",
+  "Cryptids.Semantics.Goldbach19",
   "Cryptids.Semantics.Zf",
   "Cryptids.Semantics.Zf393",
   "Cryptids.Semantics.Zf173",
@@ -168,6 +169,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.Propositions",
   "Cryptids.Machines",
   "Cryptids.Goldbach21",
+  "Cryptids.Goldbach19",
   "Cryptids.Zf393",
   "Cryptids.Zf380",
   "Cryptids.Zf173",
