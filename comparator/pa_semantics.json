@@ -8,6 +8,8 @@
     "ConjectureMachines.Semantics.PA.paProvable_sound_nat",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf380_iff_zf393",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf393_iff_zfInconsistent",
+    "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zf380",
+    "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf380_iff_zfInconsistent"
   ],
   "permitted_axioms": [
