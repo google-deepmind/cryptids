@@ -11,7 +11,7 @@ using [`leanprover/comparator`](https://github.com/leanprover/comparator).
   defines all conjecture-checking baseline and candidate machines (`reference` and `candidate`),
   states the target mathematical propositions (`GoldbachConjecture`,
   `MatiyasevichRiemannCounterexample`, `ZFProvable`, `WadeZFProvable`, `PAProvable`, `paHalts`,
-  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 70 target
+  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 73 target
   state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics
   theorems with `sorry`.
 - [`BusyBeaverChallenge.lean`](../BusyBeaverChallenge.lean) imports **only** Mathlib and Lean core
