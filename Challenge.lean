@@ -320,6 +320,9 @@ namespace Machines
 /-- Rows of `goldbach21`. -/ def goldbach21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/goldbach_21/machine.txt"
 /-- 21-state Goldbach candidate. -/ def goldbach21 : Machine 21 2 := Machine.ofRows goldbach21Rows
+/-- Rows of `goldbach19`. -/ def goldbach19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
+  load_machine_rows% "artifacts/goldbach_19/machine.txt"
+/-- 19-state Goldbach candidate. -/ def goldbach19 : Machine 19 2 := Machine.ofRows goldbach19Rows
 /-- Rows of `zf432`. -/ def zf432Rows : List (List (Option (Fin 2 × Dir × Fin 432))) :=
   load_machine_rows% "baselines/tables/zf_432.txt"
 /-- 432-state ZF baseline. -/ def zf432 : Machine 432 2 := Machine.ofRows zf432Rows
@@ -963,6 +966,18 @@ theorem halts_reference_iff_not_goldbach : Halts reference ↔ ¬ GoldbachConjec
 theorem halts_candidate_iff_not_goldbach : Halts candidate ↔ ¬ GoldbachConjecture := by sorry
 end Semantics
 end Goldbach21
+
+namespace Goldbach19
+/-- 21-state Goldbach reference machine (`goldbach_21`). -/
+abbrev reference : BundledMachine 2 := Machines.goldbach21.bundle
+/-- 19-state Goldbach candidate machine (`goldbach_19`). -/
+abbrev candidate : BundledMachine 2 := Machines.goldbach19.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_not_goldbach : Halts candidate ↔ ¬ GoldbachConjecture := by sorry
+end Semantics
+end Goldbach19
 
 namespace Zf393
 /-- 393-state ZF consistency machine (`zf_393`, Wade 2026). -/

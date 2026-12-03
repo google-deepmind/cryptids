@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Goldbach19",
+  "theorem_names": [
+    "ConjectureMachines.Goldbach19.candidate_fewer_states",
+    "ConjectureMachines.Goldbach19.candidate_equivalent",
+    "ConjectureMachines.Goldbach19.Semantics.halts_candidate_iff_not_goldbach"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
