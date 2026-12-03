@@ -1,205 +1,270 @@
+/-
+Copyright (c) 2026 James Chang
+Copyright 2026 Google LLC
+
+Use of this source code is governed by an MIT-style
+license that can be found in the LICENSE file or at
+https://opensource.org/licenses/MIT.
+
+SPDX-License-Identifier: MIT
+
+Modified in place from `ZF192/Support/ZF192Support/Machine/RegisterProgram/TreeData.lean` in James
+Chang's MIT-licensed `ZF192`
+(`https://github.com/jamesyc/BusyBeaver`, commit
+`bd3f7575b2277addb6c043201b0404d6016564be`).
+See `third_party/jamesyc_busybeaver/LICENSE` and `README.md`.
+-/
 module
-public import ZF192Support.Machine.RegisterProgram.Tree
+
+public import Cryptids.Zf173.Core.RMDefs
+public import ZfThirdParty.Tree
+
+/-!
+# Concrete `zf_173` Binary-Tree Program DAG Data (`ZfThirdParty.TreeData`)
+
+Replaced in place from James Chang's `ZF192` `TreeData.lean`. Note: `dagNd_0..13` retain
+the 11-leaf `SHIFT` halt-test gadget structure inherited from `ZF192` (`EQ7` architecture),
+while `dagNd_14..177` encode Google's 5-axiom `C_NEQ + G_B2` proof enumerator for `zf_173`.
+-/
+
 @[expose] public section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 64000000
-namespace RegisterMachine.Source.TreeSource
-def node0 : Tree := .leaf (.dec 5)
-def node1 : Tree := .leaf (.dec 6)
-def node2 : Tree := .leaf (.continueTo 2)
-def node3 : Tree := .node 2 node1 node2
-def node4 : Tree := .leaf (.breakTo 1)
-def node5 : Tree := .node 3 node3 node4
-def node6 : Tree := .node 4 node0 node5
-def node7 : Tree := .node 5 node6 node1
-def node8 : Tree := .leaf (.continueTo 1)
-def node9 : Tree := .node 2 node0 node8
-def node10 : Tree := .node 5 node9 node5
-def node11 : Tree := .node 10 node7 node10
-def node12 : Tree := .leaf .halt
-def node13 : Tree := .node 11 node11 node12
-def node14 : Tree := .leaf (.dec 2)
-def node15 : Tree := .leaf (.inc 7)
-def node16 : Tree := .node 2 node1 node4
-def node17 : Tree := .leaf (.dec 7)
-def node18 : Tree := .leaf (.inc 6)
-def node19 : Tree := .node 2 node18 node2
-def node20 : Tree := .node 3 node17 node19
-def node21 : Tree := .node 5 node16 node20
-def node22 : Tree := .leaf (.continueTo 3)
-def node23 : Tree := .node 6 node21 node22
-def node24 : Tree := .node 7 node15 node23
-def node25 : Tree := .node 8 node14 node24
-def node26 : Tree := .leaf (.inc 2)
-def node27 : Tree := .node 2 node26 node2
-def node28 : Tree := .node 3 node17 node27
-def node29 : Tree := .node 11 node25 node28
-def node30 : Tree := .leaf (.inc 5)
-def node31 : Tree := .node 2 node30 node2
-def node32 : Tree := .node 3 node1 node31
-def node33 : Tree := .node 14 node29 node32
-def node34 : Tree := .node 25 node13 node33
-def node35 : Tree := .leaf (.dec 8)
-def node36 : Tree := .node 2 node35 node4
-def node37 : Tree := .leaf (.dec 0)
-def node38 : Tree := .leaf (.inc 8)
-def node39 : Tree := .node 2 node18 node22
-def node40 : Tree := .node 3 node38 node39
-def node41 : Tree := .node 4 node37 node40
-def node42 : Tree := .leaf (.inc 0)
-def node43 : Tree := .node 3 node42 node3
-def node44 : Tree := .node 7 node41 node43
-def node45 : Tree := .node 9 node36 node44
-def node46 : Tree := .node 8 node35 node24
-def node47 : Tree := .node 2 node38 node2
-def node48 : Tree := .node 3 node17 node47
-def node49 : Tree := .node 11 node46 node48
-def node50 : Tree := .leaf (.inc 3)
-def node51 : Tree := .node 2 node50 node2
-def node52 : Tree := .node 3 node1 node51
-def node53 : Tree := .node 14 node49 node52
-def node54 : Tree := .node 23 node45 node53
-def node55 : Tree := .leaf (.dec 3)
-def node56 : Tree := .leaf (.dec 1)
-def node57 : Tree := .node 3 node56 node19
-def node58 : Tree := .leaf (.inc 1)
-def node59 : Tree := .node 2 node58 node2
-def node60 : Tree := .node 3 node14 node59
-def node61 : Tree := .node 3 node15 node39
-def node62 : Tree := .node 4 node56 node61
-def node63 : Tree := .node 3 node1 node59
-def node64 : Tree := .node 4 node15 node63
-def node65 : Tree := .node 5 node64 node22
-def node66 : Tree := .node 6 node1 node65
-def node67 : Tree := .node 10 node62 node66
-def node68 : Tree := .node 13 node67 node28
-def node69 : Tree := .node 16 node60 node68
-def node70 : Tree := .node 19 node57 node69
-def node71 : Tree := .node 3 node58 node39
-def node72 : Tree := .node 4 node0 node71
-def node73 : Tree := .node 7 node72 node32
-def node74 : Tree := .node 26 node70 node73
-def node75 : Tree := .leaf (.dec 4)
-def node76 : Tree := .node 4 node75 node71
-def node77 : Tree := .leaf (.inc 4)
-def node78 : Tree := .node 2 node77 node2
-def node79 : Tree := .node 3 node1 node78
-def node80 : Tree := .node 7 node76 node79
-def node81 : Tree := .node 26 node70 node80
-def node82 : Tree := .node 2 node58 node58
-def node83 : Tree := .node 4 node82 node82
-def node84 : Tree := .node 5 node83 node2
-def node85 : Tree := .node 6 node17 node84
-def node86 : Tree := .node 16 node67 node85
-def node87 : Tree := .node 27 node29 node86
-def node88 : Tree := .node 29 node87 node82
-def node89 : Tree := .node 55 node81 node88
-def node90 : Tree := .node 81 node74 node89
-def node91 : Tree := .node 14 node49 node32
-def node92 : Tree := .node 29 node79 node81
-def node93 : Tree := .node 40 node49 node92
-def node94 : Tree := .node 67 node93 node87
-def node95 : Tree := .node 53 node74 node87
-def node96 : Tree := .node 79 node81 node95
-def node97 : Tree := .node 4 node55 node71
-def node98 : Tree := .node 7 node97 node52
-def node99 : Tree := .node 26 node70 node98
-def node100 : Tree := .node 79 node99 node95
-def node101 : Tree := .node 54 node87 node87
-def node102 : Tree := .node 135 node101 node90
-def node103 : Tree := .node 28 node58 node87
-def node104 : Tree := .node 47 node70 node103
-def node105 : Tree := .node 102 node89 node104
-def node106 : Tree := .node 149 node104 node105
-def node107 : Tree := .node 202 node106 node95
-def node108 : Tree := .node 337 node102 node107
-def node109 : Tree := .node 416 node100 node108
-def node110 : Tree := .node 55 node99 node88
-def node111 : Tree := .node 81 node74 node110
-def node112 : Tree := .node 136 node89 node90
-def node113 : Tree := .node 82 node110 node87
-def node114 : Tree := .node 53 node81 node87
-def node115 : Tree := .node 54 node114 node58
-def node116 : Tree := .node 80 node74 node115
-def node117 : Tree := .node 162 node113 node116
-def node118 : Tree := .node 298 node112 node117
-def node119 : Tree := .node 379 node111 node118
-def node120 : Tree := .node 795 node109 node119
-def node121 : Tree := .node 874 node96 node120
-def node122 : Tree := .node 941 node94 node121
-def node123 : Tree := .node 968 node87 node122
-def node124 : Tree := .node 1049 node123 node111
-def node125 : Tree := .node 80 node99 node115
-def node126 : Tree := .node 81 node58 node125
-def node127 : Tree := .node 136 node102 node58
-def node128 : Tree := .node 217 node126 node127
-def node129 : Tree := .node 296 node128 node100
-def node130 : Tree := .node 513 node129 node128
-def node131 : Tree := .node 1562 node124 node130
-def node132 : Tree := .node 1588 node81 node131
-def node133 : Tree := .node 229 node106 node125
-def node134 : Tree := .node 1817 node132 node133
-def node135 : Tree := .node 1843 node74 node134
-def node136 : Tree := .node 1857 node91 node135
-def node137 : Tree := .node 80 node58 node100
-def node138 : Tree := .node 272 node112 node127
-def node139 : Tree := .node 352 node137 node138
-def node140 : Tree := .node 2209 node136 node139
-def node141 : Tree := .node 2290 node140 node90
-def node142 : Tree := .node 2371 node90 node141
-def node143 : Tree := .node 163 node58 node117
-def node144 : Tree := .node 53 node99 node87
-def node145 : Tree := .node 54 node144 node58
-def node146 : Tree := .node 80 node74 node145
-def node147 : Tree := .node 106 node99 node125
-def node148 : Tree := .node 186 node146 node147
-def node149 : Tree := .node 268 node113 node148
-def node150 : Tree := .node 348 node116 node149
-def node151 : Tree := .node 511 node143 node150
-def node152 : Tree := .node 83 node103 node110
-def node153 : Tree := .node 162 node100 node152
-def node154 : Tree := .node 106 node99 node146
-def node155 : Tree := .node 74 node104 node87
-def node156 : Tree := .node 55 node74 node88
-def node157 : Tree := .node 129 node155 node156
-def node158 : Tree := .node 235 node154 node157
-def node159 : Tree := .node 261 node99 node158
-def node160 : Tree := .node 390 node159 node157
-def node161 : Tree := .node 552 node153 node160
-def node162 : Tree := .node 1063 node151 node161
-def node163 : Tree := .node 129 node89 node155
-def node164 : Tree := .node 156 node87 node163
-def node165 : Tree := .node 184 node89 node157
-def node166 : Tree := .node 340 node164 node165
-def node167 : Tree := .node 1403 node162 node166
-def node168 : Tree := .node 101 node87 node155
-def node169 : Tree := .node 183 node168 node113
-def node170 : Tree := .node 74 node87 node104
-def node171 : Tree := .node 4 node55 node61
-def node172 : Tree := .node 78 node170 node171
-def node173 : Tree := .node 2 node56 node8
-def node174 : Tree := .node 12 node11 node173
-def node175 : Tree := .node 3 node75 node31
-def node176 : Tree := .node 6 node20 node175
-def node177 : Tree := .node 13 node174 node4
-def node178 : Tree := .node 19 node176 node177
-def node179 : Tree := .node 31 node174 node178
-def node180 : Tree := .node 109 node172 node179
-def node181 : Tree := .node 292 node169 node180
-def node182 : Tree := .node 398 node154 node181
-def node183 : Tree := .node 1801 node167 node182
-def node184 : Tree := .node 4172 node142 node183
-def node185 : Tree := .node 4173 node55 node184
-def node186 : Tree := .node 70 node94 node57
-def node187 : Tree := .node 36 node11 node81
-def node188 : Tree := .node 106 node186 node187
-def node189 : Tree := .node 4279 node185 node188
-def node190 : Tree := .node 4280 node189 node22
-def node191 : Tree := .node 4281 node55 node190
-def node192 : Tree := .node 10 node57 node73
-def node193 : Tree := .node 4291 node191 node192
-def node194 : Tree := .node 4314 node54 node193
-def node195 : Tree := .node 4316 node194 node39
-def node196 : Tree := .node 4341 node34 node195
-def sourceTree : Tree := node196
-end RegisterMachine.Source.TreeSource
+
+namespace ZfcIndependentTm.VMCorrectness
+
+open ZfcIndependentTm
+
+abbrev recordNumRegs : ℕ := 9
+
+def dagNd_0 : DAGTree recordNumRegs := .leaf (.dec ⟨5, by decide⟩)
+def dagNd_1 : DAGTree recordNumRegs := .leaf (.dec ⟨6, by decide⟩)
+def dagNd_2 : DAGTree recordNumRegs := .leaf (.continueTo 2)
+def dagNd_3 : DAGTree recordNumRegs := .node 2 dagNd_1 dagNd_2
+def dagNd_4 : DAGTree recordNumRegs := .leaf (.breakTo 1)
+def dagNd_5 : DAGTree recordNumRegs := .node 3 dagNd_3 dagNd_4
+def dagNd_6 : DAGTree recordNumRegs := .node 4 dagNd_0 dagNd_5
+def dagNd_7 : DAGTree recordNumRegs := .node 5 dagNd_6 dagNd_1
+def dagNd_8 : DAGTree recordNumRegs := .leaf (.continueTo 1)
+def dagNd_9 : DAGTree recordNumRegs := .node 2 dagNd_0 dagNd_8
+def dagNd_10 : DAGTree recordNumRegs := .node 5 dagNd_9 dagNd_5
+def dagNd_11 : DAGTree recordNumRegs := .node 10 dagNd_7 dagNd_10
+def dagNd_12 : DAGTree recordNumRegs := .leaf .halt
+def dagNd_13 : DAGTree recordNumRegs := .node 11 dagNd_11 dagNd_12
+def dagNd_14 : DAGTree recordNumRegs := .leaf (.dec ⟨2, by decide⟩)
+def dagNd_15 : DAGTree recordNumRegs := .leaf (.incContinue ⟨7, by decide⟩ 2)
+def dagNd_16 : DAGTree recordNumRegs := .node 2 dagNd_1 dagNd_15
+def dagNd_17 : DAGTree recordNumRegs := .leaf (.dec ⟨7, by decide⟩)
+def dagNd_18 : DAGTree recordNumRegs := .leaf (.incContinue ⟨6, by decide⟩ 1)
+def dagNd_19 : DAGTree recordNumRegs := .node 2 dagNd_17 dagNd_18
+def dagNd_20 : DAGTree recordNumRegs := .node 4 dagNd_16 dagNd_19
+def dagNd_21 : DAGTree recordNumRegs := .leaf (.incContinue ⟨6, by decide⟩ 2)
+def dagNd_22 : DAGTree recordNumRegs := .node 5 dagNd_20 dagNd_21
+def dagNd_23 : DAGTree recordNumRegs := .node 6 dagNd_14 dagNd_22
+def dagNd_24 : DAGTree recordNumRegs := .leaf (.incContinue ⟨2, by decide⟩ 1)
+def dagNd_25 : DAGTree recordNumRegs := .node 2 dagNd_17 dagNd_24
+def dagNd_26 : DAGTree recordNumRegs := .node 8 dagNd_23 dagNd_25
+def dagNd_27 : DAGTree recordNumRegs := .leaf (.incContinue ⟨5, by decide⟩ 1)
+def dagNd_28 : DAGTree recordNumRegs := .node 2 dagNd_1 dagNd_27
+def dagNd_29 : DAGTree recordNumRegs := .node 10 dagNd_26 dagNd_28
+def dagNd_30 : DAGTree recordNumRegs := .node 21 dagNd_13 dagNd_29
+def dagNd_31 : DAGTree recordNumRegs := .leaf (.dec ⟨8, by decide⟩)
+def dagNd_32 : DAGTree recordNumRegs := .node 2 dagNd_31 dagNd_4
+def dagNd_33 : DAGTree recordNumRegs := .leaf (.dec ⟨0, by decide⟩)
+def dagNd_34 : DAGTree recordNumRegs := .leaf (.inc ⟨8, by decide⟩)
+def dagNd_35 : DAGTree recordNumRegs := .node 2 dagNd_34 dagNd_21
+def dagNd_36 : DAGTree recordNumRegs := .node 3 dagNd_33 dagNd_35
+def dagNd_37 : DAGTree recordNumRegs := .leaf (.inc ⟨0, by decide⟩)
+def dagNd_38 : DAGTree recordNumRegs := .leaf (.decCont1 ⟨6, by decide⟩)
+def dagNd_39 : DAGTree recordNumRegs := .node 2 dagNd_37 dagNd_38
+def dagNd_40 : DAGTree recordNumRegs := .node 5 dagNd_36 dagNd_39
+def dagNd_41 : DAGTree recordNumRegs := .node 7 dagNd_32 dagNd_40
+def dagNd_42 : DAGTree recordNumRegs := .node 6 dagNd_31 dagNd_22
+def dagNd_43 : DAGTree recordNumRegs := .leaf (.incContinue ⟨8, by decide⟩ 1)
+def dagNd_44 : DAGTree recordNumRegs := .node 2 dagNd_17 dagNd_43
+def dagNd_45 : DAGTree recordNumRegs := .node 8 dagNd_42 dagNd_44
+def dagNd_46 : DAGTree recordNumRegs := .leaf (.incContinue ⟨3, by decide⟩ 1)
+def dagNd_47 : DAGTree recordNumRegs := .node 2 dagNd_1 dagNd_46
+def dagNd_48 : DAGTree recordNumRegs := .node 10 dagNd_45 dagNd_47
+def dagNd_49 : DAGTree recordNumRegs := .node 17 dagNd_41 dagNd_48
+def dagNd_50 : DAGTree recordNumRegs := .leaf (.dec ⟨3, by decide⟩)
+def dagNd_51 : DAGTree recordNumRegs := .node 2 dagNd_14 dagNd_18
+def dagNd_52 : DAGTree recordNumRegs := .leaf (.inc ⟨1, by decide⟩)
+def dagNd_53 : DAGTree recordNumRegs := .leaf (.dec ⟨1, by decide⟩)
+def dagNd_54 : DAGTree recordNumRegs := .node 2 dagNd_53 dagNd_18
+def dagNd_55 : DAGTree recordNumRegs := .node 4 dagNd_16 dagNd_54
+def dagNd_56 : DAGTree recordNumRegs := .node 5 dagNd_55 dagNd_38
+def dagNd_57 : DAGTree recordNumRegs := .node 6 dagNd_52 dagNd_56
+def dagNd_58 : DAGTree recordNumRegs := .node 8 dagNd_57 dagNd_25
+def dagNd_59 : DAGTree recordNumRegs := .node 10 dagNd_51 dagNd_58
+def dagNd_60 : DAGTree recordNumRegs := .node 2 dagNd_52 dagNd_21
+def dagNd_61 : DAGTree recordNumRegs := .node 3 dagNd_0 dagNd_60
+def dagNd_62 : DAGTree recordNumRegs := .node 5 dagNd_61 dagNd_28
+def dagNd_63 : DAGTree recordNumRegs := .node 15 dagNd_59 dagNd_62
+def dagNd_64 : DAGTree recordNumRegs := .leaf (.dec ⟨4, by decide⟩)
+def dagNd_65 : DAGTree recordNumRegs := .node 3 dagNd_64 dagNd_60
+def dagNd_66 : DAGTree recordNumRegs := .leaf (.incContinue ⟨4, by decide⟩ 1)
+def dagNd_67 : DAGTree recordNumRegs := .node 2 dagNd_1 dagNd_66
+def dagNd_68 : DAGTree recordNumRegs := .node 5 dagNd_65 dagNd_67
+def dagNd_69 : DAGTree recordNumRegs := .node 15 dagNd_59 dagNd_68
+def dagNd_70 : DAGTree recordNumRegs := .node 2 dagNd_52 dagNd_52
+def dagNd_71 : DAGTree recordNumRegs := .node 4 dagNd_70 dagNd_70
+def dagNd_72 : DAGTree recordNumRegs := .leaf (.decCont1 ⟨7, by decide⟩)
+def dagNd_73 : DAGTree recordNumRegs := .node 5 dagNd_71 dagNd_72
+def dagNd_74 : DAGTree recordNumRegs := .node 11 dagNd_57 dagNd_73
+def dagNd_75 : DAGTree recordNumRegs := .node 19 dagNd_26 dagNd_74
+def dagNd_76 : DAGTree recordNumRegs := .node 34 dagNd_69 dagNd_75
+def dagNd_77 : DAGTree recordNumRegs := .node 35 dagNd_76 dagNd_52
+def dagNd_78 : DAGTree recordNumRegs := .node 50 dagNd_63 dagNd_77
+def dagNd_79 : DAGTree recordNumRegs := .node 10 dagNd_45 dagNd_28
+def dagNd_80 : DAGTree recordNumRegs := .node 60 dagNd_78 dagNd_79
+def dagNd_81 : DAGTree recordNumRegs := .node 3 dagNd_50 dagNd_60
+def dagNd_82 : DAGTree recordNumRegs := .node 5 dagNd_81 dagNd_47
+def dagNd_83 : DAGTree recordNumRegs := .node 15 dagNd_59 dagNd_82
+def dagNd_84 : DAGTree recordNumRegs := .node 49 dagNd_83 dagNd_76
+def dagNd_85 : DAGTree recordNumRegs := .node 10 dagNd_45 dagNd_67
+def dagNd_86 : DAGTree recordNumRegs := .node 44 dagNd_85 dagNd_76
+def dagNd_87 : DAGTree recordNumRegs := .node 93 dagNd_84 dagNd_86
+def dagNd_88 : DAGTree recordNumRegs := .node 34 dagNd_83 dagNd_75
+def dagNd_89 : DAGTree recordNumRegs := .node 49 dagNd_69 dagNd_88
+def dagNd_90 : DAGTree recordNumRegs := .node 49 dagNd_63 dagNd_88
+def dagNd_91 : DAGTree recordNumRegs := .node 34 dagNd_63 dagNd_75
+def dagNd_92 : DAGTree recordNumRegs := .node 35 dagNd_91 dagNd_52
+def dagNd_93 : DAGTree recordNumRegs := .node 36 dagNd_92 dagNd_52
+def dagNd_94 : DAGTree recordNumRegs := .node 51 dagNd_69 dagNd_93
+def dagNd_95 : DAGTree recordNumRegs := .node 70 dagNd_75 dagNd_94
+def dagNd_96 : DAGTree recordNumRegs := .node 89 dagNd_75 dagNd_95
+def dagNd_97 : DAGTree recordNumRegs := .node 20 dagNd_52 dagNd_75
+def dagNd_98 : DAGTree recordNumRegs := .node 21 dagNd_52 dagNd_97
+def dagNd_99 : DAGTree recordNumRegs := .node 31 dagNd_59 dagNd_98
+def dagNd_100 : DAGTree recordNumRegs := .node 66 dagNd_92 dagNd_99
+def dagNd_101 : DAGTree recordNumRegs := .node 67 dagNd_52 dagNd_100
+def dagNd_102 : DAGTree recordNumRegs := .node 36 dagNd_52 dagNd_77
+def dagNd_103 : DAGTree recordNumRegs := .node 85 dagNd_90 dagNd_102
+def dagNd_104 : DAGTree recordNumRegs := .node 152 dagNd_101 dagNd_103
+def dagNd_105 : DAGTree recordNumRegs := .node 54 dagNd_88 dagNd_97
+def dagNd_106 : DAGTree recordNumRegs := .node 81 dagNd_83 dagNd_100
+def dagNd_107 : DAGTree recordNumRegs := .node 135 dagNd_105 dagNd_106
+def dagNd_108 : DAGTree recordNumRegs := .node 185 dagNd_78 dagNd_107
+def dagNd_109 : DAGTree recordNumRegs := .node 81 dagNd_69 dagNd_100
+def dagNd_110 : DAGTree recordNumRegs := .node 116 dagNd_92 dagNd_109
+def dagNd_111 : DAGTree recordNumRegs := .node 150 dagNd_76 dagNd_110
+def dagNd_112 : DAGTree recordNumRegs := .node 140 dagNd_96 dagNd_94
+def dagNd_113 : DAGTree recordNumRegs := .node 155 dagNd_83 dagNd_112
+def dagNd_114 : DAGTree recordNumRegs := .node 51 dagNd_83 dagNd_93
+def dagNd_115 : DAGTree recordNumRegs := .node 55 dagNd_98 dagNd_88
+def dagNd_116 : DAGTree recordNumRegs := .node 56 dagNd_115 dagNd_52
+def dagNd_117 : DAGTree recordNumRegs := .node 105 dagNd_84 dagNd_116
+def dagNd_118 : DAGTree recordNumRegs := .node 51 dagNd_90 dagNd_70
+def dagNd_119 : DAGTree recordNumRegs := .node 105 dagNd_89 dagNd_116
+def dagNd_120 : DAGTree recordNumRegs := .node 156 dagNd_118 dagNd_119
+def dagNd_121 : DAGTree recordNumRegs := .node 261 dagNd_117 dagNd_120
+def dagNd_122 : DAGTree recordNumRegs := .node 312 dagNd_114 dagNd_121
+def dagNd_123 : DAGTree recordNumRegs := .node 101 dagNd_99 dagNd_95
+def dagNd_124 : DAGTree recordNumRegs := .node 121 dagNd_123 dagNd_97
+def dagNd_125 : DAGTree recordNumRegs := .node 85 dagNd_75 dagNd_100
+def dagNd_126 : DAGTree recordNumRegs := .node 104 dagNd_125 dagNd_75
+def dagNd_127 : DAGTree recordNumRegs := .node 155 dagNd_114 dagNd_126
+def dagNd_128 : DAGTree recordNumRegs := .node 170 dagNd_83 dagNd_127
+def dagNd_129 : DAGTree recordNumRegs := .node 205 dagNd_128 dagNd_92
+def dagNd_130 : DAGTree recordNumRegs := .node 220 dagNd_83 dagNd_129
+def dagNd_131 : DAGTree recordNumRegs := .node 171 dagNd_83 dagNd_120
+def dagNd_132 : DAGTree recordNumRegs := .node 391 dagNd_130 dagNd_131
+def dagNd_133 : DAGTree recordNumRegs := .node 54 dagNd_75 dagNd_77
+def dagNd_134 : DAGTree recordNumRegs := .node 209 dagNd_133 dagNd_127
+def dagNd_135 : DAGTree recordNumRegs := .node 240 dagNd_99 dagNd_134
+def dagNd_136 : DAGTree recordNumRegs := .node 294 dagNd_133 dagNd_135
+def dagNd_137 : DAGTree recordNumRegs := .node 514 dagNd_130 dagNd_136
+def dagNd_138 : DAGTree recordNumRegs := .node 50 dagNd_75 dagNd_99
+def dagNd_139 : DAGTree recordNumRegs := .leaf (.inc ⟨7, by decide⟩)
+def dagNd_140 : DAGTree recordNumRegs := .node 2 dagNd_139 dagNd_21
+def dagNd_141 : DAGTree recordNumRegs := .node 3 dagNd_50 dagNd_140
+def dagNd_142 : DAGTree recordNumRegs := .node 53 dagNd_138 dagNd_141
+def dagNd_143 : DAGTree recordNumRegs := .leaf (.clrDec ⟨1, by decide⟩)
+def dagNd_144 : DAGTree recordNumRegs := .node 11 dagNd_11 dagNd_143
+def dagNd_145 : DAGTree recordNumRegs := .node 13 dagNd_144 dagNd_19
+def dagNd_146 : DAGTree recordNumRegs := .node 2 dagNd_64 dagNd_27
+def dagNd_147 : DAGTree recordNumRegs := .node 12 dagNd_146 dagNd_11
+def dagNd_148 : DAGTree recordNumRegs := .node 25 dagNd_145 dagNd_147
+def dagNd_149 : DAGTree recordNumRegs := .node 78 dagNd_142 dagNd_148
+def dagNd_150 : DAGTree recordNumRegs := .node 132 dagNd_105 dagNd_149
+def dagNd_151 : DAGTree recordNumRegs := .node 646 dagNd_137 dagNd_150
+def dagNd_152 : DAGTree recordNumRegs := .node 1037 dagNd_132 dagNd_151
+def dagNd_153 : DAGTree recordNumRegs := .node 1158 dagNd_124 dagNd_152
+def dagNd_154 : DAGTree recordNumRegs := .node 1470 dagNd_122 dagNd_153
+def dagNd_155 : DAGTree recordNumRegs := .node 1524 dagNd_105 dagNd_154
+def dagNd_156 : DAGTree recordNumRegs := .node 1679 dagNd_113 dagNd_155
+def dagNd_157 : DAGTree recordNumRegs := .node 1829 dagNd_111 dagNd_156
+def dagNd_158 : DAGTree recordNumRegs := .node 2014 dagNd_108 dagNd_157
+def dagNd_159 : DAGTree recordNumRegs := .node 2166 dagNd_104 dagNd_158
+def dagNd_160 : DAGTree recordNumRegs := .node 2255 dagNd_96 dagNd_159
+def dagNd_161 : DAGTree recordNumRegs := .node 2304 dagNd_90 dagNd_160
+def dagNd_162 : DAGTree recordNumRegs := .node 2353 dagNd_89 dagNd_161
+def dagNd_163 : DAGTree recordNumRegs := .node 2446 dagNd_87 dagNd_162
+def dagNd_164 : DAGTree recordNumRegs := .node 2506 dagNd_80 dagNd_163
+def dagNd_165 : DAGTree recordNumRegs := .node 2507 dagNd_50 dagNd_164
+def dagNd_166 : DAGTree recordNumRegs := .node 25 dagNd_11 dagNd_69
+def dagNd_167 : DAGTree recordNumRegs := .node 27 dagNd_54 dagNd_166
+def dagNd_168 : DAGTree recordNumRegs := .node 71 dagNd_86 dagNd_167
+def dagNd_169 : DAGTree recordNumRegs := .node 2578 dagNd_165 dagNd_168
+def dagNd_170 : DAGTree recordNumRegs := .leaf (.continueTo 3)
+def dagNd_171 : DAGTree recordNumRegs := .node 2579 dagNd_169 dagNd_170
+def dagNd_172 : DAGTree recordNumRegs := .node 2580 dagNd_50 dagNd_171
+def dagNd_173 : DAGTree recordNumRegs := .node 7 dagNd_54 dagNd_62
+def dagNd_174 : DAGTree recordNumRegs := .node 2587 dagNd_172 dagNd_173
+def dagNd_175 : DAGTree recordNumRegs := .node 2604 dagNd_49 dagNd_174
+def dagNd_176 : DAGTree recordNumRegs := .node 2605 dagNd_175 dagNd_21
+def dagNd_177 : DAGTree recordNumRegs := .node 2626 dagNd_30 dagNd_176
+
+def recordTree : DAGTree recordNumRegs := dagNd_177
+
+abbrev recordProgLen : ℕ := 2626
+
+theorem recordTree_size : recordTree.size = recordProgLen := by decide +kernel
+theorem recordTree_wellFormed : recordTree.wellFormed = true := by decide +kernel
+
+def recordPhysReg (r : Fin recordNumRegs) : Fin recordNumRegs :=
+  match r with
+  | ⟨0, _⟩ => ⟨6, by decide⟩
+  | ⟨1, _⟩ => ⟨2, by decide⟩
+  | ⟨2, _⟩ => ⟨0, by decide⟩
+  | ⟨3, _⟩ => ⟨4, by decide⟩
+  | ⟨4, _⟩ => ⟨5, by decide⟩
+  | ⟨5, _⟩ => ⟨7, by decide⟩
+  | ⟨6, _⟩ => ⟨8, by decide⟩
+  | ⟨7, _⟩ => ⟨1, by decide⟩
+  | ⟨8, _⟩ => ⟨3, by decide⟩
+
+def recordInvPhysReg (r : Fin recordNumRegs) : Fin recordNumRegs :=
+  match r with
+  | ⟨0, _⟩ => ⟨2, by decide⟩
+  | ⟨1, _⟩ => ⟨7, by decide⟩
+  | ⟨2, _⟩ => ⟨1, by decide⟩
+  | ⟨3, _⟩ => ⟨8, by decide⟩
+  | ⟨4, _⟩ => ⟨3, by decide⟩
+  | ⟨5, _⟩ => ⟨4, by decide⟩
+  | ⟨6, _⟩ => ⟨0, by decide⟩
+  | ⟨7, _⟩ => ⟨5, by decide⟩
+  | ⟨8, _⟩ => ⟨6, by decide⟩
+
+theorem recordPerm_inv1 :
+    (List.finRange recordNumRegs).all (fun r => decide (recordInvPhysReg (recordPhysReg r) = r)) =
+      true := by decide +kernel
+theorem recordPerm_inv2 :
+    (List.finRange recordNumRegs).all (fun r => decide (recordPhysReg (recordInvPhysReg r) = r)) =
+      true := by decide +kernel
+
+def recordLogicalProg : RMProg recordNumRegs recordProgLen :=
+  fun pc => recordTree.toRMProg id (pc.cast recordTree_size.symm)
+
+def recordProg : RMProg recordNumRegs recordProgLen :=
+  fun pc => recordTree.toRMProg recordPhysReg (pc.cast recordTree_size.symm)
+
+def recordInlineProg : RMProg recordNumRegs recordProgLen :=
+  fun pc => recordTree.toRMProgInline recordPhysReg (pc.cast recordTree_size.symm)
+
+def recordSitePath (pc : Fin recordProgLen) : List Bool :=
+  recordTree.sitePath (pc.cast recordTree_size.symm)
+
+def recordLive (_pc : Fin recordProgLen) : Bool :=
+  true
+
+end ZfcIndependentTm.VMCorrectness
