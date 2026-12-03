@@ -11,15 +11,15 @@ public import BusyBeaver.Basic
 
 This page records *why* the hardest BB(6) holdouts are hard, in the vocabulary the `bbchallenge`
 community uses for [Cryptids](https://wiki.bbchallenge.org/wiki/Cryptids) (Antihydra, Space Needle,
-Lucy's Moonlight), applied uniformly to the machines formalized in this repository. Every reduction
-cited here is kernel-verified (`HasCollatzReduction`, `HasStackReduction`, `IsValidAcceleration`),
-machine-level halting equivalences are proved in `BusyBeaver.BB6.Equivalences`, and kernel-checked
-live-hazard witnesses (`highLevelNext s = none` / `next s = none`) and parametric halting residue
-classes across 24 core machines (the 22 hard-core machines that have `IsValidAcceleration`,
-plus `#568` and `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`) are proved in
-`BusyBeaver.BB6.HardnessEvidence`; every hazard statement below is a *heuristic* computed from the
-certified rules by exact accelerated simulation and is marked as such. The full dossiers, with
-reproduction commands, accompany the arXiv report; this page is the summary.
+Lucy's Moonlight), applied uniformly to the machines formalized in this repository. Every
+reduction cited here is kernel-verified (`HasCollatzReduction`, `HasStackReduction`,
+`IsValidAcceleration`), and kernel-checked live-hazard witnesses
+(`highLevelNext s = none` / `next s = none`) and parametric halting residue classes across 22
+core machines (the 21 hard-core machines that have `IsValidAcceleration`, plus
+`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`) are proved in `BusyBeaver.BB6.HardnessEvidence`;
+every hazard statement below is a *heuristic* computed from the certified rules by exact
+accelerated simulation and is marked as such. The full dossiers, with reproduction commands,
+accompany the arXiv report; this page is the summary.
 
 ## 1. The hardness vocabulary
 
@@ -44,10 +44,12 @@ see the calibration case below.
 
 ## 2. The core
 
-Thirty-one classes of the 2026-10-24 holdout list (623 classes) are hard in this sense: the five
+Thirty classes of the 2026-10-24 holdout list (623 classes) are hard and open in this sense: four
 first-order problems of the report, the shielded single-base exponential cascades, and the
 Collatz-like stacked cryptids. Eight were known to the community before our campaign; the rest are
-new. Problem S1 (`#72`) is listed last because the community has since **proved that it halts**.
+new. Problem 3 (`#429`) and Problem S1 (`#72`) are listed under `Resolved by the community` because
+the community has since **proved that both halt** (and `#429` is omitted from
+`FixedArityReduction/` and `HardnessEvidence.lean` so it is not classified as an open cryptid).
 
 Not listed below, but counted as hard by our solvability census, is the base-3 odometer family of
 [BMO Problem 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad): the holdout
@@ -87,12 +89,6 @@ has not been re-measured with the method of this page, so they carry no verdict 
   (ours): Problem 2; Single-Base
   Exponential Cascade. Trigger EQ with leaky parity shield; growth linear; shield leaky. probviously
   non-halting. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
-* `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA`
-  ([#429](./Accelerations/FixedArityReduction/M_1RB0LF_1RC1RA_0RD0RB_1LEHHH_0LA1LE_1RD1LA.lean))
-  (ours): Problem 3; Single-Base
-  Exponential Cascade. Trigger EQ, critical; growth linear ($2v+w \approx 43.66\,T$); shield none
-  (parity flips every step). probviously halting, but only at $\sim 10^{110}$ steps. Status:
-  cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`
   ([#184](./Accelerations/FixedArityReduction/M_1RB1LF_0RC1RD_1LA1LD_1LE0RA_HHH1LC_0LA1LA.lean))
   (ours): Problem 4; Single-Base
@@ -273,6 +269,15 @@ has not been re-measured with the method of this page, so they carry no verdict 
 
 ### Resolved by the community
 
+* `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA`
+  ([#429](https://bbchallenge.org/1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA)) (ours): Problem 3
+  (resolved: halts); Single-Base Exponential Cascade. Trigger EQ, critical
+  ($\sum_t 0.00885/t = \infty$); growth linear ($2v+w \approx 43.66\,T$); shield none (parity flips
+  every step). **HALTS** — open [`busycoq` PR #60](https://github.com/ccz181078/busycoq/pull/60)
+  (`verify/Halt_1RB0LF_1RC1RA/`, Coq `native_compute`,
+  `A_HALT` $\approx 1.08\times 10^{27}$), with a Stage-1 Lean 4 `native_decide` proof
+  (omitted for `native_decide`-free pure-kernel verification and CI budget) and excluded from
+  `FixedArityReduction/` and `HardnessEvidence.lean`.
 * `1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD`
   ([bbchallenge](https://bbchallenge.org/1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD)) (ours): Problem
   S1 (resolved: halts); Unary-Binary Bounded Stack Counter. Trigger POW (Mersenne-minus-2 funnel
@@ -314,14 +319,6 @@ has not been re-measured with the method of this page, so they carry no verdict 
 * **Hazard:** $P(\text{halt}) \approx 1.2\times10^{-4}$ ($\propto 1/T$)
 * **Simulated horizon:** $10^{16}$ TM steps
 * **Why it is hard / what a proof needs:** third sibling of #183/#352 with reset offset $+2$
-
-### `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA` (#429, Problem 3)
-
-* **Hazard:** per-turnaround hazard $q\approx 2.5\times10^{-7}$, $\sum_t 0.00885/t = \infty$
-  (divergent Borel–Cantelli boundary); $\approx 2\%$ per decade
-* **Simulated horizon:** $2.16\times10^{17}$ TM steps, no halt
-* **Why it is hard / what a proof needs:** 1-D harmonic-series shrinking target; halting iff
-  $w_t = 2v_t + 8$ at a turnaround
 
 ### `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` (#184, Problem 4)
 
@@ -379,7 +376,7 @@ has not been re-measured with the method of this page, so they carry no verdict 
 * **Hazard:** $P(\text{halt}) < 10^{-73}$; $756/756$ entries into $H_{\text{mid}}$ have odd $a_H$
 * **Simulated horizon:** $1.5\times10^{72}$ raw $D$-visits (exact)
 * **Why it is hard / what a proof needs:** shares the exact orbit of #568 from $D(11,0,1,0)$;
-  busycoq `Eqv_RegularPairs.v` proves #568 ≡ #623
+  busycoq `Eqv_RegularPairs.v` proves #568 ≡ #623 (#568 is excluded while proof work continues)
 
 ### `1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE` (#644, Cascade)
 
