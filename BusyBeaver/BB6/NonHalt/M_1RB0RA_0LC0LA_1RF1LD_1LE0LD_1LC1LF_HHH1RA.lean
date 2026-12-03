@@ -8,6 +8,9 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 
+-- Auto-generated/packed proof lines exceed 100 characters.
+set_option linter.style.longLine false
+
 open Mathlib Relation Nat Turing BusyBeaver SixState
 
 namespace BusyBeaver.M_1RB0RA_0LC0LA_1RF1LD_1LE0LD_1LC1LF_HHH1RA
@@ -25,11 +28,8 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
-set_option maxHeartbeats 8000000
 
 namespace M8
 inductive St | A | B | C | D | E | F | H
@@ -76,7 +76,7 @@ theorem run_H (n : Nat) (c : Cfg) (h : c.st = .H) : run n c = c := by
     simp only [run]
     have : step c = c := by
       obtain ⟨s, L, x, R⟩ := c
-      simp at h; subst h; cases x <;> rfl
+      dsimp only at h; subst h; cases x <;> rfl
     rw [this, ih]
 end M8
 namespace M8
@@ -106,20 +106,20 @@ theorem stepB_frame {c c' : Cfg} (Lt Rt : List Bool) (h : stepB c = some c') :
     first
     | (cases R with
         | nil => simp at h
-        | cons r rs => simp at h; subst h; simp [ext, step, mR])
+        | cons r rs => simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at h; subst h; simp [ext, step, mR])
     | (cases L with
         | nil => simp at h
-        | cons l ls => simp at h; subst h; simp [ext, step, mL])
-    | (simp at h; subst h; simp [ext, step])
+        | cons l ls => simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at h; subst h; simp [ext, step, mL])
+    | (simp only [Option.some.injEq] at h; subst h; simp [ext, step])
 theorem runB_frame (n : Nat) (Lt Rt : List Bool) :
     ∀ {c c' : Cfg}, runB n c = some c' -> run n (ext c Lt Rt) = ext c' Lt Rt := by
   induction n with
-  | zero => intro c c' h; simp [runB] at h; subst h; rfl
+  | zero => intro c c' h; simp only [runB, Option.some.injEq] at h; subst h; rfl
   | succ n ih =>
     intro c c' h
     simp only [runB, Option.bind_eq_some_iff] at h
     obtain ⟨c1, h1, h2⟩ := h
-    show run n (step (ext c Lt Rt)) = _
+    change run n (step (ext c Lt Rt)) = _
     rw [stepB_frame Lt Rt h1]
     exact ih h2
 theorem frame {n : Nat} {s s' : St} {L h R L' h' R'} (Lt Rt : List Bool)
@@ -181,7 +181,7 @@ theorem trim_append_blank (l p : List Bool) (hp : ∀ x ∈ p, x = false) : trim
   | nil => exact trim_blank p hp
   | cons x xs ih => simp [ih]
 theorem trim_append_repl (l : List Bool) (n : Nat) : trim (l ++ List.replicate n false) = trim l :=
-  trim_append_blank l _ (fun x hx => (List.mem_replicate.1 hx).2)
+  trim_append_blank l _ (fun _ hx => (List.mem_replicate.1 hx).2)
 theorem PE_pad (s : St) (L R : List Bool) (h : Bool) (a b : Nat) :
     PE ⟨s, L ++ List.replicate a false, h, R ++ List.replicate b false⟩ ⟨s, L, h, R⟩ :=
   ⟨rfl, rfl, trim_append_repl L a, trim_append_repl R b⟩
@@ -311,7 +311,7 @@ theorem cdig1 (L R : List Bool) : run 5 (dc (rdig .o ++ L) R) = ac (rdig .t ++ L
   simp only [dc, rdig, List.cons_append, List.nil_append, List.tail_cons, List.headD_cons] at h ⊢
   rw [h, astep]
 theorem erase (L R : List Bool) : run 3 (ac L ([true, true, true] ++ R)) = ac ([false, false, false] ++ L) R := by
-  show run 1 (run 1 (run 1 ⟨.A, L, true, [true, true] ++ R⟩)) = _
+  change run 1 (run 1 (run 1 ⟨.A, L, true, [true, true] ++ R⟩)) = _
   rfl
 theorem cnt (ds : List Dg) (hok : lowOk ds = true) (L R : List Bool) :
     run (6 * tz ds + 5) (dc (Sr ds ++ L) R) = ac (Sr (inc ds) ++ L) R := by
@@ -474,10 +474,10 @@ theorem incr_canon (ds : List Dg) (hok : lowOk ds = true) (bs : List Nat) (hb : 
   unfold ck; rw [et, h]
   by_cases hbs : bs = []
   · subst hbs
-    simp only [if_true, E, List.nil_append, List.append_nil]
+    simp only [ite_true, E, List.nil_append, List.append_nil]
     rw [show B1 - kc (inc ds) - 1 = (B1 - kc ds - 1 + kc ds - kc (inc ds) - 2) + 2 by omega, pw_add]
     simp [List.append_assoc]
-  · simp only [hbs, if_false, List.append_nil]
+  · simp only [hbs, ite_false, List.append_nil]
     rw [show B1 - 2 - kc (inc ds) - 1 = B1 - kc ds - 1 + kc ds - kc (inc ds) - 2 by omega]
     simp [List.append_assoc]
 theorem ovf_canon (ds : List Dg) (hok : lowOk ds = true) (bs : List Nat) (hb : ∀ b ∈ bs, 1 ≤ b)
@@ -809,7 +809,7 @@ theorem dig_pos (n : Nat) (h : n ≠ 0) : dig n = dg (n % 3) :: dig (n / 3) := b
   rw [dig]; simp [h]
 theorem trim_Sr_dig (ds : List Dg) : trim (Sr ds) = trim (Sr (dig (val ds))) := by
   induction ds with
-  | nil => show trim (Sr []) = trim (Sr (dig 0)); rw [dig_zero]
+  | nil => change trim (Sr []) = trim (Sr (dig 0)); rw [dig_zero]
   | cons d r ih =>
     rw [val_cons]
     by_cases h0 : dv d + 3 * val r = 0
@@ -821,7 +821,7 @@ theorem trim_Sr_dig (ds : List Dg) : trim (Sr ds) = trim (Sr (dig (val ds))) := 
       simp [rdig, ih, cons']
     · rw [dig_pos _ h0, Sr_cons, Sr_cons]
       have e1 : dg ((dv d + 3 * val r) % 3) = d := by
-        cases d <;> simp [dv, dg] <;> omega
+        cases d <;> simp [dv, dg]
       have e2 : (dv d + 3 * val r) / 3 = val r := by cases d <;> simp [dv] <;> omega
       rw [e1, e2]
       exact trim_append_congr _ ih
@@ -885,20 +885,20 @@ theorem shl_eq (n : Nat) (hn : n ≠ 0) :
     rw [dig_pos n hn, shl]
     simp only [hn, dite_false]
     by_cases h0 : n % 3 = 0
-    · simp only [h0, if_true]
+    · simp only [h0, ite_true]
       have hn3 : n / 3 ≠ 0 := by omega
       have := ih (n / 3) (by omega) hn3
       simp only [Sr_cons, dg, rdig] at this ⊢
       simp only [List.cons_append, List.nil_append] at this ⊢
       rw [<- this]
     · by_cases h1 : n % 3 = 1
-      · simp [h0, h1, dg, rdig, Sr_cons]
+      · simp [h1, dg, rdig, Sr_cons]
       · have h2 : n % 3 = 2 := by omega
-        simp [h0, h1, h2, dg, rdig, Sr_cons]
+        simp [h2, dg, rdig, Sr_cons]
 theorem sh_tape (n : Nat) : trim ([false] ++ Sr (dig n)) = trim (ctape (shv n)) := by
   by_cases hn : n = 0
   · subst hn; simp [shv, ctape, dig_zero, cons']
-  · simp only [shv, hn, if_false, ctape]; rw [shl_eq n hn]
+  · simp only [shv, hn, ite_false, ctape]; rw [shl_eq n hn]
 end M8.R3
 namespace M8.R3
 open List
@@ -917,30 +917,31 @@ theorem Adv.pe_right {c d d' : Cfg} (h2 : Adv c d) (h : PE d d') : Adv c d' := b
   exact ⟨n, hn, e.trans h⟩
 theorem PE_dc {L L' : List Bool} (h : trim L = trim L') (R : List Bool) : PE (dc L R) (dc L' R) := by
   refine ⟨rfl, ?_, ?_, rfl⟩
-  · show L.headD false = L'.headD false
+  · change L.headD false = L'.headD false
     rw [<- trim_headD, h, trim_headD]
-  · show trim L.tail = trim L'.tail
+  · change trim L.tail = trim L'.tail
     rw [trim_tail, h, trim_tail]
 theorem PE_hc {P P' : List Bool} (h : trim P = trim P') (R : List Bool) : PE (hc P R) (hc P' R) := by
   refine ⟨rfl, rfl, ?_, rfl⟩
-  show trim (true :: P) = trim (true :: P')
+  change trim (true :: P) = trim (true :: P')
   simp [h]
 theorem PE_hcR (P : List Bool) {R R' : List Bool} (h : trim R = trim R') : PE (hc P R) (hc P R') := by
   refine ⟨rfl, rfl, rfl, ?_⟩
-  show trim ([true, true] ++ R) = trim ([true, true] ++ R')
+  change trim ([true, true] ++ R) = trim ([true, true] ++ R')
   exact trim_append_congr _ h
 theorem PE_dc_R {S R R' : List Bool} (h : R = R') : PE (dc S R) (dc S R') := h ▸ PE.refl _
 theorem trim_zpad (l : List Bool) (ds : List Dg) (n : Nat) :
     trim (l ++ Sr (ds ++ List.replicate n .z)) = trim (l ++ Sr ds) := by
   rw [Sr_append, <- List.append_assoc, trim_append_blank]
   intro x hx
-  simp [Sr, rdig, List.mem_flatMap, List.mem_replicate] at hx
-  exact hx.2
+  simp only [Sr, List.mem_flatMap, List.mem_replicate] at hx
+  rcases hx with ⟨_, ⟨_, rfl⟩, hx⟩
+  simpa [rdig] using hx
 def tl (bs : List Nat) : List (Bool × Nat) := bs.map (fun b => (true, b))
 theorem lad_tl (bs : List Nat) (M : List (Bool × Nat)) : lad (tl bs ++ M) = rtt bs (lad M) := by
   induction bs with
   | nil => rfl
-  | cons b bs ih => simp [tl, lad, rtt] at ih ⊢; rw [ih]
+  | cons b bs ih => simp only [tl, lad, rtt, List.map_cons, List.cons_append, ↓reduceIte] at ih ⊢; rw [ih]
 theorem rtt_app (bs : List Nat) (R Y : List Bool) : rtt bs R ++ Y = rtt bs (R ++ Y) := by
   induction bs with
   | nil => rfl
@@ -968,11 +969,11 @@ theorem lad_lincT (bs : List Nat) (hbs : bs ≠ []) (M : List (Bool × Nat)) :
   | cons b bs ih =>
     cases bs with
     | nil =>
-      simp only [lincT, List.cons_append, List.nil_append, lad, E, if_false]
+      simp only [lincT, List.cons_append, List.nil_append, lad, E]
       rw [pw_add]; simp [List.append_assoc]
     | cons b' bs =>
       have := ih (by simp)
-      simp only [lincT, List.cons_append, lad, if_false] at this ⊢
+      simp only [lincT, List.cons_append, lad] at this ⊢
       rw [this]; simp [E, List.append_assoc]
 theorem linc_tl (bs : List Nat) (hb : ∀ b ∈ bs, 2 ≤ b) (B : Nat) :
     linc B (tl bs) = (B - 2, bs.map (fun b => (false, b)) ++ [(false, 2)]) := by
@@ -1021,10 +1022,10 @@ theorem lphase (k m : Nat) (hkm : 1 ≤ k + m) (S : List Bool) (L : List (Bool �
     refine PE_dc_R ?_
     by_cases hbs : bs = []
     · subst hbs
-      simp only [if_true, E, List.nil_append, lincT]
+      simp only [ite_true, E, List.nil_append, lincT]
       rw [show k + 1 + m = n + 2 by omega, pw_add]
       simp [lad, List.append_assoc]
-    · simp only [hbs, if_false, lad_lincT bs hbs]
+    · simp only [hbs, ite_false, lad_lincT bs hbs]
       rw [show k + 1 + m - 2 = n by omega]
       simp [lad, List.append_assoc]
   · have hb2 : ∀ b ∈ bs, 2 ≤ b := fun b hb => hL (true, b) (by simp [tl, hb])
@@ -1049,7 +1050,7 @@ theorem lphase (k m : Nat) (hkm : 1 ≤ k + m) (S : List Bool) (L : List (Bool �
       (by omega) |>.pe_right ?_
     rw [show k + 1 + m - 2 = n by omega]
     apply PE_dc_R
-    simp [lad, pw_add, List.append_assoc]
+    simp [lad, List.append_assoc]
 theorem lowOk_app_z (l : List Dg) : lowOk (l ++ [.z]) = true := by
   induction l with
   | nil => rfl
@@ -1077,7 +1078,7 @@ theorem lowOk_false_rep (lo : List Dg) (h : lowOk lo = false) : lo = List.replic
     cases d with
     | z => simp [lowOk] at h
     | o => simp [lowOk] at h
-    | t => simp only [lowOk] at h; simp [List.replicate_succ]; exact ih h
+    | t => simp only [lowOk] at h; simp only [List.length_cons, List.replicate_succ, List.cons.injEq, true_and]; exact ih h
 theorem val_inc2pad (v : Nat) :
     ∃ d0 r, inc (inc (dig v ++ [.z, .z, .z])) = d0 :: r /\ lowOk r = true /\ dv d0 + 3 * val r = v + 2 /\
       lowOk (dig v ++ [.z, .z, .z]) = true /\ lowOk (inc (dig v ++ [.z, .z, .z])) = true := by
@@ -1121,7 +1122,7 @@ theorem cphase (C : CF) (p : Nat) (R : List Bool) :
     · have s1 := cnt lo hok ([true] ++ Sr (dig hv)) (Lu ++ (pw Lu p ++ R))
       have s2 := restart (Sr (inc lo) ++ ([true] ++ Sr (dig hv))) (pw Lu p ++ R)
       refine Adv_run ?_ (show 0 < (6 * tz lo + 5) + 1 by omega)
-      simp only [cph, hok, if_true, ctape, pw_zero, List.nil_append, List.append_assoc]
+      simp only [cph, hok, ite_true, ctape, pw_zero, List.nil_append, List.append_assoc]
       exact run_trans s1 s2
     · have hok' : lowOk lo = false := by simpa using hok
       by_cases hlo : lo = []
@@ -1193,7 +1194,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 0 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, if_true, tape, pw_succ, pw_zero, List.append_nil]
+    simp only [absStep, hm, ite_true, tape, pw_succ, pw_zero, List.append_nil]
     apply PE_hc
     rw [hq, List.append_assoc]
     apply trim_append_congr
@@ -1204,7 +1205,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 2 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, show (2:Nat) ≠ 0 by omega, if_false, if_true, tape, pw_succ, pw_zero,
+    simp only [absStep, hm, show (2:Nat) ≠ 0 by omega, ite_false, ite_true, tape, pw_succ, pw_zero,
       List.append_nil, ctape]
     apply PE_hc
     rw [hq, List.append_assoc]
@@ -1216,7 +1217,7 @@ theorem aphase (v b : Nat) (hb : 1 ≤ b) (rest : List (Bool × Nat)) :
     List.append_assoc _ _ _] at s4
     have hm : (v + 2) % 3 = 1 := by simp [dv] at hval; omega
     refine Adv_run (run_trans s1 (run_trans s2 (run_trans s3 s4))) (by omega) |>.pe_right ?_
-    simp only [absStep, hm, show (1:Nat) ≠ 0 by omega, show (1:Nat) ≠ 2 by omega, if_false, tape, pw_zero,
+    simp only [absStep, hm, show (1:Nat) ≠ 0 by omega, show (1:Nat) ≠ 2 by omega, ite_false, tape, pw_zero,
       List.nil_append, List.append_nil]
     apply PE_hc
     rw [hq, <- sh_tape]
@@ -1230,7 +1231,7 @@ def okS (S : AS) : Prop :=
 theorem sim (S : AS) (h : okS S) : Adv (tape S) (tape (mstep S)) := by
   obtain ⟨h1, h2, h3⟩ := h
   have a1 := lphase S.k S.m h1 (ctape S.C) S.L h2
-  show Adv (hc (pw Rr S.k ++ ctape S.C) (pw Lu S.m ++ lad S.L)) _
+  change Adv (hc (pw Rr S.k ++ ctape S.C) (pw Lu S.m ++ lad S.L)) _
   unfold mstep
   revert h3 a1
   generalize linc (S.k + 1 + S.m) S.L = q
@@ -1266,13 +1267,13 @@ theorem linc_Lam (l N B : Nat) (hN : N + 1 < 2 ^ (l + 1)) (hB : 2 ≤ B) :
     have hpow : 2 ^ (l + 1 + 1) = 2 * 2 ^ (l + 1) := by rw [Nat.pow_succ]; omega
     by_cases hp : N % 2 = 1
     · have ih' := ih (N / 2) (2 ^ (l + 1) + 2 * ((N + 2) / 4)) (by omega) (by omega)
-      simp only [Lam, hp, decide_true, linc, ih', if_true]
+      simp only [Lam, hp, decide_true, linc, ih', ite_true]
       have e1 : (N + 1) / 2 = N / 2 + 1 := by omega
       have e2 : decide ((N + 1) % 2 = 1) = false := by simp; omega
       rw [e1, e2]
       congr 3
       split <;> omega
-    · simp only [Lam, hp, decide_false, linc, if_false]
+    · simp only [Lam, hp, decide_false, linc, ite_false]
       have e1 : (N + 1) / 2 = N / 2 := by omega
       have e2 : decide ((N + 1) % 2 = 1) = true := by simp; omega
       rw [e1, e2]
@@ -1305,7 +1306,7 @@ theorem Lam_even (l a : Nat) :
   rw [e1, e2]; simp
 theorem Lam_blocks (l N : Nat) : ∀ x ∈ Lam l N, 2 ≤ x.2 := by
   induction l generalizing N with
-  | zero => intro x hx; simp [Lam] at hx; subst hx; simp
+  | zero => intro x hx; simp only [Lam, List.mem_singleton] at hx; subst hx; simp
   | succ l ih =>
     intro x hx
     simp only [Lam, List.mem_cons] at hx
@@ -1335,17 +1336,17 @@ theorem linc_epL (l a i B : Nat) (ha : a < 2 ^ (l + 1)) (hi : i < 2 ^ (l + 1) + 
   by_cases h1 : a + i + 1 < 2 ^ (l + 1)
   · have c1 : a + i < 2 ^ (l + 1) := by omega
     have c2 : a + (i + 1) < 2 ^ (l + 1) := by omega
-    rw [if_pos c1, if_pos c2, linc_Lam l _ B h1 hB, Nat.add_assoc]
+    rw [ite_eq_left c1, ite_eq_left c2, linc_Lam l _ B h1 hB, Nat.add_assoc]
   · by_cases h2 : a + i < 2 ^ (l + 1)
     · have e : a + i = 2 ^ (l + 1) - 1 := by omega
       have c2 : ¬ a + (i + 1) < 2 ^ (l + 1) := by omega
       have c3 : (a + i) % 2 = 1 := by omega
-      rw [if_pos h2, if_neg c2, e, Lam_top, linc_Ol _ B hB, <- e, if_pos c3]
+      rw [ite_eq_left h2, ite_eq_right c2, e, Lam_top, linc_Ol _ B hB, <- e, ite_eq_left c3]
       have e4 : a + (i + 1) - 2 ^ (l + 1) = 0 := by omega
       rw [e4]
     · have c2 : ¬ a + (i + 1) < 2 ^ (l + 1) := by omega
       have c3 : a + i - 2 ^ (l + 1) + 1 < 2 ^ (l + 1 + 1) := by omega
-      rw [if_neg h2, if_neg c2, linc_Lam (l + 1) _ B c3 hB]
+      rw [ite_eq_right h2, ite_eq_right c2, linc_Lam (l + 1) _ B c3 hB]
       have e : (a + i - 2 ^ (l + 1)) % 2 = (a + i) % 2 := by omega
       have e4 : a + (i + 1) - 2 ^ (l + 1) = a + i - 2 ^ (l + 1) + 1 := by omega
       rw [e, e4]
@@ -1425,7 +1426,7 @@ theorem shv_pend (n : Nat) (hn : 1 ≤ n) :
   | _ n ih =>
     rw [shv_ne n (by omega), shl_pos n (by omega)]
     by_cases h0 : n % 3 = 0
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       obtain ⟨j', Vr', ⟨lo', hv', hc, hne, h1, h2⟩, b1, b2⟩ := ih (n / 3) (by omega) (by omega)
       rw [shv_ne _ (by omega)] at hc
       injection hc with e1 e2
@@ -1438,11 +1439,11 @@ theorem shv_pend (n : Nat) (hn : 1 ≤ n) :
       · rw [val_cons, List.length_cons, Nat.pow_succ]; simp [dv]; omega
       · rw [h2, List.length_cons, ht, Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.pow_succ,
           Nat.mul_comm (3 ^ t) 3, Nat.mul_assoc]
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       by_cases h1 : n % 3 = 1
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         refine ⟨1, n / 3 + 1, ⟨[.t], n / 3, rfl, by simp, by simp [val], by simp⟩, by omega, by omega⟩
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         refine ⟨3, n / 3 + 1, ⟨[.z], n / 3, rfl, by simp, by simp [val], by simp⟩, by omega, by omega⟩
 def preL (l a : Nat) : List (Bool × Nat) := if a = 0 then Ol (l + 1) else Lam (l + 1) (2 * a - 1)
 def EE (l a : Nat) : Nat := 2 ^ (l + 1) + a + 1
@@ -1491,7 +1492,7 @@ end M8.R3
 namespace M8.R3
 open List
 theorem epL_zero (l a : Nat) (ha : a < 2 ^ (l + 1)) : epL l a 0 = Lam l a := by
-  unfold epL; rw [if_pos (by omega), Nat.add_zero]
+  unfold epL; rw [ite_eq_left (by omega), Nat.add_zero]
 theorem preL_blocks (l a : Nat) : ∀ x ∈ preL l a, 2 ≤ x.2 := by
   unfold preL; split
   · exact Ol_blocks _
@@ -1503,7 +1504,7 @@ theorem linc_preL (l a : Nat) (ha : a < 2 ^ (l + 1)) :
   unfold preL
   split
   · subst_vars; rw [linc_Ol _ 2 (by omega)]
-  · rw [linc_Lam (l + 1) (2 * a - 1) 2 (by omega) (by omega), if_pos (by omega)]
+  · rw [linc_Lam (l + 1) (2 * a - 1) 2 (by omega) (by omega), ite_eq_left (by omega)]
     congr 2; omega
 theorem epoch_start (S : AS) (h : PreInv S) :
     ∃ l a R Vr, a < 2 ^ (l + 1) /\ okS S /\ EpInv l a R Vr 0 (mstep S) /\ R + 1 ≤ EE l a /\
@@ -1522,34 +1523,34 @@ theorem epoch_start (S : AS) (h : PreInv S) :
   by_cases h0 : (v + 2) % 3 = 0
   · obtain ⟨j, Vr, hp, b1, b2⟩ := shv_pend ((v + 2) / 3) (by omega)
     refine ⟨l, a, j, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨Pend_pos hp, ?_, Or.inl ?_⟩⟩, ?_, ?_, hE⟩
-    · simp only [absStep, h0, if_true]; exact (epL_zero l a ha).symm
-    · simp only [absStep, h0, if_true]; omega
-    · simp only [absStep, h0, if_true]; (try unfold EE); omega
-    · simp only [absStep, h0, if_true, Nat.sub_zero]; exact hp
-    · (try unfold EE); omega
-    · (try unfold EE); omega
+    · simp only [absStep, h0, ite_true]; exact (epL_zero l a ha).symm
+    · simp only [absStep, h0, ite_true]; omega
+    · simp only [absStep, h0, ite_true]; (try unfold EE); omega
+    · simp only [absStep, h0, ite_true, Nat.sub_zero]; exact hp
+    · omega
+    · omega
   · by_cases h2 : (v + 2) % 3 = 2
     · obtain ⟨j, Vr, hp, b1, b2⟩ := shv_pend ((v + 2) / 3 + 2) (by omega)
       have hne : (v + 2) % 3 ≠ 0 := h0
       have h20 : ¬ ((2 : Nat) = 0) := by decide
       refine ⟨l, a, j + 1, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨by omega, ?_, Or.inr ?_⟩⟩, ?_, ?_, hE⟩
-      · simp only [absStep, hne, h2, h20, if_false, if_true]; exact (epL_zero l a ha).symm
-      · simp only [absStep, hne, h2, h20, if_false, if_true]; omega
-      · simp only [absStep, hne, h2, h20, if_false, if_true]; (try unfold EE); omega
-      · simp only [absStep, hne, h2, h20, if_false, if_true, Nat.sub_zero]
+      · simp only [absStep, h2, h20, ite_false, ite_true]; exact (epL_zero l a ha).symm
+      · simp only [absStep, h2, h20, ite_false, ite_true]; omega
+      · simp only [absStep, h2, h20, ite_false, ite_true]; (try unfold EE); omega
+      · simp only [absStep, h2, h20, ite_false, ite_true, Nat.sub_zero]
         exact ⟨_, j, rfl, rfl, hp⟩
-      · (try unfold EE); omega
-      · (try unfold EE); omega
+      · omega
+      · omega
     · have h1 : (v + 2) % 3 = 1 := by omega
       obtain ⟨j, Vr, hp, b1, b2⟩ := shv_pend ((v + 2) / 3 + 1) (by omega)
       have hne : (v + 2) % 3 ≠ 0 := h0
       refine ⟨l, a, j, Vr, ha, hok, ⟨?_, ?_, Or.inl ⟨Pend_pos hp, ?_, Or.inl ?_⟩⟩, ?_, ?_, hE⟩
-      · simp only [absStep, hne, h2, if_false]; exact (epL_zero l a ha).symm
-      · simp only [absStep, hne, h2, if_false]; omega
-      · simp only [absStep, hne, h2, if_false]; (try unfold EE); omega
-      · simp only [absStep, hne, h2, if_false, Nat.sub_zero]; exact hp
-      · (try unfold EE); omega
-      · (try unfold EE); omega
+      · simp only [absStep, hne, h2, ite_false]; exact (epL_zero l a ha).symm
+      · simp only [absStep, hne, h2, ite_false]; omega
+      · simp only [absStep, hne, h2, ite_false]; (try unfold EE); omega
+      · simp only [absStep, hne, h2, ite_false, Nat.sub_zero]; exact hp
+      · omega
+      · omega
 def itr : Nat -> AS -> AS
   | 0, S => S
   | n + 1, S => mstep (itr n S)
@@ -1564,7 +1565,7 @@ theorem epoch_iter (l a R Vr : Nat) (S0 : AS) (ha : a < 2 ^ (l + 1)) (hR : R + 1
     intro hi
     obtain ⟨h1, h2⟩ := ih (by omega)
     obtain ⟨hok, h3⟩ := epoch_step l a R Vr i _ ha hR (by omega) h1
-    show EpInv l a R Vr (i + 1) (mstep (itr i S0)) /\ (i + 1 = 0 \/ Adv (tape S0) (tape (mstep (itr i S0))))
+    change EpInv l a R Vr (i + 1) (mstep (itr i S0)) /\ (i + 1 = 0 \/ Adv (tape S0) (tape (mstep (itr i S0))))
     refine ⟨h3, Or.inr ?_⟩
     rcases h2 with h2 | h2
     · subst h2; exact sim _ hok
@@ -1579,14 +1580,14 @@ theorem epoch_end (l a R Vr : Nat) (S : AS) (ha : a < 2 ^ (l + 1)) (hR : R + 1 �
   · omega
   unfold EE at *
   have hL' : S.L = Lam (l + 1) (2 * a + 1) := by
-    rw [hL]; unfold epL; rw [if_neg (by omega)]; congr 1; omega
+    rw [hL]; unfold epL; rw [ite_eq_right (by omega)]; congr 1; omega
   by_cases hlast : a + 1 < 2 ^ (l + 1)
   · refine ⟨l, a + 1, Vr + (2 ^ (l + 1) + a + 1) - R, hlast, h3, by omega, hk, ?_, by omega, ?_, ?_⟩
-    · rw [hL']; unfold preL; rw [if_neg (by omega)]; congr 1
+    · rw [hL']; unfold preL; rw [ite_eq_right (by omega)]; congr 1
     · (try unfold EE); omega
     · (try unfold EE); omega
   · refine ⟨l + 1, 0, Vr + (2 ^ (l + 1) + a + 1) - R, by omega, h3, by omega, hk, ?_, by omega, ?_, ?_⟩
-    · rw [hL']; unfold preL; rw [if_pos rfl, <- Lam_top]; congr 1; omega
+    · rw [hL']; unfold preL; rw [ite_eq_left rfl, <- Lam_top]; congr 1; omega
     · (try unfold EE); omega
     · (try unfold EE); omega
 theorem epoch (S : AS) (h : PreInv S) : ∃ S', PreInv S' /\ Adv (tape S) (tape S') := by
@@ -1793,11 +1794,8 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
-set_option maxHeartbeats 8000000
 open Solution in
 theorem is_does_not_halt : IsNotHalt target_tm := by
   intro cfg ⟨n, hn⟩

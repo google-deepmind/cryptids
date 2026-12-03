@@ -1,0 +1,37 @@
+name: "jamesyc/BusyBeaver (ZF192)"
+description:
+    "192-state binary Turing machine (ZF192) and windowed-decoder / "
+    "TreeSource Lean 4 verification modules for first-order ZF independence "
+    "from James Chang's BusyBeaver repository."
+
+third_party {
+  homepage: "https://github.com/jamesyc/BusyBeaver/tree/main/ZF192"
+  identifier {
+    type: "Git"
+    value: "https://github.com/jamesyc/BusyBeaver"
+    version: "bd3f7575b2277addb6c043201b0404d6016564be"
+    primary_source: true
+    upstream_paths: "LICENSE"
+    upstream_paths: "ZF192/data/zf192.tm"
+    upstream_paths: "ZF192/ProofSources/ZF192/Machine/RegisterProtocol.lean"
+    upstream_paths: "ZF192/ProofSources/ZF192/Machine/FrameLayout.lean"
+    upstream_paths: "ZF192/ProofSources/ZF192/Machine/Decoder/Window.lean"
+    upstream_paths: "ZF192/ProofSources/ZF192/Machine/Decoder/Traversal.lean"
+    upstream_paths: "ZF192/ProofSources/ZF192/Machine/Decoder/Sites.lean"
+    upstream_paths: "ZF192/Support/ZF192Support/Machine/RegisterProgram/Tree.lean"
+    upstream_paths: "ZF192/Support/ZF192Support/Machine/RegisterProgram/TreeData.lean"
+  }
+  version: "bd3f7575b2277addb6c043201b0404d6016564be"
+  last_upgrade_date {
+    year: 2026
+    month: 12
+    day: 1
+  }
+  license_type: NOTICE
+  local_modifications:
+    "See README.md for full provenance and local modification details. "
+    "Modified in place from pristine ZF192 upstream: machine.txt reduced from "
+    "192-state zf192.tm to 173-state zf_173 (-19 states), and the 7 Lean 4 "
+    "modules under ZfThirdParty/ generalized into the parametric contextual DAG VM "
+    "verification engine and zf_173 DAG tree data."
+}

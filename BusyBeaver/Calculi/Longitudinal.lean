@@ -28,7 +28,6 @@ namespace BusyBeaver.Longitudinal
 
 
 
-set_option linter.unusedSectionVars false
 
 variable {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
 
@@ -180,10 +179,12 @@ def flipCfg (c : Cfg Γ Λ) : Cfg Γ Λ :=
 @[scoped simp] theorem flipDir_flipDir (d : Dir) : flipDir (flipDir d) = d := by
   cases d <;> rfl
 
+omit [Inhabited Γ] in
 @[scoped simp] theorem flipStmt_flipStmt (s : Stmt Γ) : flipStmt (flipStmt s) = s := by
   rcases s with ⟨a, d⟩
   simp [flipStmt]
 
+omit [Inhabited Γ] in
 @[scoped simp] theorem flipTM_flipTM (M : Machine Γ Λ) : flipTM (flipTM M) = M := by
   funext q a
   simp only [flipTM, Option.map_map]
@@ -195,14 +196,17 @@ def flipCfg (c : Cfg Γ Λ) : Cfg Γ Λ :=
   rcases T with ⟨h, l, r⟩
   rfl
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem flipCfg_flipCfg (c : Cfg Γ Λ) : flipCfg (flipCfg c) = c := by
   rcases c with ⟨q, ⟨h, l, r⟩⟩
   rfl
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem flipCfg_headRight (q : Λ) (l r : ListBlank Γ) :
     flipCfg (l {{q}}> r) = r <{{q}} l :=
   rfl
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem flipCfg_headLeft (q : Λ) (l r : ListBlank Γ) :
     flipCfg (l <{{q}} r) = r {{q}}> l :=
   rfl
@@ -267,12 +271,15 @@ def toDHCfg (x : DH Γ Λ) (l r : ListBlank Γ) : Cfg Γ Λ :=
   | ((q, s), .right) => (s +> l) {{q}}> r
   | ((q, s), .left) => l <{{q}} (s +> r)
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem toDHCfg_right (q : Λ) (s : List Γ) (l r : ListBlank Γ) :
     toDHCfg ((q, s), .right) l r = (s +> l) {{q}}> r := rfl
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem toDHCfg_left (q : Λ) (s : List Γ) (l r : ListBlank Γ) :
     toDHCfg ((q, s), .left) l r = l <{{q}} (s +> r) := rfl
 
+omit [Inhabited Λ] in
 @[scoped simp] theorem flipCfg_toDHCfg (h : DH0 Γ Λ) (d : Dir) (l r : ListBlank Γ) :
     flipCfg (toDHCfg (h, d) l r) = toDHCfg (h, flipDir d) r l := by
   rcases h with ⟨q, s⟩
@@ -1857,6 +1864,7 @@ def skipPrefixList (r₀ r : List Γ) : Option (List Γ) :=
   let len := r₀.length
   if r₀ == r.take len then some (r.drop len) else none
 
+omit [Inhabited Γ] in
 theorem skipPrefixList_spec {r₀ r r' : List Γ}
     (h : skipPrefixList r₀ r = some r') :
     r = r₀ ++ r' := by

@@ -5,9 +5,10 @@ project:
   name: "Cryptids: Certified State Reductions and Semantics of Conjecture-Checking Turing Machines"
   description: >-
     Formal Lean 4 verification of 2-symbol Turing machines for Goldbach's
-    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 states
-    reducing Andrew Wade's August 2026 machine zf_393, plus Wade's August 2025
-    432-state machine zf_432), and the Riemann Hypothesis (120 -> 104 -> 95
+    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 -> 173
+    states, including Andrew Wade's August 2026 machine zf_393, Wade's August
+    2025 432-state machine zf_432, and zf_173 reducing James Chang's 192-state
+    ZF192 from 192 -> 173 states), and the Riemann Hypothesis (120 -> 104 -> 95
     states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
@@ -86,6 +87,31 @@ sources:
       August 2026 393-state machine zf_393_wade.tm (commit 9c5c2e82, formalized
       end-to-end in Cryptids/Zf393.lean and Cryptids/Semantics/Zf393.lean and
       reduced here to 380 states in Cryptids/Zf380.lean).
+  - title: "BusyBeaver (ZF192: 192-state ZF consistency Turing machine and Lean 4 VM framework)"
+    authors:
+      - "James Chang"
+    id: "https://github.com/jamesyc/BusyBeaver"
+    type: "software"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Provides the MIT-licensed 192-state ZF consistency machine ZF192
+      (commit bd3f7575b2277addb6c043201b0404d6016564be, November 2026) and its
+      Lean 4 contextual binary-tree DAG VM verification base, imported under
+      third_party/jamesyc_busybeaver/ and reduced in place to 173 states for
+      zf_173.
+  - title: "173-state ZF consistency Turing machine and Lean 4 / PA formalization (zf_173)"
+    authors:
+      - "H. Hernan Moraldo"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Reduces James Chang's 192-state ZF192 to 173 states (192 -> 173; 380 ->
+      173 vs. zf_380) via a 5-axiom {→, ∀, ∉, ≠} Hilbert system C_NEQ + G_B2,
+      0-state 7,334-step self-boot, and CP-SAT/LNS decoder merging, with
+      constructive Foundation-free equiconsistency against O'Rear's ZFProvable
+      (Cryptids/Zf173.lean, Cryptids/Semantics/Zf173.lean) and full
+      object-level PA internalization (Cryptids/Semantics/PA/Zf173.lean).
   - title: "A 120-State Binary Turing Machine Equivalent to the Riemann Hypothesis"
     authors:
       - "Joseph M. Shunia"
@@ -368,23 +394,22 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all eleven candidate_fewer_states theorems, and syntactic
+    PAProvable), all twelve candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All eleven
-    state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, riemann_104,
-    riemann_95, erdos_ternary_14, weak_collatz_41, weak_collatz_27,
-    weak_collatz_17, weak_collatz_16, weak_collatz_15), all three
-    ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_432), Sigma_1^0
-    PA standard-model adequacy, the brocard_27 square equivalence, the
-    weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
-    weak_collatz_16, and weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi
-    Diophantine equivalences, the legendre_21 gap equivalence, the kurepa_19
-    divisibility equivalence, and the oppermann_22 gap equivalence (44 theorems
-    total) are
-    proved constructively using at most
+    zero axioms ([], audited via comparator/zero_axioms.json). All twelve
+    state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
+    riemann_104, riemann_95, erdos_ternary_14, weak_collatz_41,
+    weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15), all
+    four ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173,
+    zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27 square
+    equivalence, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
+    weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
+    Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
+    the kurepa_19 divisibility equivalence, and the oppermann_22 gap
+    equivalence (47 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
-    the zf_380 and zf_393 halting equivalences (PAProvable,
+    the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
     Cryptids/Semantics/PA/), unconditional ZF non-halting in Mathlib's
     ZFSet.{0} (Cryptids/Semantics/Zf/Soundness.lean), negated-Pi_1^0 Goldbach
     semantics (Cryptids/Semantics/Goldbach.lean), and complex-analytic Riemann
@@ -490,6 +515,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf173.candidate_fewer_states"
+      file: "Cryptids/Zf173.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf173.candidate_equivalent"
+      file: "Cryptids/Zf173.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_173_constructive.json"
+    - declaration: "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Zf173/Equiv.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_173_constructive.json"
+    - declaration: "ConjectureMachines.Zf173.Semantics.not_halts_candidate"
+      file: "Cryptids/Zf173/Equiv.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_173.json"
     - declaration: "ConjectureMachines.Semantics.Zf.zfProvable_sound_zfSet"
       file: "Cryptids/Semantics/Zf/Soundness.lean"
       sorry_count: 0
@@ -537,6 +582,16 @@ status:
       comparator_config: "comparator/pa_semantics.json"
     - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf380_iff_zfInconsistent"
       file: "Cryptids/Semantics/PA/Zf393/Soundness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/pa_semantics.json"
+    - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zf380"
+      file: "Cryptids/Semantics/PA/Zf173.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/pa_semantics.json"
+    - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
+      file: "Cryptids/Semantics/PA/Zf173/Link4.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/pa_semantics.json"
@@ -819,6 +874,17 @@ automation:
         (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean).
     - method: "agent"
       models:
+        - "Gemini 4 Neon"
+      tool_setup: "Lean 4 (v4.35.0-rc4), Mathlib"
+      prompting_notes: >-
+        Primarily Gemini 4 Neon, used for the design, state reduction, and
+        Lean 4 / PA formalization of zf_173 (Cryptids/Zf173.lean,
+        Cryptids/Zf173/, Cryptids/Semantics/Zf173.lean,
+        Cryptids/Semantics/Zf173/, Cryptids/Semantics/PA/Zf173.lean,
+        Cryptids/Semantics/PA/Zf173/, and
+        third_party/jamesyc_busybeaver/ZfThirdParty/).
+    - method: "agent"
+      models:
         - "Gemini-neon"
       framework: "Antigravity"
       tool_setup: "Lean 4 (v4.35.0-rc4), Mathlib"
@@ -832,6 +898,9 @@ automation:
     Candidate state reductions and halting-equivalence proofs were discovered
     using Gemini Argon with an experimental harness; end-to-end
     semantics proofs were developed interactively using Gemini Argon. The
+    173-state ZF consistency machine zf_173 and its Lean 4 / PA formalization
+    were developed by H. Hernan Moraldo, largely using Gemini 4 Neon (building
+    on James Chang's ZF192). The
     erdos_ternary_15 machine is by Tristan Stérin and Damien Woods and the erdos_ternary_14
     machine by Tristan Stérin; the erdos_ternary_15 and erdos_ternary_14 proofs, and the
     brocard_27, legendre_21, kurepa_19, and oppermann_22 machines and proofs, were written by Daniel Veljjanoski with Claude
@@ -911,6 +980,22 @@ alignment:
       lean: "ConjectureMachines.Zf380.Semantics.not_halts_candidate"
       module: "Cryptids.Semantics.Zf393"
       status: "proved"
+    - source: "zf_173 < zf_380 state reduction"
+      lean: "ConjectureMachines.Zf173.candidate_fewer_states"
+      module: "Cryptids.Zf173"
+      status: "proved"
+    - source: "zf_173 <-> zf_380 halting equivalence"
+      lean: "ConjectureMachines.Zf173.candidate_equivalent"
+      module: "Cryptids.Zf173"
+      status: "proved"
+    - source: "zf_173 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Zf173.Equiv"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_173"
+      lean: "ConjectureMachines.Zf173.Semantics.not_halts_candidate"
+      module: "Cryptids.Zf173.Equiv"
+      status: "proved"
     - source: "Soundness of ZFProvable in ZFSet.{0} (formula satisfaction)"
       lean: "ConjectureMachines.Semantics.Zf.zfProvable_sound_zfSet"
       module: "Cryptids.Semantics.Zf.Soundness"
@@ -950,6 +1035,14 @@ alignment:
     - source: "Object-level PA proof: PA |- Halts(zf_380) <-> ~Con(ZF)"
       lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf380_iff_zfInconsistent"
       module: "Cryptids.Semantics.PA.Zf393.Soundness"
+      status: "proved"
+    - source: "Object-level PA proof: PA |- Halts(zf_173) <-> Halts(zf_380)"
+      lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zf380"
+      module: "Cryptids.Semantics.PA.Zf173"
+      status: "proved"
+    - source: "Object-level PA proof: PA |- Halts(zf_173) <-> ~Con(ZF)"
+      lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
+      module: "Cryptids.Semantics.PA.Zf173.Link4"
       status: "proved"
     - source: "riemann_744 <-> ∃ x, MatiyasevichRiemannCounterexample x"
       lean: "ConjectureMachines.Semantics.Riemann.halts_riemann744_iff_exists_counterexample"
@@ -1130,7 +1223,9 @@ alignment:
 
 acknowledgements: >-
   We thank Eric Wieser for careful review, the Busy Beaver Challenge community,
-  Yijun Leng, Stefan O'Rear, Yuri Matiyasevich, Scott Aaronson, Adam Yedidia,
-  Andrew Wade, Joseph M. Shunia, Tristan Stérin, and Damien Woods for the
-  Turing machines and compilers, and
-  the Mathlib community.
+  James Chang (whose MIT-licensed jamesyc/BusyBeaver ZF192 machine and VM
+  formalization zf_173 builds upon directly), Jeff Ketchersid, Mira (Mira-Cult), Vladimir
+  Reshetnikov, Elliot Glazer, Shivam Patel, Yijun Leng, Stefan O'Rear, Yuri
+  Matiyasevich, Scott Aaronson, Adam Yedidia, Andrew Wade, Joseph M. Shunia,
+  Tristan Stérin, and Damien Woods for the Turing machines, compilers, and ZF
+  constructions, and the Mathlib community.

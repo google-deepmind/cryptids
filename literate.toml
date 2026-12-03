@@ -5,7 +5,6 @@ extra_css = ["literate-overrides.css"]
 # dotted subsection prefixes where `[order_children]` TOML keys wouldn't split.
 order = [
   "Cryptids",
-  "BusyBeaver",
   # BusyBeaver.Defs
   "BusyBeaver.Defs.Core",
   "BusyBeaver.Defs.Patterns",
@@ -15,17 +14,14 @@ order = [
   "BusyBeaver.Defs.WordRun",
   "BusyBeaver.Defs.Segmented",
   # BusyBeaver.BB6
-  "BusyBeaver.BB6.Equivalences",
   "BusyBeaver.BB6.Hardness",
   "BusyBeaver.BB6.HardnessEvidence",
-  "BusyBeaver.BB6.Accelerations",
-  "BusyBeaver.BB6.A6",
-  "BusyBeaver.BB6.Pomme",
   # Cryptids.Semantics
   "Cryptids.Semantics.Goldbach",
   "Cryptids.Semantics.Goldbach19",
   "Cryptids.Semantics.Zf",
   "Cryptids.Semantics.Zf393",
+  "Cryptids.Semantics.Zf173",
   "Cryptids.Semantics.PA",
   "Cryptids.Semantics.Riemann",
   "Cryptids.Semantics.Riemann120",
@@ -52,6 +48,17 @@ order = [
   # Cryptids.Semantics.Zf393
   "Cryptids.Semantics.Zf393.Backend",
   "Cryptids.Semantics.Zf393.Program",
+  # Cryptids.Zf173
+  "Cryptids.Zf173.Bridge",
+  "Cryptids.Zf173.CGB2Calc",
+  "Cryptids.Zf173.CGB2Iso",
+  "Cryptids.Zf173.ConstructiveEnum",
+  "Cryptids.Zf173.Equiv",
+  # Cryptids.Semantics.Zf173
+  "Cryptids.Semantics.Zf173.FOLCore",
+  "Cryptids.Semantics.Zf173.CGB2Core",
+  "Cryptids.Semantics.Zf173.ZFToCGB2Final",
+  "Cryptids.Semantics.Zf173.CGB2ToZFFinal",
   # Cryptids.Semantics.Riemann
   "Cryptids.Semantics.Riemann.Gadgets",
   "Cryptids.Semantics.Riemann.Dispatcher",
@@ -124,10 +131,6 @@ module = "BusyBeaver.ElabRLE"
 
 [[targets]]
 library = "BusyBeaver"
-module = "BusyBeaver.BB6.Equivalences"
-
-[[targets]]
-library = "BusyBeaver"
 module = "BusyBeaver.BB6.Hardness"
 
 [[targets]]
@@ -161,8 +164,6 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "BusyBeaver.AffRLE",
   "BusyBeaver.WordRunStack",
   "BusyBeaver.ElabRLE",
-  "BusyBeaver.BB6",
-  "BusyBeaver.BB33",
 ]
 "Cryptids" = [
   "Cryptids.Propositions",
@@ -171,6 +172,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.Goldbach19",
   "Cryptids.Zf393",
   "Cryptids.Zf380",
+  "Cryptids.Zf173",
   "Cryptids.Riemann120",
   "Cryptids.Riemann104",
   "Cryptids.Riemann95",
@@ -187,8 +189,6 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.Legendre21",
   "Cryptids.Kurepa19",
   "Cryptids.Oppermann22",
-  "Cryptids.Semantics",
-  "Cryptids.ReductionSupport",
 ]
 
 # Verso's dark mode leaves code tokens black on a dark background.

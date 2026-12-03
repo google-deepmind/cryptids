@@ -2097,7 +2097,6 @@ theorem late_second_Q {a b j : ℕ} {fs : List Sym} {k n : ℕ} {xs : List Sym}
 
 
 
-set_option linter.unusedVariables false
 
 theorem pow2_mono {a b : ℕ} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b :=
   Nat.pow_le_pow_right (by decide) h
@@ -4719,7 +4718,7 @@ theorem split_O_capacity {a b j l K z Q m c : ℕ}
   omega
 
 theorem split_head_narrow {h a b j : ℕ} {fs : List Sym} {k m c z e : ℕ}
-    (hl : Level h a b fs) (hj : j ≤ a) (hk : 3 ≤ k) (hwidth : k + 2 ≤ h)
+    (hl : Level h a b fs) (hj : j ≤ a) (_hk : 3 ≤ k) (hwidth : k + 2 ≤ h)
     (hi : CounterRun (ICounter k) (b + j) 1 m c)
     (hg : CounterRun (GCounter k) (a - j) m z e) :
     Narrow a j k z := by
@@ -4782,8 +4781,8 @@ theorem split_E_capacity {a b j n l K z q m c v e : ℕ}
   omega
 
 theorem split_E_one_capacity {a b j n K z q m c e : ℕ}
-    (ha : 5 ≤ a) (hab : a ≤ b) (hba : b ≤ a + 1) (hj : j < a)
-    (hn : 0 < n) (hK : 0 < K) (hz : 0 < z)
+    (_ha : 5 ≤ a) (hab : a ≤ b) (hba : b ≤ a + 1) (hj : j < a)
+    (hn : 0 < n) (_hK : 0 < K) (hz : 0 < z)
     (he : n + j * 4 + 4 = 2 * (z * 2 + 1))
     (hcap : phi n + (2 ^ (2 + K) - 1) * q ≤ (a * 2 + b + 1) * 4)
     (hi : CounterRun (ICounter 1) (b + j) 1 m c)
@@ -4980,7 +4979,7 @@ theorem split_E_end_closed {h a b j : ℕ} {fs : List Sym} {l q : ℕ}
   omega
 
 theorem split_O_small_budget {h a b j : ℕ} {fs : List Sym} {K z m c Z C : ℕ}
-    (hl : Level h a b fs) (hj : j < a) (hK : 0 < K) (hwidth : K + 2 ≤ h) (hz : 0 < z)
+    (hl : Level h a b fs) (hj : j < a) (_hK : 0 < K) (hwidth : K + 2 ≤ h) (hz : 0 < z)
     (hedge : K + 2 = h → a * 2 + b + 1 + j * 3 + 2 ≤ z * 4)
     (hi : CounterRun (ICounter 1) (a - j - 1) 1 m c)
     (hg : CounterRun (GCounter K) c z Z C) (heven : Z % 2 = 0) :

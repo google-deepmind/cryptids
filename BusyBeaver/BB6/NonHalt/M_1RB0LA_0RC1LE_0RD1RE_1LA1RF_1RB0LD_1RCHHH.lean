@@ -8,6 +8,9 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 
+-- Auto-generated/packed proof lines exceed 100 characters.
+set_option linter.style.longLine false
+
 open Mathlib Relation Nat Turing BusyBeaver SixState
 
 namespace BusyBeaver.M_1RB0LA_0RC1LE_0RD1RE_1LA1RF_1RB0LD_1RCHHH
@@ -27,11 +30,8 @@ end
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
 namespace Solution
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
-set_option maxHeartbeats 8000000
 
 variable {zG_ zL_ α β γ : Type*} [Inhabited zG_] [Inhabited zL_]
 def A : Fin 6 := 0
@@ -51,7 +51,6 @@ def F : Fin 6 := 5
 -- ============================================================================
 /- Transition function for holdout_0010: `1RB0LA_0RC1LE_0RD1RE_1LA1RF_1RB0LD_1RC---` -/
 
-set_option maxHeartbeats 8000000
 
 @[simp] theorem multiStep_zero (M : Machine Γ Λ) (config : Cfg Γ Λ) : multiStep M config 0 = some config := rfl
 @[simp] theorem multiStep_one (M : Machine Γ Λ) (config : Cfg Γ Λ) : multiStep M config 1 = step M config := rfl
@@ -337,7 +336,7 @@ theorem Eval_success_properties {W : word} {r : result} (E : Eval W r) :
   | large g U =>
     intro V hV; injection hV with hV; subst hV
     refine ⟨⟨1, g :: U, rfl, by decide, by decide⟩, ?_⟩
-    simp only [Pplus, label_weight_period, label_weight]; omega
+    simp only [Pplus, label_weight]; omega
   | zero =>
     intro V hV; injection hV with hV; subst hV
     exact ⟨⟨2, [2], rfl, by decide, by decide⟩, by decide⟩
@@ -940,12 +939,12 @@ def four_clock (n : Nat) : Nat :=
 theorem four_clock_even (m : Nat) : four_clock (2 * m) = m + 1 := by
   unfold four_clock
   have h : ((2 * m) % 2 == 0) = true := by rw [beq_iff_eq]; omega
-  rw [if_pos h]; omega
+  rw [ite_eq_left h]; omega
 
 theorem four_clock_odd (m : Nat) : four_clock (2 * m + 1) = m := by
   unfold four_clock
   have h : ¬ (((2 * m + 1) % 2 == 0) = true) := by rw [beq_iff_eq]; omega
-  rw [if_neg h]; omega
+  rw [ite_eq_right h]; omega
 
 theorem H_four (n : Nat) (x : result) (hn : 1 ≤ n) :
     H n (pfx 4 x) = pfx 4 (power opF (four_clock n) (G x)) := by
@@ -1005,7 +1004,7 @@ theorem numeral_double (n : Nat) : numeral (2 * n) = first_plus 4 (numeral n) :=
     have hmod : ¬ (((2 * m + 1 + 1) % 2 == 1) = true) := by
       rw [beq_iff_eq]; omega
     have hdiv : (2 * m + 1 + 1) / 2 = m + 1 := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     rw [numeral_fuel_eq (2 * m + 1) (m + 1) (m + 1) (by omega) (by omega)]
     rfl
 
@@ -1015,7 +1014,7 @@ theorem numeral_odd (n : Nat) : numeral (2 * n + 1) = 1 :: numeral n := by
   have hmod : ((2 * n + 1) % 2 == 1) = true := by
     rw [beq_iff_eq]; omega
   have hdiv : (2 * n + 1) / 2 = n := by omega
-  rw [if_pos hmod, hdiv]
+  rw [ite_eq_left hmod, hdiv]
   rw [numeral_fuel_eq (2 * n) n n (by omega) (by omega)]
 
 theorem numeral_nonempty (n : Nat) (hn : 0 < n) : numeral n ≠ [] := by
@@ -1122,7 +1121,7 @@ theorem selected_numeric_endpoint_nonhalting :
 def fast_power : Nat → Nat → word → Option word
   | 0, _, _ => none
   | _ + 1, 0, w => some w
-  | fuel + 1, p + 1, [] => some (numeral (p + 1))
+  | _ + 1, p + 1, [] => some (numeral (p + 1))
   | _ + 1, _ + 1, 0 :: _ => none
   | fuel + 1, p + 1, 1 :: u =>
     if (p + 1) % 2 == 1 then
@@ -1168,11 +1167,11 @@ theorem acc_D_binary (n : Nat) {x : result} (hx : x ≠ some []) :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · have hmod : ¬ (((2 * k) % 2 == 1) = true) := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k) / 2 = k := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     exact acc_D_even k hx
   · have hmod : ((2 * k + 1) % 2 == 1) = true := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k + 1) / 2 = k := by omega
-    rw [if_pos hmod, hdiv]
+    rw [ite_eq_left hmod, hdiv]
     exact acc_D_odd k hx
 
 theorem acc_L_binary (n : Nat) (x : result) :
@@ -1182,11 +1181,11 @@ theorem acc_L_binary (n : Nat) (x : result) :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · have hmod : ¬ (((2 * k) % 2 == 1) = true) := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k) / 2 = k := by omega
-    rw [if_neg hmod, hdiv]
+    rw [ite_eq_right hmod, hdiv]
     exact acc_L_even k x
   · have hmod : ((2 * k + 1) % 2 == 1) = true := by rw [beq_iff_eq]; omega
     have hdiv : (2 * k + 1) / 2 = k := by omega
-    rw [if_pos hmod, hdiv]
+    rw [ite_eq_left hmod, hdiv]
     exact acc_L_odd k x
 
 theorem fast_power_sound (fuel : Nat) :
@@ -1209,11 +1208,11 @@ theorem fast_power_sound (fuel : Nat) :
           · rcases hfp : fast_power fuel ((p + 1) / 2 + 1) u with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_pos hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_left hcond, ih _ _ _ hfp]; rfl
           · rcases hfp : fast_power fuel ((p + 1) / 2) u with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_neg hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_right hcond, ih _ _ _ hfp]; rfl
         · simp only [fast_power] at h
           change power opF (p + 1) (pfx 2 (some u)) = some v
           rw [acc_power_two]
@@ -1235,11 +1234,11 @@ theorem fast_power_sound (fuel : Nat) :
           · rcases hfp : fast_power fuel ((p + 1) / 2) (g' :: u) with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_pos hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_left hcond, ih _ _ _ hfp]; rfl
           · rcases hfp : fast_power fuel ((p + 1) / 2) (g' :: u) with _ | a
             · rw [hfp] at h; cases h
             · rw [hfp] at h; simp only [Option.map] at h; injection h with h; subst h
-              rw [if_neg hcond, ih _ _ _ hfp]; rfl
+              rw [ite_eq_right hcond, ih _ _ _ hfp]; rfl
 
 theorem checked_f_sound (accel fuel : Nat) :
     ∀ (w : word) (r : result), checked_f accel fuel w = some r → f w = r := by
@@ -2135,8 +2134,7 @@ theorem f_embedding_some {u v : word} (h : f u = some v) (k : Nat) (l : ListBlan
 
 theorem init_to_reset : (init []) [target_tm]⊢⁺ (reset default []) := by
   unfold init reset word_tape
-  simp only [Tape.mk₁, Tape.mk₂, Tape.mk', listblank_append_cons, listblank_append_nil,
-    zero_cons_default, default_head, default_tail]
+  simp only [Tape.mk₁, Tape.mk₂, Tape.mk', listblank_append_cons, listblank_append_nil]
   execute
 
 theorem default_append_zero : (default : ListBlank (Fin 2)) <+ ([0] : List (Fin 2)) = default := by
@@ -2177,10 +2175,10 @@ theorem T3_embedding {w z : word} (h : T 3 (some w) = some z) :
   simp only [power, opF, bind_res] at h
   rcases h1 : f w with _ | u
   · rw [h1] at h; cases h
-  · rw [h1] at h; simp only [bind_res] at h
+  · rw [h1] at h; simp only [] at h
     rcases h2 : f u with _ | v
     · rw [h2] at h; cases h
-    · rw [h2] at h; simp only [bind_res] at h
+    · rw [h2] at h; simp only [] at h
       rcases h3 : f v with _ | y
       · rw [h3] at h; cases h
       · rw [h3] at h; simp only [Z, pfx, Option.map] at h
@@ -2227,16 +2225,12 @@ end Solution
 
 
 
-set_option linter.deprecated false
-set_option linter.dupNamespace false
 set_option quotPrecheck false
 set_option maxRecDepth 4000000
-set_option maxHeartbeats 8000000
 open Solution in
 theorem is_does_not_halt : IsNotHalt target_tm := by
   refine nonhalt_of_chain target_tm (fun k => reset default (T3_word k)) ?_ ?_
-  · dsimp -failIfUnchanged only
-    rw [T3_word_zero]
+  · rw [T3_word_zero]
     exact stepPlus_stepStar init_to_reset
   · intro k
     exact T3_embedding (T3_word_step k)
