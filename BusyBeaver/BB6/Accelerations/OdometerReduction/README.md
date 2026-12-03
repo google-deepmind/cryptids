@@ -37,7 +37,7 @@ step       33:   0^inf 10 <F 10 1010 1 0^inf
 step       34:   0^inf 1 <A 010 1010 1 0^inf
 ```
 
-Here the head crosses the `010`, flips the first bit of `0010` into `1010` (step 31), and walks back to its post.
+Here the head flips the blank `0` on the left to `1` (step 25), crosses the `010`, flips the first bit of `0010` to turn it into `1010` (step 31), and walks back to its post.
 
 By watching many bounces, we can tell exactly what a bounce does, depending on the first word of the list:
 
@@ -96,13 +96,13 @@ R(w 01101, S) -> R(w 10101 copy(S) 01, [])         if c = 0
 R(w 11101, S) -> halt
 ```
 
-Here `bounce(S)` is the list `S` after one bounce, as given by the table: its countdown becomes `c - 1`. `copy(S)` is the content of `S` as it gets written onto the left word when the list is emptied (in a slightly recoded form). Also, the cells on the left of `w` are blank, so they read as `0`s: for example, in `R(1, [1010])`, the word `1` is read as `001`, and the second rule applies.
+Here `c` is the countdown of `S`, and `bounce(S)` is the list `S` after one bounce, as given by the table: its countdown becomes `c - 1`. `copy(S)` is the content of `S` as it gets written onto the left word when the list is emptied (in a slightly recoded form). Also, the cells on the left of `w` are blank, so they read as `0`s: for example, in `R(1, [1010])`, the word `1` is read as `001`, and the second rule applies.
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `R(_, [])` trajectory in this system of rules.
 
-This machine is just one example. This directory contains at least 10 BB(6) machines with odometer or related carry-and-drain reductions.
+This machine is just one example. This directory contains 10 BB(6) machines with odometer or related carry-and-drain reductions.
 
-Odometer reductions have enabled us to build higher-level accelerations directly on top of them. For example, for [`1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---`](./M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean) (a base-2 odometer using the same three words `0010`, `1010`, and `110`, with `111` as its sole halting prefix), the proof first establishes `HasOdometerReduction` and then contracts every full odometer cycle (all pushes and bounces until the odometer empties back to `[]`) into a single word-to-word transition `W(w) -> W(w')`, eliminating the odometer list from the state space altogether.
+Odometer reductions have enabled us to build higher-level accelerations directly on top of them. For example, for [`1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---`](./M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean) (a mirrored base-2 odometer on the left half-tape using the same three words `0010`, `1010`, and `110` read outwards from the head, with `110` halving `c` instead of dividing by 3, and `111` as its sole halting prefix on the right), the proof establishes `HasOdometerReduction` alongside an odometer-level `IsValidAcceleration`, and then contracts every full odometer cycle (all pushes and bounces until the odometer empties back to `[]`) into a single word-to-word transition `W(w) -> W(w')` (or `halt`), eliminating the odometer list from the state space altogether.
 
 ## Contents
 
