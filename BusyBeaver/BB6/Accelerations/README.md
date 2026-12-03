@@ -1,15 +1,15 @@
 # `BB(6)` Accelerations & Behavioral Reductions (`BusyBeaver/BB6/Accelerations/`)
 
-This directory organizes all **`137` unresolved and acceleration-based `BB(6)` holdout machines** (including potential cryptids and Collatz-like reductions) into five dynamical subdirectories, alongside shared stack helpers in [`Stack.lean`](./Stack.lean). Resolved `IsHalt` and `IsNotHalt` proofs live in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/).
+This directory organizes all **`155` unresolved and acceleration-based `BB(6)` holdout machines** (including potential cryptids and Collatz-like reductions) into five dynamical subdirectories, alongside shared stack helpers in [`Stack.lean`](./Stack.lean). Resolved `IsHalt` and `IsNotHalt` proofs live in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/).
 
 | Subdirectory | Dynamical Family & Goal Definitions | Machines | Wiki / Community | Ours (Novel) | Details & Examples |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter accelerations (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`, `IsCryptid`) | `48` | `29` | `19` | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
-| [`StackReduction/`](./StackReduction/README.md) | Unbounded two-sided digit-stack systems (`HasStackReduction`, `IsStackCryptid`, stacked `IsValidAcceleration`) | `60` | `17` | `43` | [`StackReduction/README.md`](./StackReduction/README.md) |
+| [`StackReduction/`](./StackReduction/README.md) | Unbounded two-sided digit-stack systems (`HasStackReduction`, `IsStackCryptid`, stacked `IsValidAcceleration`) | `78` | `17` | `61` | [`StackReduction/README.md`](./StackReduction/README.md) |
 | [`OdometerReduction/`](./OdometerReduction/README.md) | Mixed-radix odometer stack & bitstream systems (`HasOdometerReduction`, `IsOdometerCryptid`, odometer `IsValidAcceleration`) | `10` | `1` | `9` | [`OdometerReduction/README.md`](./OdometerReduction/README.md) |
 | [`TransducerReduction/`](./TransducerReduction/README.md) | Bidirectional finite-mode word-stack transducers (`IsValidAcceleration`, cf. `HasTransducerReduction`) | `4` | `0` (`1` BMO11 class) | `4` | [`TransducerReduction/README.md`](./TransducerReduction/README.md) |
 | [`SegmentedReduction/`](./SegmentedReduction/README.md) | Partitioned `≤ 3`-region segmented half-tape schemas (`IsClosedSegmentedSystem`, `IsSegmentedCryptid`) | `15` | `0` | `15` | [`SegmentedReduction/README.md`](./SegmentedReduction/README.md) |
-| **Total** | | **`137`** | **`47`** | **`90`** | |
+| **Total** | | **`155`** | **`47`** | **`108`** | |
 
 ## Sequence and Stack Notation
 
