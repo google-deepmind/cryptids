@@ -40,14 +40,15 @@ def tm : Machine (Fin 2) (Fin 6)
 
 open BusyBeaver.WordRunStack BusyBeaver.WordRunReduction
 
-set_option maxHeartbeats 400000
 
-/-- Canonical macro modes for `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---` (via mirrored E1-isomorphic twin `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`):
+/-- Canonical macro modes for `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---` (via mirrored
+E1-isomorphic twin `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`):
 - `.sEL1`  : `cfgHL 4 L (1 :: R)` (head facing `L` in state `E = 4`)
 - `.sARA`  : `cfgHL 0 L (0 :: 1 :: R)` (head facing `L` in state `A = 0`)
 - `.sARB`  : `mkCfg 0 0 (0 :: L) R` (head facing `R` in state `A = 0`)
 - `.sDL k` : `cfgHL 3 L (0^(k+1) ++ [1] ++ R)` (head facing `L` in state `D = 3`)
-- `.sHalt` : `mkCfg 5 1 L (1 :: 0 :: 1 :: R)` (exact 0-step halted configuration: `tm 5 1 = none`) -/
+- `.sHalt` : `mkCfg 5 1 L (1 :: 0 :: 1 :: R)` (exact 0-step halted configuration:
+  `tm 5 1 = none`) -/
 inductive Mode where
   | sEL1
   | sARA
@@ -250,7 +251,8 @@ theorem base_sEL1_nil (bR : BaseR) :
 theorem base_sEL1_0_0 (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 3 (baseEncode (.sEL1, (0, 0) :: bL, bR)) (baseEncode (.sARB, push0L bL, bR)) := by
   obtain ⟨tR, htR⟩ := expandBaseR_zero_tail bR
-  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, List.nil_append, pop_cons]
+  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, List.nil_append,
+    pop_cons]
   rw [mkCfg_r_cons1 1 _ htR]
   refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: expandBaseL bL) (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
@@ -262,7 +264,8 @@ theorem base_sEL1_0_0 (bL : BaseL) (bR : BaseR) :
   exact ReachesIn.zero tm _
 
 theorem base_sEL1_0_succ (o : ℕ) (bL : BaseL) (bR : BaseR) :
-    ReachesIn tm 3 (baseEncode (.sEL1, (0, o + 1) :: bL, bR)) (baseEncode (.sARB, (0, o) :: bL, bR)) := by
+    ReachesIn tm 3 (baseEncode (.sEL1, (0, o + 1) :: bL, bR)) (baseEncode (.sARB, (0, o) :: bL,
+      bR)) := by
   obtain ⟨tR, htR⟩ := expandBaseR_zero_tail bR
   simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, pop_cons]
   rw [mkCfg_r_cons1 1 _ htR]
@@ -276,9 +279,11 @@ theorem base_sEL1_0_succ (o : ℕ) (bL : BaseL) (bR : BaseR) :
   exact ReachesIn.zero tm _
 
 theorem base_sEL1_succ (z o : ℕ) (bL : BaseL) (bR : BaseR) :
-    ReachesIn tm 1 (baseEncode (.sEL1, (z + 1, o) :: bL, bR)) (baseEncode (.sARA, (z, o) :: bL, bR)) := by
+    ReachesIn tm 1 (baseEncode (.sEL1, (z + 1, o) :: bL, bR)) (baseEncode (.sARA, (z, o) :: bL,
+      bR)) := by
   simp only [baseEncode, cfgHL, expandBaseL, lWord, List.cons_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (lWord (z, o) ++ expandBaseL bL) (1 :: expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (lWord (z, o) ++ expandBaseL bL)
+    (1 :: expandBaseR bR)) ?_
   exact ReachesIn.zero tm _
 
 theorem base_sARA_nil (bR : BaseR) :
@@ -306,28 +311,37 @@ theorem base_sARA_nil (bR : BaseR) :
 
 theorem base_sARA_0_0 (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 4 (baseEncode (.sARA, (0, 0) :: bL, bR)) (baseEncode (.sDL 2, bL, bR)) := by
-  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, z1Word, List.cons_append, List.nil_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL)) (0 :: 1 :: (expandBaseR bR))) ?_
+  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, z1Word, List.cons_append,
+    List.nil_append, pop_cons]
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL))
+    (0 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (expandBaseL bL) (1 :: 0 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (expandBaseL bL)
+    (1 :: 0 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: (expandBaseL bL)) (0 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: (expandBaseL bL))
+    (0 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL) (0 :: 0 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL)
+    (0 :: 0 :: 1 :: (expandBaseR bR))) ?_
   exact ReachesIn.zero tm _
 
 theorem base_sARA_0_1 (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 1 (baseEncode (.sARA, (0, 1) :: bL, bR)) (baseEncode (.sHalt, push0L bL, bR)) := by
-  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, List.nil_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: expandBaseL bL) (0 :: 1 :: expandBaseR bR)) ?_
+  simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, List.nil_append,
+    pop_cons]
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: expandBaseL bL)
+    (0 :: 1 :: expandBaseR bR)) ?_
   simp only [pop_cons]
   rw [mkCfg_l_push0L]
   exact ReachesIn.zero tm _
 
 theorem base_sARA_0_succ2 (o : ℕ) (bL : BaseL) (bR : BaseR) :
-    ReachesIn tm 1 (baseEncode (.sARA, (0, o + 2) :: bL, bR)) (baseEncode (.sHalt, (0, o) :: bL, bR)) := by
+    ReachesIn tm 1 (baseEncode (.sARA, (0, o + 2) :: bL, bR)) (baseEncode (.sHalt, (0, o) :: bL,
+      bR)) := by
   simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, List.cons_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: (oWord o ++ expandBaseL bL)) (0 :: 1 :: expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: (oWord o ++ expandBaseL bL))
+    (0 :: 1 :: expandBaseR bR)) ?_
   simp only [pop_cons]
   exact ReachesIn.zero tm _
 
@@ -337,17 +351,23 @@ theorem base_sARA_succ (z o : ℕ) (bL : BaseL) (bR : BaseR) :
   obtain ⟨tR, htR⟩ := expandBaseR_zero_tail bR
   simp only [baseEncode, cfgHL, expandBaseL, lWord, List.cons_append, pop_cons]
   rw [mkCfg_r_cons2 0 1 _ htR]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (lWord (z, o) ++ expandBaseL bL) (0 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (lWord (z, o) ++ expandBaseL bL)
+    (0 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: (lWord (z, o) ++ expandBaseL bL)) (1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: (lWord (z, o) ++ expandBaseL bL))
+    (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: (lWord (z, o) ++ expandBaseL bL)) (0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: (lWord (z, o) ++ expandBaseL bL))
+    (0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: (lWord (z, o) ++ expandBaseL bL)) (1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: (lWord (z, o) ++ expandBaseL bL))
+    (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: (lWord (z, o) ++ expandBaseL bL)) (0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: (lWord (z, o) ++ expandBaseL bL))
+    (0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: 0 :: 1 :: (lWord (z, o) ++ expandBaseL bL)) tR) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: 0 :: 1 :: (lWord (z, o) ++ expandBaseL bL))
+    tR) ?_
   simp only [pop_cons]
   rw [← mkCfg_r_congr _ htR]
   have hl : mkCfg 0 0 (0 :: 1 :: (lWord (z, o) ++ expandBaseL bL)) (expandBaseR bR) =
@@ -375,19 +395,26 @@ theorem base_sARB_nil (bL : BaseL) :
 theorem base_sARB_r2_clean (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 7 (baseEncode (.sARB, bL, .r2 :: bR)) (baseEncode (.sARB, (1, 0) :: bL, bR)) := by
   obtain ⟨tR, htR⟩ := expandBaseR_zero_tail bR
-  simp only [baseEncode, expandBaseR, rWord, expandBaseL, lWord, oWord, List.cons_append, List.nil_append]
+  simp only [baseEncode, expandBaseR, rWord, expandBaseL, lWord, oWord, List.cons_append,
+    List.nil_append]
   rw [mkCfg_r_cons3 0 1 1 _ htR]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL)) (0 :: 1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL))
+    (0 :: 1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL)) (1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: 0 :: (expandBaseL bL)) (1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 1 :: 0 :: (expandBaseL bL)) (0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 1 :: 0 :: (expandBaseL bL))
+    (0 :: tR)) ?_
   simp only [pop_cons]
   refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: 0 :: 0 :: 1 :: 0 :: (expandBaseL bL)) tR) ?_
   simp only [pop_cons]
@@ -397,23 +424,32 @@ theorem base_sARB_r2_clean (bL : BaseL) (bR : BaseR) :
 theorem base_sARB_r3_clean (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 8 (baseEncode (.sARB, bL, .r3 :: bR)) (baseEncode (.sARB, (2, 0) :: bL, bR)) := by
   obtain ⟨tR, htR⟩ := expandBaseR_zero_tail bR
-  simp only [baseEncode, expandBaseR, rWord, expandBaseL, lWord, oWord, List.cons_append, List.nil_append]
+  simp only [baseEncode, expandBaseR, rWord, expandBaseL, lWord, oWord, List.cons_append,
+    List.nil_append]
   rw [mkCfg_r_cons4 0 1 1 1 _ htR]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL)) (0 :: 1 :: 1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL))
+    (0 :: 1 :: 1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 1 :: 0 :: (expandBaseL bL)) (1 :: 0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: 0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 0 :: 1 :: 0 :: (expandBaseL bL)) (0 :: tR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: 0 :: 0 :: 1 :: 0 :: (expandBaseL bL))
+    (0 :: tR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: 0 :: 0 :: 0 :: 1 :: 0 :: (expandBaseL bL)) tR) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: 0 :: 0 :: 0 :: 1 :: 0
+    :: (expandBaseL bL)) tR) ?_
   simp only [pop_cons]
   rw [← mkCfg_r_congr _ htR]
   exact ReachesIn.zero tm _
@@ -440,7 +476,8 @@ theorem base_sARB_r1_0 (bL : BaseL) (bR : BaseR) :
   have hl : mkCfg 0 0 (0 :: 1 :: 0 :: expandBaseL bL) (expandBaseR bR) =
       mkCfg 0 0 (0 :: expandBaseL (push1L (push0L bL))) (expandBaseR bR) := by
     rcases bL with _ | ⟨⟨z, o⟩, bL'⟩
-    · simp [mkCfg, push0L, push1L, expandBaseL, lWord, oWord, ListBlank.append, ListBlank.cons_zero_default]
+    · simp [mkCfg, push0L, push1L, expandBaseL, lWord, oWord, ListBlank.append,
+        ListBlank.cons_zero_default]
     · simp [mkCfg, push0L, push1L, expandBaseL, lWord, oWord]
   rw [hl]
   exact ReachesIn.zero tm _
@@ -448,34 +485,46 @@ theorem base_sARB_r1_0 (bL : BaseL) (bR : BaseR) :
 theorem base_sARB_r1_1 (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 6 (baseEncode (.sARB, bL, .r1 1 :: bR)) (baseEncode (.sEL1, bL, .r3 :: bR)) := by
   simp only [baseEncode, cfgHL, expandBaseR, rWord, z1Word, List.cons_append, List.nil_append]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL)) (0 :: 0 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL))
+    (0 :: 0 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (0 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (0 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL)) (1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL))
+    (1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: (expandBaseL bL)) (1 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL)) (1 :: 1 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL))
+    (1 :: 1 :: 1 :: (expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL) (0 :: 1 :: 1 :: 1 :: (expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL)
+    (0 :: 1 :: 1 :: 1 :: (expandBaseR bR))) ?_
   exact ReachesIn.zero tm _
 
 theorem base_sARB_r1_s2 (z : ℕ) (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 6 (baseEncode (.sARB, bL, .r1 (z + 2) :: bR))
       (baseEncode (.sEL1, bL, .r2 :: .r1 z :: bR)) := by
   simp only [baseEncode, cfgHL, expandBaseR, rWord, z1Word, List.cons_append, List.nil_append]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL)) (0 :: 0 :: (z1Word z ++ expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (0 :: (expandBaseL bL))
+    (0 :: 0 :: (z1Word z ++ expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL)) (0 :: (z1Word z ++ expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_right rfl (1 :: 0 :: (expandBaseL bL))
+    (0 :: (z1Word z ++ expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL)) (z1Word z ++ expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 1 :: 0 :: (expandBaseL bL))
+    (z1Word z ++ expandBaseR bR)) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: (expandBaseL bL)) (1 :: (z1Word z ++ expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (1 :: 0 :: (expandBaseL bL))
+    (1 :: (z1Word z ++ expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL)) (1 :: 1 :: (z1Word z ++ expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: (expandBaseL bL))
+    (1 :: 1 :: (z1Word z ++ expandBaseR bR))) ?_
   simp only [pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL) (0 :: 1 :: 1 :: (z1Word z ++ expandBaseR bR))) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (expandBaseL bL)
+    (0 :: 1 :: 1 :: (z1Word z ++ expandBaseR bR))) ?_
   exact ReachesIn.zero tm _
 
 theorem z1Word_head_zero (k : ℕ) (bR : BaseR) :
@@ -496,7 +545,8 @@ theorem base_sDL_0_0 (k : ℕ) (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 1 (baseEncode (.sDL k, (0, 0) :: bL, bR))
       (baseEncode (.sDL (k + 1), push0L bL, bR)) := by
   simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, z1Word, List.cons_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: expandBaseL bL) (z1Word k ++ expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (0 :: expandBaseL bL)
+    (z1Word k ++ expandBaseR bR)) ?_
   simp only [pop_cons]
   have hfin : mkCfg 3 0 (expandBaseL bL) (0 :: (z1Word k ++ expandBaseR bR)) =
       cfgHL 3 (expandBaseL (push0L bL)) (0 :: (z1Word k ++ expandBaseR bR)) := by
@@ -509,14 +559,16 @@ theorem base_sDL_0_succ (k o : ℕ) (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 1 (baseEncode (.sDL k, (0, o + 1) :: bL, bR))
       (baseEncode (.sDL (k + 1), (0, o) :: bL, bR)) := by
   simp only [baseEncode, cfgHL, expandBaseL, lWord, oWord, z1Word, List.cons_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (oWord o ++ expandBaseL bL) (z1Word k ++ expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (oWord o ++ expandBaseL bL)
+    (z1Word k ++ expandBaseR bR)) ?_
   exact ReachesIn.zero tm _
 
 theorem base_sDL_succ (k z o : ℕ) (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 1 (baseEncode (.sDL k, (z + 1, o) :: bL, bR))
       (baseEncode (.sEL1, (z, o) :: bL, .r1 k :: bR)) := by
   simp only [baseEncode, cfgHL, expandBaseL, expandBaseR, rWord, lWord, List.cons_append, pop_cons]
-  refine ReachesIn.step_left (step_mkCfg_left rfl (lWord (z, o) ++ expandBaseL bL) (z1Word k ++ expandBaseR bR)) ?_
+  refine ReachesIn.step_left (step_mkCfg_left rfl (lWord (z, o) ++ expandBaseL bL)
+    (z1Word k ++ expandBaseR bR)) ?_
   exact ReachesIn.zero tm _
 
 theorem sDL_push0L_step (k : ℕ) (bL : BaseL) (bR : BaseR) :
@@ -572,7 +624,8 @@ theorem sARB_sweep_r3 : ∀ (n : ℕ) (bL : BaseL) (bR : BaseR),
   | n + 1, bL, bR => by
     have h1 := base_sARB_r3_clean bL (repCons .r3 n bR)
     have h2 := sARB_sweep_r3 n ((2, 0) :: bL) bR
-    have hsnoc : ∀ (m : ℕ) (xs : BaseL), repCons (2, 0) m ((2, 0) :: xs) = repCons (2, 0) (m + 1) xs := by
+    have hsnoc : ∀ (m : ℕ) (xs : BaseL), repCons (2, 0) m ((2, 0) :: xs) = repCons (2,
+      0) (m + 1) xs := by
       intro m xs; induction m with
       | zero => rfl
       | succ m ih => simp only [repCons, ih]
@@ -585,15 +638,24 @@ theorem sEL1_r1_4_one_Q (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, bL, .r1 4 :: .r2 :: .r1 0 :: bR)) := by
   have h := base_sEL1_0_0 ((1, 0) :: bL) ((.r1 4) :: bR)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: bL) bR) (by omega : 3 + 6 = 9)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 2) :: bR))) (by omega : 9 + 1 = 10)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 2) :: bR))) (by omega : 10 + 6 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 2) :: bR)) (by omega : 16 + 7 = 23)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((0, 1) :: bL)) bR) (by omega : 23 + 6 = 29)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r2 :: ((.r1 0) :: bR))) (by omega : 29 + 1 = 30)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r2 :: ((.r1 0) :: bR))) (by omega : 30 + 4 = 34)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 bL (.r2 :: ((.r1 0) :: bR))) (by omega : 34 + 1 = 35)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r2 :: ((.r1 0) :: bR))) (by omega : 35 + 1 = 36)
-  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r2 :: ((.r1 0) :: bR))) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 2) :: bR)))
+    (by omega : 9 + 1 = 10)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 2) :: bR)))
+    (by omega : 10 + 6 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 2) :: bR))
+    (by omega : 16 + 7 = 23)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((0, 1) :: bL)) bR)
+    (by omega : 23 + 6 = 29)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 29 + 1 = 30)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 30 + 4 = 34)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 bL (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 34 + 1 = 35)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 35 + 1 = 36)
+  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 36 + 1 = 37)
   exact h
 
 theorem sEL1_r1_4_sweep_Q : ∀ (n : ℕ) (bL : BaseL) (bR : BaseR),
@@ -616,11 +678,16 @@ theorem era_top_turn_34 (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (2, 0) :: bL, .r1 3 :: bR))
       (baseEncode (.sEL1, bL, .r1 4 :: .r3 :: bR)) := by
   have h := base_sARB_r1_s2 1 ((2, 0) :: bL) bR
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 1) :: bR))) (by omega : 6 + 1 = 7)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 1) :: bR))) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: bR)) (by omega : 13 + 7 = 20)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: ((0, 1) :: bL)) bR) (by omega : 20 + 6 = 26)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: bR)) (by omega : 26 + 1 = 27)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 1) :: bR)))
+    (by omega : 6 + 1 = 7)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 1) :: bR)))
+    (by omega : 7 + 6 = 13)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: bR))
+    (by omega : 13 + 7 = 20)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: ((0, 1) :: bL)) bR)
+    (by omega : 20 + 6 = 26)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: bR))
+    (by omega : 26 + 1 = 27)
   have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: bR)) (by omega : 27 + 4 = 31)
   have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 bL (.r3 :: bR)) (by omega : 31 + 1 = 32)
   have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: bR)) (by omega : 32 + 1 = 33)
@@ -632,16 +699,26 @@ theorem sEL1_r1_4_20_Q_prefix39 (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (2, 0) :: (0, 0) :: (1, 0) :: bL, .r1 4 :: bR))
       (baseEncode (.sARB, (2, 0) :: bL, .r1 3 :: .r2 :: .r1 0 :: bR)) := by
   have h := base_sEL1_succ 1 0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 4) :: bR)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 4) :: bR)) (by omega : 1 + 6 = 7)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: ((0, 0) :: ((1, 0) :: bL))) bR) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 2) :: bR))) (by omega : 13 + 3 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: ((0, 0) :: ((1, 0) :: bL))) ((.r1 2) :: bR)) (by omega : 16 + 7 = 23)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((0, 0) :: ((0, 0) :: ((1, 0) :: bL)))) bR) (by omega : 23 + 6 = 29)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL))) (.r2 :: ((.r1 0) :: bR))) (by omega : 29 + 1 = 30)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL))) (.r2 :: ((.r1 0) :: bR))) (by omega : 30 + 4 = 34)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 0) :: bR))) (by omega : 34 + 1 = 35)
-  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL) (.r2 :: ((.r1 0) :: bR))) (by omega : 35 + 1 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: (.r2 :: ((.r1 0) :: bR)))) (by omega : 36 + 3 = 39)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 4) :: bR))
+    (by omega : 1 + 6 = 7)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: ((0, 0) :: ((1, 0) :: bL))) bR)
+    (by omega : 7 + 6 = 13)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: ((1, 0) :: bL))
+    (.r2 :: ((.r1 2) :: bR))) (by omega : 13 + 3 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: ((0, 0) :: ((1, 0) :: bL)))
+    ((.r1 2) :: bR)) (by omega : 16 + 7 = 23)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((0, 0)
+    :: ((0, 0) :: ((1, 0) :: bL)))) bR) (by omega : 23 + 6 = 29)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL)))
+    (.r2 :: ((.r1 0) :: bR))) (by omega : 29 + 1 = 30)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL)))
+    (.r2 :: ((.r1 0) :: bR))) (by omega : 30 + 4 = 34)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: ((1, 0) :: bL))
+    (.r2 :: ((.r1 0) :: bR))) (by omega : 34 + 1 = 35)
+  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 35 + 1 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3)
+    :: (.r2 :: ((.r1 0) :: bR)))) (by omega : 36 + 3 = 39)
   exact h
 
 theorem sEL1_r1_4_20_Q (bL : BaseL) (bR : BaseR) :
@@ -656,7 +733,8 @@ theorem sEL1_10_one_Q (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (1, 0) :: (0, 0) :: (1, 0) :: bL, bR))
       (baseEncode (.sEL1, (1, 0) :: bL, .r1 3 :: bR)) := by
   have h := base_sEL1_succ 0 0 ((0, 0) :: ((1, 0) :: bL)) bR
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: ((1, 0) :: bL)) bR) (by omega : 1 + 4 = 5)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: ((1, 0) :: bL)) bR)
+    (by omega : 1 + 4 = 5)
   have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((1, 0) :: bL) bR) (by omega : 5 + 1 = 6)
   have h := reachesIn_trans_eq h (base_sDL_succ 3 1 0 bL bR) (by omega : 6 + 1 = 7)
   exact h
@@ -669,7 +747,8 @@ theorem sEL1_10_sweep_Q : ∀ (n : ℕ) (bL : BaseL) (bR : BaseR),
   | n + 1, bL, bR => by
     have h1 := sEL1_10_one_Q (repQ n bL) bR
     have h2 := sEL1_10_sweep_Q n bL (.r1 3 :: bR)
-    have hsnoc : ∀ (m : ℕ) (xs : BaseR), repCons (.r1 3) m (.r1 3 :: xs) = repCons (.r1 3) (m + 1) xs := by
+    have hsnoc : ∀ (m : ℕ) (xs : BaseR), repCons (.r1 3) m (.r1 3 :: xs)
+      = repCons (.r1 3) (m + 1) xs := by
       intro m xs; induction m with
       | zero => rfl
       | succ m ih => simp only [repCons, ih]
@@ -693,7 +772,8 @@ theorem sEL1_10_sweep_20 : ∀ (n : ℕ) (bL : BaseL) (bR : BaseR),
   | n + 1, bL, bR => by
     have h1 := sEL1_10_one_20 (repCons (2, 0) n bL) bR
     have h2 := sEL1_10_sweep_20 n bL (.r1 2 :: bR)
-    have hsnoc : ∀ (m : ℕ) (xs : BaseR), repCons (.r1 2) m (.r1 2 :: xs) = repCons (.r1 2) (m + 1) xs := by
+    have hsnoc : ∀ (m : ℕ) (xs : BaseR), repCons (.r1 2) m (.r1 2 :: xs)
+      = repCons (.r1 2) (m + 1) xs := by
       intro m xs; induction m with
       | zero => rfl
       | succ m ih => simp only [repCons, ih]
@@ -705,10 +785,14 @@ theorem sEL1_10_10_one_Q (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (1, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL, bR))
       (baseEncode (.sEL1, (1, 0) :: (1, 0) :: bL, .r2 :: .r1 0 :: bR)) := by
   have h := base_sEL1_succ 0 0 ((1, 0) :: ((0, 0) :: ((1, 0) :: bL))) bR
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: ((0, 0) :: ((1, 0) :: bL))) bR) (by omega : 1 + 4 = 5)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((0, 0) :: ((1, 0) :: bL)) bR) (by omega : 5 + 1 = 6)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 2) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((1, 0) :: bL)) bR) (by omega : 9 + 6 = 15)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: ((0, 0) :: ((1, 0) :: bL))) bR)
+    (by omega : 1 + 4 = 5)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((0, 0) :: ((1, 0) :: bL)) bR)
+    (by omega : 5 + 1 = 6)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 2) :: bR))
+    (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((1, 0) :: bL)) bR)
+    (by omega : 9 + 6 = 15)
   exact h
 
 theorem sEL1_10_10_sweep_Q : ∀ (n : ℕ) (bL : BaseL) (bR : BaseR),
@@ -795,7 +879,8 @@ theorem universal_bounce_core :
     ∀ (ms : List ℕ), ValidMids ms → ∀ (A : ℕ), 1 ≤ A → ∀ (L : BaseL) (tailR : BaseR),
       ReachesIn tm (50 * (A + ms.sum) + 44 * ms.length + 42)
         (baseEncode (.sARB, L, repP A (.r3 :: encBlocks ms (.r1 3 :: tailR))))
-        (baseEncode (.sEL1, L, .r1 4 :: repP (coreOut A ms).1 (.r3 :: encBlocks (coreOut A ms).2 tailR)))
+        (baseEncode (.sEL1, L, .r1 4 :: repP (coreOut A ms).1 (.r3
+          :: encBlocks (coreOut A ms).2 tailR)))
   | [], _, A, _, L, tailR => by
     simp only [coreOut, encBlocks, List.sum_nil, List.length_nil]
     have h1 := sARB_sweep_P A L (.r3 :: .r1 3 :: tailR)
@@ -834,8 +919,10 @@ theorem universal_bounce_core :
     · rcases m with _ | m'
       · omega
       · simp only [coreOut, encBlocks, addLast, List.sum_cons, List.length_cons, Nat.add_sub_cancel]
-        have h1 := sARB_sweep_P (A' + 1) L (.r3 :: repP (m' + 1) (.r3 :: encBlocks (m2 :: rest) (.r1 3 :: tailR)))
-        have h2 := base_sARB_r3_clean (repQ (A' + 1) L) (repP (m' + 1) (.r3 :: encBlocks (m2 :: rest) (.r1 3 :: tailR)))
+        have h1 := sARB_sweep_P (A' + 1) L (.r3 :: repP (m' + 1) (.r3
+          :: encBlocks (m2 :: rest) (.r1 3 :: tailR)))
+        have h2 := base_sARB_r3_clean (repQ (A' + 1) L) (repP (m' + 1)
+          (.r3 :: encBlocks (m2 :: rest) (.r1 3 :: tailR)))
         have ih := universal_bounce_core (m2 :: rest) hrest (m' + 1) (by omega)
           ((2, 0) :: repQ (A' + 1) L) tailR
         simp only [coreOut, List.sum_cons, List.length_cons, Nat.add_sub_cancel] at ih
@@ -859,7 +946,8 @@ theorem era_hub_entry_16 (bR : BaseR) :
   have h := base_sEL1_nil ((.r1 2) :: bR)
   have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 2) :: bR)) (by omega : 1 + 6 = 7)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 0) :: []) bR) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: ((.r1 0) :: bR))) (by omega : 13 + 3 = 16)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 13 + 3 = 16)
   exact h
 
 theorem era_hub_exit_35 (bR : BaseR) :
@@ -869,11 +957,14 @@ theorem era_hub_exit_35 (bR : BaseR) :
   have h := base_sEL1_nil ((.r1 4) :: bR)
   have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 4) :: bR)) (by omega : 1 + 6 = 7)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: []) bR) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: ((.r1 2) :: bR))) (by omega : 13 + 3 = 16)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: ((.r1 2) :: bR)))
+    (by omega : 13 + 3 = 16)
   have h := reachesIn_trans_eq h (base_sARB_r2_clean [] ((.r1 2) :: bR)) (by omega : 16 + 7 = 23)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: []) bR) (by omega : 23 + 6 = 29)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 [] (.r2 :: ((.r1 0) :: bR))) (by omega : 29 + 1 = 30)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 [] (.r2 :: ((.r1 0) :: bR))) (by omega : 30 + 4 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 [] (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 29 + 1 = 30)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 [] (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 30 + 4 = 34)
   have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r2 :: ((.r1 0) :: bR))) (by omega : 34 + 1 = 35)
   exact h
 
@@ -882,23 +973,35 @@ theorem era_subhub_reflect_47 (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (0, 1) :: (0, 0) :: (1, 0) :: bL, .r1 4 :: bR))
       (baseEncode (.sARB, (0, 1) :: bL, .r2 :: .r1 0 :: .r2 :: .r1 0 :: bR)) := by
   have h := base_sEL1_0_succ 0 ((0, 0) :: ((1, 0) :: bL)) ((.r1 4) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL))) bR) (by omega : 3 + 6 = 9)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 2) :: bR))) (by omega : 9 + 3 = 12)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: ((1, 0) :: bL)) ((.r1 2) :: bR)) (by omega : 12 + 7 = 19)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((1, 0) :: ((1, 0) :: bL))) bR) (by omega : 19 + 6 = 25)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 0) :: bR))) (by omega : 25 + 1 = 26)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 0) :: bR))) (by omega : 26 + 4 = 30)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: bL) (.r2 :: ((.r1 0) :: bR))) (by omega : 30 + 1 = 31)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 2) :: (.r2 :: ((.r1 0) :: bR)))) (by omega : 31 + 3 = 34)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: bL) (.r2 :: ((.r1 0) :: bR))) (by omega : 34 + 6 = 40)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 0) :: (.r2 :: ((.r1 0) :: bR))))) (by omega : 40 + 1 = 41)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 0) :: (.r2 :: ((.r1 0) :: bR))))) (by omega : 41 + 6 = 47)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: ((0, 0) :: ((1, 0) :: bL))) bR)
+    (by omega : 3 + 6 = 9)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 2) :: bR)))
+    (by omega : 9 + 3 = 12)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: ((1, 0) :: bL)) ((.r1 2) :: bR))
+    (by omega : 12 + 7 = 19)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: ((1, 0) :: ((1, 0) :: bL))) bR)
+    (by omega : 19 + 6 = 25)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: ((1, 0) :: bL))
+    (.r2 :: ((.r1 0) :: bR))) (by omega : 25 + 1 = 26)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: ((1, 0) :: bL)) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 26 + 4 = 30)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: bL) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 30 + 1 = 31)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 2)
+    :: (.r2 :: ((.r1 0) :: bR)))) (by omega : 31 + 3 = 34)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: bL) (.r2 :: ((.r1 0) :: bR)))
+    (by omega : 34 + 6 = 40)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 bL (.r2 :: ((.r1 0)
+    :: (.r2 :: ((.r1 0) :: bR))))) (by omega : 40 + 1 = 41)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 bL (.r2 :: ((.r1 0)
+    :: (.r2 :: ((.r1 0) :: bR))))) (by omega : 41 + 6 = 47)
   exact h
 
 theorem hub_one_bounce (a : ℕ) (ms : List ℕ) (hValid : ValidMids ms) (tailR : BaseR) :
     ReachesIn tm (50 * (a + ms.sum) + 44 * ms.length + 143)
       (baseEncode (.sEL1, [], .r1 2 :: repP a (.r3 :: encBlocks ms (.r1 3 :: tailR))))
-      (baseEncode (.sEL1, [], .r1 2 :: repP (bounceOut 1 a ms).1 (.r3 :: encBlocks (bounceOut 1 a ms).2 tailR))) := by
+      (baseEncode (.sEL1, [], .r1 2 :: repP (bounceOut 1 a ms).1 (.r3
+        :: encBlocks (bounceOut 1 a ms).2 tailR))) := by
   have hentry : ReachesIn tm 16
       (baseEncode (.sEL1, [], .r1 2 :: repP a (.r3 :: encBlocks ms (.r1 3 :: tailR))))
       (baseEncode (.sARB, [], repP (a + 1) (.r3 :: encBlocks ms (.r1 3 :: tailR)))) :=
@@ -914,8 +1017,10 @@ theorem hub_one_bounce (a : ℕ) (ms : List ℕ) (hValid : ValidMids ms) (tailR 
     exact reachesIn_trans_eq h12 hexit (by omega)
   · simp only [coreOut, bounceOut, Nat.add_sub_cancel] at hcore ⊢
     have hexit : ReachesIn tm 35
-        (baseEncode (.sEL1, [], .r1 4 :: repP a (.r3 :: encBlocks (addLast 1 (m0 :: msRest)) tailR)))
-        (baseEncode (.sEL1, [], .r1 2 :: repP (a + 1) (.r3 :: encBlocks (addLast 1 (m0 :: msRest)) tailR))) :=
+        (baseEncode (.sEL1, [], .r1 4 :: repP a (.r3 :: encBlocks
+          (addLast 1 (m0 :: msRest)) tailR)))
+        (baseEncode (.sEL1, [], .r1 2 :: repP (a + 1) (.r3 :: encBlocks
+          (addLast 1 (m0 :: msRest)) tailR))) :=
       era_hub_exit_35 (repP a (.r3 :: encBlocks (addLast 1 (m0 :: msRest)) tailR))
     have h12 := reachesIn_trans_eq hentry hcore rfl
     exact reachesIn_trans_eq h12 hexit (by omega)
@@ -924,10 +1029,10 @@ theorem hub_multi_bounce :
     ∀ (c : ℕ) (a : ℕ) (ms : List ℕ), ValidMids ms → ∀ (tailR : BaseR),
       ReachesIn tm (c * (50 * (a + ms.sum) + 44 * ms.length + 93) + 50 * c * c)
         (baseEncode (.sEL1, [], .r1 2 :: repP a (.r3 :: encBlocks ms (repCons (.r1 3) c tailR))))
-        (baseEncode (.sEL1, [], .r1 2 :: repP (bounceOut c a ms).1 (.r3 :: encBlocks (bounceOut c a ms).2 tailR)))
+        (baseEncode (.sEL1, [], .r1 2 :: repP (bounceOut c a ms).1
+          (.r3 :: encBlocks (bounceOut c a ms).2 tailR)))
   | 0, a, ms, _, tailR => by
-    rcases ms with _ | ⟨m0, msRest⟩ <;> simp [bounceOut, repCons, addLast_zero_id] <;>
-      exact ReachesIn.zero tm _
+    rcases ms with _ | ⟨m0, msRest⟩ <;> simp [bounceOut, repCons, addLast_zero_id]
   | c + 1, a, ms, hValid, tailR => by
     have h1 := hub_one_bounce a ms hValid (repCons (.r1 3) c tailR)
     rcases ms with _ | ⟨m0, msRest⟩
@@ -999,17 +1104,18 @@ theorem subhub_multi_bounce :
         (baseEncode (.sARB, (0, 1) :: repQ (k + uRem) tailL,
           repP a (.r3 :: encBlocks ms (repCons (.r1 3) (k + cRem) tailR))))
         (baseEncode (.sARB, (0, 1) :: repQ uRem tailL,
-          repP (bounceOut k a ms).1 (.r3 :: encBlocks (bounceOut k a ms).2 (repCons (.r1 3) cRem tailR))))
+          repP (bounceOut k a ms).1 (.r3 :: encBlocks (bounceOut k a ms).2
+            (repCons (.r1 3) cRem tailR))))
   | 0, a, _, ms, _, uRem, cRem, tailL, tailR => by
-    rcases ms with _ | ⟨m0, msRest⟩ <;> simp [bounceOut, addLast_zero_id] <;>
-      exact ReachesIn.zero tm _
+    rcases ms with _ | ⟨m0, msRest⟩ <;> simp [bounceOut, addLast_zero_id]
   | k + 1, a, ha, ms, hValid, uRem, cRem, tailL, tailR => by
     have hq : repQ (k + 1 + uRem) tailL = (0, 0) :: (1, 0) :: repQ (k + uRem) tailL := by
       rw [Nat.succ_add]; rfl
     have hr : repCons (.r1 3) (k + 1 + cRem) tailR = .r1 3 :: repCons (.r1 3) (k + cRem) tailR := by
       rw [Nat.succ_add]; rfl
     rw [hq, hr]
-    have h1 := subhub_one_bounce a ha ms hValid (repQ (k + uRem) tailL) (repCons (.r1 3) (k + cRem) tailR)
+    have h1 := subhub_one_bounce a ha ms hValid (repQ (k + uRem) tailL)
+      (repCons (.r1 3) (k + cRem) tailR)
     rcases ms with _ | ⟨m0, msRest⟩
     · simp only [bounceOut, Nat.mul_one] at h1 ⊢
       have ih := subhub_multi_bounce k (a + 2) (by omega) [] trivial uRem cRem tailL tailR
@@ -1021,7 +1127,8 @@ theorem subhub_multi_bounce :
     · simp only [bounceOut] at h1 ⊢
       have hne : addLast 1 (m0 :: msRest) ≠ [] := addLast_ne_nil 1 _ (by simp)
       have hv' : ValidMids (addLast 1 (m0 :: msRest)) := validMids_addLast 1 _ hValid
-      have ih := subhub_multi_bounce k (a + 1) (by omega) (addLast 1 (m0 :: msRest)) hv' uRem cRem tailL tailR
+      have ih := subhub_multi_bounce k (a + 1) (by omega) (addLast 1
+        (m0 :: msRest)) hv' uRem cRem tailL tailR
       rcases h_al : addLast 1 (m0 :: msRest) with _ | ⟨y, ys⟩
       · exact absurd h_al hne
       · simp only [h_al, bounceOut] at h1 ih
@@ -1156,21 +1263,21 @@ private theorem expandBaseL_repQ : ∀ (n : ℕ) (bL : BaseL),
     expandBaseL (repQ n bL) = ([1, 0, 0, 1, 0] : List (Fin 2)) ^ n ++ expandBaseL bL
   | 0, _ => rfl
   | n + 1, bL => by
-      simp only [repQ, expandBaseL, lWord, oWord, Counter.pow_succ_list, List.append_assoc,
+      simp only [repQ, expandBaseL, lWord, oWord, Counter.pow_succ_list,
         List.cons_append, List.nil_append, expandBaseL_repQ n bL]
 
 private theorem expandBaseL_repCons_20 : ∀ (n : ℕ) (bL : BaseL),
     expandBaseL (repCons (2, 0) n bL) = ([0, 0, 1, 0] : List (Fin 2)) ^ n ++ expandBaseL bL
   | 0, _ => rfl
   | n + 1, bL => by
-      simp only [repCons, expandBaseL, lWord, oWord, Counter.pow_succ_list, List.append_assoc,
+      simp only [repCons, expandBaseL, lWord, oWord, Counter.pow_succ_list,
         List.cons_append, List.nil_append, expandBaseL_repCons_20 n bL]
 
 private theorem expandBaseR_repP : ∀ (n : ℕ) (bR : BaseR),
     expandBaseR (repP n bR) = ([0, 1, 1, 0, 1] : List (Fin 2)) ^ n ++ expandBaseR bR
   | 0, _ => rfl
   | n + 1, bR => by
-      simp only [repP, expandBaseR, rWord, z1Word, Counter.pow_succ_list, List.append_assoc,
+      simp only [repP, expandBaseR, rWord, z1Word, Counter.pow_succ_list,
         List.cons_append, List.nil_append, expandBaseR_repP n bR]
 
 private theorem expandBaseR_repCons (s : SegR) : ∀ (n : ℕ) (bR : BaseR),
@@ -1357,12 +1464,12 @@ theorem allPos_append : ∀ {A B : List ℕ}, AllPos A → AllPos B → AllPos (
 theorem allPos_to_validMids : ∀ {ms : List ℕ}, AllPos ms → ValidMids ms
   | [], _ => trivial
   | [_], _ => trivial
-  | _ :: m2 :: rest, ⟨hm, hrest⟩ => ⟨hm, allPos_to_validMids hrest⟩
+  | _ :: _m2 :: _rest, ⟨hm, hrest⟩ => ⟨hm, allPos_to_validMids hrest⟩
 
 theorem validMids_append_one : ∀ {ms : List ℕ} (x : ℕ), AllPos ms → ValidMids (ms ++ [x])
   | [], _, _ => trivial
   | [_], _, ⟨hm, _⟩ => ⟨hm, trivial⟩
-  | _ :: m2 :: rest, x, ⟨hm, hrest⟩ => ⟨hm, validMids_append_one x hrest⟩
+  | _ :: _m2 :: _rest, x, ⟨hm, hrest⟩ => ⟨hm, validMids_append_one x hrest⟩
 
 theorem encBlocks_append : ∀ (A B : List ℕ) (R : BaseR),
     encBlocks (A ++ B) R = encBlocks A (encBlocks B R)
@@ -1400,7 +1507,8 @@ theorem bounceOut_append_single (d p : ℕ) (ms : List ℕ) (x : ℕ) :
       rw [h]
 
 theorem match_cons_append_single (As : List ℕ) (v c : ℕ) (ms : List ℕ) :
-    (match As ++ [v] with | [] => ms | _ :: _ => ms ++ c :: (As ++ [v]).dropLast) = ms ++ c :: As := by
+    (match As ++ [v] with
+      | [] => ms | _ :: _ => ms ++ c :: (As ++ [v]).dropLast) = ms ++ c :: As := by
   cases As with
   | nil => simp
   | cons a as =>
@@ -1440,10 +1548,14 @@ theorem sARB_01_r13_entry (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, (.r1 3) :: bR))
       (baseEncode (.sEL1, (1, 0) :: bL, (.r1 2) :: .r3 :: bR)) := by
   have h := base_sARB_r1_s2 1 ((0, 0) :: (1, 0) :: bL) (bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL) ((.r1 1) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: bL) (bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: bL) (.r3 :: bR)) (by omega : 22 + 1 = 23)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 1) :: bR))
+    (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL) ((.r1 1) :: bR))
+    (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: bL) (bR))
+    (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: bL) (.r3 :: bR))
+    (by omega : 22 + 1 = 23)
   have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: bL) (.r3 :: bR)) (by omega : 23 + 4 = 27)
   have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 (bL) (.r3 :: bR)) (by omega : 27 + 1 = 28)
   exact h
@@ -1464,17 +1576,28 @@ theorem sEL1_01_20_r1_4 (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (0, 1) :: (2, 0) :: bL, (.r1 4) :: bR))
       (baseEncode (.sARB, (0, 0) :: bL, .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: bR)) := by
   have h := base_sEL1_0_succ 0 ((2, 0) :: bL) ((.r1 4) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (2, 0) :: bL) (bR)) (by omega : 3 + 6 = 9)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((2, 0) :: bL) (.r2 :: (.r1 2) :: bR)) (by omega : 9 + 3 = 12)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((3, 0) :: bL) ((.r1 2) :: bR)) (by omega : 12 + 7 = 19)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (3, 0) :: bL) (bR)) (by omega : 19 + 6 = 25)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 25 + 1 = 26)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 26 + 4 = 30)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 2 0 (bL) (.r2 :: (.r1 0) :: bR)) (by omega : 30 + 1 = 31)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: bR)) (by omega : 31 + 1 = 32)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: bR)) (by omega : 32 + 6 = 38)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 38 + 6 = 44)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: bR)) (by omega : 44 + 3 = 47)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (2, 0) :: bL) (bR))
+    (by omega : 3 + 6 = 9)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((2, 0) :: bL) (.r2 :: (.r1 2) :: bR))
+    (by omega : 9 + 3 = 12)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((3, 0) :: bL) ((.r1 2) :: bR))
+    (by omega : 12 + 7 = 19)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (3, 0) :: bL) (bR))
+    (by omega : 19 + 6 = 25)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 25 + 1 = 26)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 26 + 4 = 30)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 2 0 (bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 30 + 1 = 31)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 31 + 1 = 32)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 32 + 6 = 38)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 38 + 6 = 44)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 44 + 3 = 47)
   exact h
 
 theorem sEL1_20_nil_r1_4 (bR : BaseR) :
@@ -1484,22 +1607,36 @@ theorem sEL1_20_nil_r1_4 (bR : BaseR) :
   have h := base_sEL1_succ 1 0 ([]) ((.r1 4) :: bR)
   have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([]) ((.r1 4) :: bR)) (by omega : 1 + 6 = 7)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(0, 1)]) (bR)) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: bR)) (by omega : 13 + 3 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: bR)) (by omega : 16 + 7 = 23)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)]) (bR)) (by omega : 23 + 6 = 29)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 29 + 1 = 30)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 30 + 4 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: bR))
+    (by omega : 13 + 3 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: bR))
+    (by omega : 16 + 7 = 23)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)]) (bR))
+    (by omega : 23 + 6 = 29)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 29 + 1 = 30)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 30 + 4 = 34)
   have h := reachesIn_trans_eq h (base_sDL_0_0 2 [] (.r2 :: (.r1 0) :: bR)) (by omega : 34 + 1 = 35)
   have h := reachesIn_trans_eq h (base_sDL_nil 3 (.r2 :: (.r1 0) :: bR)) (by omega : 35 + 1 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: bR)) (by omega : 36 + 1 = 37)
-  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: bR)) (by omega : 37 + 6 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 43 + 6 = 49)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: bR)) (by omega : 49 + 3 = 52)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: bR)) (by omega : 52 + 7 = 59)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 59 + 6 = 65)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 65 + 1 = 66)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 66 + 4 = 70)
-  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 70 + 1 = 71)
+  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 43 + 6 = 49)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 49 + 3 = 52)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: bR))
+    (by omega : 52 + 7 = 59)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 59 + 6 = 65)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: bR))
+    (by omega : 65 + 1 = 66)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: bR))
+    (by omega : 66 + 4 = 70)
+  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: bR))
+    (by omega : 70 + 1 = 71)
   exact h
 
 theorem sARB_r3_r12_wrap_core (bL : BaseL) (bR : BaseR) :
@@ -1508,8 +1645,10 @@ theorem sARB_r3_r12_wrap_core (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (0, 1) :: bL, .r2 :: (.r1 0) :: bR)) := by
   have h := base_sARB_r3_clean (bL) ((.r1 2) :: bR)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: bL) (bR)) (by omega : 8 + 6 = 14)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 0) :: bR)) (by omega : 14 + 1 = 15)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 0) :: bR)) (by omega : 15 + 6 = 21)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 14 + 1 = 15)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 0) :: bR))
+    (by omega : 15 + 6 = 21)
   exact h
 
 theorem eatStream_base_1 (bR : BaseR) :
@@ -1517,106 +1656,200 @@ theorem eatStream_base_1 (bR : BaseR) :
       (baseEncode (.sARA, [], (.r1 2) :: (.r1 3) :: (.r1 2) :: bR))
       (baseEncode (.sARB, [(0, 1), (0, 0), (1, 0), (2, 0)], .r2 :: (.r1 0) :: bR)) := by
   have h := base_sARA_nil ((.r1 2) :: (.r1 3) :: (.r1 2) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 3) :: (.r1 2) :: bR)) (by omega : 6 + 6 = 12)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 3) :: (.r1 2) :: bR)) (by omega : 12 + 3 = 15)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 3) :: (.r1 2) :: bR)) (by omega : 15 + 7 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 3) :: (.r1 2) :: bR)) (by omega : 22 + 6 = 28)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0), (1, 0)]) ((.r1 2) :: bR)) (by omega : 28 + 6 = 34)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 1) :: (.r1 2) :: bR)) (by omega : 34 + 3 = 37)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 1) :: (.r1 2) :: bR)) (by omega : 37 + 7 = 44)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (2, 0)]) ((.r1 2) :: bR)) (by omega : 44 + 6 = 50)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(2, 0)]) (.r3 :: (.r1 2) :: bR)) (by omega : 50 + 1 = 51)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(2, 0)]) (.r3 :: (.r1 2) :: bR)) (by omega : 51 + 4 = 55)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ([]) (.r3 :: (.r1 2) :: bR)) (by omega : 55 + 1 = 56)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) ((.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 56 + 1 = 57)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) ((.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 57 + 4 = 61)
-  have h := reachesIn_trans_eq h (base_sDL_nil 2 ((.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 61 + 1 = 62)
-  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 62 + 1 = 63)
-  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 63 + 6 = 69)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 69 + 6 = 75)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 75 + 3 = 78)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 78 + 7 = 85)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 2) :: bR)) (by omega : 85 + 6 = 91)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 2) :: bR)) (by omega : 91 + 6 = 97)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: bR)) (by omega : 97 + 3 = 100)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 2) :: bR)) (by omega : 100 + 7 = 107)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 2) :: bR)) (by omega : 107 + 6 = 113)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 2) :: bR)) (by omega : 113 + 8 = 121)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR)) (by omega : 121 + 6 = 127)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 127 + 1 = 128)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 0) :: bR)) (by omega : 128 + 6 = 134)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 3) :: (.r1 2) :: bR))
+    (by omega : 6 + 6 = 12)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 3) :: (.r1 2) :: bR))
+    (by omega : 12 + 3 = 15)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 3) :: (.r1 2) :: bR))
+    (by omega : 15 + 7 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 3) :: (.r1 2) :: bR))
+    (by omega : 22 + 6 = 28)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0), (1, 0)]) ((.r1 2) :: bR))
+    (by omega : 28 + 6 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 1) :: (.r1 2) :: bR))
+    (by omega : 34 + 3 = 37)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 1) :: (.r1 2) :: bR))
+    (by omega : 37 + 7 = 44)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (2, 0)]) ((.r1 2) :: bR))
+    (by omega : 44 + 6 = 50)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(2, 0)]) (.r3 :: (.r1 2) :: bR))
+    (by omega : 50 + 1 = 51)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(2, 0)]) (.r3 :: (.r1 2) :: bR))
+    (by omega : 51 + 4 = 55)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ([]) (.r3 :: (.r1 2) :: bR))
+    (by omega : 55 + 1 = 56)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) ((.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 56 + 1 = 57)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) ((.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 57 + 4 = 61)
+  have h := reachesIn_trans_eq h (base_sDL_nil 2 ((.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 61 + 1 = 62)
+  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 62 + 1 = 63)
+  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 63 + 6 = 69)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 69 + 6 = 75)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 2)
+    :: bR)) (by omega : 75 + 3 = 78)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 2)
+    :: bR)) (by omega : 78 + 7 = 85)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 85 + 6 = 91)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 2) :: bR))
+    (by omega : 91 + 6 = 97)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 97 + 3 = 100)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 2) :: bR))
+    (by omega : 100 + 7 = 107)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 2) :: bR))
+    (by omega : 107 + 6 = 113)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 2) :: bR))
+    (by omega : 113 + 8 = 121)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR))
+    (by omega : 121 + 6 = 127)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 0) :: bR)) (by omega : 127 + 1 = 128)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 0) :: bR)) (by omega : 128 + 6 = 134)
   exact h
 
 theorem eatStream_base_2_entry (bR : BaseR) :
     ReachesIn tm 263
       (baseEncode (.sARA, [], (.r1 2) :: (.r1 3) :: (.r1 3) :: bR))
-      (baseEncode (.sEL1, [], (.r1 2) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
+      (baseEncode (.sEL1, [], (.r1 2) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+        :: bR)) := by
   have h := base_sARA_nil ((.r1 2) :: (.r1 3) :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 6 + 6 = 12)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 12 + 3 = 15)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 15 + 7 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 22 + 6 = 28)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0), (1, 0)]) ((.r1 3) :: bR)) (by omega : 28 + 6 = 34)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 1) :: (.r1 3) :: bR)) (by omega : 34 + 3 = 37)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 1) :: (.r1 3) :: bR)) (by omega : 37 + 7 = 44)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (2, 0)]) ((.r1 3) :: bR)) (by omega : 44 + 6 = 50)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(2, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 50 + 1 = 51)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(2, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 51 + 4 = 55)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ([]) (.r3 :: (.r1 3) :: bR)) (by omega : 55 + 1 = 56)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 56 + 1 = 57)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 57 + 4 = 61)
-  have h := reachesIn_trans_eq h (base_sDL_nil 2 ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 61 + 1 = 62)
-  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 62 + 1 = 63)
-  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 63 + 6 = 69)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 69 + 6 = 75)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 75 + 3 = 78)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 78 + 7 = 85)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 85 + 6 = 91)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 91 + 6 = 97)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 97 + 3 = 100)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 100 + 7 = 107)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 107 + 6 = 113)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 3) :: bR)) (by omega : 113 + 8 = 121)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR)) (by omega : 121 + 6 = 127)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 1) :: bR)) (by omega : 127 + 1 = 128)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 1) :: bR)) (by omega : 128 + 6 = 134)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (0, 0), (1, 0), (2, 0)]) ((.r1 1) :: bR)) (by omega : 134 + 7 = 141)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (0, 1), (0, 0), (1, 0), (2, 0)]) (bR)) (by omega : 141 + 6 = 147)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 147 + 1 = 148)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 148 + 4 = 152)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 152 + 1 = 153)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 153 + 1 = 154)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ([(1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 154 + 1 = 155)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0), (2, 0)]) ((.r1 4) :: .r3 :: bR)) (by omega : 155 + 3 = 158)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(2, 0), (2, 0)]) (.r3 :: bR)) (by omega : 158 + 6 = 164)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 164 + 1 = 165)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 165 + 6 = 171)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (2, 0)]) ((.r1 2) :: .r3 :: bR)) (by omega : 171 + 7 = 178)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 1), (2, 0)]) (.r3 :: bR)) (by omega : 178 + 6 = 184)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 184 + 1 = 185)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 185 + 4 = 189)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 189 + 1 = 190)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 190 + 1 = 191)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ([]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 191 + 1 = 192)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 192 + 1 = 193)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 193 + 6 = 199)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(0, 1)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 199 + 6 = 205)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 205 + 3 = 208)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 208 + 7 = 215)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 215 + 6 = 221)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 221 + 1 = 222)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 222 + 4 = 226)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 [] (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 226 + 1 = 227)
-  have h := reachesIn_trans_eq h (base_sDL_nil 3 (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 227 + 1 = 228)
-  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 228 + 1 = 229)
-  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 229 + 6 = 235)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 235 + 6 = 241)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 241 + 3 = 244)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 244 + 7 = 251)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 251 + 6 = 257)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 257 + 1 = 258)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 258 + 4 = 262)
-  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 262 + 1 = 263)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 3) :: (.r1 3) :: bR))
+    (by omega : 6 + 6 = 12)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 3) :: (.r1 3) :: bR))
+    (by omega : 12 + 3 = 15)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 3) :: (.r1 3) :: bR))
+    (by omega : 15 + 7 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 3) :: (.r1 3) :: bR))
+    (by omega : 22 + 6 = 28)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0), (1, 0)]) ((.r1 3) :: bR))
+    (by omega : 28 + 6 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 1) :: (.r1 3) :: bR))
+    (by omega : 34 + 3 = 37)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 1) :: (.r1 3) :: bR))
+    (by omega : 37 + 7 = 44)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (2, 0)]) ((.r1 3) :: bR))
+    (by omega : 44 + 6 = 50)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(2, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 50 + 1 = 51)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(2, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 51 + 4 = 55)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ([]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 55 + 1 = 56)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 56 + 1 = 57)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 57 + 4 = 61)
+  have h := reachesIn_trans_eq h (base_sDL_nil 2 ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 61 + 1 = 62)
+  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 62 + 1 = 63)
+  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 63 + 6 = 69)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 69 + 6 = 75)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 3)
+    :: bR)) (by omega : 75 + 3 = 78)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3)
+    :: bR)) (by omega : 78 + 7 = 85)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 85 + 6 = 91)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 91 + 6 = 97)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 97 + 3 = 100)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 100 + 7 = 107)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 107 + 6 = 113)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 3) :: bR))
+    (by omega : 113 + 8 = 121)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR))
+    (by omega : 121 + 6 = 127)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 1) :: bR)) (by omega : 127 + 1 = 128)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 1) :: bR)) (by omega : 128 + 6 = 134)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (0, 0), (1, 0), (2, 0)])
+    ((.r1 1) :: bR)) (by omega : 134 + 7 = 141)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (0, 1), (0, 0), (1, 0), (2, 0)]) (bR))
+    (by omega : 141 + 6 = 147)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 147 + 1 = 148)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 148 + 4 = 152)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 152 + 1 = 153)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 153 + 1 = 154)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ([(1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 154 + 1 = 155)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0), (2, 0)]) ((.r1 4) :: .r3 :: bR))
+    (by omega : 155 + 3 = 158)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(2, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 158 + 6 = 164)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR))
+    (by omega : 164 + 1 = 165)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR))
+    (by omega : 165 + 6 = 171)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (2, 0)]) ((.r1 2) :: .r3 :: bR))
+    (by omega : 171 + 7 = 178)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 1), (2, 0)]) (.r3 :: bR))
+    (by omega : 178 + 6 = 184)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (2, 0)])
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 184 + 1 = 185)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 185 + 4 = 189)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 189 + 1 = 190)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 190 + 1 = 191)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ([]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 191 + 1 = 192)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 192 + 1 = 193)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 193 + 6 = 199)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(0, 1)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 199 + 6 = 205)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 205 + 3 = 208)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 208 + 7 = 215)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)])
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 215 + 6 = 221)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 221 + 1 = 222)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 222 + 4 = 226)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 [] (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 226 + 1 = 227)
+  have h := reachesIn_trans_eq h (base_sDL_nil 3 (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 227 + 1 = 228)
+  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 228 + 1 = 229)
+  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 229 + 6 = 235)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 235 + 6 = 241)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 241 + 3 = 244)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 244 + 7 = 251)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 251 + 6 = 257)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 257 + 1 = 258)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 258 + 4 = 262)
+  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 262 + 1 = 263)
   exact h
 
 theorem sARB_r12_r3_r12_turn (bL : BaseL) (bR : BaseR) :
@@ -1624,178 +1857,335 @@ theorem sARB_r12_r3_r12_turn (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: (.r1 2) :: bR))
       (baseEncode (.sARB, (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL, .r2 :: (.r1 0) :: bR)) := by
   have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 2) :: bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 2) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 2) :: bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 2) :: bR)) (by omega : 22 + 8 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (bR)) (by omega : 30 + 6 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 36 + 1 = 37)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 2)
+    :: bR)) (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 2) :: bR)) (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 2) :: bR))
+    (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 2) :: bR)) (by omega : 22 + 8 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (bR)) (by omega : 30 + 6 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: bR)) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: bR)) (by omega : 37 + 6 = 43)
   exact h
 
 theorem sARB_r12_r3_r13_turn (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 174
-      (baseEncode (.sARB, (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: (.r1 3) :: bR))
-      (baseEncode (.sEL1, bL, (.r1 4) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
+      (baseEncode (.sARB, (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL,
+        (.r1 2) :: .r3 :: (.r1 3) :: bR))
+      (baseEncode (.sEL1, bL, (.r1 4) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+        :: bR)) := by
   have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 22 + 8 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 30 + 6 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 36 + 1 = 37)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 37 + 6 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 43 + 7 = 50)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 50 + 6 = 56)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 56 + 1 = 57)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 57 + 4 = 61)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 61 + 1 = 62)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 62 + 1 = 63)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 63 + 1 = 64)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r3 :: bR)) (by omega : 64 + 3 = 67)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 67 + 6 = 73)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 73 + 1 = 74)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 74 + 6 = 80)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 80 + 7 = 87)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 87 + 6 = 93)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 93 + 1 = 94)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 94 + 4 = 98)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 98 + 1 = 99)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 99 + 1 = 100)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 100 + 1 = 101)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 101 + 1 = 102)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 102 + 6 = 108)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 108 + 6 = 114)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 114 + 3 = 117)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 117 + 7 = 124)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 124 + 6 = 130)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 130 + 1 = 131)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 131 + 4 = 135)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 135 + 1 = 136)
-  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 136 + 1 = 137)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 137 + 3 = 140)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 140 + 6 = 146)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 146 + 1 = 147)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 147 + 6 = 153)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 153 + 7 = 160)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 160 + 6 = 166)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 166 + 1 = 167)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 167 + 4 = 171)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 171 + 1 = 172)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 172 + 1 = 173)
-  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 173 + 1 = 174)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 3) :: bR)) (by omega : 22 + 8 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) (bR)) (by omega : 30 + 6 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 43 + 7 = 50)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 50 + 6 = 56)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 56 + 1 = 57)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 57 + 4 = 61)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1,
+    0) :: bL) (.r3 :: bR)) (by omega : 61 + 1 = 62)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r3 :: bR)) (by omega : 62 + 1 = 63)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: bR)) (by omega : 63 + 1 = 64)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r3 :: bR)) (by omega : 64 + 3 = 67)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: bR)) (by omega : 67 + 6 = 73)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 73 + 1 = 74)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 74 + 6 = 80)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 80 + 7 = 87)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r3 :: bR)) (by omega : 87 + 6 = 93)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 93 + 1 = 94)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 94 + 4 = 98)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 98 + 1 = 99)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 99 + 1 = 100)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 100 + 1 = 101)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 101 + 1 = 102)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 102 + 6 = 108)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 108 + 6 = 114)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 114 + 3 = 117)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 117 + 7 = 124)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 124 + 6 = 130)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 130 + 1 = 131)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 131 + 4 = 135)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 135 + 1 = 136)
+  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 136 + 1 = 137)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 137 + 3 = 140)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 140 + 6 = 146)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 146 + 1 = 147)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 147 + 6 = 153)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL)
+    ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 153 + 7 = 160)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 160 + 6 = 166)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 166 + 1 = 167)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 167 + 4 = 171)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 171 + 1 = 172)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 172 + 1 = 173)
+  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 173 + 1 = 174)
   exact h
 
 theorem x1_entry (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 197
-      (baseEncode (.sARB, (0, 1) :: (0, 0) :: (1, 0) :: bL, .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR))
-      (baseEncode (.sARB, (0, 1) :: bL, .r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
-  have h := base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 13 + 6 = 19)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 19 + 3 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 22 + 7 = 29)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 29 + 6 = 35)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 35 + 8 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 43 + 6 = 49)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 49 + 1 = 50)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 50 + 6 = 56)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 56 + 7 = 63)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 63 + 6 = 69)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 69 + 1 = 70)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 70 + 4 = 74)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 74 + 1 = 75)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 75 + 1 = 76)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 76 + 1 = 77)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r3 :: bR)) (by omega : 77 + 3 = 80)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 80 + 6 = 86)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 86 + 1 = 87)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 87 + 6 = 93)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 93 + 7 = 100)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 100 + 6 = 106)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 106 + 1 = 107)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 107 + 4 = 111)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 111 + 1 = 112)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 112 + 1 = 113)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 113 + 1 = 114)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 114 + 1 = 115)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 115 + 6 = 121)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 121 + 6 = 127)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 127 + 3 = 130)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 130 + 7 = 137)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 137 + 6 = 143)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 143 + 1 = 144)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 144 + 4 = 148)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 148 + 1 = 149)
-  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 1 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 149 + 1 = 150)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL) ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 150 + 3 = 153)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 153 + 6 = 159)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 159 + 3 = 162)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: (1, 0) :: bL) ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 162 + 7 = 169)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (1, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 169 + 6 = 175)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: (1, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 175 + 1 = 176)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: (1, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 176 + 4 = 180)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 180 + 1 = 181)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 2) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 181 + 3 = 184)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 184 + 6 = 190)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 190 + 1 = 191)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 191 + 6 = 197)
+      (baseEncode (.sARB, (0, 1) :: (0, 0) :: (1, 0) :: bL, .r2 :: (.r1 0) :: (.r1 2) :: .r3
+        :: (.r1 3) :: bR))
+      (baseEncode (.sARB, (0, 1) :: bL, .r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+        :: .r3 :: bR)) := by
+  have h := base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 7 + 6 = 13)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 13 + 6 = 19)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 19 + 3 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 22 + 7 = 29)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 29 + 6 = 35)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 35 + 8 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1)
+    :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 43 + 6 = 49)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 49 + 1 = 50)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 50 + 6 = 56)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1)
+    :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 56 + 7 = 63)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 63 + 6 = 69)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1)
+    :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 69 + 1 = 70)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 1)
+    :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 70 + 4 = 74)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0,
+    0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 74 + 1 = 75)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 75 + 1 = 76)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1,
+    0) :: bL) (.r3 :: bR)) (by omega : 76 + 1 = 77)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 4) :: .r3 :: bR)) (by omega : 77 + 3 = 80)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r3 :: bR)) (by omega : 80 + 6 = 86)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 86 + 1 = 87)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 87 + 6 = 93)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 93 + 7 = 100)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 100 + 6 = 106)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 106 + 1 = 107)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 107 + 4 = 111)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 111 + 1 = 112)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 112 + 1 = 113)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 113 + 1 = 114)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 114 + 1 = 115)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 115 + 6 = 121)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 121 + 6 = 127)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 127 + 3 = 130)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 130 + 7 = 137)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 137 + 6 = 143)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 143 + 1 = 144)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 144 + 4 = 148)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 148 + 1 = 149)
+  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 1 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 149 + 1 = 150)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 150 + 3 = 153)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 153 + 6 = 159)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 159 + 3 = 162)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: (1, 0) :: bL)
+    ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 162 + 7 = 169)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (1, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 169 + 6 = 175)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: (1, 0) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 175 + 1 = 176)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: (1, 0) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 176 + 4 = 180)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 180 + 1 = 181)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 2) :: .r3 :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 181 + 3 = 184)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 184 + 6 = 190)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 190 + 1 = 191)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 191 + 6 = 197)
   exact h
 
 theorem x1_nil_entry (bR : BaseR) :
     ReachesIn tm 200
       (baseEncode (.sARA, [], (.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR))
-      (baseEncode (.sEL1, [], (.r1 2) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
+      (baseEncode (.sEL1, [], (.r1 2) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+        :: bR)) := by
   have h := base_sARA_nil ((.r1 2) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 6 + 6 = 12)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 12 + 3 = 15)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 15 + 7 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 22 + 6 = 28)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 28 + 6 = 34)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 34 + 3 = 37)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 37 + 7 = 44)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 3) :: bR)) (by omega : 44 + 6 = 50)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 3) :: bR)) (by omega : 50 + 8 = 58)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR)) (by omega : 58 + 6 = 64)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 1) :: bR)) (by omega : 64 + 1 = 65)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)]) (.r2 :: (.r1 1) :: bR)) (by omega : 65 + 6 = 71)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (0, 0), (1, 0), (2, 0)]) ((.r1 1) :: bR)) (by omega : 71 + 7 = 78)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (0, 1), (0, 0), (1, 0), (2, 0)]) (bR)) (by omega : 78 + 6 = 84)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 84 + 1 = 85)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 85 + 4 = 89)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 89 + 1 = 90)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 90 + 1 = 91)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ([(1, 0), (2, 0)]) (.r3 :: bR)) (by omega : 91 + 1 = 92)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0), (2, 0)]) ((.r1 4) :: .r3 :: bR)) (by omega : 92 + 3 = 95)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(2, 0), (2, 0)]) (.r3 :: bR)) (by omega : 95 + 6 = 101)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 101 + 1 = 102)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 102 + 6 = 108)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (2, 0)]) ((.r1 2) :: .r3 :: bR)) (by omega : 108 + 7 = 115)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 1), (2, 0)]) (.r3 :: bR)) (by omega : 115 + 6 = 121)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 121 + 1 = 122)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 122 + 4 = 126)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 126 + 1 = 127)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 127 + 1 = 128)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ([]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 128 + 1 = 129)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 129 + 1 = 130)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 130 + 6 = 136)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(0, 1)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 136 + 6 = 142)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 142 + 3 = 145)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 145 + 7 = 152)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 152 + 6 = 158)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 158 + 1 = 159)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 159 + 4 = 163)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 [] (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 163 + 1 = 164)
-  have h := reachesIn_trans_eq h (base_sDL_nil 3 (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 164 + 1 = 165)
-  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 165 + 1 = 166)
-  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 166 + 6 = 172)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 172 + 6 = 178)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 178 + 3 = 181)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 181 + 7 = 188)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 188 + 6 = 194)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 194 + 1 = 195)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 195 + 4 = 199)
-  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 199 + 1 = 200)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 6 + 6 = 12)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: (.r1 3)
+    :: bR)) (by omega : 12 + 3 = 15)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 0) :: (.r1 2) :: .r3 :: (.r1 3)
+    :: bR)) (by omega : 15 + 7 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0)]) ((.r1 2) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 22 + 6 = 28)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(0, 0), (1, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 28 + 6 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0)]) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 34 + 3 = 37)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(2, 0)]) ((.r1 0) :: .r3 :: (.r1 3) :: bR))
+    (by omega : 37 + 7 = 44)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ([(1, 0), (2, 0)]) (.r3 :: (.r1 3) :: bR))
+    (by omega : 44 + 6 = 50)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ([(0, 0), (1, 0), (2, 0)]) ((.r1 3) :: bR))
+    (by omega : 50 + 8 = 58)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(2, 0), (0, 0), (1, 0), (2, 0)]) (bR))
+    (by omega : 58 + 6 = 64)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 1) :: bR)) (by omega : 64 + 1 = 65)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(0, 0), (1, 0), (2, 0)])
+    (.r2 :: (.r1 1) :: bR)) (by omega : 65 + 6 = 71)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (0, 0), (1, 0), (2, 0)])
+    ((.r1 1) :: bR)) (by omega : 71 + 7 = 78)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0), (0, 1), (0, 0), (1, 0), (2, 0)]) (bR))
+    (by omega : 78 + 6 = 84)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 84 + 1 = 85)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 85 + 4 = 89)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 89 + 1 = 90)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(0, 0), (1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 90 + 1 = 91)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ([(1, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 91 + 1 = 92)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ([(1, 0), (2, 0)]) ((.r1 4) :: .r3 :: bR))
+    (by omega : 92 + 3 = 95)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(2, 0), (2, 0)]) (.r3 :: bR))
+    (by omega : 95 + 6 = 101)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR))
+    (by omega : 101 + 1 = 102)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([(2, 0)]) (.r2 :: (.r1 2) :: .r3 :: bR))
+    (by omega : 102 + 6 = 108)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 1), (2, 0)]) ((.r1 2) :: .r3 :: bR))
+    (by omega : 108 + 7 = 115)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 1), (2, 0)]) (.r3 :: bR))
+    (by omega : 115 + 6 = 121)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 1), (2, 0)])
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 121 + 1 = 122)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 1), (2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 122 + 4 = 126)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 126 + 1 = 127)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ([(2, 0)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 127 + 1 = 128)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ([]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 128 + 1 = 129)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 129 + 1 = 130)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ([]) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 130 + 6 = 136)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ([(0, 1)]) (.r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 136 + 6 = 142)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ([]) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 142 + 3 = 145)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([(0, 0)]) ((.r1 2) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 145 + 7 = 152)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0), (0, 0)])
+    (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 152 + 6 = 158)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 158 + 1 = 159)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 159 + 4 = 163)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 [] (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 163 + 1 = 164)
+  have h := reachesIn_trans_eq h (base_sDL_nil 3 (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+    (by omega : 164 + 1 = 165)
+  have h := reachesIn_trans_eq h (base_sEL1_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 165 + 1 = 166)
+  have h := reachesIn_trans_eq h (base_sARA_nil ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 166 + 6 = 172)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ([(0, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 172 + 6 = 178)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 178 + 3 = 181)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r3 :: bR)) (by omega : 181 + 7 = 188)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ([(1, 0)]) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 188 + 6 = 194)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r3 :: bR)) (by omega : 194 + 1 = 195)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 195 + 4 = 199)
+  have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+    :: bR)) (by omega : 199 + 1 = 200)
   exact h
 
 theorem sEL1_00_r1_4 (bL : BaseL) (bR : BaseR) :
@@ -1804,7 +2194,8 @@ theorem sEL1_00_r1_4 (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARA, bL, .r2 :: (.r1 2) :: bR)) := by
   have h := base_sEL1_0_0 bL ((.r1 4) :: bR)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((push0L bL)) (bR)) (by omega : 3 + 6 = 9)
-  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 2) :: bR)) (by omega : 9 + 1 = 10)
+  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 2) :: bR))
+    (by omega : 9 + 1 = 10)
   exact h
 
 theorem sARA_one_Q (bL : BaseL) (bR : BaseR) :
@@ -1815,7 +2206,8 @@ theorem sARA_one_Q (bL : BaseL) (bR : BaseR) :
   have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 (bL) (bR)) (by omega : 4 + 1 = 5)
   have h := reachesIn_trans_eq h (base_sEL1_0_0 bL ((.r1 2) :: bR)) (by omega : 5 + 3 = 8)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((push0L bL)) (bR)) (by omega : 8 + 6 = 14)
-  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 0) :: bR)) (by omega : 14 + 1 = 15)
+  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 0) :: bR))
+    (by omega : 14 + 1 = 15)
   exact h
 
 theorem sARA_20_exit (bL : BaseL) (bR : BaseR) :
@@ -1823,12 +2215,14 @@ theorem sARA_20_exit (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (1, 0) :: (0, 0) :: (0, 0) :: bL, bR))
       (baseEncode (.sARA, bL, .r2 :: (.r1 1) :: bR)) := by
   have h := base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: bL) (bR)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: bL) (bR)) (by omega : 1 + 4 = 5)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: bL) (bR))
+    (by omega : 1 + 4 = 5)
   have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: bL) (bR)) (by omega : 5 + 1 = 6)
   have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 (bL) (bR)) (by omega : 6 + 1 = 7)
   have h := reachesIn_trans_eq h (base_sEL1_0_0 bL ((.r1 3) :: bR)) (by omega : 7 + 3 = 10)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((push0L bL)) (bR)) (by omega : 10 + 6 = 16)
-  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 1) :: bR)) (by omega : 16 + 1 = 17)
+  have h := reachesIn_trans_eq h (sEL1_push0L_step bL (.r2 :: (.r1 1) :: bR))
+    (by omega : 16 + 1 = 17)
   exact h
 
 theorem sARA_nil_exit (bR : BaseR) :
@@ -1855,282 +2249,654 @@ theorem sARB_r3_r12_r13_turn (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, .r3 :: (.r1 2) :: (.r1 3) :: bR))
       (baseEncode (.sEL1, bL, (.r1 4) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) := by
   have h := base_sARB_r3_clean ((0, 0) :: (1, 0) :: bL) ((.r1 2) :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 8 + 6 = 14)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 14 + 1 = 15)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 15 + 6 = 21)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: (.r1 3) :: bR)) (by omega : 21 + 7 = 28)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 28 + 6 = 34)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 34 + 6 = 40)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 40 + 3 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 43 + 7 = 50)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 50 + 6 = 56)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 56 + 1 = 57)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 57 + 4 = 61)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 61 + 1 = 62)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 62 + 1 = 63)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 63 + 4 = 67)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 67 + 1 = 68)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 68 + 1 = 69)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 69 + 1 = 70)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 4) :: (.r1 2) :: .r3 :: bR)) (by omega : 70 + 3 = 73)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 73 + 6 = 79)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 79 + 1 = 80)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 80 + 6 = 86)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 86 + 7 = 93)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 93 + 6 = 99)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 99 + 1 = 100)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 100 + 4 = 104)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 104 + 1 = 105)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 105 + 1 = 106)
-  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 106 + 1 = 107)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 3) :: bR)) (by omega : 8 + 6 = 14)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 14 + 1 = 15)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 15 + 6 = 21)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 0) :: (.r1 3) :: bR)) (by omega : 21 + 7 = 28)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 3) :: bR)) (by omega : 28 + 6 = 34)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (bR)) (by omega : 34 + 6 = 40)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 1) :: bR)) (by omega : 40 + 3 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 1) :: bR)) (by omega : 43 + 7 = 50)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: bL) (bR)) (by omega : 50 + 6 = 56)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: bR)) (by omega : 56 + 1 = 57)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: bR)) (by omega : 57 + 4 = 61)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: bR)) (by omega : 61 + 1 = 62)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 62 + 1 = 63)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 63 + 4 = 67)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 67 + 1 = 68)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR))
+    (by omega : 68 + 1 = 69)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: bL) ((.r1 2) :: .r3 :: bR))
+    (by omega : 69 + 1 = 70)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 4) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 70 + 3 = 73)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: bL) ((.r1 2) :: .r3 :: bR))
+    (by omega : 73 + 6 = 79)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 79 + 1 = 80)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 80 + 6 = 86)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL)
+    ((.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 86 + 7 = 93)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: bL) ((.r1 2) :: .r3 :: bR))
+    (by omega : 93 + 6 = 99)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 99 + 1 = 100)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3
+    :: bR)) (by omega : 100 + 4 = 104)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 104 + 1 = 105)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 105 + 1 = 106)
+  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR))
+    (by omega : 106 + 1 = 107)
   exact h
 
 theorem sARB_r12_r3_r12_r13_turn (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 202
-      (baseEncode (.sARB, (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: (.r1 2) :: (.r1 3) :: bR))
-      (baseEncode (.sEL1, bL, (.r1 4) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) := by
-  have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 2) :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: (.r1 3) :: bR)) (by omega : 22 + 8 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 30 + 6 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 36 + 1 = 37)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 37 + 6 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 0) :: (.r1 3) :: bR)) (by omega : 43 + 7 = 50)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 50 + 6 = 56)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 56 + 6 = 62)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 62 + 3 = 65)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 65 + 7 = 72)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 72 + 6 = 78)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 78 + 1 = 79)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 79 + 4 = 83)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 83 + 1 = 84)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 84 + 1 = 85)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 85 + 4 = 89)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 89 + 1 = 90)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 90 + 1 = 91)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 91 + 1 = 92)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 4) :: (.r1 2) :: .r3 :: bR)) (by omega : 92 + 3 = 95)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 95 + 6 = 101)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 101 + 1 = 102)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 102 + 6 = 108)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 108 + 7 = 115)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 115 + 6 = 121)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 121 + 1 = 122)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 122 + 4 = 126)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 126 + 1 = 127)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 127 + 1 = 128)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 128 + 1 = 129)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 129 + 1 = 130)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 130 + 6 = 136)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 136 + 6 = 142)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 142 + 3 = 145)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 0) :: (1, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 145 + 7 = 152)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 152 + 6 = 158)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 158 + 1 = 159)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 159 + 4 = 163)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 163 + 1 = 164)
-  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 164 + 1 = 165)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 165 + 3 = 168)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 168 + 6 = 174)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 174 + 1 = 175)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 175 + 6 = 181)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 181 + 7 = 188)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 188 + 6 = 194)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 194 + 1 = 195)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 195 + 4 = 199)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 199 + 1 = 200)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 200 + 1 = 201)
-  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 201 + 1 = 202)
+      (baseEncode (.sARB, (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL,
+        (.r1 2) :: .r3 :: (.r1 2) :: (.r1 3) :: bR))
+      (baseEncode (.sEL1, bL, (.r1 4) :: .r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3
+        :: bR)) := by
+  have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: (.r1 2) :: (.r1 3) :: bR)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r3 :: (.r1 2) :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 2) :: (.r1 3) :: bR)) (by omega : 22 + 8 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 30 + 6 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) (.r2 :: (.r1 0) :: (.r1 3) :: bR)) (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 0) :: (.r1 3) :: bR)) (by omega : 43 + 7 = 50)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 50 + 6 = 56)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 56 + 6 = 62)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 62 + 3 = 65)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) ((.r1 1) :: bR)) (by omega : 65 + 7 = 72)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (2, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 72 + 6 = 78)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 78 + 1 = 79)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: (0, 0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 79 + 4 = 83)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0,
+    0) :: (1, 0) :: bL) (.r3 :: bR)) (by omega : 83 + 1 = 84)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 84 + 1 = 85)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: (0, 0)
+    :: (1, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 85 + 4 = 89)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1,
+    0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 89 + 1 = 90)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 90 + 1 = 91)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 91 + 1 = 92)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: (.r1 2) :: .r3 :: bR)) (by omega : 92 + 3 = 95)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r3 :: bR)) (by omega : 95 + 6 = 101)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 101 + 1 = 102)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 102 + 6 = 108)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: (.r1 2) :: .r3 :: bR)) (by omega : 108 + 7 = 115)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (2, 0) :: (0, 0) :: (1, 0)
+    :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 115 + 6 = 121)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 121 + 1 = 122)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 122 + 4 = 126)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 126 + 1 = 127)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((2, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 127 + 1 = 128)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 2 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 128 + 1 = 129)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 129 + 1 = 130)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 130 + 6 = 136)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 1) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 136 + 6 = 142)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 142 + 3 = 145)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 145 + 7 = 152)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 152 + 6 = 158)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 158 + 1 = 159)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 159 + 4 = 163)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 163 + 1 = 164)
+  have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 164 + 1 = 165)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 165 + 3 = 168)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 168 + 6 = 174)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 174 + 1 = 175)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 175 + 6 = 181)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL)
+    ((.r1 1) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR))
+      (by omega : 181 + 7 = 188)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 188 + 6 = 194)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 194 + 1 = 195)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: (.r1 2) :: .r3 :: bR)) (by omega : 195 + 4 = 199)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: (.r1 2) :: .r3 :: bR)) (by omega : 199 + 1 = 200)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: (.r1 2) :: .r3 :: bR)) (by omega : 200 + 1 = 201)
+  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL (.r3 :: .r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: (.r1 2) :: .r3 :: bR)) (by omega : 201 + 1 = 202)
   exact h
 
 theorem m2_m3_halt_turn_core (bL : BaseL) (bR : BaseR) :
     ReachesIn tm 713
-      (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR))
-      (baseEncode (.sEL1, (0, 0) :: bL, (.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
-  have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 22 + 8 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 30 + 6 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 36 + 1 = 37)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 37 + 6 = 43)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 43 + 7 = 50)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 50 + 6 = 56)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 56 + 8 = 64)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 64 + 6 = 70)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 70 + 1 = 71)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 71 + 6 = 77)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 77 + 7 = 84)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 84 + 6 = 90)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 90 + 1 = 91)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 91 + 4 = 95)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 95 + 1 = 96)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 96 + 1 = 97)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 97 + 1 = 98)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 4) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 98 + 3 = 101)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 101 + 6 = 107)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 107 + 1 = 108)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 108 + 6 = 114)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 114 + 7 = 121)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 121 + 6 = 127)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 127 + 1 = 128)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 128 + 4 = 132)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 132 + 1 = 133)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 133 + 1 = 134)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 1 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 134 + 1 = 135)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 135 + 3 = 138)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 138 + 6 = 144)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 144 + 3 = 147)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 147 + 7 = 154)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (1, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 154 + 6 = 160)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 160 + 1 = 161)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 161 + 4 = 165)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 165 + 1 = 166)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 166 + 3 = 169)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 169 + 6 = 175)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 175 + 1 = 176)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 176 + 6 = 182)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 182 + 7 = 189)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 189 + 6 = 195)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 195 + 7 = 202)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 202 + 6 = 208)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 208 + 7 = 215)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 215 + 6 = 221)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 221 + 8 = 229)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: bR)) (by omega : 229 + 6 = 235)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: bR)) (by omega : 235 + 1 = 236)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: bR)) (by omega : 236 + 6 = 242)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 1) :: (.r1 3) :: bR)) (by omega : 242 + 7 = 249)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: bR)) (by omega : 249 + 6 = 255)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 255 + 1 = 256)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 256 + 4 = 260)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 260 + 1 = 261)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 261 + 1 = 262)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 262 + 1 = 263)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 4) :: .r3 :: (.r1 3) :: bR)) (by omega : 263 + 3 = 266)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 266 + 6 = 272)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 272 + 1 = 273)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 273 + 6 = 279)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 279 + 7 = 286)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 286 + 6 = 292)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 292 + 1 = 293)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 293 + 4 = 297)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 297 + 1 = 298)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 298 + 1 = 299)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 299 + 1 = 300)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 300 + 3 = 303)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 303 + 6 = 309)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 309 + 1 = 310)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 310 + 6 = 316)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 316 + 7 = 323)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 323 + 6 = 329)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 329 + 1 = 330)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 330 + 4 = 334)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 334 + 1 = 335)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 335 + 1 = 336)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 336 + 1 = 337)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 337 + 3 = 340)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 340 + 6 = 346)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 346 + 1 = 347)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 347 + 6 = 353)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 1) :: (2, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 353 + 7 = 360)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 360 + 6 = 366)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 366 + 1 = 367)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 367 + 4 = 371)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 371 + 1 = 372)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 372 + 1 = 373)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 1 ((2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 373 + 1 = 374)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((2, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 374 + 3 = 377)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 377 + 6 = 383)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 383 + 3 = 386)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((3, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 386 + 7 = 393)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (3, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 393 + 6 = 399)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 399 + 1 = 400)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 400 + 4 = 404)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 2 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 404 + 1 = 405)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 405 + 1 = 406)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 406 + 6 = 412)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 1) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 412 + 6 = 418)
-  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 418 + 3 = 421)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 421 + 7 = 428)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 428 + 6 = 434)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 434 + 7 = 441)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 441 + 6 = 447)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 447 + 7 = 454)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 454 + 6 = 460)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 460 + 7 = 467)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 467 + 6 = 473)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 473 + 7 = 480)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 480 + 6 = 486)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 3) :: bR)) (by omega : 486 + 8 = 494)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (bR)) (by omega : 494 + 6 = 500)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 500 + 1 = 501)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 1) :: bR)) (by omega : 501 + 6 = 507)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 1) :: bR)) (by omega : 507 + 7 = 514)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (bR)) (by omega : 514 + 6 = 520)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 520 + 1 = 521)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 521 + 4 = 525)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 525 + 1 = 526)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 526 + 1 = 527)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 527 + 1 = 528)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r3 :: bR)) (by omega : 528 + 3 = 531)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 531 + 6 = 537)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 537 + 1 = 538)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR)) (by omega : 538 + 6 = 544)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r3 :: bR)) (by omega : 544 + 7 = 551)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 551 + 6 = 557)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 557 + 1 = 558)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 558 + 4 = 562)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 562 + 1 = 563)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 563 + 1 = 564)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 564 + 1 = 565)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 565 + 3 = 568)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 568 + 6 = 574)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 574 + 1 = 575)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 575 + 6 = 581)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 581 + 7 = 588)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 588 + 6 = 594)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 594 + 1 = 595)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 595 + 4 = 599)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 599 + 1 = 600)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 600 + 1 = 601)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 601 + 1 = 602)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 602 + 3 = 605)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 605 + 6 = 611)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 611 + 1 = 612)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 612 + 6 = 618)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 618 + 7 = 625)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 625 + 6 = 631)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 631 + 1 = 632)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 632 + 4 = 636)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 636 + 1 = 637)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 637 + 1 = 638)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 638 + 1 = 639)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 639 + 3 = 642)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 642 + 6 = 648)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 648 + 1 = 649)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 649 + 6 = 655)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 655 + 7 = 662)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 662 + 6 = 668)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 668 + 1 = 669)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 669 + 4 = 673)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 673 + 1 = 674)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 674 + 1 = 675)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 675 + 1 = 676)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 676 + 3 = 679)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 679 + 6 = 685)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 685 + 1 = 686)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 686 + 6 = 692)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 692 + 7 = 699)
-  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 699 + 6 = 705)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 705 + 1 = 706)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 706 + 4 = 710)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 710 + 1 = 711)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 711 + 1 = 712)
-  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 712 + 1 = 713)
+      (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: (.r1 2) :: .r3 :: (.r1 3)
+        :: (.r1 3) :: (.r1 3) :: bR))
+      (baseEncode (.sEL1, (0, 0) :: bL, (.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2
+        :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) := by
+  have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: bL) (.r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3)
+    :: (.r1 3) :: bR)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 2)
+    :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL)
+    (.r3 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 22 + 8 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 30 + 6 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 43 + 7 = 50)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 50 + 6 = 56)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 56 + 8 = 64)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 64 + 6 = 70)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 70 + 1 = 71)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 71 + 6 = 77)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: (2, 0) :: bL) ((.r1 1) :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 77 + 7 = 84)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 84 + 6 = 90)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 90 + 1 = 91)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (0, 0)
+    :: (1, 0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 91 + 4 = 95)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1,
+    0) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 95 + 1 = 96)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 96 + 1 = 97)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2,
+    0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 97 + 1 = 98)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) ((.r1 4) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 98 + 3 = 101)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 101 + 6 = 107)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 107 + 1 = 108)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 108 + 6 = 114)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 114 + 7 = 121)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 1) :: (0, 0) :: (1, 0)
+    :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 121 + 6 = 127)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 127 + 1 = 128)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 1) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 128 + 4 = 132)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 132 + 1 = 133)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 1) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 133 + 1 = 134)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 1 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 134 + 1 = 135)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 135 + 3 = 138)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 138 + 6 = 144)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 144 + 3 = 147)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((1, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 147 + 7 = 154)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (1, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 154 + 6 = 160)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((1, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 160 + 1 = 161)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((1, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 161 + 4 = 165)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 0 0 ((1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 165 + 1 = 166)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (2, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 166 + 3 = 169)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((2, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 169 + 6 = 175)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 175 + 1 = 176)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 176 + 6 = 182)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (2, 0) :: bL)
+    ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 182 + 7 = 189)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR))
+      (by omega : 189 + 6 = 195)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL)
+    ((.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 195 + 7 = 202)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 202 + 6 = 208)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (2, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 208 + 7 = 215)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: (.r1 3) :: bR)) (by omega : 215 + 6 = 221)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: (.r1 3) :: bR)) (by omega : 221 + 8 = 229)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: bR)) (by omega : 229 + 6 = 235)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: bR))
+      (by omega : 235 + 1 = 236)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 1) :: (.r1 3) :: bR))
+      (by omega : 236 + 6 = 242)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 1) :: (.r1 3) :: bR))
+      (by omega : 242 + 7 = 249)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) ((.r1 3) :: bR))
+      (by omega : 249 + 6 = 255)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR))
+      (by omega : 255 + 1 = 256)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR))
+      (by omega : 256 + 4 = 260)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 260 + 1 = 261)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 261 + 1 = 262)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1,
+    0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 262 + 1 = 263)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) ((.r1 4) :: .r3 :: (.r1 3) :: bR)) (by omega : 263 + 3 = 266)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 266 + 6 = 272)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 272 + 1 = 273)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (2, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 273 + 6 = 279)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) ((.r1 2) :: .r3 :: (.r1 3) :: bR)) (by omega : 279 + 7 = 286)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 1) :: (2, 0) :: bL) (.r3 :: (.r1 3) :: bR)) (by omega : 286 + 6 = 292)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 292 + 1 = 293)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 293 + 4 = 297)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    1) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 297 + 1 = 298)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 298 + 1 = 299)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2,
+    0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 299 + 1 = 300)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 300 + 3 = 303)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 303 + 6 = 309)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 309 + 1 = 310)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 310 + 6 = 316)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 316 + 7 = 323)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: (2, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 323 + 6 = 329)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 329 + 1 = 330)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 1) :: (2, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 330 + 4 = 334)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 334 + 1 = 335)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 335 + 1 = 336)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 336 + 1 = 337)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 1) :: (2, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 337 + 3 = 340)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 340 + 6 = 346)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 346 + 1 = 347)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 347 + 6 = 353)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 1) :: (2, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 353 + 7 = 360)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 360 + 6 = 366)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 366 + 1 = 367)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 367 + 4 = 371)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 371 + 1 = 372)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 1) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 372 + 1 = 373)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 1 ((2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 373 + 1 = 374)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 ((2, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 374 + 3 = 377)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((0, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 377 + 6 = 383)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((2, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 383 + 3 = 386)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((3, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 386 + 7 = 393)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (3, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 393 + 6 = 399)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((3, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 399 + 1 = 400)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((3, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 400 + 4 = 404)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 2 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR)) (by omega : 404 + 1 = 405)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3)
+      :: bR)) (by omega : 405 + 1 = 406)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3)
+      :: bR)) (by omega : 406 + 6 = 412)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((0, 1) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 412 + 6 = 418)
+  have h := reachesIn_trans_eq h (base_sEL1_0_succ 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3)
+      :: bR)) (by omega : 418 + 3 = 421)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: bL)
+    ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: (.r1 3) :: bR)) (by omega : 421 + 7 = 428)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 428 + 6 = 434)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: bL)
+    ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 434 + 7 = 441)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 441 + 6 = 447)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 447 + 7 = 454)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 454 + 6 = 460)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 460 + 7 = 467)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 467 + 6 = 473)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 0) :: .r3 :: (.r1 3) :: bR))
+      (by omega : 473 + 7 = 480)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: (.r1 3) :: bR))
+      (by omega : 480 + 6 = 486)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 3) :: bR))
+      (by omega : 486 + 8 = 494)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) (bR)) (by omega : 494 + 6 = 500)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 1) :: bR))
+      (by omega : 500 + 1 = 501)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 1) :: bR))
+      (by omega : 501 + 6 = 507)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) ((.r1 1) :: bR)) (by omega : 507 + 7 = 514)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) (bR)) (by omega : 514 + 6 = 520)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) (.r3 :: bR)) (by omega : 520 + 1 = 521)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) (.r3 :: bR)) (by omega : 521 + 4 = 525)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+      :: bL) (.r3 :: bR)) (by omega : 525 + 1 = 526)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR))
+      (by omega : 526 + 1 = 527)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1,
+    0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR))
+      (by omega : 527 + 1 = 528)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r3 :: bR))
+      (by omega : 528 + 3 = 531)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR)) (by omega : 531 + 6 = 537)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR))
+      (by omega : 537 + 1 = 538)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r3 :: bR))
+      (by omega : 538 + 6 = 544)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r3 :: bR))
+      (by omega : 544 + 7 = 551)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r3 :: bR))
+      (by omega : 551 + 6 = 557)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 557 + 1 = 558)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 558 + 4 = 562)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 562 + 1 = 563)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 563 + 1 = 564)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1,
+    0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 564 + 1 = 565)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 565 + 3 = 568)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 568 + 6 = 574)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 574 + 1 = 575)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 575 + 6 = 581)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 581 + 7 = 588)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 588 + 6 = 594)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 594 + 1 = 595)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 595 + 4 = 599)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    0) :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 599 + 1 = 600)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 600 + 1 = 601)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1,
+    0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 601 + 1 = 602)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 602 + 3 = 605)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 605 + 6 = 611)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 611 + 1 = 612)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: bL) (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 612 + 6 = 618)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 618 + 7 = 625)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: (1, 0) :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 625 + 6 = 631)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 631 + 1 = 632)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: (1, 0)
+    :: (0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 632 + 4 = 636)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0,
+    0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 636 + 1 = 637)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 637 + 1 = 638)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 638 + 1 = 639)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 639 + 3 = 642)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 642 + 6 = 648)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 648 + 1 = 649)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 649 + 6 = 655)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 655 + 7 = 662)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: (1, 0) :: (0, 0)
+    :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 662 + 6 = 668)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 668 + 1 = 669)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 669 + 4 = 673)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 673 + 1 = 674)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: (1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 674 + 1 = 675)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 ((1, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 675 + 1 = 676)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: (0, 0) :: bL)
+    ((.r1 4) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 676 + 3 = 679)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 2 ((2, 0) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 679 + 6 = 685)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 ((0, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: bR)) (by omega : 685 + 1 = 686)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 ((0, 0) :: bL)
+    (.r2 :: (.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: bR)) (by omega : 686 + 6 = 692)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: (0, 0) :: bL)
+    ((.r1 2) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 692 + 7 = 699)
+  have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ((1, 0) :: (0, 1) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR))
+      (by omega : 699 + 6 = 705)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: bR)) (by omega : 705 + 1 = 706)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: (0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: bR)) (by omega : 706 + 4 = 710)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 ((0, 0) :: bL)
+    (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3
+      :: bR)) (by omega : 710 + 1 = 711)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 ((0, 0) :: bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0)
+    :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 711 + 1 = 712)
+  have h := reachesIn_trans_eq h (base_sDL_succ 4 0 0 (bL) (.r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r2
+    :: (.r1 0) :: .r2 :: (.r1 0) :: .r2 :: (.r1 0) :: .r3 :: bR)) (by omega : 712 + 1 = 713)
   exact h
 
 theorem sARB_r2_nil_entry (bL : BaseL) :
@@ -2138,9 +2904,12 @@ theorem sARB_r2_nil_entry (bL : BaseL) :
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, [.r2]))
       (baseEncode (.sEL1, (1, 0) :: bL, [(.r1 3), .r2])) := by
   have h := base_sARB_r2_clean ((0, 0) :: (1, 0) :: bL) ([])
-  have h := reachesIn_trans_eq h (base_sARB_nil ((1, 0) :: (0, 0) :: (1, 0) :: bL)) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (1, 0) :: bL) ([.r2])) (by omega : 13 + 1 = 14)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (1, 0) :: bL) ([.r2])) (by omega : 14 + 4 = 18)
+  have h := reachesIn_trans_eq h (base_sARB_nil ((1, 0) :: (0, 0) :: (1, 0) :: bL))
+    (by omega : 7 + 6 = 13)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (1, 0) :: bL) ([.r2]))
+    (by omega : 13 + 1 = 14)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (1, 0) :: bL) ([.r2]))
+    (by omega : 14 + 4 = 18)
   have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((1, 0) :: bL) ([.r2])) (by omega : 18 + 1 = 19)
   have h := reachesIn_trans_eq h (base_sDL_succ 3 1 0 (bL) ([.r2])) (by omega : 19 + 1 = 20)
   exact h
@@ -2150,22 +2919,38 @@ theorem sARB_01_r3_r2_bounce (bL : BaseL) :
       (baseEncode (.sARB, (0, 1) :: bL, [.r2, (.r1 0), .r3, .r2]))
       (baseEncode (.sEL1, bL, [(.r1 4), (.r1 3), (.r1 2), .r2])) := by
   have h := base_sARB_r2_clean ((0, 1) :: bL) ([(.r1 0), .r3, .r2])
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: bL) ([.r3, .r2])) (by omega : 7 + 6 = 13)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2])) (by omega : 13 + 8 = 21)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL) ([])) (by omega : 21 + 7 = 28)
-  have h := reachesIn_trans_eq h (base_sARB_nil ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL)) (by omega : 28 + 6 = 34)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2])) (by omega : 34 + 1 = 35)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2])) (by omega : 35 + 4 = 39)
-  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2])) (by omega : 39 + 1 = 40)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([(.r1 2), .r2])) (by omega : 40 + 1 = 41)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([(.r1 2), .r2])) (by omega : 41 + 4 = 45)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((1, 0) :: (0, 1) :: bL) ([(.r1 2), .r2])) (by omega : 45 + 1 = 46)
-  have h := reachesIn_trans_eq h (base_sDL_succ 3 1 0 ((0, 1) :: bL) ([(.r1 2), .r2])) (by omega : 46 + 1 = 47)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) ([(.r1 3), (.r1 2), .r2])) (by omega : 47 + 1 = 48)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) ([(.r1 3), (.r1 2), .r2])) (by omega : 48 + 4 = 52)
-  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) ([(.r1 3), (.r1 2), .r2])) (by omega : 52 + 1 = 53)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL ([(.r1 3), (.r1 2), .r2])) (by omega : 53 + 1 = 54)
-  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL ([(.r1 3), (.r1 2), .r2])) (by omega : 54 + 1 = 55)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (0, 1) :: bL) ([.r3, .r2]))
+    (by omega : 7 + 6 = 13)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2]))
+    (by omega : 13 + 8 = 21)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL)
+    ([])) (by omega : 21 + 7 = 28)
+  have h := reachesIn_trans_eq h (base_sARB_nil ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (0, 1)
+    :: bL)) (by omega : 28 + 6 = 34)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL)
+    ([.r2])) (by omega : 34 + 1 = 35)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((2, 0) :: (0, 0) :: (1, 0) :: (0, 1) :: bL)
+    ([.r2])) (by omega : 35 + 4 = 39)
+  have h := reachesIn_trans_eq h (base_sDL_succ 2 1 0 ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([.r2]))
+    (by omega : 39 + 1 = 40)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 0) :: (1, 0) :: (0, 1) :: bL)
+    ([(.r1 2), .r2])) (by omega : 40 + 1 = 41)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (1, 0) :: (0, 1) :: bL) ([(.r1 2), .r2]))
+    (by omega : 41 + 4 = 45)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((1, 0) :: (0, 1) :: bL) ([(.r1 2), .r2]))
+    (by omega : 45 + 1 = 46)
+  have h := reachesIn_trans_eq h (base_sDL_succ 3 1 0 ((0, 1) :: bL) ([(.r1 2), .r2]))
+    (by omega : 46 + 1 = 47)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) ([(.r1 3), (.r1 2), .r2]))
+    (by omega : 47 + 1 = 48)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) ([(.r1 3), (.r1 2), .r2]))
+    (by omega : 48 + 4 = 52)
+  have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) ([(.r1 3), (.r1 2), .r2]))
+    (by omega : 52 + 1 = 53)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL ([(.r1 3), (.r1 2), .r2]))
+    (by omega : 53 + 1 = 54)
+  have h := reachesIn_trans_eq h (sDL_push0L_step 4 bL ([(.r1 3), (.r1 2), .r2]))
+    (by omega : 54 + 1 = 55)
   exact h
 
 theorem sARB_r12_r3_P_turn (bL : BaseL) (bR : BaseR) :
@@ -2173,12 +2958,18 @@ theorem sARB_r12_r3_P_turn (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: bL, (.r1 2) :: .r3 :: .r2 :: (.r1 0) :: bR))
       (baseEncode (.sARB, (0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL, bR)) := by
   have h := base_sARB_r1_s2 0 ((0, 0) :: (1, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: bR)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 6 + 3 = 9)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL) ((.r1 0) :: .r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 9 + 7 = 16)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL) (.r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 16 + 6 = 22)
-  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL) (.r2 :: (.r1 0) :: bR)) (by omega : 22 + 8 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) ((.r1 0) :: bR)) (by omega : 30 + 7 = 37)
-  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL) (bR)) (by omega : 37 + 6 = 43)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) (.r2 :: (.r1 0) :: .r3 :: .r2
+    :: (.r1 0) :: bR)) (by omega : 6 + 3 = 9)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: bL)
+    ((.r1 0) :: .r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 9 + 7 = 16)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: bL)
+    (.r3 :: .r2 :: (.r1 0) :: bR)) (by omega : 16 + 6 = 22)
+  have h := reachesIn_trans_eq h (base_sARB_r3_clean ((0, 0) :: (1, 0) :: (2, 0) :: bL)
+    (.r2 :: (.r1 0) :: bR)) (by omega : 22 + 8 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((2, 0) :: (0, 0) :: (1, 0) :: (2, 0) :: bL)
+    ((.r1 0) :: bR)) (by omega : 30 + 7 = 37)
+  have h := reachesIn_trans_eq h (base_sARB_r1_0 ((1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2, 0)
+    :: bL) (bR)) (by omega : 37 + 6 = 43)
   exact h
 
 theorem sARB_r2_r12_flush_entry (bL : BaseL) (bR : BaseR) :
@@ -2215,8 +3006,10 @@ theorem sEL1_01_nil_r1_4 (bR : BaseR) :
   have h := reachesIn_trans_eq h (base_sEL1_0_0 [] (.r2 :: (.r1 2) :: bR)) (by omega : 9 + 3 = 12)
   have h := reachesIn_trans_eq h (base_sARB_r2_clean ([]) ((.r1 2) :: bR)) (by omega : 12 + 7 = 19)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 0 ([(1, 0)]) (bR)) (by omega : 19 + 6 = 25)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r2 :: (.r1 0) :: bR)) (by omega : 25 + 1 = 26)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r2 :: (.r1 0) :: bR)) (by omega : 26 + 4 = 30)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ([]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 25 + 1 = 26)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ([]) (.r2 :: (.r1 0) :: bR))
+    (by omega : 26 + 4 = 30)
   have h := reachesIn_trans_eq h (base_sDL_nil 2 (.r2 :: (.r1 0) :: bR)) (by omega : 30 + 1 = 31)
   exact h
 
@@ -2225,16 +3018,24 @@ theorem sEL1_10_00_Q_turn (bL : BaseL) (bR : BaseR) :
       (baseEncode (.sEL1, (1, 0) :: (0, 0) :: (0, 0) :: (1, 0) :: bL, bR))
       (baseEncode (.sEL1, bL, (.r1 4) :: .r3 :: bR)) := by
   have h := base_sEL1_succ 0 0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (bR)
-  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (bR)) (by omega : 1 + 4 = 5)
-  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL) (bR)) (by omega : 5 + 1 = 6)
+  have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 0) :: (0, 0) :: (1, 0) :: bL) (bR))
+    (by omega : 1 + 4 = 5)
+  have h := reachesIn_trans_eq h (base_sDL_0_0 2 ((0, 0) :: (1, 0) :: bL) (bR))
+    (by omega : 5 + 1 = 6)
   have h := reachesIn_trans_eq h (base_sDL_succ 3 0 0 ((1, 0) :: bL) (bR)) (by omega : 6 + 1 = 7)
-  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: bR)) (by omega : 7 + 3 = 10)
+  have h := reachesIn_trans_eq h (base_sEL1_0_0 ((1, 0) :: bL) ((.r1 3) :: bR))
+    (by omega : 7 + 3 = 10)
   have h := reachesIn_trans_eq h (base_sARB_r1_s2 1 ((2, 0) :: bL) (bR)) (by omega : 10 + 6 = 16)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: bR)) (by omega : 16 + 1 = 17)
-  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: bR)) (by omega : 17 + 6 = 23)
-  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: bR)) (by omega : 23 + 7 = 30)
-  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL) (bR)) (by omega : 30 + 6 = 36)
-  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: bR)) (by omega : 36 + 1 = 37)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 1 0 (bL) (.r2 :: (.r1 1) :: bR))
+    (by omega : 16 + 1 = 17)
+  have h := reachesIn_trans_eq h (base_sARA_succ 0 0 (bL) (.r2 :: (.r1 1) :: bR))
+    (by omega : 17 + 6 = 23)
+  have h := reachesIn_trans_eq h (base_sARB_r2_clean ((0, 1) :: bL) ((.r1 1) :: bR))
+    (by omega : 23 + 7 = 30)
+  have h := reachesIn_trans_eq h (base_sARB_r1_1 ((1, 0) :: (0, 1) :: bL) (bR))
+    (by omega : 30 + 6 = 36)
+  have h := reachesIn_trans_eq h (base_sEL1_succ 0 0 ((0, 1) :: bL) (.r3 :: bR))
+    (by omega : 36 + 1 = 37)
   have h := reachesIn_trans_eq h (base_sARA_0_0 ((0, 1) :: bL) (.r3 :: bR)) (by omega : 37 + 4 = 41)
   have h := reachesIn_trans_eq h (base_sDL_0_succ 2 0 (bL) (.r3 :: bR)) (by omega : 41 + 1 = 42)
   have h := reachesIn_trans_eq h (base_sDL_0_0 3 bL (.r3 :: bR)) (by omega : 42 + 1 = 43)
@@ -2348,9 +3149,12 @@ theorem climbTk_pass : ∀ (k a d : ℕ) (L : BaseL),
       have hq : 1 + d = d + 1 := by omega
       rw [hq]
       have h1 := sARB_r3_r12_wrap (a + 1) ((0, 1) :: repQ (d + 1) L) [.r2]
-      have h2 := BR.of_reachesIn (sARB_sweep_P 1 ((0, 1) :: repQ (a + 1) ((0, 1) :: repQ (d + 1) L)) [.r2])
-      have h3 := BR.of_reachesIn (sARB_r2_nil_entry ((0, 1) :: repQ (a + 1) ((0, 1) :: repQ (d + 1) L)))
-      have h4 := BR.of_reachesIn (sARB_01_r13_exit (repQ (a + 1) ((0, 1) :: repQ (d + 1) L)) [.r1 3, .r2])
+      have h2 := BR.of_reachesIn (sARB_sweep_P 1 ((0, 1) :: repQ (a + 1) ((0, 1) :: repQ (d + 1) L))
+        [.r2])
+      have h3 := BR.of_reachesIn (sARB_r2_nil_entry ((0, 1) :: repQ (a + 1)
+        ((0, 1) :: repQ (d + 1) L)))
+      have h4 := BR.of_reachesIn (sARB_01_r13_exit (repQ (a + 1) ((0, 1) :: repQ (d + 1) L)) [.r1 3,
+        .r2])
       have h5 := BR.of_reachesIn (sEL1_r1_4_sweep_Q (a + 1) ((0, 1) :: repQ (d + 1) L) [.r1 3, .r2])
       have h6 := BR.of_reachesIn (era_subhub_reflect_47 (repQ d L) (repP (a + 1) [.r1 3, .r2]))
       exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6))))).mono (by omega)
@@ -2358,11 +3162,12 @@ theorem climbTk_pass : ∀ (k a d : ℕ) (L : BaseL),
       simp only [fibB, baseT, baseTm1]
       have hsub := (BR.of_reachesIn (subhub_multi_bounce 1 (a + 1) (by omega) [] trivial (d + 1) 0 L
         [.r1 2, .r3, .r2])).mono (Nat.zero_le _)
-      simp only [bounceOut, encBlocks, repCons, Nat.mul_one, Nat.add_zero] at hsub
+      simp only [bounceOut, encBlocks, repCons, Nat.mul_one] at hsub
       have hq_eq : 1 + (d + 1) = 1 + 1 + d := by omega
       rw [hq_eq] at hsub
       have hwrap := sARB_r3_r12_wrap (a + 1 + 2) ((0, 1) :: repQ (d + 1) L) [.r3, .r2]
-      have hb := BR.of_reachesIn (sARB_01_r3_r2_bounce (repQ (a + 1 + 2) ((0, 1) :: repQ (d + 1) L)))
+      have hb := BR.of_reachesIn (sARB_01_r3_r2_bounce (repQ (a + 1 + 2)
+        ((0, 1) :: repQ (d + 1) L)))
       have hs := BR.of_reachesIn (sEL1_r1_4_sweep_Q (a + 1 + 2) ((0, 1) :: repQ (d + 1) L)
         [.r1 3, .r1 2, .r2])
       have href := BR.of_reachesIn (era_subhub_reflect_47 (repQ d L)
@@ -2374,7 +3179,8 @@ theorem climbTk_pass : ∀ (k a d : ℕ) (L : BaseL),
   | k + 2, a, d, L => by
       have hq1 : fibB (k + 2) + 1 + d = fibB (k + 2) + (d + 1) := by omega
       rw [hq1]
-      have hsub := (BR.of_reachesIn (subhub_multi_bounce (fibB (k + 2)) (a + 1) (by omega) [] trivial
+      have hsub := (BR.of_reachesIn (subhub_multi_bounce (fibB (k + 2)) (a + 1) (by omega)
+        [] trivial
         (d + 1) 0 L (.r1 2 :: .r3 :: baseT k))).mono (Nat.zero_le _)
       simp only [bounceOut, encBlocks, repCons, Nat.add_zero] at hsub
       have hfib2 : fibB (k + 2) = fibB (k + 1) + fibB k + 2 := rfl
@@ -2401,21 +3207,27 @@ theorem eatStream_base (a : ℕ) (ha : 1 ≤ a) (R : BaseR) :
   · rcases a1 with _ | a2
     · exact (BR.of_reachesIn (eatStream_base_1 R)).mono (by omega)
     · have h1 := BR.of_reachesIn (eatStream_base_2_entry (repCons (.r1 3) a2 (.r1 2 :: R)))
-      have h2 := (BR.of_reachesIn (hub_multi_bounce a2 0 [2] trivial (.r1 2 :: R))).mono (Nat.zero_le _)
+      have h2 := (BR.of_reachesIn (hub_multi_bounce a2 0 [2] trivial (.r1 2 :: R))).mono
+        (Nat.zero_le _)
       simp only [bounceOut, encBlocks, addLast, Nat.zero_add] at h2
-      have h3 := BR.of_reachesIn (era_hub_entry_16 (repP a2 (.r3 :: repP (2 + a2) (.r3 :: .r1 2 :: R))))
-      have h4 := BR.of_reachesIn (sARB_sweep_P (a2 + 1) [] (.r3 :: repP (2 + a2) (.r3 :: .r1 2 :: R)))
-      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a2 + 1) []) (repP (2 + a2) (.r3 :: .r1 2 :: R)))
+      have h3 := BR.of_reachesIn (era_hub_entry_16 (repP a2 (.r3 :: repP (2 + a2)
+        (.r3 :: .r1 2 :: R))))
+      have h4 := BR.of_reachesIn (sARB_sweep_P (a2 + 1) [] (.r3 :: repP (2 + a2)
+        (.r3 :: .r1 2 :: R)))
+      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a2 + 1) [])
+        (repP (2 + a2) (.r3 :: .r1 2 :: R)))
       have h6 := (sARB_r3_r12_wrap (2 + a2) ((2, 0) :: repQ (a2 + 1) []) R).cast_dst (by
         have hq1 : 2 + a2 = a2 + 2 := by omega
         have hq2 : a2 + 1 = a2 + 2 - 1 := by omega
         rw [hq1, hq2])
       exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6))))).mono (by omega)
 
-theorem eatStream_step (a c H : ℕ) (ha : 1 ≤ a) (hc : 1 ≤ c) (ms : List ℕ) (hms : AllPos ms) (R : BaseR) :
+theorem eatStream_step (a c H : ℕ) (ha : 1 ≤ a) (hc : 1 ≤ c) (ms : List ℕ) (hms : AllPos ms)
+    (R : BaseR) :
     BR 100 (.sARB, (0, 1) :: repQ c (revL ms ((2, 0) :: repQ H [])),
         repP 1 (repCons (.r1 3) a (.r1 2 :: R)))
-      (.sARB, (0, 1) :: repQ a ((2, 0) :: repQ c (revL ms ((2, 0) :: repQ (H + a) []))), repP 1 R) := by
+      (.sARB, (0, 1) :: repQ a ((2, 0) :: repQ c (revL ms ((2, 0) :: repQ (H + a) []))),
+        repP 1 R) := by
   rcases a with _ | a1
   · omega
   · have h1 := sARB_01_bounce_r13 0 (repQ c (revL ms ((2, 0) :: repQ H [])))
@@ -2423,60 +3235,88 @@ theorem eatStream_step (a c H : ℕ) (ha : 1 ≤ a) (hc : 1 ≤ c) (ms : List �
     simp only [repCons] at h1
     have h2 := sEL1_r1_4_sweep_chain_H ms hms H c (.r1 2 :: .r3 :: repCons (.r1 3) a1 (.r1 2 :: R))
     rcases a1 with _ | a2
-    · have h3 := BR.of_reachesIn (era_hub_entry_16 (repP H (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R)))))
-      have h4 := BR.of_reachesIn (sARB_sweep_P (H + 1) [] (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))))
-      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + 1) []) (encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))))
-      have h6 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (H + 1) []) (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))
-      have h7 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms ((2, 0) :: repQ (H + 1) [])) (.r1 2 :: .r3 :: .r1 2 :: R))
-      have h8 := BR.of_reachesIn (sARB_r12_r3_r12_turn (repQ c (revL ms ((2, 0) :: repQ (H + 1) []))) R)
-      exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))).mono (by omega)
-    · have h3 := BR.of_reachesIn (era_hub_entry_16 (repP H (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R))))))
-      have h4 := BR.of_reachesIn (sARB_sweep_P (H + 1) [] (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))))
-      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + 1) []) (encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))))
-      have h6 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (H + 1) []) (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
-      have h7 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms ((2, 0) :: repQ (H + 1) [])) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
+    · have h3 := BR.of_reachesIn (era_hub_entry_16 (repP H (.r3 :: encBlocks ms
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R)))))
+      have h4 := BR.of_reachesIn (sARB_sweep_P (H + 1) [] (.r3 :: encBlocks ms
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))))
+      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + 1) [])
+        (encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))))
+      have h6 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (H + 1) [])
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: R))
+      have h7 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms ((2, 0) :: repQ (H + 1) []))
+        (.r1 2 :: .r3 :: .r1 2 :: R))
+      have h8 := BR.of_reachesIn (sARB_r12_r3_r12_turn (repQ c (revL ms
+        ((2, 0) :: repQ (H + 1) []))) R)
+      exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))).mono
+        (by omega)
+    · have h3 := BR.of_reachesIn (era_hub_entry_16 (repP H (.r3 :: encBlocks ms
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R))))))
+      have h4 := BR.of_reachesIn (sARB_sweep_P (H + 1) [] (.r3 :: encBlocks ms
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))))
+      have h5 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + 1) [])
+        (encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))))
+      have h6 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (H + 1) [])
+        (repP (c + 1) (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
+      have h7 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms ((2, 0) :: repQ (H + 1) []))
+        (.r1 2 :: .r3 :: .r1 3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
       rcases c with _ | c'
       · omega
-      · have h8 := BR.of_reachesIn (sARB_r12_r3_r13_turn (repQ c' (revL ms ((2, 0) :: repQ (H + 1) [])))
+      · have h8 := BR.of_reachesIn (sARB_r12_r3_r13_turn (repQ c'
+          (revL ms ((2, 0) :: repQ (H + 1) [])))
           (repCons (.r1 3) a2 (.r1 2 :: R)))
-        have h9 := sEL1_r1_4_sweep_chain_H ms hms (H + 1) c' (.r3 :: repP 2 (.r3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
-        have h10 : encBlocks ms (repP (c' + 1) (.r3 :: repP 2 (.r3 :: repCons (.r1 3) a2 (.r1 2 :: R)))) =
+        have h9 := sEL1_r1_4_sweep_chain_H ms hms (H + 1) c' (.r3
+          :: repP 2 (.r3 :: repCons (.r1 3) a2 (.r1 2 :: R)))
+        have h10 : encBlocks ms (repP (c' + 1) (.r3 :: repP 2 (.r3
+          :: repCons (.r1 3) a2 (.r1 2 :: R)))) =
             encBlocks ((ms ++ [c' + 1]) ++ [2]) (repCons (.r1 3) a2 (.r1 2 :: R)) := by
           rw [encBlocks_append, encBlocks_append]; rfl
         rw [h10] at h9
         have hv : ValidMids ((ms ++ [c' + 1]) ++ [2]) :=
-          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega, trivial⟩)
-        have h11 : BR 0 _ (.sEL1, [], .r1 2 :: repP (H + 1 + a2) (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R)))) :=
-          ((BR.of_reachesIn (hub_multi_bounce a2 (H + 1) ((ms ++ [c' + 1]) ++ [2]) hv (.r1 2 :: R))).mono (Nat.zero_le _)).cast_dst (by
+          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega,
+            trivial⟩)
+        have h11 : BR 0 _ (.sEL1, [], .r1 2 :: repP (H + 1 + a2) (.r3
+          :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R)))) :=
+          ((BR.of_reachesIn (hub_multi_bounce a2 (H + 1) ((ms ++ [c' + 1]) ++ [2]) hv
+            (.r1 2 :: R))).mono (Nat.zero_le _)).cast_dst (by
             rw [bounceOut_append_single]
             dsimp only
             rw [encBlocks_append]
             rfl)
-        have h12 := BR.of_reachesIn (era_hub_entry_16 (repP (H + 1 + a2) (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R)))))
+        have h12 := BR.of_reachesIn (era_hub_entry_16 (repP (H + 1 + a2)
+          (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R)))))
         have hP2 : H + 1 + a2 + 1 = H + (a2 + 2) := by omega
-        change BR 16 _ (.sARB, [], repP (H + 1 + a2 + 1) (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R)))) at h12
+        change BR 16 _ (.sARB, [], repP (H + 1 + a2 + 1) (.r3 :: encBlocks (ms ++ [c' + 1])
+          (repP (2 + a2) (.r3 :: .r1 2 :: R)))) at h12
         rw [hP2] at h12
-        have h13 := BR.of_reachesIn (sARB_sweep_P (H + (a2 + 2)) [] (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R))))
-        have h14 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + (a2 + 2)) []) (encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R))))
-        have h15 := sARB_sweep_encBlocks (ms ++ [c' + 1]) ((2, 0) :: repQ (H + (a2 + 2)) []) (repP (2 + a2) (.r3 :: .r1 2 :: R))
+        have h13 := BR.of_reachesIn (sARB_sweep_P (H + (a2 + 2)) []
+          (.r3 :: encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R))))
+        have h14 := BR.of_reachesIn (base_sARB_r3_clean (repQ (H + (a2 + 2)) [])
+          (encBlocks (ms ++ [c' + 1]) (repP (2 + a2) (.r3 :: .r1 2 :: R))))
+        have h15 := sARB_sweep_encBlocks (ms ++ [c' + 1]) ((2, 0) :: repQ (H + (a2 + 2)) [])
+          (repP (2 + a2) (.r3 :: .r1 2 :: R))
         rw [revL_append] at h15
         simp only [revL] at h15
-        have h16 : BR 20 _ (.sARB, (0, 1) :: repQ (a2 + 2) ((2, 0) :: repQ (c' + 1) (revL ms ((2, 0) :: repQ (H + (a2 + 2)) []))), repP 1 R) :=
-          (sARB_r3_r12_wrap (2 + a2) ((2, 0) :: repQ (c' + 1) (revL ms ((2, 0) :: repQ (H + (a2 + 2)) []))) R).cast_dst (by
+        have h16 : BR 20 _ (.sARB, (0, 1) :: repQ (a2 + 2) ((2, 0)
+          :: repQ (c' + 1) (revL ms ((2, 0) :: repQ (H + (a2 + 2)) []))), repP 1 R) :=
+          (sARB_r3_r12_wrap (2 + a2) ((2, 0) :: repQ (c' + 1) (revL ms
+            ((2, 0) :: repQ (H + (a2 + 2)) []))) R).cast_dst (by
             have hq_end : 2 + a2 = a2 + 2 := by omega
             rw [hq_end])
         exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans (h8.trans
-          (h9.trans (h11.trans (h12.trans (h13.trans (h14.trans (h15.trans h16)))))))))))))).mono (by omega)
+          (h9.trans (h11.trans (h12.trans (h13.trans (h14.trans (h15.trans h16)))))))))))))).mono
+            (by omega)
 
 theorem eatStream_list_aux :
     ∀ (vs : List ℕ), AllPos vs → ∀ (c H : ℕ), 1 ≤ c → ∀ (ms : List ℕ), AllPos ms → ∀ (R : BaseR),
       BR 0 (.sARB, (0, 1) :: repQ c (revL ms ((2, 0) :: repQ H [])), repP 1 (encStream vs R))
         (.sARB, (0, 1) :: repQ (match vs.getLast? with | none => c | some v => v)
-          (revL (match vs with | [] => ms | _ :: _ => ms ++ c :: vs.dropLast) ((2, 0) :: repQ (H + vs.sum) [])),
+          (revL (match vs with
+            | [] => ms | _ :: _ => ms ++ c :: vs.dropLast) ((2, 0) :: repQ (H + vs.sum) [])),
           repP 1 R)
-  | [], _, c, H, _, ms, _, R => by simp [encStream]; exact BR.refl _
+  | [], _, c, H, _, ms, _, R => by
+      simp only [List.getLast?_nil, List.sum_nil, add_zero]; exact BR.refl _
   | [v], ⟨hv, _⟩, c, H, hc, ms, hms, R => by
-      simp only [encStream, List.getLast?_singleton, List.dropLast_singleton, List.append_nil,
+      simp only [encStream, List.getLast?_singleton, List.dropLast_singleton,
         List.sum_cons, List.sum_nil, Nat.add_zero]
       have h := eatStream_step v c H hv hc ms hms R
       rw [revL_append]
@@ -2488,10 +3328,12 @@ theorem eatStream_list_aux :
       have hms' : AllPos (ms ++ [c]) := allPos_append hms ⟨hc, trivial⟩
       have ih := eatStream_list_aux (w :: rest) hwr v (H + v) hv (ms ++ [c]) hms' R
       rw [revL_append] at ih
-      simp only [revL, List.getLast?_cons_cons, List.dropLast_cons_of_ne_nil (by simp : w :: rest ≠ []),
+      simp only [revL, List.getLast?_cons_cons, List.dropLast_cons_of_ne_nil
+        (by simp : w :: rest ≠ []),
         List.sum_cons] at ih ⊢
       have hsum : H + v + (w + rest.sum) = H + (v + (w + rest.sum)) := by omega
-      have hcat : (ms ++ [c]) ++ v :: (w :: rest).dropLast = ms ++ c :: v :: (w :: rest).dropLast := by simp
+      have hcat : (ms ++ [c]) ++ v :: (w :: rest).dropLast = ms ++ c :: v
+        :: (w :: rest).dropLast := by simp
       rw [hsum, hcat] at ih
       exact (h1.trans ih).mono (by omega)
 
@@ -2504,7 +3346,8 @@ theorem eatStream_nonempty (A : List ℕ) (hA : AllPos A) (v : ℕ) (hv : 1 ≤ 
   · rcases hA with ⟨ha0, hAs⟩
     simp only [List.cons_append, encStream]
     have h1 := eatStream_base a0 ha0 (encStream (As ++ [v]) R)
-    have h2 := eatStream_list_aux (As ++ [v]) (allPos_append hAs ⟨hv, trivial⟩) a0 (a0 - 1) ha0 [] trivial R
+    have h2 := eatStream_list_aux (As ++ [v]) (allPos_append hAs ⟨hv, trivial⟩) a0 (a0 - 1) ha0
+      [] trivial R
     have hlast : (As ++ [v]).getLast? = some v := by simp
     rw [hlast, match_cons_append_single] at h2
     simp only [List.nil_append, List.sum_append, List.sum_cons, List.sum_nil, Nat.add_zero] at h2
@@ -2577,7 +3420,8 @@ theorem sARA_drain_from_r12 : ∀ (a : ℕ) (as : List ℕ) (c : ℕ) (L : BaseL
       simp only [revL, encDrainHead]
       have ih := sARA_drain_from_r12 b rest c ((2, 0) :: repQ a L) R
       have h1 := sARA_20_r2_r11 b (repQ a L) (encDrainHead rest c (repP 1 R))
-      have h2 := sARA_sweep_Q a L (.r2 :: .r1 1 :: repCons (.r1 3) b (.r3 :: encDrainHead rest c (repP 1 R)))
+      have h2 := sARA_sweep_Q a L (.r2 :: .r1 1 :: repCons (.r1 3) b
+        (.r3 :: encDrainHead rest c (repP 1 R)))
       exact (ih.trans (h1.trans h2)).mono (by omega)
 
 theorem sEL1_00_drain_to_hub (ms : List ℕ) (c : ℕ) (R : BaseR) :
@@ -2621,7 +3465,8 @@ theorem hub_drain_list (H : ℕ) (as : List ℕ) (has : AllPos as) (R : BaseR) :
     BR 0 (.sEL1, [], .r1 2 :: encDrainTail (H :: as) R)
       (.sEL1, [], .r1 2 :: repP (2 * H + as.sum) (.r3 :: encBlocks as R)) := by
   simp only [encDrainTail]
-  have h1 := (BR.of_reachesIn (hub_multi_bounce H 0 [] trivial (encDrainTail as R))).mono (Nat.zero_le _)
+  have h1 := (BR.of_reachesIn (hub_multi_bounce H 0 [] trivial (encDrainTail as R))).mono
+    (Nat.zero_le _)
   simp only [bounceOut, encBlocks, Nat.zero_add] at h1
   have h2 := hub_drain_list_aux as has (2 * H) [] trivial R
   simp only [encBlocks, List.nil_append] at h2
@@ -2651,14 +3496,16 @@ theorem sARA_00_flush (ms : List ℕ) (c : ℕ) (R : BaseR) :
       have h1 := BR.of_reachesIn (base_sARA_0_0 ((2, 0) :: repQ x (revL xs [])) R)
       have h2 := BR.of_reachesIn (base_sDL_succ 2 1 0 (repQ x (revL xs [])) R)
       have h3 := sEL1_10_flush_revL xs x [] (.r1 2 :: R)
-      have h4 := BR.of_reachesIn (sEL1_10_nil_r12_exit (encStream xs (repCons (.r1 3) x (.r1 2 :: R))))
+      have h4 := BR.of_reachesIn (sEL1_10_nil_r12_exit (encStream xs
+        (repCons (.r1 3) x (.r1 2 :: R))))
       exact (h1.trans (h2.trans (h3.trans h4))).mono (by omega)
   · have h1 := BR.of_reachesIn (base_sARA_0_0 ((0, 0) :: (1, 0) :: repQ c' (revL ms [])) R)
     have h2 := BR.of_reachesIn (base_sDL_0_0 2 ((1, 0) :: repQ c' (revL ms [])) R)
     simp only [push0L] at h2
     have h3 := BR.of_reachesIn (base_sDL_succ 3 1 0 (repQ c' (revL ms [])) R)
     have h4 := sEL1_10_flush_revL ms c' [] (.r1 3 :: R)
-    have h5 := BR.of_reachesIn (sEL1_10_nil_r12_exit (encStream ms (repCons (.r1 3) c' (.r1 3 :: R))))
+    have h5 := BR.of_reachesIn (sEL1_10_nil_r12_exit (encStream ms
+      (repCons (.r1 3) c' (.r1 3 :: R))))
     have htot := h1.trans (h2.trans (h3.trans (h4.trans h5)))
     rw [repCons_cons_end] at htot
     exact htot.mono (by omega)
@@ -2667,43 +3514,65 @@ theorem sARA_00_flush (ms : List ℕ) (c : ℕ) (R : BaseR) :
 
 theorem hub_r1_2_step1 (p m : ℕ) (ms : List ℕ) (hms : AllPos ms) (R : BaseR) :
     BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks (ms ++ [m + 1]) (.r1 2 :: .r1 3 :: R)))
-      (.sEL1, [], .r1 2 :: repP (p + 1) (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: R)))) := by
-  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks (ms ++ [m + 1]) (.r1 2 :: .r1 3 :: R))))
-  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks (ms ++ [m + 1]) (.r1 2 :: .r1 3 :: R)))
-  have h3 : BR 8 _ (.sARB, (2, 0) :: repQ (p + 1) [], encBlocks ms (repP (m + 1) (.r3 :: .r1 2 :: .r1 3 :: R))) :=
-    (BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) []) (encBlocks (ms ++ [m + 1]) (.r1 2 :: .r1 3 :: R)))).cast_dst (by
+      (.sEL1, [], .r1 2 :: repP (p + 1) (.r3 :: encBlocks ms (repP (m + 2)
+        (.r1 2 :: .r3 :: R)))) := by
+  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks (ms ++ [m + 1])
+    (.r1 2 :: .r1 3 :: R))))
+  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks (ms ++ [m + 1])
+    (.r1 2 :: .r1 3 :: R)))
+  have h3 : BR 8 _ (.sARB, (2, 0) :: repQ (p + 1) [], encBlocks ms
+    (repP (m + 1) (.r3 :: .r1 2 :: .r1 3 :: R))) :=
+    (BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) []) (encBlocks (ms ++ [m + 1])
+      (.r1 2 :: .r1 3 :: R)))).cast_dst (by
       rw [encBlocks_append]; rfl)
-  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 1) (.r3 :: .r1 2 :: .r1 3 :: R))
-  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 1) (revL ms ((2, 0) :: repQ (p + 1) [])) (.r3 :: .r1 2 :: .r1 3 :: R))
+  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 1)
+    (.r3 :: .r1 2 :: .r1 3 :: R))
+  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 1) (revL ms ((2, 0) :: repQ (p + 1) []))
+    (.r3 :: .r1 2 :: .r1 3 :: R))
   have h6 := BR.of_reachesIn (sARB_r3_r12_r13_turn (repQ m (revL ms ((2, 0) :: repQ (p + 1) []))) R)
   have h7 := sEL1_r1_4_sweep_chain_H ms hms (p + 1) m (.r2 :: .r1 0 :: .r1 2 :: .r3 :: R)
   rw [repP_cons_end] at h7
   exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans h7)))))).mono (by omega)
 
 theorem hub_r1_2_step2_r13 (p m : ℕ) (ms : List ℕ) (hms : AllPos ms) (R : BaseR) :
-    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
+    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (m + 2)
+      (.r1 2 :: .r3 :: .r1 3 :: R))))
       (.sEL1, [], .r1 2 :: repP (p + 1) (.r3 :: encBlocks (ms ++ [m + 1, 2]) R)) := by
-  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R)))))
-  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
-  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) []) (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
-  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))
-  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (p + 1) [])) (.r1 2 :: .r3 :: .r1 3 :: R))
+  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms
+    (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R)))))
+  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms
+    (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
+  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) [])
+    (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
+  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 2)
+    (.r1 2 :: .r3 :: .r1 3 :: R))
+  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (p + 1) []))
+    (.r1 2 :: .r3 :: .r1 3 :: R))
   have h6 := BR.of_reachesIn (sARB_r12_r3_r13_turn (repQ m (revL ms ((2, 0) :: repQ (p + 1) []))) R)
   have h7 := sEL1_r1_4_sweep_chain_H ms hms (p + 1) m (.r3 :: repP 2 (.r3 :: R))
-  have hE : encBlocks ms (repP (m + 1) (.r3 :: repP 2 (.r3 :: R))) = encBlocks (ms ++ [m + 1, 2]) R := by
+  have hE : encBlocks ms (repP (m + 1) (.r3 :: repP 2 (.r3 :: R)))
+    = encBlocks (ms ++ [m + 1, 2]) R := by
     rw [encBlocks_append]; rfl
   rw [hE] at h7
   exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans h7)))))).mono (by omega)
 
 theorem hub_r1_2_step2_r12_r13 (p m : ℕ) (ms : List ℕ) (hms : AllPos ms) (R : BaseR) :
-    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
-      (.sEL1, [], .r1 2 :: repP (p + 1) (.r3 :: encBlocks (ms ++ [m + 1]) (repP 2 (.r1 2 :: .r3 :: R)))) := by
-  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R)))))
-  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
-  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) []) (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
-  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))
-  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (p + 1) [])) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))
-  have h6 := BR.of_reachesIn (sARB_r12_r3_r12_r13_turn (repQ m (revL ms ((2, 0) :: repQ (p + 1) []))) R)
+    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (m + 2)
+      (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
+      (.sEL1, [], .r1 2 :: repP (p + 1) (.r3 :: encBlocks (ms ++ [m + 1])
+        (repP 2 (.r1 2 :: .r3 :: R)))) := by
+  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms
+    (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R)))))
+  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms
+    (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
+  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) [])
+    (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))))
+  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (m + 2)
+    (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))
+  have h5 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (p + 1) []))
+    (.r1 2 :: .r3 :: .r1 2 :: .r1 3 :: R))
+  have h6 := BR.of_reachesIn (sARB_r12_r3_r12_r13_turn (repQ m (revL ms
+    ((2, 0) :: repQ (p + 1) []))) R)
   have h7 := sEL1_r1_4_sweep_chain_H ms hms (p + 1) m (.r3 :: repP 2 (.r1 2 :: .r3 :: R))
   have hE : encBlocks ms (repP (m + 1) (.r3 :: repP 2 (.r1 2 :: .r3 :: R))) =
       encBlocks (ms ++ [m + 1]) (repP 2 (.r1 2 :: .r3 :: R)) := by
@@ -2722,15 +3591,23 @@ theorem hub_sweep_to_arb (p m : ℕ) (ms : List ℕ) (R : BaseR) :
   exact (h1.trans (h2.trans (h3.trans (h4.trans h5)))).mono (by omega)
 
 theorem hub_mid_to_arb_end (p last m : ℕ) (ms : List ℕ) (R : BaseR) :
-    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))))
+    BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms (repP (last + 2)
+      (.r1 2 :: .r3 :: repP (m + 1) R))))
       (.sARB, repQ (m + 1) (revL ((p + 1) :: ms ++ [last + 1, 1]) []), R) := by
-  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R)))))
-  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))))
-  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) []) (encBlocks ms (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))))
-  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))
-  have h5 := BR.of_reachesIn (sARB_sweep_P (last + 2) (revL ms ((2, 0) :: repQ (p + 1) [])) (.r1 2 :: .r3 :: repP (m + 1) R))
-  have h6 := BR.of_reachesIn (sARB_r12_r3_P_turn (repQ (last + 1) (revL ms ((2, 0) :: repQ (p + 1) []))) (repP m R))
-  have h7 := BR.of_reachesIn (sARB_sweep_P m ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2, 0) ::
+  have h1 := BR.of_reachesIn (era_hub_entry_16 (repP p (.r3 :: encBlocks ms
+    (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R)))))
+  have h2 := BR.of_reachesIn (sARB_sweep_P (p + 1) [] (.r3 :: encBlocks ms
+    (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))))
+  have h3 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + 1) [])
+    (encBlocks ms (repP (last + 2) (.r1 2 :: .r3 :: repP (m + 1) R))))
+  have h4 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + 1) []) (repP (last + 2)
+    (.r1 2 :: .r3 :: repP (m + 1) R))
+  have h5 := BR.of_reachesIn (sARB_sweep_P (last + 2) (revL ms ((2, 0) :: repQ (p + 1) []))
+    (.r1 2 :: .r3 :: repP (m + 1) R))
+  have h6 := BR.of_reachesIn (sARB_r12_r3_P_turn (repQ (last + 1)
+    (revL ms ((2, 0) :: repQ (p + 1) []))) (repP m R))
+  have h7 := BR.of_reachesIn (sARB_sweep_P m ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2,
+    0) ::
     repQ (last + 1) (revL ms ((2, 0) :: repQ (p + 1) []))) R)
   have hL : repQ m ((0, 0) :: (1, 0) :: (2, 0) :: (0, 0) :: (1, 0) :: (2, 0) ::
       repQ (last + 1) (revL ms ((2, 0) :: repQ (p + 1) []))) =
@@ -2745,7 +3622,8 @@ theorem hub_mid_to_arb_end (p last m : ℕ) (ms : List ℕ) (R : BaseR) :
 theorem hub_eat_stream_mid_to_arb :
     ∀ (as : List ℕ), AllPos as → ∀ (a p last m : ℕ) (ms : List ℕ), AllPos ms → ∀ (R : BaseR),
       BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms
-          (repP (last + 2) (.r1 2 :: .r3 :: repCons (.r1 3) a (encStreamRest as (repP (m + 1) R))))))
+          (repP (last + 2) (.r1 2 :: .r3 :: repCons (.r1 3) a (encStreamRest as
+            (repP (m + 1) R))))))
         (.sARB, repQ (m + 1) (revL ((p + a + as.sum + 1) :: (ms ++ [last + 1, a + 1] ++ as)) []), R)
   | [], _, 0, p, last, m, ms, _, R => by
       simp only [repCons, encStreamRest, List.sum_nil, Nat.add_zero, List.append_nil]
@@ -2756,11 +3634,15 @@ theorem hub_eat_stream_mid_to_arb :
       have hms_eq : ms ++ [last + 1, 2] = (ms ++ [last + 1]) ++ [2] := by simp
       rw [hms_eq] at h1
       have hv : ValidMids ((ms ++ [last + 1]) ++ [2]) :=
-        allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega, trivial⟩)
-      have h2 : BR 0 _ (.sEL1, [], .r1 2 :: repP (p + 1 + a') (.r3 :: encBlocks ((ms ++ [last + 1]) ++ [2 + a']) (repP (m + 1) R))) :=
-        ((BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1]) ++ [2]) hv (repP (m + 1) R))).mono (Nat.zero_le _)).cast_dst (by
+        allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega,
+          trivial⟩)
+      have h2 : BR 0 _ (.sEL1, [], .r1 2 :: repP (p + 1 + a') (.r3
+        :: encBlocks ((ms ++ [last + 1]) ++ [2 + a']) (repP (m + 1) R))) :=
+        ((BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1]) ++ [2]) hv
+          (repP (m + 1) R))).mono (Nat.zero_le _)).cast_dst (by
           rw [bounceOut_append_single])
-      have h3 := (hub_sweep_to_arb (p + 1 + a') (m + 1) ((ms ++ [last + 1]) ++ [2 + a']) R).cast_dst (by
+      have h3 := (hub_sweep_to_arb (p + 1 + a') (m + 1) ((ms ++ [last + 1]) ++ [2 + a']) R).cast_dst
+        (by
         have hp : p + 1 + a' + 1 = p + (a' + 1) + 1 := by omega
         have hcat : (ms ++ [last + 1]) ++ [2 + a'] = ms ++ [last + 1, a' + 1 + 1] := by
           have : 2 + a' = a' + 1 + 1 := by omega
@@ -2771,11 +3653,13 @@ theorem hub_eat_stream_mid_to_arb :
       rcases b with _ | b'
       · omega
       · simp only [repCons, encStreamRest, List.sum_cons]
-        have h1 := hub_r1_2_step2_r12_r13 p last ms hms (repCons (.r1 3) b' (encStreamRest bs (repP (m + 1) R)))
+        have h1 := hub_r1_2_step2_r12_r13 p last ms hms (repCons (.r1 3) b'
+          (encStreamRest bs (repP (m + 1) R)))
         have ih := hub_eat_stream_mid_to_arb bs hbs b' (p + 1) 0 m (ms ++ [last + 1])
           (allPos_append hms ⟨by omega, trivial⟩) R
         have hp : p + 1 + b' + bs.sum + 1 = p + 0 + (b' + 1 + bs.sum) + 1 := by omega
-        have hcat : ((ms ++ [last + 1]) ++ [0 + 1, b' + 1] ++ bs) = (ms ++ [last + 1, 0 + 1] ++ (b' + 1) :: bs) := by
+        have hcat : ((ms ++ [last + 1]) ++ [0 + 1, b' + 1] ++ bs)
+          = (ms ++ [last + 1, 0 + 1] ++ (b' + 1) :: bs) := by
           simp [List.append_assoc]
         rw [hp, hcat] at ih
         exact (h1.trans ih).mono (by omega)
@@ -2784,21 +3668,27 @@ theorem hub_eat_stream_mid_to_arb :
       · omega
       · simp only [repCons, encStreamRest, List.sum_cons]
         have h1 := hub_r1_2_step2_r13 p last ms hms
-          (repCons (.r1 3) a' (.r1 2 :: .r1 3 :: repCons (.r1 3) b' (encStreamRest bs (repP (m + 1) R))))
+          (repCons (.r1 3) a' (.r1 2 :: .r1 3 :: repCons (.r1 3) b'
+            (encStreamRest bs (repP (m + 1) R))))
         have hms_eq : ms ++ [last + 1, 2] = (ms ++ [last + 1]) ++ [2] := by simp
         rw [hms_eq] at h1
         have hv : ValidMids ((ms ++ [last + 1]) ++ [2]) :=
-          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega, trivial⟩)
+          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega,
+            trivial⟩)
         have h2 := (BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1]) ++ [2]) hv
-          (.r1 2 :: .r1 3 :: repCons (.r1 3) b' (encStreamRest bs (repP (m + 1) R))))).mono (Nat.zero_le _)
+          (.r1 2 :: .r1 3 :: repCons (.r1 3) b' (encStreamRest bs (repP (m + 1) R))))).mono
+            (Nat.zero_le _)
         rw [bounceOut_append_single] at h2
         have h2a : 2 + a' = (a' + 1) + 1 := by omega
         rw [h2a] at h2
         have h3 := hub_r1_2_step1 (p + 1 + a') (a' + 1) (ms ++ [last + 1])
-          (allPos_append hms ⟨by omega, trivial⟩) (repCons (.r1 3) b' (encStreamRest bs (repP (m + 1) R)))
-        have ih := hub_eat_stream_mid_to_arb bs hbs b' (p + 1 + a' + 1) (a' + 1) m (ms ++ [last + 1])
+          (allPos_append hms ⟨by omega, trivial⟩) (repCons (.r1 3) b'
+            (encStreamRest bs (repP (m + 1) R)))
+        have ih := hub_eat_stream_mid_to_arb bs hbs b' (p + 1 + a' + 1) (a' + 1) m
+          (ms ++ [last + 1])
           (allPos_append hms ⟨by omega, trivial⟩) R
-        have hp : p + 1 + a' + 1 + b' + bs.sum + 1 = p + (a' + 1) + (b' + 1 + bs.sum) + 1 := by omega
+        have hp : p + 1 + a' + 1 + b' + bs.sum + 1 = p + (a' + 1) + (b' + 1 + bs.sum)
+          + 1 := by omega
         have hcat : ((ms ++ [last + 1]) ++ [a' + 1 + 1, b' + 1] ++ bs) =
             (ms ++ [last + 1, a' + 1 + 1] ++ (b' + 1) :: bs) := by
           simp [List.append_assoc]
@@ -2815,9 +3705,12 @@ theorem hub_eat_stream_to_arb (H : ℕ) (hH : 2 ≤ H) (A : List ℕ) (hA : AllP
   · rcases m with _ | m'
     · omega
     · rw [encStreamNoEnd_cons]
-      have h0 := BR.of_reachesIn (base_sEL1_nil (.r1 2 :: .r1 3 :: .r1 3 :: repCons (.r1 3) h (encStreamRest A (repP (m' + 1) R))))
-      have h1 := BR.of_reachesIn (eatStream_base_2_entry (repCons (.r1 3) h (encStreamRest A (repP (m' + 1) R))))
-      have h2 := (BR.of_reachesIn (hub_multi_bounce h 0 [2] trivial (encStreamRest A (repP (m' + 1) R)))).mono (Nat.zero_le _)
+      have h0 := BR.of_reachesIn (base_sEL1_nil (.r1 2 :: .r1 3 :: .r1 3
+        :: repCons (.r1 3) h (encStreamRest A (repP (m' + 1) R))))
+      have h1 := BR.of_reachesIn (eatStream_base_2_entry (repCons (.r1 3) h
+        (encStreamRest A (repP (m' + 1) R))))
+      have h2 := (BR.of_reachesIn (hub_multi_bounce h 0 [2] trivial
+        (encStreamRest A (repP (m' + 1) R)))).mono (Nat.zero_le _)
       simp only [bounceOut, addLast, Nat.zero_add] at h2
       rcases A with _ | ⟨a, as⟩
       · simp only [encStreamRest, List.sum_cons, List.sum_nil, Nat.add_zero] at h2 ⊢
@@ -2834,7 +3727,8 @@ theorem hub_eat_stream_to_arb (H : ℕ) (hH : 2 ≤ H) (A : List ℕ) (hA : AllP
             have : 2 + h = h + 1 + 1 := by omega
             simp [this]
           rw [h2h] at h2
-          have h3 := hub_r1_2_step1 h (h + 1) [] trivial (repCons (.r1 3) a' (encStreamRest as (repP (m' + 1) R)))
+          have h3 := hub_r1_2_step1 h (h + 1) [] trivial (repCons (.r1 3) a'
+            (encStreamRest as (repP (m' + 1) R)))
           have h4 := hub_eat_stream_mid_to_arb as has a' (h + 1) (h + 1) m' [] trivial R
           have hp : h + 1 + a' + as.sum + 1 = h + 2 + (a' + 1 + as.sum) - 1 := by omega
           rw [hp] at h4
@@ -2846,7 +3740,8 @@ theorem hub_eat_stream_mid_to_hub :
       (match as.getLast? with | none => 1 ≤ a | some v => 2 ≤ v) → ∀ (R : BaseR),
       BR 40 (.sEL1, [], .r1 2 :: repP p (.r3 :: encBlocks ms
           (repP (last + 2) (.r1 2 :: .r3 :: repCons (.r1 3) a (encStreamRest as R)))))
-        (.sEL1, [], .r1 2 :: repP (p + a + as.sum) (.r3 :: encBlocks (ms ++ [last + 1, a + 1] ++ as) R))
+        (.sEL1, [], .r1 2 :: repP (p + a + as.sum) (.r3 :: encBlocks
+          (ms ++ [last + 1, a + 1] ++ as) R))
   | [], _, 0, _, _, _, _, hlast, _ => by simp at hlast
   | [], _, a' + 1, p, last, ms, hms, _, R => by
       simp only [repCons, encStreamRest, List.sum_nil, Nat.add_zero, List.append_nil]
@@ -2854,8 +3749,10 @@ theorem hub_eat_stream_mid_to_hub :
       have hms_eq : ms ++ [last + 1, 2] = (ms ++ [last + 1]) ++ [2] := by simp
       rw [hms_eq] at h1
       have hv : ValidMids ((ms ++ [last + 1]) ++ [2]) :=
-        allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega, trivial⟩)
-      have h2 := (BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1]) ++ [2]) hv R)).mono (Nat.zero_le _)
+        allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega,
+          trivial⟩)
+      have h2 := (BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1])
+        ++ [2]) hv R)).mono (Nat.zero_le _)
       rw [bounceOut_append_single] at h2
       have hp : p + 1 + a' = p + (a' + 1) := by omega
       have hcat : (ms ++ [last + 1]) ++ [2 + a'] = ms ++ [last + 1, a' + 1 + 1] := by
@@ -2875,7 +3772,8 @@ theorem hub_eat_stream_mid_to_hub :
         have ih := hub_eat_stream_mid_to_hub bs hbs b' (p + 1) 0 (ms ++ [last + 1])
           (allPos_append hms ⟨by omega, trivial⟩) hlast' R
         have hp : p + 1 + b' + bs.sum = p + 0 + (b' + 1 + bs.sum) := by omega
-        have hcat : ((ms ++ [last + 1]) ++ [0 + 1, b' + 1] ++ bs) = (ms ++ [last + 1, 0 + 1] ++ (b' + 1) :: bs) := by
+        have hcat : ((ms ++ [last + 1]) ++ [0 + 1, b' + 1] ++ bs)
+          = (ms ++ [last + 1, 0 + 1] ++ (b' + 1) :: bs) := by
           simp [List.append_assoc]
         rw [hp, hcat] at ih
         exact (h1.trans ih).mono (by omega)
@@ -2888,7 +3786,8 @@ theorem hub_eat_stream_mid_to_hub :
         have hms_eq : ms ++ [last + 1, 2] = (ms ++ [last + 1]) ++ [2] := by simp
         rw [hms_eq] at h1
         have hv : ValidMids ((ms ++ [last + 1]) ++ [2]) :=
-          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega, trivial⟩)
+          allPos_to_validMids (allPos_append (allPos_append hms ⟨by omega, trivial⟩) ⟨by omega,
+            trivial⟩)
         have h2 := (BR.of_reachesIn (hub_multi_bounce a' (p + 1) ((ms ++ [last + 1]) ++ [2]) hv
           (.r1 2 :: .r1 3 :: repCons (.r1 3) b' (encStreamRest bs R)))).mono (Nat.zero_le _)
         rw [bounceOut_append_single] at h2
@@ -2924,9 +3823,12 @@ theorem hub_eat_stream_to_hub (H : ℕ) (hH : 2 ≤ H) (A : List ℕ) (hA : AllP
     rcases a with _ | a'
     · omega
     · rw [h_eq]
-      have h0 := BR.of_reachesIn (base_sEL1_nil (.r1 2 :: .r1 3 :: .r1 3 :: repCons (.r1 3) h (encStreamRest ((a' + 1) :: as) R)))
-      have h1 := BR.of_reachesIn (eatStream_base_2_entry (repCons (.r1 3) h (encStreamRest ((a' + 1) :: as) R)))
-      have h2 := (BR.of_reachesIn (hub_multi_bounce h 0 [2] trivial (encStreamRest ((a' + 1) :: as) R))).mono (Nat.zero_le _)
+      have h0 := BR.of_reachesIn (base_sEL1_nil (.r1 2 :: .r1 3 :: .r1 3
+        :: repCons (.r1 3) h (encStreamRest ((a' + 1) :: as) R)))
+      have h1 := BR.of_reachesIn (eatStream_base_2_entry (repCons (.r1 3) h
+        (encStreamRest ((a' + 1) :: as) R)))
+      have h2 := (BR.of_reachesIn (hub_multi_bounce h 0 [2] trivial
+        (encStreamRest ((a' + 1) :: as) R))).mono (Nat.zero_le _)
       simp only [bounceOut, addLast, Nat.zero_add, encStreamRest, repCons] at h2
       have h2h : [2 + h] = [] ++ [(h + 1) + 1] := by
         have : 2 + h = h + 1 + 1 := by omega
@@ -2950,18 +3852,24 @@ theorem hub_eat_stream_to_hub (H : ℕ) (hH : 2 ≤ H) (A : List ℕ) (hA : AllP
 /-! #### `M2`/`M3` Turn Lemmas & Unified `finish_hub_climb` -/
 
 theorem m2_m3_halt_turn (ms : List ℕ) (c : ℕ) (L : BaseL) (R : BaseR) :
-    BR 50 (.sARB, L, encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)))
+    BR 50 (.sARB, L, encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3
+      :: .r1 3 :: R)))
       (.sEL1, (0, 0) :: repQ c (revL ms L), .r1 4 :: repP 5 (.r3 :: R)) := by
-  have h1 := sARB_sweep_encBlocks ms L (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))
-  have h2 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms L) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))
+  have h1 := sARB_sweep_encBlocks ms L (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3
+    :: .r1 3 :: R))
+  have h2 := BR.of_reachesIn (sARB_sweep_P (c + 1) (revL ms L) (.r1 2 :: .r3 :: .r1 2 :: .r3
+    :: .r1 3 :: .r1 3 :: .r1 3 :: R))
   have h3 := BR.of_reachesIn (m2_m3_halt_turn_core (repQ c (revL ms L)) R)
   exact (h1.trans (h2.trans h3)).mono (by omega)
 
 theorem m2_m3_eq_turn_nil (c : ℕ) (L : BaseL) (R : BaseR) :
-    BR 80 (.sARB, (0, 1) :: (2, 0) :: L, repP c (.r3 :: .r1 2 :: .r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))
+    BR 80 (.sARB, (0, 1) :: (2, 0) :: L, repP c (.r3 :: .r1 2 :: .r1 3 :: .r1 2 :: .r3 :: .r1 3
+      :: .r1 3 :: .r1 3 :: R))
       (.sEL1, (0, 0) :: repQ (c + 1) ((0, 0) :: L), .r1 4 :: repP 5 (.r3 :: R)) := by
-  have h1 := sARB_r3_r12_wrap c ((0, 1) :: (2, 0) :: L) (.r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
-  have h2 := sARB_01_bounce_r13 0 (repQ c ((0, 1) :: (2, 0) :: L)) (.r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
+  have h1 := sARB_r3_r12_wrap c ((0, 1) :: (2, 0) :: L) (.r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3
+    :: .r1 3 :: R)
+  have h2 := sARB_01_bounce_r13 0 (repQ c ((0, 1) :: (2, 0) :: L))
+    (.r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
   simp only [repCons] at h2
   have h3 := BR.of_reachesIn (sEL1_r1_4_sweep_Q c ((0, 1) :: (2, 0) :: L)
     (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))
@@ -2972,22 +3880,27 @@ theorem m2_m3_eq_turn_nil (c : ℕ) (L : BaseL) (R : BaseR) :
 
 theorem m2_m3_eq_turn_cons (m c : ℕ) (ms : List ℕ) (hms : AllPos ms) (L : BaseL) (R : BaseR) :
     BR 80 (.sARB, (0, 1) :: (2, 0) :: L,
-        encBlocks ((m + 1) :: ms) (repP c (.r3 :: .r1 2 :: .r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)))
-      (.sEL1, (0, 0) :: repQ c (revL ((m + 2) :: ms) ((0, 0) :: L)), .r1 4 :: repP 5 (.r3 :: R)) := by
+        encBlocks ((m + 1) :: ms) (repP c (.r3 :: .r1 2 :: .r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3
+          :: .r1 3 :: R)))
+      (.sEL1, (0, 0) :: repQ c (revL ((m + 2) :: ms) ((0, 0) :: L)),
+        .r1 4 :: repP 5 (.r3 :: R)) := by
   have h1 := sARB_sweep_encBlocks ((m + 1) :: ms) ((0, 1) :: (2, 0) :: L)
     (repP c (.r3 :: .r1 2 :: .r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))
   simp only [revL] at h1
   have h2 := sARB_r3_r12_wrap c (revL ms ((2, 0) :: repQ (m + 1) ((0, 1) :: (2, 0) :: L)))
     (.r1 3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
-  have h3 := sARB_01_bounce_r13 0 (repQ c (revL ms ((2, 0) :: repQ (m + 1) ((0, 1) :: (2, 0) :: L))))
+  have h3 := sARB_01_bounce_r13 0 (repQ c (revL ms ((2, 0) :: repQ (m + 1)
+    ((0, 1) :: (2, 0) :: L))))
     (.r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
   simp only [repCons] at h3
   have h4 := sEL1_r1_4_sweep_revL_step ms hms m c ((0, 1) :: (2, 0) :: L)
     (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)
   have h5 := BR.of_reachesIn (sEL1_r1_4_sweep_Q m ((0, 1) :: (2, 0) :: L)
-    (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R))))
+    (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3
+      :: R))))
   have h6 := BR.of_reachesIn (sEL1_01_20_r1_4 L
-    (repP m (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: R)))))
+    (repP m (.r3 :: encBlocks ms (repP (c + 1) (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3
+      :: .r1 3 :: R)))))
   have h7 := m2_m3_halt_turn ((m + 2) :: ms) c ((0, 0) :: L) R
   exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans h7)))))).mono (by omega)
 
@@ -3001,35 +3914,46 @@ theorem finish_hub_climb (k d p c : ℕ) (ms : List ℕ) (hms : AllPos ms)
       encBlocks (ms ++ [c]) (repCons (.r1 3) d (.r1 2 :: .r3 :: baseT k)) := by
     rw [encBlocks_append]; rfl
   rw [h_enc]
-  have h1 : BR 0 _ (.sEL1, [], .r1 2 :: repP (p + d) (.r3 :: encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k)))) :=
-    ((BR.of_reachesIn (hub_multi_bounce d p (ms ++ [c]) (validMids_append_one c hms) (.r1 2 :: .r3 :: baseT k))).mono (Nat.zero_le _)).cast_dst (by
+  have h1 : BR 0 _ (.sEL1, [], .r1 2 :: repP (p + d) (.r3 :: encBlocks ms
+    (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k)))) :=
+    ((BR.of_reachesIn (hub_multi_bounce d p (ms ++ [c]) (validMids_append_one c hms)
+      (.r1 2 :: .r3 :: baseT k))).mono (Nat.zero_le _)).cast_dst (by
       rw [bounceOut_append_single]
       dsimp only
       rw [encBlocks_append]
       rfl)
-  have h2 := BR.of_reachesIn (era_hub_entry_16 (repP (p + d) (.r3 :: encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k)))))
-  have h3 := BR.of_reachesIn (sARB_sweep_P (p + d + 1) [] (.r3 :: encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))))
-  have h4 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + d + 1) []) (encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))))
-  have h5 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + d + 1) []) (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))
-  have h6 := (sARB_r3_r12_wrap (c + d) (revL ms ((2, 0) :: repQ (p + d + 1) [])) (.r3 :: baseT k)).cast_dst (by
+  have h2 := BR.of_reachesIn (era_hub_entry_16 (repP (p + d) (.r3
+    :: encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k)))))
+  have h3 := BR.of_reachesIn (sARB_sweep_P (p + d + 1) [] (.r3 :: encBlocks ms
+    (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))))
+  have h4 := BR.of_reachesIn (base_sARB_r3_clean (repQ (p + d + 1) [])
+    (encBlocks ms (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))))
+  have h5 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (p + d + 1) [])
+    (repP (c + d) (.r3 :: .r1 2 :: .r3 :: baseT k))
+  have h6 := (sARB_r3_r12_wrap (c + d) (revL ms ((2, 0) :: repQ (p + d + 1) []))
+    (.r3 :: baseT k)).cast_dst (by
     have hq : c + d = fibB k + 1 + (c + d - fibB k - 1) := by omega
     rw [hq])
   have h7 := climbTk_pass k 0 (c + d - fibB k - 1) (revL ms ((2, 0) :: repQ (p + d + 1) []))
   simp only [Nat.zero_add] at h7
-  have h8 := (sARB_01_bounce_r13 (fibB (k + 1) + 1) (repQ (c + d - fibB k - 1) (revL ms ((2, 0) :: repQ (p + d + 1) []))) (baseTm1 k)).cast_dst (by
+  have h8 := (sARB_01_bounce_r13 (fibB (k + 1) + 1) (repQ (c + d - fibB k - 1)
+    (revL ms ((2, 0) :: repQ (p + d + 1) []))) (baseTm1 k)).cast_dst (by
     rw [baseT_succ_cons])
-  have h9 := (sEL1_r1_4_sweep_chain_to_arb_H ms hms (p + d + 1) (c + d - fibB k - 1) (.r1 3 :: baseT (k + 1))).cast_dst (by
+  have h9 := (sEL1_r1_4_sweep_chain_to_arb_H ms hms (p + d + 1) (c + d - fibB k - 1)
+    (.r1 3 :: baseT (k + 1))).cast_dst (by
     have hc_eq : c + d - fibB k - 1 + 1 = c + d - fibB k := by omega
     have hp_eq : p + d + 1 + 1 = p + d + 2 := by omega
     rw [hc_eq, hp_eq])
-  exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans (h8.trans h9)))))))).mono (by omega)
+  exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans
+    (h7.trans (h8.trans h9)))))))).mono (by omega)
 
 /-! #### Shared Subhub-Drain, `r1_2`-Crossing, Z-Turn, & `M2`/`M3` Finisher Lemmas -/
 
 theorem sARB_01_20_step_to_00 (a : ℕ) (ha : 1 ≤ a) (ms : List ℕ) (hms : AllPos ms)
     (L : BaseL) (R : BaseR) :
     BR 40 (.sARB, (0, 1) :: (2, 0) :: L, repP a (.r3 :: encBlocks ms (.r1 3 :: R)))
-      (.sARB, (0, 0) :: L, repP (bounceOut 1 a ms).1 (.r3 :: encBlocks (bounceOut 1 a ms).2 R)) := by
+      (.sARB, (0, 0) :: L, repP (bounceOut 1 a ms).1 (.r3 :: encBlocks
+        (bounceOut 1 a ms).2 R)) := by
   have h1 := (BR.of_reachesIn (universal_bounce_core ms (allPos_to_validMids hms) a ha
     ((0, 1) :: (2, 0) :: L) R)).mono (Nat.zero_le _)
   rcases ms with _ | ⟨m0, ms'⟩
@@ -3050,7 +3974,8 @@ theorem sARB_00_drain_r13 (a : ℕ) (ha : 1 ≤ a) (ms : List ℕ) (hms : AllPos
         (repP ((coreOut a ms).1 + 1) (.r3 :: encBlocks (coreOut a ms).2 R))) := by
   have h1 := (BR.of_reachesIn (universal_bounce_core ms (allPos_to_validMids hms) a ha
     ((0, 0) :: repQ c (revL msL [])) R)).mono (Nat.zero_le _)
-  have h2 := sEL1_00_drain_to_hub msL c (repP (coreOut a ms).1 (.r3 :: encBlocks (coreOut a ms).2 R))
+  have h2 := sEL1_00_drain_to_hub msL c (repP (coreOut a ms).1 (.r3
+    :: encBlocks (coreOut a ms).2 R))
   exact (h1.trans h2).mono (by omega)
 
 theorem subhub_r12_step1_nil (a : ℕ) (L : BaseL) (R : BaseR) :
@@ -3065,14 +3990,18 @@ theorem subhub_r12_step1_nil (a : ℕ) (L : BaseL) (R : BaseR) :
 theorem subhub_r12_step1_cons (a m : ℕ) (ms : List ℕ) (hms : AllPos ms) (L : BaseL) (R : BaseR) :
     BR 40 (.sARB, L, repP (a + 1) (.r3 :: encBlocks ms (repP m (.r3 :: .r1 2 :: .r1 3 :: R))))
       (.sEL1, L, .r1 4 :: repP a (.r3 :: encBlocks ms (repP (m + 1) (.r1 2 :: .r3 :: R)))) := by
-  have h1 := BR.of_reachesIn (sARB_sweep_P (a + 1) L (.r3 :: encBlocks ms (repP m (.r3 :: .r1 2 :: .r1 3 :: R))))
-  have h2 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a + 1) L) (encBlocks ms (repP m (.r3 :: .r1 2 :: .r1 3 :: R))))
-  have h3 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (a + 1) L) (repP m (.r3 :: .r1 2 :: .r1 3 :: R))
+  have h1 := BR.of_reachesIn (sARB_sweep_P (a + 1) L (.r3 :: encBlocks ms
+    (repP m (.r3 :: .r1 2 :: .r1 3 :: R))))
+  have h2 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a + 1) L)
+    (encBlocks ms (repP m (.r3 :: .r1 2 :: .r1 3 :: R))))
+  have h3 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (a + 1) L) (repP m
+    (.r3 :: .r1 2 :: .r1 3 :: R))
   have h4 := sARB_r3_r12_wrap m (revL ms ((2, 0) :: repQ (a + 1) L)) (.r1 3 :: R)
   have h5 := sARB_01_bounce_r13 0 (repQ m (revL ms ((2, 0) :: repQ (a + 1) L))) R
   simp only [repCons] at h5
   have h6 := sEL1_r1_4_sweep_revL_step ms hms a m L (.r1 2 :: .r3 :: R)
-  have h7 := BR.of_reachesIn (sEL1_r1_4_sweep_Q a L (.r3 :: encBlocks ms (repP (m + 1) (.r1 2 :: .r3 :: R))))
+  have h7 := BR.of_reachesIn (sEL1_r1_4_sweep_Q a L (.r3 :: encBlocks ms
+    (repP (m + 1) (.r1 2 :: .r3 :: R))))
   exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans h7)))))).mono (by omega)
 
 theorem subhub_r12_step2_nil (m : ℕ) (L : BaseL) (R : BaseR) :
@@ -3086,14 +4015,19 @@ theorem subhub_r12_step2_nil (m : ℕ) (L : BaseL) (R : BaseR) :
 theorem subhub_r12_step2_cons (a m : ℕ) (ms : List ℕ) (hms : AllPos ms) (L : BaseL) (R : BaseR) :
     BR 40 (.sARB, L, repP (a + 1) (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
       (.sEL1, L, .r1 4 :: repP a (.r3 :: encBlocks (ms ++ [m + 1, 2]) R)) := by
-  have h1 := BR.of_reachesIn (sARB_sweep_P (a + 1) L (.r3 :: encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
-  have h2 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a + 1) L) (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
-  have h3 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (a + 1) L) (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))
-  have h4 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (a + 1) L)) (.r1 2 :: .r3 :: .r1 3 :: R))
+  have h1 := BR.of_reachesIn (sARB_sweep_P (a + 1) L (.r3 :: encBlocks ms
+    (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
+  have h2 := BR.of_reachesIn (base_sARB_r3_clean (repQ (a + 1) L)
+    (encBlocks ms (repP (m + 2) (.r1 2 :: .r3 :: .r1 3 :: R))))
+  have h3 := sARB_sweep_encBlocks ms ((2, 0) :: repQ (a + 1) L) (repP (m + 2)
+    (.r1 2 :: .r3 :: .r1 3 :: R))
+  have h4 := BR.of_reachesIn (sARB_sweep_P (m + 2) (revL ms ((2, 0) :: repQ (a + 1) L))
+    (.r1 2 :: .r3 :: .r1 3 :: R))
   have h5 := BR.of_reachesIn (sARB_r12_r3_r13_turn (repQ m (revL ms ((2, 0) :: repQ (a + 1) L))) R)
   have h6 := sEL1_r1_4_sweep_revL_step ms hms a m L (.r3 :: repP 2 (.r3 :: R))
   have h7 : BR (37 * a) _ (.sEL1, L, .r1 4 :: repP a (.r3 :: encBlocks (ms ++ [m + 1, 2]) R)) :=
-    (BR.of_reachesIn (sEL1_r1_4_sweep_Q a L (.r3 :: encBlocks ms (repP (m + 1) (.r3 :: repP 2 (.r3 :: R)))))).cast_dst (by
+    (BR.of_reachesIn (sEL1_r1_4_sweep_Q a L (.r3 :: encBlocks ms (repP (m + 1)
+      (.r3 :: repP 2 (.r3 :: R)))))).cast_dst (by
       rw [encBlocks_append]; rfl)
   exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans h7)))))).mono (by omega)
 
@@ -3103,15 +4037,18 @@ theorem sEL1_01_20_to_Z_turn_nil (c m : ℕ) (L : BaseL) (R : BaseR) :
   have h1 := BR.of_reachesIn (sEL1_01_20_r1_4 (repQ (c + 1) L) (repP m (.r1 3 :: R)))
   have h2 := BR.of_reachesIn (sARB_sweep_P (m + 2) ((0, 0) :: repQ (c + 1) L) (.r1 3 :: R))
   have h3 := BR.of_reachesIn (sARB_01_r13_entry (repQ (m + 1) ((0, 0) :: repQ (c + 1) L)) R)
-  have h4 := BR.of_reachesIn (sEL1_10_sweep_Q (m + 1) ((0, 0) :: repQ (c + 1) L) (.r1 2 :: .r3 :: R))
-  have h5 := BR.of_reachesIn (sEL1_10_00_Q_turn (repQ c L) (repCons (.r1 3) (m + 1) (.r1 2 :: .r3 :: R)))
+  have h4 := BR.of_reachesIn (sEL1_10_sweep_Q (m + 1) ((0, 0) :: repQ (c + 1) L)
+    (.r1 2 :: .r3 :: R))
+  have h5 := BR.of_reachesIn (sEL1_10_00_Q_turn (repQ c L) (repCons (.r1 3) (m + 1)
+    (.r1 2 :: .r3 :: R)))
   exact (h1.trans (h2.trans (h3.trans (h4.trans h5)))).mono (by omega)
 
 theorem sEL1_01_20_to_Z_turn_cons (c m0 m : ℕ) (ms : List ℕ) (L : BaseL) (R : BaseR) :
     BR 80 (.sEL1, (0, 1) :: (2, 0) :: repQ (c + 1) L,
         .r1 4 :: repP m0 (.r3 :: encBlocks ms (repP (m + 1) (.r1 3 :: R))))
       (.sEL1, repQ c L,
-        .r1 4 :: .r3 :: repCons (.r1 3) (m0 + 2) (.r1 2 :: encStream ms (repCons (.r1 3) m (.r1 2 :: .r3 :: R)))) := by
+        .r1 4 :: .r3 :: repCons (.r1 3) (m0 + 2) (.r1 2 :: encStream ms
+          (repCons (.r1 3) m (.r1 2 :: .r3 :: R)))) := by
   have h1 := BR.of_reachesIn (sEL1_01_20_r1_4 (repQ (c + 1) L)
     (repP m0 (.r3 :: encBlocks ms (repP (m + 1) (.r1 3 :: R)))))
   have h2 := BR.of_reachesIn (sARB_sweep_P (m0 + 2) ((0, 0) :: repQ (c + 1) L)
@@ -3127,14 +4064,17 @@ theorem sEL1_01_20_to_Z_turn_cons (c m0 m : ℕ) (ms : List ℕ) (L : BaseL) (R 
   have h7 := sEL1_10_flush_revL ((m0 + 2) :: ms) m ((0, 0) :: repQ (c + 1) L) (.r1 2 :: .r3 :: R)
   have h8 := BR.of_reachesIn (sEL1_10_00_Q_turn (repQ c L)
     (encStream ((m0 + 2) :: ms) (repCons (.r1 3) m (.r1 2 :: .r3 :: R))))
-  exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))).mono (by omega)
+  exact (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans h8))))))).mono
+    (by omega)
 
 theorem baseT_split_three (k : ℕ) :
-    baseT (k + 2) = .r1 3 :: .r1 3 :: .r1 3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k) := by
+    baseT (k + 2) = .r1 3 :: .r1 3 :: .r1 3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k) := by
   have hge := fibB_ge_three (k + 2) (by omega)
   have hsum : 3 + (fibB (k + 2) - 3) = fibB (k + 2) := by omega
   calc baseT (k + 2)
-      = repCons (.r1 3) (3 + (fibB (k + 2) - 3)) (.r1 2 :: .r3 :: baseT k) := by simp only [baseT, hsum]
+      = repCons (.r1 3) (3 + (fibB (k + 2) - 3)) (.r1 2 :: .r3 :: baseT k) := by simp only [baseT,
+        hsum]
     _ = _ := by rw [repCons_add]; rfl
 
 theorem m2_m3_hub_finish (k p c : ℕ) (ms : List ℕ) (hms : AllPos ms) (hc : 1 ≤ c) :
@@ -3144,7 +4084,8 @@ theorem m2_m3_hub_finish (k p c : ℕ) (ms : List ℕ) (hms : AllPos ms) (hc : 1
         (.r3 :: encBlocks (ms ++ [c]) (repP (fibB (k + 1) + 5) (.r1 3 :: baseT (k + 1))))) := by
   rw [baseT_split_three k]
   have h1 := hub_sweep_to_arb p (c + 1) ms
-    (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))
+    (.r1 2 :: .r3 :: .r1 2 :: .r3 :: .r1 3 :: .r1 3 :: .r1 3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k))
   have h2 := BR.of_reachesIn (m2_m3_halt_turn_core (repQ c (revL ((p + 1) :: ms) []))
     (repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))
   have h3 := sEL1_00_drain_to_hub ((p + 1) :: ms) c
@@ -3167,7 +4108,8 @@ theorem m2_m3_hub_finish (k p c : ℕ) (ms : List ℕ) (hms : AllPos ms) (hc : 1
 
 theorem m2_m3_eq_pass2_r12 (k H p1 : ℕ) (hH : 3 ≤ H) (hp1 : 2 ≤ p1) (A : List ℕ) (hA : AllPos A) :
     BR 100 (.sEL1, [], .r1 2 :: encStreamNoEnd (H :: A)
-        (repP p1 (.r2 :: .r1 2 :: repP 5 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))))
+        (repP p1 (.r2 :: .r1 2 :: repP 5 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+          (.r1 2 :: .r3 :: baseT k)))))
       (.sARB, [], repP (2 * (H + A.sum) + p1 + fibB (k + 2) - 4)
         (.r3 :: encBlocks (((H + A.sum - 1) :: H :: A) ++ [p1])
           (repP (fibB (k + 1) + 5) (.r1 3 :: baseT (k + 1))))) := by
@@ -3180,7 +4122,8 @@ theorem m2_m3_eq_pass2_r12 (k H p1 : ℕ) (hH : 3 ≤ H) (hp1 : 2 ≤ p1) (A : L
     (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))
   have h4 := BR.of_reachesIn (sEL1_10_nil_r12_exit
     (encStream (((H :: A).sum - 1) :: H :: A)
-      (repCons (.r1 3) p1 (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))))))
+      (repCons (.r1 3) p1 (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+        (.r1 2 :: .r3 :: baseT k))))))
   have hsum : (H :: A).sum = H + A.sum := rfl
   have h4' : BR 6 _ (.sEL1, [], .r1 2 :: encStreamNoEnd ((H + A.sum - 1) :: ((H :: A) ++ [p1]))
       (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))) :=
@@ -3215,19 +4158,23 @@ theorem m2_m3_eq_pass2_r11 (k H p1 : ℕ) (hH : 3 ≤ H) (hp1 : 2 ≤ p1)
       (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))))
   have h2 := BR.of_reachesIn (sARB_r2_r11_flush_entry
     (repQ p1 (revL (((H :: A).sum - 1) :: H :: A) []))
-    (encDrainHead ds dLast (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))))
+    (encDrainHead ds dLast (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k)))))
   have h3 := sEL1_10_flush_revL (((H :: A).sum - 1) :: H :: A) p1 []
-    (.r3 :: encDrainHead ds dLast (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))))
+    (.r3 :: encDrainHead ds dLast (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k))))
   have h4 := BR.of_reachesIn (sEL1_10_nil_r12_exit
     (encStream (((H :: A).sum - 1) :: H :: A)
       (repCons (.r1 3) p1 (.r3 :: encDrainHead ds dLast
         (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k)))))))
   have hsum : (H :: A).sum = H + A.sum := rfl
   have h4' : BR 6 _ (.sEL1, [], .r1 2 :: encStreamNoEnd ((H + A.sum - 1) :: ((H :: A) ++ [p1]))
-      (encDrainTail (ds ++ [dLast]) (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))))) :=
+      (encDrainTail (ds ++ [dLast]) (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+        (.r1 2 :: .r3 :: baseT k))))) :=
     h4.cast_dst (by rw [hsum, encDrainHead_to_tail, encStream_eq_noEnd]; rfl)
   have h5 := hub_eat_stream_to_hub (H + A.sum - 1) (by omega) (H :: A) ⟨by omega, hA⟩ p1 hp1
-    (encDrainTail (ds ++ [dLast]) (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3) (.r1 2 :: .r3 :: baseT k))))
+    (encDrainTail (ds ++ [dLast]) (repP 6 (.r3 :: repCons (.r1 3) (fibB (k + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k))))
   have hms1 : AllPos ((H + A.sum - 1) :: ((H :: A) ++ [p1])) :=
     ⟨by omega, allPos_append ⟨by omega, hA⟩ ⟨by omega, trivial⟩⟩
   have hds1 : AllPos (ds ++ [dLast]) := allPos_append hds ⟨hdL, trivial⟩
@@ -3238,8 +4185,10 @@ theorem m2_m3_eq_pass2_r11 (k H p1 : ℕ) (hH : 3 ≤ H) (hp1 : 2 ≤ p1)
   have hfib : fibB (k + 2) = fibB (k + 1) + fibB k + 2 := rfl
   have h7 := finish_hub_climb k (fibB (k + 2) - 3)
     (((H + A.sum - 1) + (H :: A).sum + p1 - 2) + (ds ++ [dLast]).sum) 6
-    (((H + A.sum - 1) :: ((H :: A) ++ [p1])) ++ (ds ++ [dLast])) (allPos_append hms1 hds1) (by omega)
-  have hp_eq : ((H + A.sum - 1) + (H :: A).sum + p1 - 2) + (ds ++ [dLast]).sum + (fibB (k + 2) - 3) + 2 =
+    (((H + A.sum - 1) :: ((H :: A) ++ [p1])) ++ (ds ++ [dLast])) (allPos_append hms1 hds1)
+      (by omega)
+  have hp_eq : ((H + A.sum - 1) + (H :: A).sum + p1 - 2) + (ds ++ [dLast]).sum + (fibB (k + 2) - 3)
+    + 2 =
       2 * (H + A.sum) + p1 + ds.sum + dLast + fibB (k + 2) - 4 := by
     simp only [List.sum_cons, List.sum_append, List.sum_nil, Nat.add_zero]; omega
   have hc_eq : 6 + (fibB (k + 2) - 3) - fibB k = fibB (k + 1) + 5 := by omega

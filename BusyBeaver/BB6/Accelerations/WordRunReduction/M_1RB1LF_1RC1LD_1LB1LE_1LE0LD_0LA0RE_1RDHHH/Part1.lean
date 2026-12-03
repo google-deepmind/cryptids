@@ -486,7 +486,7 @@ private theorem parseMids_spec : ∀ (R : List RTok) {ms : List ℕ} {cVal : ℕ
       · simp [parseMids] at h
       · simp [parseMids] at h
       · simp [parseMids] at h
-      · simp [parseMids] at h
+      · simp only [zero_add, reduceAdd] at h
         rcases h with ⟨rfl, rfl, rfl⟩
         exact ⟨by omega, trivial, rfl⟩
       · simp [parseMids] at h
@@ -498,7 +498,7 @@ private theorem parseMids_spec : ∀ (R : List RTok) {ms : List ℕ} {cVal : ℕ
       · simp [parseMids] at h
       · simp [parseMids] at h
       · simp [parseMids] at h
-      · simp [parseMids] at h
+      · simp only [zero_add, reduceAdd] at h
         rcases h with ⟨rfl, rfl, rfl⟩
         exact ⟨by omega, trivial, rfl⟩
       · simp [parseMids] at h
@@ -523,7 +523,7 @@ private theorem parseMids_spec : ∀ (R : List RTok) {ms : List ℕ} {cVal : ℕ
               · simp [parseMids] at h
               · simp [parseMids] at h
               · simp [parseMids] at h
-              · simp [parseMids] at h
+              · simp only [zero_add, reduceAdd] at h
                 rcases h with ⟨rfl, rfl, rfl⟩
                 exact ⟨by omega, ⟨by omega, trivial⟩, rfl⟩
               · simp [parseMids] at h
@@ -531,7 +531,8 @@ private theorem parseMids_spec : ∀ (R : List RTok) {ms : List ℕ} {cVal : ℕ
         · simp [parseMids] at h
       | r2 | r1 _ | p => simp [parseMids] at h
 
-private theorem parseEraBodyAux_spec (a : ℕ) (R : List RTok) {aOut : ℕ} {ms : List ℕ} {cVal : ℕ} {rt : List RTok}
+private theorem parseEraBodyAux_spec (a : ℕ) (R : List RTok) {aOut : ℕ} {ms : List ℕ} {cVal : ℕ}
+    {rt : List RTok}
     (h : parseEraBodyAux a R = some (aOut, ms, cVal, rt)) :
     aOut = a ∧ 1 ≤ cVal ∧ ValidMids ms ∧
       toBaseR R = .r3 :: encBlocks ms (repCons (.r1 3) cVal (toBaseR rt)) := by
@@ -555,7 +556,7 @@ private theorem parseEraBodyAux_spec (a : ℕ) (R : List RTok) {aOut : ℕ} {ms 
             · simp [parseEraBodyAux] at h
             · simp [parseEraBodyAux] at h
             · simp [parseEraBodyAux] at h
-            · simp [parseEraBodyAux] at h
+            · simp only [zero_add, reduceAdd] at h
               rcases h with ⟨rfl, rfl, rfl, rfl⟩
               exact ⟨rfl, by omega, trivial, rfl⟩
             · simp [parseEraBodyAux] at h
@@ -638,7 +639,8 @@ private theorem trySubhubEra_spec (L : List LTok) (R : List RTok) {s' : State} {
                   have hkc : kSteps + (cVal - kSteps) = cVal :=
                     Nat.add_sub_of_le (Nat.min_le_right _ _)
                   refine ⟨by positivity, ?_⟩
-                  have hgoal := subhub_multi_bounce kSteps a ha ms hv (cu + 1 - kSteps) (cVal - kSteps)
+                  have hgoal := subhub_multi_bounce kSteps a ha ms hv (cu + 1 - kSteps)
+                    (cVal - kSteps)
                     (toBaseL lt) (toBaseR rt)
                   rw [hku, hkc] at hgoal
                   simpa only [encode, toBaseL, repCons, hbase,
@@ -682,7 +684,8 @@ private theorem sweepEL1R14Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List R
     ∃ d : ℕ, (sweepEL1R14Go acc L R).1 = acc + d ∧
       ReachesIn tm d
         (baseEncode (.sEL1, toBaseL L, .r1 4 :: toBaseR R))
-        (baseEncode (.sEL1, toBaseL (sweepEL1R14Go acc L R).2.1, .r1 4 :: toBaseR (sweepEL1R14Go acc L R).2.2))
+        (baseEncode (.sEL1, toBaseL (sweepEL1R14Go acc L R).2.1, .r1 4
+          :: toBaseR (sweepEL1R14Go acc L R).2.2))
   | [], acc, R => by simp only [sweepEL1R14Go]; exact ⟨0, by omega, ReachesIn.zero tm _⟩
   | [(lk, lc)], acc, R => by
     cases lk with
@@ -700,13 +703,15 @@ private theorem sweepEL1R14Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List R
   | (lk0, lc0) :: (lk1, lc1) :: lRest, acc, R => by
     cases lk0 with
     | q =>
-      have ⟨d, hd, hreach⟩ := sweepEL1R14Go_spec ((lk1, lc1) :: lRest) (acc + 37 * (lc0 + 1)) (pushTokR .p lc0 R)
+      have ⟨d, hd, hreach⟩ := sweepEL1R14Go_spec ((lk1, lc1) :: lRest) (acc + 37 * (lc0 + 1))
+        (pushTokR .p lc0 R)
       have h_eq : sweepEL1R14Go acc ((.q, lc0) :: (lk1, lc1) :: lRest) R =
           sweepEL1R14Go (acc + 37 * (lc0 + 1)) ((lk1, lc1) :: lRest) (pushTokR .p lc0 R) := rfl
       rw [h_eq]
       have h1 : ReachesIn tm (37 * (lc0 + 1))
           (baseEncode (.sEL1, toBaseL ((.q, lc0) :: (lk1, lc1) :: lRest), .r1 4 :: toBaseR R))
-          (baseEncode (.sEL1, toBaseL ((lk1, lc1) :: lRest), .r1 4 :: toBaseR (pushTokR .p lc0 R))) := by
+          (baseEncode (.sEL1, toBaseL ((lk1, lc1) :: lRest), .r1 4
+            :: toBaseR (pushTokR .p lc0 R))) := by
         simp only [toBaseL, toBaseR_pushTokR]
         exact sEL1_r1_4_sweep_Q (lc0 + 1) (toBaseL ((lk1, lc1) :: lRest)) (toBaseR R)
       exact ⟨37 * (lc0 + 1) + d, by omega, reachesIn_trans_eq h1 hreach rfl⟩
@@ -727,12 +732,15 @@ private theorem sweepEL1R14Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List R
               rw [h_eq]
               have ⟨d, hd, hreach⟩ := sweepEL1R14Go_spec lRest (acc + 37 * (lc1 + 1) + 36) rNext
               have h_step1 := sEL1_r1_4_20_Q (repQ lc1 (toBaseL lRest)) (toBaseR R)
-              have h_step2 := sEL1_r1_4_sweep_Q lc1 (toBaseL lRest) (.r3 :: .r2 :: .r1 0 :: toBaseR R)
-              have h_comb := reachesIn_trans_eq h_step1 h_step2 (by omega : 73 + 37 * lc1 = 37 * (lc1 + 1) + 36)
+              have h_step2 := sEL1_r1_4_sweep_Q lc1 (toBaseL lRest)
+                (.r3 :: .r2 :: .r1 0 :: toBaseR R)
+              have h_comb := reachesIn_trans_eq h_step1 h_step2 (by
+                omega : 73 + 37 * lc1 = 37 * (lc1 + 1) + 36)
               have hrNext : toBaseR rNext = repP lc1 (.r3 :: .r2 :: .r1 0 :: toBaseR R) := by
                 simp [rNext, toBaseR_pushPN, toBaseR_pushTokR, repCons, repP]
               have h1 : ReachesIn tm (37 * (lc1 + 1) + 36)
-                  (baseEncode (.sEL1, toBaseL ((.pair 2 0, 0) :: (.q, lc1) :: lRest), .r1 4 :: toBaseR R))
+                  (baseEncode (.sEL1, toBaseL ((.pair 2 0, 0) :: (.q, lc1) :: lRest),
+                    .r1 4 :: toBaseR R))
                   (baseEncode (.sEL1, toBaseL lRest, .r1 4 :: toBaseR rNext)) := by
                 simpa only [toBaseL, repCons, repQ, hrNext] using h_comb
               exact ⟨(37 * (lc1 + 1) + 36) + d, by omega, reachesIn_trans_eq h1 hreach rfl⟩
@@ -746,7 +754,8 @@ private theorem sweepEL1Top10Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List
     ∃ d : ℕ, (sweepEL1Top10Go acc L R).1 = acc + d ∧
       ReachesIn tm d
         (baseEncode (.sEL1, (1, 0) :: toBaseL L, toBaseR R))
-        (baseEncode (.sEL1, (1, 0) :: toBaseL (sweepEL1Top10Go acc L R).2.1, toBaseR (sweepEL1Top10Go acc L R).2.2))
+        (baseEncode (.sEL1, (1, 0) :: toBaseL (sweepEL1Top10Go acc L R).2.1,
+          toBaseR (sweepEL1Top10Go acc L R).2.2))
   | [], acc, R => by simp only [sweepEL1Top10Go]; exact ⟨0, by omega, ReachesIn.zero tm _⟩
   | (lk, lc) :: lRest, acc, R => by
     cases lk with
@@ -754,7 +763,8 @@ private theorem sweepEL1Top10Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List
       have h_eq : sweepEL1Top10Go acc ((.q, lc) :: lRest) R =
           sweepEL1Top10Go (acc + 7 * (lc + 1)) lRest (pushTokR (.r1 3) lc R) := rfl
       rw [h_eq]
-      have ⟨d, hd, hreach⟩ := sweepEL1Top10Go_spec lRest (acc + 7 * (lc + 1)) (pushTokR (.r1 3) lc R)
+      have ⟨d, hd, hreach⟩ := sweepEL1Top10Go_spec lRest (acc + 7 * (lc + 1))
+        (pushTokR (.r1 3) lc R)
       have h1 : ReachesIn tm (7 * (lc + 1))
           (baseEncode (.sEL1, (1, 0) :: toBaseL ((.q, lc) :: lRest), toBaseR R))
           (baseEncode (.sEL1, (1, 0) :: toBaseL lRest, toBaseR (pushTokR (.r1 3) lc R))) := by
@@ -771,7 +781,8 @@ private theorem sweepEL1Top10Go_spec : ∀ (L : List LTok) (acc : ℕ) (R : List
           have h_eq : sweepEL1Top10Go acc ((.pair 2 0, lc) :: lRest) R =
               sweepEL1Top10Go (acc + 6 * (lc + 1)) lRest (pushTokR (.r1 2) lc R) := rfl
           rw [h_eq]
-          have ⟨d, hd, hreach⟩ := sweepEL1Top10Go_spec lRest (acc + 6 * (lc + 1)) (pushTokR (.r1 2) lc R)
+          have ⟨d, hd, hreach⟩ := sweepEL1Top10Go_spec lRest (acc + 6 * (lc + 1))
+            (pushTokR (.r1 2) lc R)
           have h1 : ReachesIn tm (6 * (lc + 1))
               (baseEncode (.sEL1, (1, 0) :: toBaseL ((.pair 2 0, lc) :: lRest), toBaseR R))
               (baseEncode (.sEL1, (1, 0) :: toBaseL lRest, toBaseR (pushTokR (.r1 2) lc R))) := by
@@ -874,32 +885,41 @@ private theorem stepFast_spec (s : State) :
         · refine ⟨by omega, ?_⟩
           simpa [encode, popL_none hp, toBaseL] using base_sEL1_nil (toBaseR R)
         · refine ⟨by omega, ?_⟩
-          simpa [encode, popL_some hp, toBaseL_push0LTok] using base_sEL1_0_0 (toBaseL L1) (toBaseR R)
+          simpa [encode, popL_some hp, toBaseL_push0LTok] using base_sEL1_0_0 (toBaseL L1)
+            (toBaseR R)
         · refine ⟨by omega, ?_⟩
-          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_0_succ o (toBaseL L1) (toBaseR R)
+          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_0_succ o (toBaseL L1)
+            (toBaseR R)
         · refine ⟨by omega, ?_⟩
-          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_succ z 0 (toBaseL L1) (toBaseR R)
+          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_succ z 0 (toBaseL L1)
+            (toBaseR R)
         · refine ⟨by omega, ?_⟩
-          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_succ z (o + 1) (toBaseL L1) (toBaseR R)
+          simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sEL1_succ z (o + 1)
+            (toBaseL L1) (toBaseR R)
       · exact tryEL1Sweeps_spec L R hs
     · exact tryHubEra_spec L R hh
   | sARA =>
     simp only [stepFast]
     rcases hp : popL L with _ | ⟨⟨_ | z, _ | _ | o⟩, L1⟩
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_none hp, toBaseL_push1LTok, toBaseL, push1L] using base_sARA_nil (toBaseR R)
+      simpa [encode, popL_none hp, toBaseL_push1LTok, toBaseL, push1L] using base_sARA_nil
+        (toBaseR R)
     · refine ⟨by omega, ?_⟩
       simpa [encode, popL_some hp] using base_sARA_0_0 (toBaseL L1) (toBaseR R)
     · refine ⟨by omega, ?_⟩
       simpa [encode, popL_some hp, toBaseL_push0LTok] using base_sARA_0_1 (toBaseL L1) (toBaseR R)
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sARA_0_succ2 o (toBaseL L1) (toBaseR R)
+      simpa [encode, popL_some hp, toBaseL_pushPair1] using base_sARA_0_succ2 o (toBaseL L1)
+        (toBaseR R)
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z 0 (toBaseL L1) (toBaseR R)
+      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z 0
+        (toBaseL L1) (toBaseR R)
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z 1 (toBaseL L1) (toBaseR R)
+      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z 1
+        (toBaseL L1) (toBaseR R)
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z (o + 2) (toBaseL L1) (toBaseR R)
+      simpa [encode, popL_some hp, toBaseL_push1LTok, toBaseL_pushPair1] using base_sARA_succ z
+        (o + 2) (toBaseL L1) (toBaseR R)
   | sARB =>
     simp only [stepFast]
     rcases hsub : trySubhubEra L R with _ | ⟨ss, cs⟩
@@ -935,7 +955,8 @@ private theorem stepFast_spec (s : State) :
     · refine ⟨by omega, ?_⟩
       simpa [encode, popL_none hp, toBaseL, toBaseR_pushSeg1] using base_sDL_nil dk (toBaseR R)
     · refine ⟨by omega, ?_⟩
-      simpa [encode, popL_some hp, toBaseL_push0LTok] using sDL_sweep_0_o o dk (toBaseL L1) (toBaseR R)
+      simpa [encode, popL_some hp, toBaseL_push0LTok] using sDL_sweep_0_o o dk (toBaseL L1)
+        (toBaseR R)
     · refine ⟨by omega, ?_⟩
       simpa [encode, popL_some hp, toBaseL_pushPair1, toBaseR_pushSeg1] using
         base_sDL_succ dk z o (toBaseL L1) (toBaseR R)

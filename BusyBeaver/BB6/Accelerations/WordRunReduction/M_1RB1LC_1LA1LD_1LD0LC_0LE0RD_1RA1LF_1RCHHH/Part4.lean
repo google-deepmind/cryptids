@@ -26,7 +26,6 @@ open BusyBeaver.WordRunStack BusyBeaver.WordRunReduction
 
 namespace BusyBeaver.M_1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RCHHH
 
-set_option maxHeartbeats 800000
 
 /-! ### Basic Utilities, Anchoring, and Kraft–McMillan Nowhere-Density -/
 
@@ -238,7 +237,8 @@ def matchNFamTailM1W : List (TokR × ℕ) → Option NFam
       | some (k' + 1) =>
           if m == fibB (k' + 2) - 1 && d == fibB (k' + 1) then some (.M1 k') else none
       | _ => none
-  | (.r13, m) :: (.r12, 0) :: (.r13, d) :: (.r12, 0) :: (.r13, 0) :: (.r12, 0) :: (.r3, 0) :: rest =>
+  | (.r13, m) :: (.r12, 0) :: (.r13, d) :: (.r12, 0) :: (.r13, 0) :: (.r12, 0) :: (.r3, 0)
+      :: rest =>
       match matchTW rest with
       | some (k' + 2) =>
           if m == fibB (k' + 3) - 1 && d == fibB (k' + 2) then some (.M3 k') else none
@@ -371,7 +371,8 @@ def predictBounceNonZ (f : NFam) (A : List ℕ) (x : ℕ) : Sys :=
               | some (A_pre', aLast) =>
                   mkZ (.M3Z k') ((A_pre.sum + 2 * bk1 + 1) :: A_pre') (aLast + bk1 + 1)
             else
-              mkNonZ (.S k') ((3 * A_pre.sum + bk1 + a - 2) :: (A_pre ++ [a + 1, fibB (k' + 2) + 1])) 2
+              mkNonZ (.S k') ((3 * A_pre.sum + bk1 + a - 2) :: (A_pre ++ [a + 1,
+                fibB (k' + 2) + 1])) 2
   | .M2 k' =>
       let bk2 := fibB (k' + 4)
       if bk2 + 1 ≤ x then
@@ -394,7 +395,8 @@ def predictBounceNonZ (f : NFam) (A : List ℕ) (x : ℕ) : Sys :=
         | some (A_pre, a) =>
             if bk2 ≤ a then
               mkSys .sARA
-                ((.l01, 0) :: pushOptQ (a - bk2) (revLW A_pre ((.l20, 0) :: [(.q, A_pre.sum + a - 2)])))
+                ((.l01, 0) :: pushOptQ (a - bk2) (revLW A_pre ((.l20, 0)
+                  :: [(.q, A_pre.sum + a - 2)])))
                 ((.p, bk2 - 1) :: (.r2, 0) :: (.r11, 0) :: (.r13, bk2 - 1) :: (.p, 5) :: (.r3, 0) ::
                   buildTailTkM3W k')
             else if a == bk2 - 1 then
@@ -433,7 +435,8 @@ def predictBounceNonZ (f : NFam) (A : List ℕ) (x : ℕ) : Sys :=
         | some (A_pre, a) =>
             if bk2 ≤ a then
               mkSys .sARA
-                ((.l01, 0) :: pushOptQ (a - bk2) (revLW A_pre ((.l20, 0) :: [(.q, A_pre.sum + a - 2)])))
+                ((.l01, 0) :: pushOptQ (a - bk2) (revLW A_pre ((.l20, 0)
+                  :: [(.q, A_pre.sum + a - 2)])))
                 ((.p, bk2 - 1) :: (.r2, 0) :: (.r11, 0) :: (.r13, fibB (k' + 3)) :: (.r3, 0) ::
                   (.r13, fibB (k' + 2)) :: (.p, 5) :: (.r3, 0) :: buildTailTkM3W k')
             else if a == bk2 - 1 then
@@ -605,7 +608,7 @@ theorem splitLast_some : ∀ {A pre : List ℕ} {last : ℕ},
 
 theorem allPos_split_append : ∀ {A B : List ℕ}, AllPos (A ++ B) → AllPos A ∧ AllPos B
   | [], _, h => ⟨trivial, h⟩
-  | a :: as, B, ⟨ha, has⟩ =>
+  | _a :: _as, _B, ⟨ha, has⟩ =>
       let ⟨h1, h2⟩ := allPos_split_append has
       ⟨⟨ha, h1⟩, h2⟩
 
@@ -646,7 +649,8 @@ theorem tokLToBase_pushOptQ (n : ℕ) (L : List (TokL × ℕ)) :
   cases n <;> rfl
 
 theorem tokRToBase_buildTailTkM3W (k' : ℕ) :
-    tokRToBase (buildTailTkM3W k') = repCons (.r1 3) (fibB (k' + 2) - 3) (.r1 2 :: .r3 :: baseT k') := by
+    tokRToBase (buildTailTkM3W k') = repCons (.r1 3) (fibB (k' + 2) - 3)
+      (.r1 2 :: .r3 :: baseT k') := by
   simp only [buildTailTkM3W, tokRToBase_pushOptR13, tokRToBase, tokRToBase_buildTW]
   rfl
 
@@ -680,13 +684,14 @@ theorem tokLToBase_revLW : ∀ (A : List ℕ), AllPos A → ∀ (L : List (TokL 
 theorem revLW_append : ∀ (A B : List ℕ) (L : List (TokL × ℕ)),
     revLW (A ++ B) L = revLW B (revLW A L)
   | [], _, _ => rfl
-  | a :: as, B, L => revLW_append as B _
+  | _a :: as, B, _L => revLW_append as B _
 
 theorem revLW_tail_append : ∀ (A : List ℕ) (u v : List (TokL × ℕ)),
     revLW A (u ++ v) = revLW A u ++ v
   | [], _, _ => rfl
   | a :: as, u, v => by
-      simpa only [revLW, List.cons_append] using revLW_tail_append as ((.l20, 0) :: (.q, a - 1) :: u) v
+      simpa only [revLW, List.cons_append] using revLW_tail_append as
+        ((.l20, 0) :: (.q, a - 1) :: u) v
 
 theorem tokRToBase_encStreamW : ∀ (A : List ℕ), AllPos A → ∀ (tail : List (TokR × ℕ)),
     tokRToBase (encStreamW A tail) = encStream A (tokRToBase tail)
@@ -768,7 +773,7 @@ theorem tokLToBase_pushMergeL_l20 (L : List (TokL × ℕ)) :
   · cases t0 with
     | l20 =>
         change tokLToBase ((.l20, d0 + 0 + 1) :: rest) = _
-        simp only [tokLToBase, repCons, Nat.add_zero]
+        simp only [tokLToBase, repCons]
     | q | l01 => rfl
 
 /-! ### Decoder Left-Inverse & Soundness Lemmas -/
@@ -790,7 +795,8 @@ theorem matchTW_buildTW : ∀ k : ℕ, matchTW (buildTW k) = some k
         rw [hbt] at ih
         rw [buildTW, hbt]
         change (match matchTW (a :: b :: rest) with
-          | some k0 => if (fibB (k + 2) - 1 == fibB (k0 + 2) - 1) = true then some (k0 + 2) else none
+          | some k0 =>
+              if (fibB (k + 2) - 1 == fibB (k0 + 2) - 1) = true then some (k0 + 2) else none
           | none => none) = some (k + 2)
         rw [ih]
         simp
@@ -799,7 +805,8 @@ theorem matchNFamTailM1W_self (f : NFam) : matchNFamTailM1W f.tailM1W = some f :
   cases f with
   | S1 => rfl
   | S k' =>
-      have hbt : buildTW (k' + 2) = (.r13, fibB (k' + 2) - 1) :: (.r12, 0) :: (.r3, 0) :: buildTW k' := rfl
+      have hbt : buildTW (k' + 2) = (.r13, fibB (k' + 2) - 1) :: (.r12, 0) :: (.r3, 0)
+        :: buildTW k' := rfl
       have hm := matchTW_buildTW (k' + 2)
       rw [hbt] at hm
       simp only [NFam.tailM1W, matchNFamTailM1W, hm]
@@ -807,7 +814,8 @@ theorem matchNFamTailM1W_self (f : NFam) : matchNFamTailM1W f.tailM1W = some f :
       simp only [NFam.tailM1W, matchNFamTailM1W, matchTW_buildTW (k' + 1), beq_self_eq_true,
         Bool.and_self, ↓reduceIte]
   | M2 k' =>
-      simp only [NFam.tailM1W, matchNFamTailM1W, matchTW_buildTW (k' + 2), beq_self_eq_true, ↓reduceIte]
+      simp only [NFam.tailM1W, matchNFamTailM1W, matchTW_buildTW (k' + 2), beq_self_eq_true,
+        ↓reduceIte]
   | M3 k' =>
       simp only [NFam.tailM1W, matchNFamTailM1W, matchTW_buildTW (k' + 2), beq_self_eq_true,
         Bool.and_self, ↓reduceIte]
@@ -818,11 +826,13 @@ theorem matchZFamTailRestW_self (f : ZFam) : matchZFamTailRestW f.tailRestW = so
   | Z k' =>
       simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 2)]
   | M1Z k' =>
-      simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 1), beq_self_eq_true, ↓reduceIte]
+      simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 1), beq_self_eq_true,
+        ↓reduceIte]
   | M2Z k' =>
       simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 2)]
   | M3Z k' =>
-      simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 2), beq_self_eq_true, ↓reduceIte]
+      simp only [ZFam.tailRestW, matchZFamTailRestW, matchTW_buildTW (k' + 2), beq_self_eq_true,
+        ↓reduceIte]
 
 private theorem decodeBody_encStreamW (f : NFam) : ∀ (A : List ℕ), AllPos A → ∀ (x' : ℕ),
     decodeBody (encStreamW (A ++ [x' + 1]) ((.r3, 0) :: f.tailM1W)) = some (A, x' + 2, f)
@@ -887,7 +897,8 @@ theorem decodeRevLW_revLW : ∀ (A : List ℕ), AllPos A → ∀ (B : List ℕ) 
 
 theorem decodeZMid_self (f : ZFam) (A : List ℕ) (a : ℕ)
     (hA : AllPos A) (ha : 1 ≤ a) (hZ1 : f = .Z1 → 2 ≤ a) :
-    decodeZMid ((.l01, 0) :: (.q, a - 1) :: revLW A []) ((.p, 0) :: f.tailRestW) = some (f, A, a) := by
+    decodeZMid ((.l01, 0) :: (.q, a - 1) :: revLW A []) ((.p, 0) :: f.tailRestW) = some (f, A,
+      a) := by
   have hrev := decodeRevLW_revLW A hA [] []
   simp only [decodeRevLW, List.append_nil] at hrev
   have ha1 : a - 1 + 1 = a := by omega
@@ -955,7 +966,8 @@ private theorem revFlipEL1_revLW : ∀ (A : List ℕ), AllPos A →
       change (.r13, a - 1) :: (.r12, 0) :: encStreamW as R = encStreamW (a :: as) R
       rfl
 
-theorem pushMergeR_revFlipEL1_afterTurnL (f : NFam) (A : List ℕ) (hA : AllPos A) (x : ℕ) (hx : 1 ≤ x) :
+theorem pushMergeR_revFlipEL1_afterTurnL (f : NFam) (A : List ℕ) (hA : AllPos A) (x : ℕ)
+    (hx : 1 ≤ x) :
     pushMergeR .r12 1 (revFlipEL1 (afterTurnL A x) ((.r3, 0) :: f.tailM1W)) = encSARAR f A x := by
   rcases x with _ | _ | x'
   · omega
@@ -972,17 +984,21 @@ theorem pushMergeR_revFlipEL1_afterTurnL (f : NFam) (A : List ℕ) (hA : AllPos 
       have hturn : afterTurnL (A_pre ++ [a]) 1 = (.l20, 1) :: (.q, a - 1) :: revLW A_pre [] := by
         rw [afterTurnL, hrev]; rfl
       rw [hturn]
-      change pushMergeR .r12 1 (revFlipEL1 (revLW A_pre []) ((.r13, a - 1) :: (.r12, 1) :: (.r3, 0) :: f.tailM1W)) = _
+      change pushMergeR .r12 1 (revFlipEL1 (revLW A_pre []) ((.r13, a - 1) :: (.r12, 1) :: (.r3, 0)
+        :: f.tailM1W)) = _
       rw [revFlipEL1_revLW A_pre hpre _ (by simp)]
-      have hhead : (encStreamW A_pre ((.r13, a - 1) :: (.r12, 1) :: (.r3, 0) :: f.tailM1W)).head?.map Prod.fst ≠ some .r12 := by
+      have hhead : (encStreamW A_pre ((.r13, a - 1) :: (.r12, 1) :: (.r3, 0)
+        :: f.tailM1W)).head?.map Prod.fst ≠ some .r12 := by
         cases A_pre <;> simp [encStreamW]
       rw [pushMergeR_r12_of_ne 0 _ hhead]
       rw [← encStreamEnd1W_eq]
       simp only [encSARAR]
       rw [hbb]
-  · change pushMergeR .r12 1 (revFlipEL1 (revLW A []) ((.r13, x') :: (.r12, 0) :: (.r3, 0) :: f.tailM1W)) = _
+  · change pushMergeR .r12 1 (revFlipEL1 (revLW A []) ((.r13, x') :: (.r12, 0) :: (.r3, 0)
+      :: f.tailM1W)) = _
     rw [revFlipEL1_revLW A hA _ (by simp)]
-    have hhead : (encStreamW A ((.r13, x') :: (.r12, 0) :: (.r3, 0) :: f.tailM1W)).head?.map Prod.fst ≠ some .r12 := by
+    have hhead : (encStreamW A ((.r13, x') :: (.r12, 0) :: (.r3, 0) :: f.tailM1W)).head?.map
+      Prod.fst ≠ some .r12 := by
       cases A <;> simp [encStreamW]
     rw [pushMergeR_r12_of_ne 0 _ hhead]
     have hst : ∀ B : List ℕ, encStreamW (B ++ [x' + 1]) ((.r3, 0) :: f.tailM1W) =
@@ -1114,11 +1130,10 @@ private theorem merged_pushMergeR_r13 (c : ℕ) {R : List (TokR × ℕ)}
   · simp [pushMergeR, MergedRunFrames, specR]
   · cases t0 with
     | r13 =>
-        simp only [pushMergeR, specR, beq_self_eq_true, bne_iff_ne, ne_eq, one_ne_zero,
-          not_false_eq_true, Bool.and_self, ↓reduceIte]
+        simp only [pushMergeR, specR, beq_self_eq_true]
         rcases rest with _ | ⟨⟨t2, d2⟩, rest2⟩
-        · simp [MergedRunFrames, specR]
-        · exact ⟨fun h => by simp [specR] at h, hR.2.1, hR.2.2⟩
+        · simp [MergedRunFrames]
+        · exact ⟨fun h => by simp at h, hR.2.1, hR.2.2⟩
     | p | r3 | r2 | r11 | r12 =>
         exact ⟨fun h => by simp [specR] at h, fun _ => by decide, hR⟩
 
@@ -1128,11 +1143,10 @@ private theorem merged_pushMergeR_r12 (c : ℕ) {R : List (TokR × ℕ)}
   · simp [pushMergeR, MergedRunFrames, specR]
   · cases t0 with
     | r12 =>
-        simp only [pushMergeR, specR, beq_self_eq_true, bne_iff_ne, ne_eq, one_ne_zero,
-          not_false_eq_true, Bool.and_self, ↓reduceIte]
+        simp only [pushMergeR, specR, beq_self_eq_true]
         rcases rest with _ | ⟨⟨t2, d2⟩, rest2⟩
-        · simp [MergedRunFrames, specR]
-        · exact ⟨fun h => by simp [specR] at h, hR.2.1, hR.2.2⟩
+        · simp [MergedRunFrames]
+        · exact ⟨fun h => by simp at h, hR.2.1, hR.2.2⟩
     | p | r3 | r2 | r11 | r13 =>
         exact ⟨fun h => by simp [specR] at h, fun _ => by decide, hR⟩
 
@@ -1142,11 +1156,10 @@ private theorem merged_pushMergeL_l20 {L : List (TokL × ℕ)}
   · simp [pushMergeL, MergedRunFrames, specL]
   · cases t0 with
     | l20 =>
-        simp only [pushMergeL, specL, beq_self_eq_true, bne_iff_ne, ne_eq, one_ne_zero,
-          not_false_eq_true, Bool.and_self, ↓reduceIte]
+        simp only [pushMergeL, specL, beq_self_eq_true]
         rcases rest with _ | ⟨⟨t2, d2⟩, rest2⟩
-        · simp [MergedRunFrames, specL]
-        · exact ⟨fun h => by simp [specL] at h, hL.2.1, hL.2.2⟩
+        · simp [MergedRunFrames]
+        · exact ⟨fun h => by simp at h, hL.2.1, hL.2.2⟩
     | q | l01 =>
         exact ⟨fun h => by simp [specL] at h, fun _ => by decide, hL⟩
 
@@ -1208,8 +1221,8 @@ private theorem merged_afterTurnL (A : List ℕ) (x : ℕ) :
 private theorem merged_revFlipEL1 : ∀ (u : List (TokL × ℕ)) (R : List (TokR × ℕ)),
     MergedRunFrames specR R → MergedRunFrames specR (revFlipEL1 u R)
   | [], _, hR => hR
-  | (.q, d) :: us, R, hR => merged_revFlipEL1 us _ (merged_pushMergeR_r13 d hR)
-  | (.l20, d) :: us, R, hR => merged_revFlipEL1 us _ (merged_pushMergeR_r12 d hR)
+  | (.q, d) :: us, _R, hR => merged_revFlipEL1 us _ (merged_pushMergeR_r13 d hR)
+  | (.l20, d) :: us, _R, hR => merged_revFlipEL1 us _ (merged_pushMergeR_r12 d hR)
   | (.l01, _) :: us, R, hR => merged_revFlipEL1 us R hR
 
 private theorem merged_revFlipARB_aux : ∀ (u : List (TokR × ℕ)) (L : List (TokL × ℕ)),
@@ -1312,7 +1325,8 @@ theorem merged_of_valid (s : Sys) (hv : ValidState s) :
         have hg' : g ∈ encNonZPre A x := hsplit ▸ List.mem_append_left suff hg
         exact mem_encBlocksW_kinds A [(.p, x - 1)]
           (fun z hz => by simp only [List.mem_singleton] at hz; exact Or.inl ⟨x - 1, hz⟩) g hg'
-      refine ⟨merged_revFlipARB_aux pref [] hall hmpref trivial (fun _ => by simp) (fun _ => by simp),
+      refine ⟨merged_revFlipARB_aux pref [] hall hmpref trivial (fun _ => by simp) (fun _ => by
+        simp),
         merged_tail_of_append_R pref (suff ++ f.tailW) (hsplit2 ▸ hfull)⟩
   | el1 _ _ f A x _ _ _ =>
       refine ⟨merged_cons_L (fun h => by simp [specL] at h)
@@ -1344,7 +1358,8 @@ theorem merged_of_valid (s : Sys) (hv : ValidState s) :
         intro g hg
         have hg' : g ∈ encBlocksW (A ++ [a]) [] := hsplit ▸ List.mem_append_left suff hg
         exact mem_encBlocksW_kinds (A ++ [a]) [] (fun _ h => nomatch h) g hg'
-      refine ⟨merged_revFlipARB_aux pref [] hall hmpref trivial (fun _ => by simp) (fun _ => by simp),
+      refine ⟨merged_revFlipARB_aux pref [] hall hmpref trivial (fun _ => by simp) (fun _ => by
+        simp),
         merged_tail_of_append_R pref (suff ++ f.tailW) (hsplit2 ▸ hfull)⟩
   | zMid _ _ f A a _ _ _ =>
       refine ⟨merged_cons_L (fun _ => rfl) (fun h => by simp [specL] at h)
@@ -1560,7 +1575,8 @@ theorem predictBounceNonZ_valid (f : NFam) (A : List ℕ) (x : ℕ)
               fun h => by simp [specR] at h, fun _ => by decide,
               fun h => by simp [specR] at h, fun _ => by decide, hr3⟩
           · refine mkNonZ_valid _ _ _ ?_ ?_ ?_
-            · exact ⟨by omega, allPos_append ⟨by omega, by omega, hpre⟩ ⟨by omega, by omega, trivial⟩⟩
+            · exact ⟨by omega, allPos_append ⟨by omega, by omega, hpre⟩ ⟨by omega, by
+                omega, trivial⟩⟩
             · omega
             · intro _; omega
           · refine mkNonZ_valid _ _ _ ?_ ?_ ?_
@@ -1770,7 +1786,8 @@ private theorem not_popsTop_of_len_le {Tok : Type*} {xs xs' : List (Tok × ℕ)}
   rintro ⟨f, rfl⟩
   simp at h
 
-private theorem not_popsTop_nil {Tok : Type*} (xs' : List (Tok × ℕ)) : ¬ PopsTop ([] : List (Tok × ℕ)) xs' := by
+private theorem not_popsTop_nil {Tok : Type*} (xs' : List (Tok × ℕ)) : ¬ PopsTop
+    ([] : List (Tok × ℕ)) xs' := by
   rintro ⟨f, h⟩; cases h
 
 private theorem pushMergeR_len_ge (t : TokR) (c : ℕ) (R : List (TokR × ℕ)) :
@@ -1814,7 +1831,8 @@ private theorem suff_tailW_ne_s0R {suff tail : List (TokR × ℕ)} (ht : 4 ≤ t
   simp only [List.length_append, List.length_cons, List.length_nil] at hlen
   omega
 
-private theorem tailW_cons_r13 (f : NFam) : ∃ m rest, f.tailW = (.r13, m + 1) :: rest ∧ (.r13, m) :: rest = f.tailM1W := by
+private theorem tailW_cons_r13 (f : NFam) : ∃ m rest, f.tailW = (.r13, m + 1) :: rest ∧ (.r13, m)
+    :: rest = f.tailM1W := by
   cases f with
   | S1 => exact ⟨0, [(.r12, 0), (.r3, 0), (.r2, 0)], rfl, rfl⟩
   | S k' =>
@@ -1823,15 +1841,18 @@ private theorem tailW_cons_r13 (f : NFam) : ∃ m rest, f.tailW = (.r13, m + 1) 
       simp [NFam.tailW]; omega
   | M1 k' =>
       have h3 := fibB_ge_three (k' + 2) (by omega)
-      refine ⟨fibB (k' + 2) - 1, (.r12, 0) :: (.r13, fibB (k' + 1) + 1) :: (.r12, 0) :: (.r3, 0) :: buildTW (k' + 1), ?_, rfl⟩
+      refine ⟨fibB (k' + 2) - 1, (.r12, 0) :: (.r13, fibB (k' + 1) + 1) :: (.r12, 0) :: (.r3, 0)
+        :: buildTW (k' + 1), ?_, rfl⟩
       simp [NFam.tailW]; omega
   | M2 k' =>
       have h3 := fibB_ge_three (k' + 4) (by omega)
-      refine ⟨fibB (k' + 4) - 2, (.r12, 0) :: (.r13, 0) :: (.r12, 0) :: (.r3, 0) :: buildTW (k' + 2), ?_, rfl⟩
+      refine ⟨fibB (k' + 4) - 2, (.r12, 0) :: (.r13, 0) :: (.r12, 0) :: (.r3, 0)
+        :: buildTW (k' + 2), ?_, rfl⟩
       simp [NFam.tailW]; omega
   | M3 k' =>
       have h3 := fibB_ge_three (k' + 3) (by omega)
-      refine ⟨fibB (k' + 3) - 1, (.r12, 0) :: (.r13, fibB (k' + 2)) :: (.r12, 0) :: (.r13, 0) :: (.r12, 0) :: (.r3, 0) :: buildTW (k' + 2), ?_, rfl⟩
+      refine ⟨fibB (k' + 3) - 1, (.r12, 0) :: (.r13, fibB (k' + 2)) :: (.r12, 0) :: (.r13, 0)
+        :: (.r12, 0) :: (.r3, 0) :: buildTW (k' + 2), ?_, rfl⟩
       simp [NFam.tailW]; omega
 
 private theorem encSARAR_tail_ne_p (f : NFam) (A : List ℕ) (x : ℕ) (hx : 1 ≤ x) :
@@ -1893,7 +1914,8 @@ private theorem mem_afterTurnL_kinds (A : List ℕ) (x : ℕ) :
 
 /-! ### Parameterized Main Step Soundness & Halting Exit Gate -/
 
-private theorem stepMacro_sARB_p (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ)) (d : ℕ) (R' : List (TokR × ℕ))
+private theorem stepMacro_sARB_p (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ)) (d : ℕ)
+    (R' : List (TokR × ℕ))
     (hL : L.head?.map Prod.fst ≠ some .l01) :
     stepMacro ⟨.sARB, rL, rR, L, (.p, d) :: R'⟩ = some (mkSys .sARB ((.q, d) :: L) R') := by
   cases L with
@@ -1940,7 +1962,8 @@ theorem stepMacro_sound_of_bounces
           ⟨by decide, by decide, by decide, by decide, trivial⟩ (by decide) (fun _ => by decide)
           [] (encNonZPre [28, 12, 6, 3] 5) rfl
       rcases h_s0 with ⟨n, hn, hreach⟩
-      refine ⟨hv1, n, strict_of_no_pops (by omega) (not_popsTop_nil _) (not_popsTop_of_len_le (by dsimp only; decide)), ?_⟩
+      refine ⟨hv1, n, strict_of_no_pops (by omega) (not_popsTop_nil _) (not_popsTop_of_len_le (by
+        dsimp only; decide)), ?_⟩
       simpa only [evalCfg_eq_baseEncode, sysToBase, s0, mkSys, ReachesIn] using hreach
   | arbNonZ rL rR f A x hA hx hS1 pref suff hsplit =>
       have hne0 := suff_tailW_ne_s0R (suff := suff) (tailW_len_ge4 f)
@@ -1952,7 +1975,8 @@ theorem stepMacro_sound_of_bounces
           rcases tailW_cons_r13 f with ⟨m, rest, htw, htm1⟩
           have hrev := revFlipARB_encNonZPre A x
           have hstep : stepMacro ⟨.sARB, rL, rR, revFlipARB (encNonZPre A x) [], f.tailW⟩ =
-              some (mkSys .sEL1 ((.q, x - 1) :: revLW A []) ((.r2, 0) :: (.r11, 0) :: f.tailM1W)) := by
+              some (mkSys .sEL1 ((.q, x - 1) :: revLW A []) ((.r2, 0) :: (.r11, 0)
+                :: f.tailM1W)) := by
             rw [hrev, htw]
             simp only [stepMacro, ← htm1]
           rw [hstep, Option.some.injEq] at hsm
@@ -1972,7 +1996,8 @@ theorem stepMacro_sound_of_bounces
             simp only [List.cons_append] at hsm
             rw [hstep, Option.some.injEq] at hsm
             subst hsm
-            have hv' : ValidState (mkSys .sARB ((.q, d) :: revFlipARB pref []) (suff' ++ f.tailW)) := by
+            have hv' : ValidState (mkSys .sARB ((.q, d) :: revFlipARB pref [])
+              (suff' ++ f.tailW)) := by
               have hrf : revFlipARB (pref ++ [(.p, d)]) [] = (.q, d) :: revFlipARB pref [] := by
                 rw [revFlipARB_append]; rfl
               rw [← hrf]
@@ -1985,11 +2010,13 @@ theorem stepMacro_sound_of_bounces
             · rw [evalCfg_eq_baseEncode, evalCfg_eq_baseEncode]
               simp only [sysToBase, List.cons_append, tokLToBase, tokRToBase]
               exact sARB_sweep_P (d + 1) _ _
-          · have hstep := stepMacro_sARB_r3 rL rR (revFlipARB pref []) (suff' ++ f.tailW) hnel01 hne0
+          · have hstep := stepMacro_sARB_r3 rL rR (revFlipARB pref [])
+              (suff' ++ f.tailW) hnel01 hne0
             simp only [List.cons_append] at hsm
             rw [hstep, Option.some.injEq] at hsm
             subst hsm
-            have hv' : ValidState (mkSys .sARB ((.l20, 0) :: revFlipARB pref []) (suff' ++ f.tailW)) := by
+            have hv' : ValidState (mkSys .sARB ((.l20, 0) :: revFlipARB pref [])
+              (suff' ++ f.tailW)) := by
               have hrf : revFlipARB (pref ++ [(.r3, 0)]) [] = (.l20, 0) :: revFlipARB pref [] := by
                 rw [revFlipARB_append]; rfl
               rw [← hrf]
@@ -2125,10 +2152,13 @@ theorem stepMacro_sound_of_bounces
       | nil =>
           simp only [List.append_nil, List.nil_append] at hsplit hsm ⊢
           subst hsplit
-          have hrev : revFlipARB (encBlocksW (A ++ [a]) []) [] = (.l20, 0) :: (.q, a - 1) :: revLW A [] := by
+          have hrev : revFlipARB (encBlocksW (A ++ [a]) []) [] = (.l20, 0) :: (.q, a - 1)
+            :: revLW A [] := by
             rw [revFlipARB_encBlocksW, revLW_append]; rfl
-          have hstep : stepMacro ⟨.sARB, rL, rR, revFlipARB (encBlocksW (A ++ [a]) []) [], f.tailW⟩ =
-              some (mkSys .sARB ((.l01, 0) :: (.q, a - 1) :: revLW A []) ((.p, 0) :: f.tailRestW)) := by
+          have hstep : stepMacro ⟨.sARB, rL, rR, revFlipARB (encBlocksW (A ++ [a]) []) [], f.tailW⟩
+            =
+              some (mkSys .sARB ((.l01, 0) :: (.q, a - 1) :: revLW A [])
+                ((.p, 0) :: f.tailRestW)) := by
             rw [hrev]; rfl
           rw [hstep, Option.some.injEq] at hsm
           subst hsm
@@ -2148,7 +2178,8 @@ theorem stepMacro_sound_of_bounces
             simp only [List.cons_append] at hsm
             rw [hstep, Option.some.injEq] at hsm
             subst hsm
-            have hv' : ValidState (mkSys .sARB ((.q, d) :: revFlipARB pref []) (suff' ++ f.tailW)) := by
+            have hv' : ValidState (mkSys .sARB ((.q, d) :: revFlipARB pref [])
+              (suff' ++ f.tailW)) := by
               have hrf : revFlipARB (pref ++ [(.p, d)]) [] = (.q, d) :: revFlipARB pref [] := by
                 rw [revFlipARB_append]; rfl
               rw [← hrf]
@@ -2161,11 +2192,13 @@ theorem stepMacro_sound_of_bounces
             · rw [evalCfg_eq_baseEncode, evalCfg_eq_baseEncode]
               simp only [sysToBase, List.cons_append, tokLToBase, tokRToBase]
               exact sARB_sweep_P (d + 1) _ _
-          · have hstep := stepMacro_sARB_r3 rL rR (revFlipARB pref []) (suff' ++ f.tailW) hnel01 hne0
+          · have hstep := stepMacro_sARB_r3 rL rR (revFlipARB pref [])
+              (suff' ++ f.tailW) hnel01 hne0
             simp only [List.cons_append] at hsm
             rw [hstep, Option.some.injEq] at hsm
             subst hsm
-            have hv' : ValidState (mkSys .sARB ((.l20, 0) :: revFlipARB pref []) (suff' ++ f.tailW)) := by
+            have hv' : ValidState (mkSys .sARB ((.l20, 0) :: revFlipARB pref [])
+              (suff' ++ f.tailW)) := by
               have hrf : revFlipARB (pref ++ [(.r3, 0)]) [] = (.l20, 0) :: revFlipARB pref [] := by
                 rw [revFlipARB_append]; rfl
               rw [← hrf]
@@ -2247,7 +2280,8 @@ theorem stepMacro_tm_none_halts :
       | nil =>
           simp only [List.append_nil] at hsplit hsm
           subst hsplit
-          have hrev : revFlipARB (encBlocksW (A ++ [a]) []) [] = (.l20, 0) :: (.q, a - 1) :: revLW A [] := by
+          have hrev : revFlipARB (encBlocksW (A ++ [a]) []) [] = (.l20, 0) :: (.q, a - 1)
+            :: revLW A [] := by
             rw [revFlipARB_encBlocksW, revLW_append]; rfl
           rw [hrev] at hsm
           simp [stepMacro, ZFam.tailW] at hsm
@@ -2319,7 +2353,7 @@ theorem init_reaches_s0_tm : ((init ([] : List (Fin 2))) [tm]⊢^{5} evalCfg s0)
   have h1 : ((([] : List (Fin 2)) +> default) {{(4 : Fin 6)}}>
       ([0, 0, 1, 1, 1] +> default)) = evalCfg s0 := by
     rw [s0, evalCfg_sARB]
-    simp only [baseEncode, mkCfg, s0, s0R, tokLToBase, tokRToBase, expandBaseL, expandBaseR,
+    simp only [baseEncode, mkCfg, s0R, tokLToBase, tokRToBase, expandBaseL, expandBaseR,
       repCons, rWord, List.cons_append, List.nil_append, ListBlank.append,
       ListBlank.cons_zero_default]
     rfl
@@ -2328,141 +2362,992 @@ theorem init_reaches_s0_tm : ((init ([] : List (Fin 2))) [tm]⊢^{5} evalCfg s0)
 
 /-! ### Orbit Witnesses `s1`..`s1956` -/
 
-def s1 : Sys := mkSys .sARB [] [(.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s2 : Sys := mkSys .sARB [(.q, 27)] [(.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s3 : Sys := mkSys .sARB [(.l20, 0), (.q, 27)] [(.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s11 : Sys := mkSys .sEL1 [(.q, 4), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27)] [(.r2, 0), (.r11, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s12 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27)] [(.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s16 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27)] [(.r13, 2), (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s23 : Sys := mkSys .sARA [] [(.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s32 : Sys := mkSys .sARB [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52)] [(.p, 2), (.r3, 0), (.p, 2), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s48 : Sys := mkSys .sEL1_10 [(.q, 52)] [(.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 1), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-def s64 : Sys := mkSys .sARB [(.q, 6), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s67 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s68 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s73 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s74 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s80 : Sys := mkSys .sEL1_10 [] [(.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s82 : Sys := mkSys .sARB [] [(.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-def s83 : Sys := mkSys .sARB [(.q, 416)] [(.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s96 : Sys := mkSys .sARB [(.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416)] [(.p, 4), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s112 : Sys := mkSys .sEL1_10 [(.q, 308), (.l20, 0), (.q, 416)] [(.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s128 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831)] [(.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s144 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831)] [(.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 1), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s160 : Sys := mkSys .sARB [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977)] [(.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 5), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s176 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 3), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977)] [(.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s192 : Sys := mkSys .sEL1_10 [(.q, 831), (.l20, 0), (.q, 4977)] [(.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s208 : Sys := mkSys .sARB [(.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643)] [(.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 1), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s224 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643)] [(.r13, 3), (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s240 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 6643)] [(.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s256 : Sys := mkSys .sARB [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853)] [(.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 7), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s272 : Sys := mkSys .sEL1_10 [(.q, 3), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853)] [(.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s288 : Sys := mkSys .sEL1_10 [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853)] [(.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s304 : Sys := mkSys .sARB [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143)] [(.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 3), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s320 : Sys := mkSys .sARB [(.q, 3), (.l20, 0), (.q, 3), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s336 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143)] [(.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s352 : Sys := mkSys .sARB [(.l20, 0), (.q, 318849)] [(.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 9), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s368 : Sys := mkSys .sARB [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849)] [(.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 9), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s384 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849)] [(.r12, 0), (.r13, 3), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s400 : Sys := mkSys .sEL1_10 [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849)] [(.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s416 : Sys := mkSys .sARB [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139)] [(.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 5), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s432 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139)] [(.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 5), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s448 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s464 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139)] [(.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s480 : Sys := mkSys .sARB [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 11), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s496 : Sys := mkSys .sARB [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 11), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s512 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s528 : Sys := mkSys .sEL1_10 [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s544 : Sys := mkSys .sARB [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 7), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s560 : Sys := mkSys .sARB [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 7), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s576 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s592 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s608 : Sys := mkSys .sEL1_10 [] [(.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s624 : Sys := mkSys .sARB [(.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 0), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s640 : Sys := mkSys .sARB [(.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 0), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s656 : Sys := mkSys .sEL1_10 [(.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 1), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s672 : Sys := mkSys .sEL1_10 [(.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 1), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s688 : Sys := mkSys .sARB [(.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 8), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s704 : Sys := mkSys .sARB [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 8), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s720 : Sys := mkSys .sARB [(.q, 8), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s736 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 7), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s752 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 7), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s768 : Sys := mkSys .sARB [(.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s784 : Sys := mkSys .sARB [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s800 : Sys := mkSys .sARB [(.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s816 : Sys := mkSys .sEL1_10 [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s832 : Sys := mkSys .sEL1_10 [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s848 : Sys := mkSys .sARB [(.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s864 : Sys := mkSys .sARB [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s880 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s896 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s912 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s928 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 326505669)] [(.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s944 : Sys := mkSys .sARB [(.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 3), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s960 : Sys := mkSys .sARB [(.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 3), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s976 : Sys := mkSys .sEL1 [(.q, 3), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.r2, 0), (.r11, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s992 : Sys := mkSys .sEL1_10 [(.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1008 : Sys := mkSys .sEL1_10 [(.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1024 : Sys := mkSys .sARB [(.q, 2612045381)] [(.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1040 : Sys := mkSys .sARB [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1056 : Sys := mkSys .sARB [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1072 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r13, 11), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1088 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1104 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1120 : Sys := mkSys .sARB [(.l20, 0), (.q, 3482727183)] [(.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1136 : Sys := mkSys .sARB [(.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1152 : Sys := mkSys .sARB [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1168 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1184 : Sys := mkSys .sEL1_10 [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1200 : Sys := mkSys .sEL1_10 [(.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1216 : Sys := mkSys .sARA [] [(.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1232 : Sys := mkSys .sARB [(.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1248 : Sys := mkSys .sARB [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1264 : Sys := mkSys .sARB [(.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1280 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 13), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1296 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 13), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1312 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 13), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1328 : Sys := mkSys .sARB [(.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1344 : Sys := mkSys .sARB [(.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1360 : Sys := mkSys .sARB [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1376 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1392 : Sys := mkSys .sEL1_10 [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1408 : Sys := mkSys .sEL1_10 [(.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1424 : Sys := mkSys .sEL1_10 [(.q, 27861817451)] [(.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1440 : Sys := mkSys .sARB [(.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 16), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1456 : Sys := mkSys .sARB [(.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 16), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1472 : Sys := mkSys .sARB [(.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 16), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1488 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1504 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1520 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1536 : Sys := mkSys .sEL1_10 [] [(.r13, 167170904685), (.r12, 0), (.r13, 27861817451), (.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1552 : Sys := mkSys .sARB [(.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1568 : Sys := mkSys .sARB [(.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1584 : Sys := mkSys .sARB [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1600 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1616 : Sys := mkSys .sEL1_10 [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1632 : Sys := mkSys .sEL1_10 [(.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1648 : Sys := mkSys .sEL1_10 [(.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.r12, 0), (.r13, 27861817451), (.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1664 : Sys := mkSys .sARB [(.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r3, 0), (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1680 : Sys := mkSys .sARB [(.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1696 : Sys := mkSys .sARB [(.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1712 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 17), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1728 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 17), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1744 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 17), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1760 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 17), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1776 : Sys := mkSys .sARB [(.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 222894539591), (.r3, 0), (.p, 167170904685), (.r3, 0), (.p, 27861817451), (.r3, 0), (.p, 20896363081), (.r3, 0), (.p, 3482727183), (.r3, 0), (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1792 : Sys := mkSys .sARB [(.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1808 : Sys := mkSys .sARB [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1824 : Sys := mkSys .sARB [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1840 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1856 : Sys := mkSys .sEL1_10 [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1872 : Sys := mkSys .sEL1_10 [(.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1888 : Sys := mkSys .sEL1_10 [(.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 167170904685), (.r12, 0), (.r13, 27861817451), (.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
-private def s1904 : Sys := mkSys .sARB [(.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 27861817451), (.r3, 0), (.p, 20896363081), (.r3, 0), (.p, 3482727183), (.r3, 0), (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1920 : Sys := mkSys .sARB [(.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1936 : Sys := mkSys .sARB [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-private def s1952 : Sys := mkSys .sARB [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
-def s1956 : Sys := mkSys .sARB [(.l01, 0), (.q, 24), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.p, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s1 : Sys := mkSys .sARB [] [(.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2),
+    (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s2 : Sys := mkSys .sARB [(.q, 27)] [(.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2),
+    (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s3 : Sys := mkSys .sARB [(.l20, 0), (.q, 27)] [(.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2),
+    (.r3, 0), (.p, 4), (.r13, 1), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s11 : Sys := mkSys .sEL1 [(.q, 4), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27)] [(.r2, 0), (.r11, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s12 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5),
+    (.l20, 0), (.q, 11), (.l20, 0), (.q, 27)] [(.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s16 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0),
+    (.q, 27)] [(.r13, 2), (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+      (.r2, 0)]
+def s23 : Sys := mkSys .sARA [] [(.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+    (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+      (.r2, 0)]
+private def s32 : Sys := mkSys .sARB [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27),
+    (.l20, 0), (.q, 52)] [(.p, 2), (.r3, 0), (.p, 2), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0),
+      (.r2, 0)]
+private def s48 : Sys := mkSys .sEL1_10 [(.q, 52)] [(.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+    (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 1), (.r12, 0), (.r3, 0),
+      (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+def s64 : Sys := mkSys .sARB [(.q, 6), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r13, 1), (.r12, 0), (.r3, 0),
+      (.r2, 0)]
+def s67 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+      (.q, 308)] [(.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s68 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308)] [(.r13, 5), (.r12, 0), (.r3, 0),
+      (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s73 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308)] [(.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 5), (.r12, 0),
+      (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s74 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0), (.r13, 5),
+      (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s80 : Sys := mkSys .sEL1_10 [] [(.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0),
+    (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2), (.r12, 0),
+      (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+def s82 : Sys := mkSys .sARB [] [(.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0),
+    (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4),
+      (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+def s83 : Sys := mkSys .sARB [(.q, 416)] [(.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0),
+    (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 2), (.r3, 0), (.p, 4),
+      (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s96 : Sys := mkSys .sARB [(.l20, 0), (.q, 2), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+      (.q, 416)] [(.p, 4), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s112 : Sys := mkSys .sEL1_10 [(.q, 308), (.l20, 0), (.q, 416)] [(.r12, 0), (.r13, 52),
+    (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 2),
+      (.r12, 0), (.r13, 3), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0),
+        (.r2, 0)]
+private def s128 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52),
+    (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831)] [(.r3, 0), (.p, 5), (.r3, 0),
+      (.p, 2), (.r3, 0), (.p, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+        (.r2, 0)]
+private def s144 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+    (.q, 416), (.l20, 0), (.q, 831)] [(.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+      (.r12, 0), (.r13, 2), (.r12, 1), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+        (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s160 : Sys := mkSys .sARB [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+    (.q, 4977)] [(.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+      (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 5), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0),
+        (.r2, 0)]
+private def s176 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 3), (.l20, 0), (.q, 5),
+    (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+      (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977)] [(.r12, 0), (.r3, 0), (.r13, 2),
+        (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s192 : Sys := mkSys .sEL1_10 [(.q, 831), (.l20, 0), (.q, 4977)] [(.r12, 0), (.r13, 416),
+    (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+      (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0),
+        (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s208 : Sys := mkSys .sARB [(.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+    (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643)] [(.r3, 0), (.p, 27),
+      (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 1), (.r13, 6),
+        (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s224 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0),
+    (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+      (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643)] [(.r13, 3), (.r12, 0), (.r13, 0), (.r12, 0),
+        (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s240 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 6643)] [(.r13, 4977), (.r12, 0),
+    (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0),
+      (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0),
+        (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+          (.r3, 0), (.r2, 0)]
+private def s256 : Sys := mkSys .sARB [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+    (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+      (.q, 39853)] [(.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+        (.p, 3), (.r3, 0), (.p, 7), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s272 : Sys := mkSys .sEL1_10 [(.q, 3), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+      (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+        (.q, 39853)] [(.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0),
+          (.r12, 0), (.r2, 0)]
+private def s288 : Sys := mkSys .sEL1_10 [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+    (.q, 39853)] [(.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+      (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0),
+        (.r13, 3), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0),
+          (.r12, 0), (.r2, 0)]
+private def s304 : Sys := mkSys .sARB [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643),
+    (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143)] [(.r3, 0), (.p, 416), (.r3, 0), (.p, 308),
+      (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+        (.p, 3), (.r3, 0), (.p, 3), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+          (.r2, 0)]
+private def s320 : Sys := mkSys .sARB [(.q, 3), (.l20, 0), (.q, 3), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+      (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+        (.l20, 0), (.q, 53143)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+          (.r2, 0)]
+private def s336 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+    (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+      (.q, 53143)] [(.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+        (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 2), (.r12, 0),
+          (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s352 : Sys := mkSys .sARB [(.l20, 0), (.q, 318849)] [(.p, 53143), (.r3, 0), (.p, 39853),
+    (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+      (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+        (.r3, 0), (.p, 3), (.r3, 0), (.p, 9), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s368 : Sys := mkSys .sARB [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+    (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+      (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849)] [(.p, 27), (.r3, 0), (.p, 11),
+        (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 9), (.r13, 3), (.r12, 0), (.r3, 0),
+          (.r12, 0), (.r2, 0)]
+private def s384 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27),
+    (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+      (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+        (.l20, 0), (.q, 318849)] [(.r12, 0), (.r13, 3), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0),
+          (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s400 : Sys := mkSys .sEL1_10 [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+    (.q, 53143), (.l20, 0), (.q, 318849)] [(.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831),
+      (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+        (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 8),
+          (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s416 : Sys := mkSys .sARB [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+    (.l20, 0), (.q, 425139)] [(.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831),
+      (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+        (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 5), (.r13, 6), (.r12, 0),
+          (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s432 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52),
+    (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+      (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139)] [(.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0),
+          (.p, 5), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s448 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+      (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+        (.l20, 0), (.q, 425139)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0),
+          (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+            (.r3, 0), (.r2, 0)]
+private def s464 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+    (.l20, 0), (.q, 425139)] [(.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+      (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52),
+        (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3),
+          (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+            (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s480 : Sys := mkSys .sARB [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+    (.q, 425139), (.l20, 0), (.q, 2550821)] [(.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0),
+      (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+        (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0),
+          (.p, 11), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s496 : Sys := mkSys .sARB [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+      (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+        (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+          (.p, 3), (.r3, 0), (.p, 11), (.r13, 3), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s512 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52),
+    (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+      (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.r12, 0), (.r13, 5),
+          (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+            (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s528 : Sys := mkSys .sEL1_10 [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+    (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821)] [(.r12, 0), (.r13, 6643),
+      (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0),
+        (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0),
+          (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+            (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s544 : Sys := mkSys .sARB [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+    (.q, 3401103)] [(.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0),
+      (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+        (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+          (.r3, 0), (.p, 3), (.r3, 0), (.p, 7), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0),
+            (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s560 : Sys := mkSys .sARB [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+    (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+      (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+        (.q, 3401103)] [(.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+          (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 7), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0),
+            (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s576 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+      (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+        (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+          (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 5),
+            (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s592 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+    (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+      (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103)] [(.r13, 831), (.r12, 0), (.r13, 416),
+        (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+          (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0),
+            (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s608 : Sys := mkSys .sEL1_10 [] [(.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0),
+    (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853),
+      (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0),
+        (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+          (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 0), (.r13, 6),
+            (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+              (.r2, 0)]
+private def s624 : Sys := mkSys .sARB [(.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+    (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+      (.l20, 0), (.q, 6802203)] [(.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0),
+        (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11),
+          (.r3, 0), (.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 0), (.r13, 11), (.r12, 0), (.r3, 0),
+            (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s640 : Sys := mkSys .sARB [(.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0),
+    (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+      (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+          (.l20, 0), (.q, 6802203)] [(.p, 5), (.r3, 0), (.p, 3), (.r3, 0), (.p, 0), (.r13, 11),
+            (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s656 : Sys := mkSys .sEL1_10 [(.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+    (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+      (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+        (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.r12, 0), (.r13, 27),
+          (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3), (.r12, 1), (.r3, 0),
+            (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s672 : Sys := mkSys .sEL1_10 [(.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+    (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203)] [(.r12, 0), (.r13, 53143),
+      (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0),
+        (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52),
+          (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 3),
+            (.r12, 1), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0),
+              (.r12, 0), (.r2, 0)]
+private def s688 : Sys := mkSys .sARB [(.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+    (.q, 40813203)] [(.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849),
+      (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977),
+        (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0),
+          (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 8),
+            (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s704 : Sys := mkSys .sARB [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643),
+    (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+      (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+        (.l20, 0), (.q, 40813203)] [(.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+          (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0),
+            (.p, 8), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s720 : Sys := mkSys .sARB [(.q, 8), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+      (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+        (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+          (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+            (.q, 40813203)] [(.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+              (.r2, 0)]
+private def s736 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+    (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+      (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+        (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r13, 308), (.r12, 0), (.r13, 52),
+          (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4),
+            (.r12, 0), (.r13, 7), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+              (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s752 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+    (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203)] [(.r13, 425139), (.r12, 0), (.r13, 318849),
+      (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0),
+        (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308),
+          (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+            (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 7), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+              (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s768 : Sys := mkSys .sARB [(.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203),
+    (.l20, 0), (.q, 54417613)] [(.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139),
+      (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643),
+        (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308),
+          (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+            (.p, 4), (.r3, 0), (.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+              (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s784 : Sys := mkSys .sARB [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+    (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+      (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+        (.q, 40813203), (.l20, 0), (.q, 54417613)] [(.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+          (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+            (.r3, 0), (.p, 4), (.r3, 0), (.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2),
+              (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s800 : Sys := mkSys .sARB [(.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+      (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+        (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+          (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613)] [(.p, 1), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+              (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s816 : Sys := mkSys .sEL1_10 [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+    (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+      (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+        (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+          (.q, 54417613)] [(.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+            (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+              (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s832 : Sys := mkSys .sEL1_10 [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+    (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+      (.q, 54417613)] [(.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0),
+        (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831),
+          (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0),
+            (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4),
+              (.r12, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s848 : Sys := mkSys .sARB [(.q, 54417613), (.l20, 0), (.q, 326505669)] [(.r3, 0),
+    (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821),
+      (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853),
+        (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416),
+          (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+            (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6), (.r12, 0), (.r3, 0),
+              (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s864 : Sys := mkSys .sARB [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+    (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+      (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+        (.q, 326505669)] [(.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0),
+          (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+            (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6),
+              (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s880 : Sys := mkSys .sARB [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52),
+    (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+      (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+          (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+            (.q, 326505669)] [(.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 10), (.r13, 6),
+              (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s896 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+      (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+        (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+          (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+            (.q, 326505669)] [(.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+              (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                (.r3, 0), (.r2, 0)]
+private def s912 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+    (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+      (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+        (.q, 326505669)] [(.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+          (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+            (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+              (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+                (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s928 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 326505669)] [(.r13, 54417613), (.r12, 0),
+    (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0),
+      (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0),
+        (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+          (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+            (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+              (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 9), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+                (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s944 : Sys := mkSys .sARB [(.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+    (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+      (.q, 435340899)] [(.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0),
+        (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0),
+          (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0),
+            (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 3),
+              (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s960 : Sys := mkSys .sARB [(.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+    (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+      (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+        (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+          (.q, 435340899)] [(.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27),
+            (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 3), (.r13, 11),
+              (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s976 : Sys := mkSys .sEL1 [(.q, 3), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+      (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+        (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+          (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+            (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+              (.q, 435340899)] [(.r2, 0), (.r11, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s992 : Sys := mkSys .sEL1_10 [(.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+    (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+      (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+        (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+          (.q, 326505669), (.l20, 0), (.q, 435340899)] [(.r12, 0), (.r13, 308), (.r12, 0),
+            (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+              (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r13, 10),
+                (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1008 : Sys := mkSys .sEL1_10 [(.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+    (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669),
+      (.l20, 0), (.q, 435340899)] [(.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0),
+        (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+          (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+            (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+              (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r13, 10),
+                (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1024 : Sys := mkSys .sARB [(.q, 2612045381)] [(.r3, 0), (.p, 435340899), (.r3, 0),
+    (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203),
+      (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0),
+        (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0),
+          (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0),
+            (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+              (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                (.r2, 0)]
+private def s1040 : Sys := mkSys .sARB [(.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+    (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613),
+      (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+        (.q, 2612045381)] [(.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853),
+          (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416),
+            (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11),
+              (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0),
+                (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1056 : Sys := mkSys .sARB [(.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+    (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+      (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+        (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+          (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+            (.q, 2612045381)] [(.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+              (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 12), (.r13, 6), (.r12, 0), (.r3, 0),
+                (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1072 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4), (.l20, 0), (.q, 5), (.l20, 0),
+    (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416),
+      (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+        (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+          (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+            (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+              (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r13, 11), (.r12, 0), (.r3, 0),
+                (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1088 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+    (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+      (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+        (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+          (.q, 435340899), (.l20, 0), (.q, 2612045381)] [(.r13, 831), (.r12, 0), (.r13, 416),
+            (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+              (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 11),
+                (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                  (.r2, 0)]
+private def s1104 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203),
+    (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+      (.q, 2612045381)] [(.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139),
+        (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+          (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416),
+            (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+              (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 11),
+                (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                  (.r2, 0)]
+private def s1120 : Sys := mkSys .sARB [(.l20, 0), (.q, 3482727183)] [(.p, 2612045381), (.r3, 0),
+    (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203),
+      (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0),
+        (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853),
+          (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416),
+            (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11),
+              (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11), (.r12, 0),
+                (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1136 : Sys := mkSys .sARB [(.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+    (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+      (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+        (.q, 3482727183)] [(.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0),
+          (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0),
+            (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+              (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11),
+                (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1152 : Sys := mkSys .sARB [(.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+    (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+      (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+        (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+          (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+            (.q, 3482727183)] [(.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+              (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 5), (.r13, 11),
+                (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1168 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 4), (.l20, 0), (.q, 5),
+    (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+      (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+        (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+          (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+            (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+              (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+                (.q, 3482727183)] [(.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                  (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1184 : Sys := mkSys .sEL1_10 [(.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643),
+    (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+      (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+        (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+          (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+            (.q, 3482727183)] [(.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+              (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+                (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 10),
+                  (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1200 : Sys := mkSys .sEL1_10 [(.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+    (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+      (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183)] [(.r12, 0),
+        (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0),
+          (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+            (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+              (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+                (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4), (.r12, 0), (.r3, 0), (.r13, 10),
+                  (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1216 : Sys := mkSys .sARA [] [(.r12, 0), (.r13, 3482727183), (.r12, 0),
+    (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0),
+      (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0),
+        (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+          (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+            (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416),
+              (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+                (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 4),
+                  (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+                    (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1232 : Sys := mkSys .sARB [(.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+    (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+      (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081)] [(.r3, 0),
+        (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849),
+          (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977),
+            (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+              (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+                (.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                  (.r2, 0)]
+private def s1248 : Sys := mkSys .sARB [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853),
+    (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+      (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203),
+        (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899),
+          (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+            (.q, 20896363081)] [(.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308),
+              (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+                (.r3, 0), (.p, 4), (.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0),
+                  (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1264 : Sys := mkSys .sARB [(.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11), (.l20, 0),
+    (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+      (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+        (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+          (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+              (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+                (.q, 20896363081)] [(.r3, 0), (.p, 14), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0),
+                  (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1280 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+    (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+      (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+        (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+          (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+            (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+              (.q, 20896363081)] [(.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+                (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 13), (.r12, 0),
+                  (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                    (.r2, 0)]
+private def s1296 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+    (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+      (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+        (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+          (.q, 20896363081)] [(.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853),
+            (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0),
+              (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+                (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                  (.r13, 13), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+                    (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1312 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183),
+    (.l20, 0), (.q, 20896363081)] [(.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0),
+      (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0),
+        (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+          (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+            (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416),
+              (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+                (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 13),
+                  (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                    (.r3, 0), (.r2, 0)]
+private def s1328 : Sys := mkSys .sARB [(.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183),
+    (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.p, 435340899), (.r3, 0),
+      (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203),
+        (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0),
+          (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643),
+            (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308),
+              (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+                (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2),
+                  (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1344 : Sys := mkSys .sARB [(.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+    (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+      (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+        (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+          (.q, 27861817451)] [(.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0),
+            (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+              (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+                (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0),
+                  (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1360 : Sys := mkSys .sARB [(.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+    (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+      (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+        (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+          (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+            (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+              (.q, 27861817451)] [(.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+                (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 7), (.r13, 11), (.r12, 0), (.r3, 0),
+                  (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1376 : Sys := mkSys .sEL1_10 [(.q, 4), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+      (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+        (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+          (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+              (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081),
+                (.l20, 0), (.q, 27861817451)] [(.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0),
+                  (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0),
+                    (.r2, 0)]
+private def s1392 : Sys := mkSys .sEL1_10 [(.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+    (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+      (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+        (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+          (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+            (.q, 20896363081), (.l20, 0), (.q, 27861817451)] [(.r12, 0), (.r13, 831), (.r12, 0),
+              (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+                (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                  (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                    (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1408 : Sys := mkSys .sEL1_10 [(.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+    (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+      (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+        (.q, 27861817451)] [(.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0),
+          (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0),
+            (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831),
+              (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0),
+                (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4),
+                  (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0),
+                    (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1424 : Sys := mkSys .sEL1_10 [(.q, 27861817451)] [(.r12, 0), (.r13, 20896363081),
+    (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899),
+      (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203),
+        (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821),
+          (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0),
+            (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831),
+              (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0),
+                (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4),
+                  (.r12, 0), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0),
+                    (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1440 : Sys := mkSys .sARB [(.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+    (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+      (.q, 27861817451), (.l20, 0), (.q, 167170904685)] [(.r3, 0), (.p, 54417613), (.r3, 0),
+        (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821),
+          (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0),
+            (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0),
+              (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+                (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 16), (.r13, 6),
+                  (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1456 : Sys := mkSys .sARB [(.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+    (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+      (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+        (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+          (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+            (.q, 167170904685)] [(.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977),
+              (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+                (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+                  (.r3, 0), (.p, 16), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                    (.r3, 0), (.r2, 0)]
+private def s1472 : Sys := mkSys .sARB [(.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308),
+    (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643),
+      (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+        (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+          (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669),
+            (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183),
+              (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+                (.q, 167170904685)] [(.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+                  (.r3, 0), (.p, 16), (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                    (.r3, 0), (.r2, 0)]
+private def s1488 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0),
+    (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0),
+      (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+          (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+            (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+              (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+                (.l20, 0), (.q, 167170904685)] [(.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                  (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+                    (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1504 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+    (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+      (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613),
+        (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381),
+          (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+            (.l20, 0), (.q, 167170904685)] [(.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0),
+              (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52),
+                (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0),
+                  (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+                    (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1520 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669),
+    (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+      (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+        (.q, 167170904685)] [(.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0),
+          (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+            (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+              (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416),
+                (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+                  (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15),
+                    (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                      (.r3, 0), (.r2, 0)]
+private def s1536 : Sys := mkSys .sEL1_10 [] [(.r13, 167170904685), (.r12, 0), (.r13, 27861817451),
+    (.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0), (.r13, 2612045381),
+      (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613),
+        (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103),
+          (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849),
+            (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0),
+              (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308),
+                (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0),
+                  (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 15), (.r12, 0), (.r3, 0),
+                    (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1552 : Sys := mkSys .sARB [(.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381),
+    (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+      (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.p, 326505669), (.r3, 0),
+        (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103),
+          (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0),
+            (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977),
+              (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+                (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+                  (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+                    (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1568 : Sys := mkSys .sARB [(.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0),
+    (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203),
+      (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+        (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+          (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+            (.q, 222894539591)] [(.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0),
+              (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0),
+                (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+                  (.p, 4), (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+                    (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1584 : Sys := mkSys .sARB [(.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0),
+    (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0),
+      (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139),
+        (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0),
+          (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+            (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+              (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685),
+                (.l20, 0), (.q, 222894539591)] [(.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+                  (.r3, 0), (.p, 4), (.r3, 0), (.p, 9), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2),
+                    (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1600 : Sys := mkSys .sEL1_10 [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27),
+    (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+      (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+        (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+          (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+              (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081),
+                (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+                  (.q, 222894539591)] [(.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0),
+                    (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0),
+                      (.r12, 0), (.r2, 0)]
+private def s1616 : Sys := mkSys .sEL1_10 [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+    (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+      (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+        (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+          (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+            (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+              (.q, 222894539591)] [(.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0),
+                (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+                  (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                    (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                      (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1632 : Sys := mkSys .sEL1_10 [(.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+    (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+      (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+        (.q, 167170904685), (.l20, 0), (.q, 222894539591)] [(.r12, 0), (.r13, 6802203), (.r12, 0),
+          (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+            (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+              (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416),
+                (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+                  (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 8),
+                    (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+                      (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1648 : Sys := mkSys .sEL1_10 [(.q, 167170904685), (.l20, 0),
+    (.q, 222894539591)] [(.r12, 0), (.r13, 27861817451), (.r12, 0), (.r13, 20896363081), (.r12, 0),
+      (.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0),
+        (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0),
+          (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0),
+            (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0),
+              (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0),
+                (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52),
+                  (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0),
+                    (.r13, 4), (.r12, 0), (.r13, 8), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0),
+                      (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1664 : Sys := mkSys .sARB [(.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0),
+    (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+      (.q, 1337367237521)] [(.r3, 0), (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0),
+        (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0),
+          (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139),
+            (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0),
+              (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+                (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+                  (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18), (.r13, 6), (.r12, 0), (.r3, 0),
+                    (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1680 : Sys := mkSys .sARB [(.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+    (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669),
+      (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183),
+        (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685),
+          (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r3, 0), (.p, 425139),
+            (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0),
+              (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0),
+                (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0),
+                  (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18), (.r13, 6), (.r12, 0), (.r3, 0),
+                    (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1696 : Sys := mkSys .sARB [(.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+    (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+      (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+        (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+          (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+            (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+              (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+                (.q, 1337367237521)] [(.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27),
+                  (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 18),
+                    (.r13, 6), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1712 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 17), (.l20, 0), (.q, 4), (.l20, 0),
+    (.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308),
+      (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643),
+        (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+          (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+            (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+              (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+                (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+                  (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+                    (.q, 1337367237521)] [(.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+                      (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1728 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+    (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+      (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+        (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+          (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+            (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685),
+              (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r13, 416),
+                (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0),
+                  (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 17),
+                    (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0),
+                      (.r3, 0), (.r2, 0)]
+private def s1744 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+    (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+      (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+        (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+          (.q, 222894539591), (.l20, 0), (.q, 1337367237521)] [(.r13, 2550821), (.r12, 0),
+            (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0),
+              (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0),
+                (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52),
+                  (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0),
+                    (.r13, 4), (.r12, 0), (.r13, 17), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+                      (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1760 : Sys := mkSys .sEL1_10 [(.l20, 0), (.q, 20896363081), (.l20, 0),
+    (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+      (.q, 1337367237521)] [(.r13, 3482727183), (.r12, 0), (.r13, 2612045381), (.r12, 0),
+        (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0), (.r13, 54417613), (.r12, 0),
+          (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0), (.r13, 3401103), (.r12, 0),
+            (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0), (.r13, 318849), (.r12, 0),
+              (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0), (.r13, 6643), (.r12, 0),
+                (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0),
+                  (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11),
+                    (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 17), (.r12, 0),
+                      (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0),
+                        (.r2, 0)]
+private def s1776 : Sys := mkSys .sARB [(.l20, 0), (.q, 1337367237521), (.l20, 0),
+    (.q, 1783156316707)] [(.p, 222894539591), (.r3, 0), (.p, 167170904685), (.r3, 0),
+      (.p, 27861817451), (.r3, 0), (.p, 20896363081), (.r3, 0), (.p, 3482727183), (.r3, 0),
+        (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0), (.p, 326505669), (.r3, 0),
+          (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0),
+            (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849),
+              (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0),
+                (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0),
+                  (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0),
+                    (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2),
+                      (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1792 : Sys := mkSys .sARB [(.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899),
+    (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081),
+      (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591),
+        (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 54417613), (.r3, 0),
+          (.p, 40813203), (.r3, 0), (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821),
+            (.r3, 0), (.p, 425139), (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0),
+              (.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831),
+                (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27),
+                  (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4), (.r3, 0), (.p, 11),
+                    (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0),
+                      (.r2, 0)]
+private def s1808 : Sys := mkSys .sARB [(.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0),
+    (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203),
+      (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+        (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+          (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+            (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0),
+              (.q, 1783156316707)] [(.p, 39853), (.r3, 0), (.p, 6643), (.r3, 0), (.p, 4977),
+                (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52),
+                  (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 4),
+                    (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0),
+                      (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1824 : Sys := mkSys .sARB [(.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0),
+    (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0),
+      (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0), (.q, 318849),
+        (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103), (.l20, 0),
+          (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+            (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+              (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+                (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+                  (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.p, 11), (.r3, 0), (.p, 5),
+                    (.r3, 0), (.p, 4), (.r3, 0), (.p, 11), (.r13, 11), (.r12, 0), (.r3, 0),
+                      (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1840 : Sys := mkSys .sEL1_10 [(.q, 11), (.l20, 0), (.q, 27), (.l20, 0), (.q, 52),
+    (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831), (.l20, 0), (.q, 4977),
+      (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+        (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+          (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+            (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+              (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+                (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+                  (.q, 1337367237521), (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 5),
+                    (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10),
+                      (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1856 : Sys := mkSys .sEL1_10 [(.q, 39853), (.l20, 0), (.q, 53143), (.l20, 0),
+    (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0), (.q, 3401103),
+      (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+        (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+          (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+            (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521),
+              (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 6643), (.r12, 0), (.r13, 4977),
+                (.r12, 0), (.r13, 831), (.r12, 0), (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0),
+                  (.r13, 52), (.r12, 0), (.r13, 27), (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5),
+                    (.r12, 0), (.r13, 4), (.r12, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10),
+                      (.r12, 0), (.r3, 0), (.r13, 2), (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1872 : Sys := mkSys .sEL1_10 [(.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0),
+    (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0),
+      (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+        (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0),
+          (.q, 1783156316707)] [(.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0),
+            (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+              (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+                (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0),
+                  (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+                    (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                      (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                        (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1888 : Sys := mkSys .sEL1_10 [(.q, 222894539591), (.l20, 0), (.q, 1337367237521),
+    (.l20, 0), (.q, 1783156316707)] [(.r12, 0), (.r13, 167170904685), (.r12, 0),
+      (.r13, 27861817451), (.r12, 0), (.r13, 20896363081), (.r12, 0), (.r13, 3482727183), (.r12, 0),
+        (.r13, 2612045381), (.r12, 0), (.r13, 435340899), (.r12, 0), (.r13, 326505669), (.r12, 0),
+          (.r13, 54417613), (.r12, 0), (.r13, 40813203), (.r12, 0), (.r13, 6802203), (.r12, 0),
+            (.r13, 3401103), (.r12, 0), (.r13, 2550821), (.r12, 0), (.r13, 425139), (.r12, 0),
+              (.r13, 318849), (.r12, 0), (.r13, 53143), (.r12, 0), (.r13, 39853), (.r12, 0),
+                (.r13, 6643), (.r12, 0), (.r13, 4977), (.r12, 0), (.r13, 831), (.r12, 0),
+                  (.r13, 416), (.r12, 0), (.r13, 308), (.r12, 0), (.r13, 52), (.r12, 0), (.r13, 27),
+                    (.r12, 0), (.r13, 11), (.r12, 0), (.r13, 5), (.r12, 0), (.r13, 4), (.r12, 0),
+                      (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 10), (.r12, 0), (.r3, 0), (.r13, 2),
+                        (.r12, 0), (.r3, 0), (.r12, 0), (.r2, 0)]
+private def s1904 : Sys := mkSys .sARB [(.q, 167170904685), (.l20, 0), (.q, 222894539591),
+    (.l20, 0), (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0),
+      (.q, 3566312633428)] [(.r3, 0), (.p, 27861817451), (.r3, 0), (.p, 20896363081), (.r3, 0),
+        (.p, 3482727183), (.r3, 0), (.p, 2612045381), (.r3, 0), (.p, 435340899), (.r3, 0),
+          (.p, 326505669), (.r3, 0), (.p, 54417613), (.r3, 0), (.p, 40813203), (.r3, 0),
+            (.p, 6802203), (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139),
+              (.r3, 0), (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0),
+                (.p, 6643), (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416),
+                  (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11),
+                    (.r3, 0), (.p, 5), (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5),
+                      (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1920 : Sys := mkSys .sARB [(.q, 40813203), (.l20, 0), (.q, 54417613), (.l20, 0),
+    (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381), (.l20, 0),
+      (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451), (.l20, 0),
+        (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0), (.q, 1337367237521),
+          (.l20, 0), (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 6802203),
+            (.r3, 0), (.p, 3401103), (.r3, 0), (.p, 2550821), (.r3, 0), (.p, 425139), (.r3, 0),
+              (.p, 318849), (.r3, 0), (.p, 53143), (.r3, 0), (.p, 39853), (.r3, 0), (.p, 6643),
+                (.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0), (.p, 416), (.r3, 0), (.p, 308),
+                  (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0), (.p, 11), (.r3, 0), (.p, 5),
+                    (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0),
+                      (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1936 : Sys := mkSys .sARB [(.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+    (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+      (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0), (.q, 54417613),
+        (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0), (.q, 2612045381),
+          (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081), (.l20, 0), (.q, 27861817451),
+            (.l20, 0), (.q, 167170904685), (.l20, 0), (.q, 222894539591), (.l20, 0),
+              (.q, 1337367237521), (.l20, 0), (.q, 1783156316707), (.l20, 0),
+                (.q, 3566312633428)] [(.r3, 0), (.p, 4977), (.r3, 0), (.p, 831), (.r3, 0),
+                  (.p, 416), (.r3, 0), (.p, 308), (.r3, 0), (.p, 52), (.r3, 0), (.p, 27), (.r3, 0),
+                    (.p, 11), (.r3, 0), (.p, 5), (.r3, 0), (.p, 24), (.r3, 0), (.r12, 0), (.r3, 0),
+                      (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
+private def s1952 : Sys := mkSys .sARB [(.q, 5), (.l20, 0), (.q, 11), (.l20, 0), (.q, 27),
+    (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0), (.q, 831),
+      (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0), (.q, 53143),
+        (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821), (.l20, 0),
+          (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+              (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081),
+                (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+                  (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0),
+                    (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.r3, 0), (.p, 24),
+                      (.r3, 0), (.r12, 0), (.r3, 0), (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0),
+                        (.r12, 0), (.r3, 0), (.r2, 0)]
+def s1956 : Sys := mkSys .sARB [(.l01, 0), (.q, 24), (.l20, 0), (.q, 5), (.l20, 0), (.q, 11),
+    (.l20, 0), (.q, 27), (.l20, 0), (.q, 52), (.l20, 0), (.q, 308), (.l20, 0), (.q, 416), (.l20, 0),
+      (.q, 831), (.l20, 0), (.q, 4977), (.l20, 0), (.q, 6643), (.l20, 0), (.q, 39853), (.l20, 0),
+        (.q, 53143), (.l20, 0), (.q, 318849), (.l20, 0), (.q, 425139), (.l20, 0), (.q, 2550821),
+          (.l20, 0), (.q, 3401103), (.l20, 0), (.q, 6802203), (.l20, 0), (.q, 40813203), (.l20, 0),
+            (.q, 54417613), (.l20, 0), (.q, 326505669), (.l20, 0), (.q, 435340899), (.l20, 0),
+              (.q, 2612045381), (.l20, 0), (.q, 3482727183), (.l20, 0), (.q, 20896363081),
+                (.l20, 0), (.q, 27861817451), (.l20, 0), (.q, 167170904685), (.l20, 0),
+                  (.q, 222894539591), (.l20, 0), (.q, 1337367237521), (.l20, 0),
+                    (.q, 1783156316707), (.l20, 0), (.q, 3566312633428)] [(.p, 0), (.r3, 0),
+                      (.r13, 5), (.r12, 0), (.r3, 0), (.r13, 0), (.r12, 0), (.r3, 0), (.r2, 0)]
 
 private theorem reach_step {m n k : ℕ} {a b c : Sys}
     (h1 : iterWordMacro stepMacro m a = some b)

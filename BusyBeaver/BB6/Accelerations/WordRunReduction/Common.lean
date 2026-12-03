@@ -98,7 +98,8 @@ private theorem takeBlank_append_of_le {Γ : Type*} [Inhabited Γ] :
 
 private theorem takeBlank_append_of_ge {Γ : Type*} [Inhabited Γ] :
     ∀ (u : List Γ) (n : ℕ) (lb : ListBlank Γ),
-      u.length ≤ n → WordRunStack.takeBlank n (u +> lb) = u ++ WordRunStack.takeBlank (n - u.length) lb
+      u.length ≤ n →
+        WordRunStack.takeBlank n (u +> lb) = u ++ WordRunStack.takeBlank (n - u.length) lb
   | [], n, lb, _ => by simp [ListBlank.append]
   | a :: us, 0, _, h => nomatch h
   | a :: us, n + 1, lb, h => by
@@ -142,7 +143,8 @@ theorem list_pow_mul {Γ : Type*} (w : List Γ) (a : ℕ) :
 private theorem takeBlank_pow_clamp {Γ : Type*} [Inhabited Γ]
     (w : List Γ) (hw : 1 ≤ w.length) (r n : ℕ) (lb₁ lb₂ : ListBlank Γ)
     (htail : WordRunStack.takeBlank n lb₁ = WordRunStack.takeBlank n lb₂) :
-    WordRunStack.takeBlank n ((w ^ r) +> lb₁) = WordRunStack.takeBlank n ((w ^ min r n) +> lb₂) := by
+    WordRunStack.takeBlank n ((w ^ r) +> lb₁) =
+      WordRunStack.takeBlank n ((w ^ min r n) +> lb₂) := by
   by_cases hrn : n ≤ r
   · have hmin : min r n = n := Nat.min_eq_right hrn
     rw [hmin]
@@ -889,7 +891,8 @@ theorem encHalf_not_surjective_of_kraft {k numRegs : ℕ} {Tok : Type*}
   apply hw₀_not_cov
   have hw₀_len : w₀.length = N := length_mem_allFinWords B N w₀ hw₀_all
   have htake_bad : WordRunStack.takeBlank N (w₀ +> default) = w₀ := by
-    rw [takeBlank_append_of_le w₀ N default (le_of_eq hw₀_len.symm), List.take_of_length_le (le_of_eq hw₀_len)]
+    rw [takeBlank_append_of_le w₀ N default (le_of_eq hw₀_len.symm),
+      List.take_of_length_le (le_of_eq hw₀_len)]
   rw [← htake_bad, ← heq, encHalf_eq_concatWords]
   let ws := expandFrameWords spec xs
   have hws_W : ∀ w ∈ ws, w ∈ W := mem_expandFrameWords spec toks h_cover xs
@@ -1006,7 +1009,8 @@ theorem encHalf_pushRun {Γ Tok : Type*} [Inhabited Γ] [DecidableEq Tok] {numRe
       split_ifs with h
       · subst h
         rw [encHalf_cons, encHalf_cons, hs, ho, Nat.one_mul, Nat.one_mul,
-          show d + k + 1 + 1 = (k + 1) + (d + 1) by omega, list_pow_split, WordRunStack.append_assoc_blank]
+          show d + k + 1 + 1 = (k + 1) + (d + 1) by omega, list_pow_split,
+          WordRunStack.append_assoc_blank]
       · rw [encHalf_cons, hs, ho, Nat.one_mul]
 
 theorem mergedRunFrames_tail {Γ Tok : Type*} {numRegs : ℕ}
@@ -1179,7 +1183,8 @@ theorem walkWordLeftRatio {Γ Λ : Type*} [DecidableEq Γ] [DecidableEq Λ]
   exact WordRunStack.walkWordLeft s q pL (u ^ a) pR (v ^ b) hbody k l r
 
 /-- Rewrites a `<{{q}}` configuration with non-empty left window `a :: ls` into `{{q}}>`,
-    allowing `checkHeadRight_sound`, `WordRunStack.walkWordRight`, and `WordRunStack.walkWordLeft` to discharge
+    allowing `checkHeadRight_sound`, `WordRunStack.walkWordRight`, and
+    `WordRunStack.walkWordLeft` to discharge
     `<{{q}}` transitions directly. -/
 theorem cfg_headLeft_eq_headRight {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
     (q : Λ) (a : Γ) (ls rs : List Γ) (l r : ListBlank Γ) :
@@ -1356,11 +1361,13 @@ theorem encHalf_isNowhereDenseFamily_of_kraft {k numRegs : ℕ} {S Tok : Type*}
   rcases List.mem_map.mp hw₀_cand with ⟨v, hv_all, rfl⟩
   refine ⟨(p ++ v) +> default, ?_, ?_⟩
   · intro i hi
-    exact WordRunStack.nth_takeBlank_append_of_lt n (encHalf spec (getRegs s) (getFrames s)) v default i hi
+    exact WordRunStack.nth_takeBlank_append_of_lt n
+      (encHalf spec (getRegs s) (getFrames s)) v default i hi
   · intro s' _ heq
     apply hw₀_not_cov
     have hpv_len : (p ++ v).length = N := by
-      rw [List.length_append, WordRunStack.takeBlank_length, length_mem_allFinWords B M v hv_all, hnM]
+      rw [List.length_append, WordRunStack.takeBlank_length,
+        length_mem_allFinWords B M v hv_all, hnM]
     have htake_bad : WordRunStack.takeBlank N ((p ++ v) +> default) = p ++ v := by
       rw [takeBlank_append_of_le (p ++ v) N default (le_of_eq hpv_len.symm),
         List.take_of_length_le (le_of_eq hpv_len)]

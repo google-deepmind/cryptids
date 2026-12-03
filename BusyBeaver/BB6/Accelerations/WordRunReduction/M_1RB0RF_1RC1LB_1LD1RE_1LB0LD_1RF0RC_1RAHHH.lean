@@ -206,7 +206,8 @@ private theorem length_iterInc : ∀ (n : ℕ) (u : List Bool), (iterInc n u).le
   | 0, _ => rfl
   | n + 1, u => by rw [iterInc, length_incB, length_iterInc n u]
 
-private theorem remB_iterInc : ∀ (n : ℕ) (u : List Bool), n ≤ remB u → remB (iterInc n u) = remB u - n
+private theorem remB_iterInc : ∀ (n : ℕ) (u : List Bool), n ≤ remB u → remB (iterInc n u)
+    = remB u - n
   | 0, u, _ => by simp [iterInc]
   | n + 1, u, h => by
       have ih := remB_iterInc n u (by omega)
@@ -231,7 +232,8 @@ private theorem eq_of_remB_eq_of_length_eq : ∀ u v : List Bool,
       · omega
       · congr 1; exact eq_of_remB_eq_of_length_eq u v (by simpa using hlen) (by omega)
 
-private theorem eq_replicate_true_of_remB_zero : ∀ u : List Bool, remB u = 0 → u = List.replicate u.length true
+private theorem eq_replicate_true_of_remB_zero : ∀ u : List Bool,
+    remB u = 0 → u = List.replicate u.length true
   | [], _ => rfl
   | false :: _, h => by simp [remB] at h
   | true :: t, h => by
@@ -242,7 +244,8 @@ private theorem eq_replicate_true_of_remB_zero : ∀ u : List Bool, remB u = 0 �
 
 private theorem iterInc_remB_eq (u : List Bool) :
     iterInc (remB u) u = List.replicate u.length true := by
-  have h1 := eq_replicate_true_of_remB_zero (iterInc (remB u) u) (by rw [remB_iterInc _ _ le_rfl] <;> omega)
+  have h1 := eq_replicate_true_of_remB_zero (iterInc (remB u) u) (by
+    rw [remB_iterInc _ _ le_rfl]; omega)
   rw [length_iterInc] at h1
   exact h1
 
@@ -259,7 +262,8 @@ private theorem iterInc_mul_pow2_replicate_false (a N : ℕ) (u0 : List Bool) (h
   · rw [length_iterInc, List.length_append, List.length_append, length_iterInc]
   · rw [remB_iterInc _ _ h_le, h_rem_rep, remB_append, List.length_replicate, remB_replicate_false,
       remB_iterInc _ _ hN]
-    have h_dist : 2 ^ a * (remB u0 - N) = 2 ^ a * remB u0 - 2 ^ a * N := Nat.mul_sub_left_distrib _ _ _
+    have h_dist : 2 ^ a * (remB u0 - N) = 2 ^ a * remB u0 - 2 ^ a * N :=
+      Nat.mul_sub_left_distrib _ _ _
     have h_le_mul : 2 ^ a * N ≤ 2 ^ a * remB u0 := Nat.mul_le_mul_left _ hN
     omega
 
@@ -271,7 +275,8 @@ private theorem iterInc_odd_cons_false (M : ℕ) (u1 : List Bool) (hM : M ≤ re
   · rw [remB_iterInc _ _ h_le, remB, remB, remB_iterInc _ _ hM]
     omega
 
-private theorem allFalse_iff : ∀ w : List Bool, allFalse w = true ↔ w = List.replicate w.length false
+private theorem allFalse_iff : ∀ w : List Bool, allFalse w = true ↔ w
+    = List.replicate w.length false
   | [] => by simp [allFalse]
   | false :: t => by
       simp only [allFalse, List.length_cons, List.replicate_succ, List.cons.injEq, true_and]
@@ -444,7 +449,7 @@ private theorem rdata_replicate_false : ∀ k : ℕ, rdata (List.replicate k fal
       simp only [rdata, List.replicate_succ, rdataOn, rblock, rd0]
       change [0, 0, 0, 0, 0] +> rdata (List.replicate k false) = default
       rw [rdata_replicate_false k]
-      simp [ListBlank.append, Counter.zero_cons_default]
+      simp [ListBlank.append]
 
 private theorem rdata_trimB : ∀ z : List Bool, rdata (trimB z) = rdata z
   | [] => rfl
@@ -456,7 +461,7 @@ private theorem rdata_trimB : ∀ z : List Bool, rdata (trimB z) = rdata z
           rw [h] at ih
           change default = [0, 0, 0, 0, 0] +> rdata rest
           rw [← ih]
-          simp [rdata, rdataOn, ListBlank.append, Counter.zero_cons_default]
+          simp [rdata, rdataOn, ListBlank.append]
       | cons b t =>
           rw [h] at ih
           change [0, 0, 0, 0, 0] +> rdata (b :: t) = [0, 0, 0, 0, 0] +> rdata rest
@@ -468,13 +473,13 @@ private theorem rdata_trimB : ∀ z : List Bool, rdata (trimB z) = rdata z
       rw [ih]
 
 private theorem zero4_default : ([0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = default := by
-  simp [ListBlank.append, Counter.zero_cons_default]
+  simp [ListBlank.append]
 
 private theorem zero3_default : ([0, 0, 0] : List (Fin 2)) +> (default : zB) = default := by
-  simp [ListBlank.append, Counter.zero_cons_default]
+  simp [ListBlank.append]
 
 private theorem zero5_default : ([0, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = default := by
-  simp [ListBlank.append, Counter.zero_cons_default]
+  simp [ListBlank.append]
 
 /-! ## Section 2: 5-Mode Word-Run Stack System (`TokL`: 5, `TokR`: 4, Kraft < 1) -/
 
@@ -831,7 +836,8 @@ private theorem decRDataR_encRDataR : ∀ z : List Bool, decRDataR (encRDataR z)
               simp [decRDataR, ih]
   | true :: rest => by
       dsimp only [encRDataR]
-      rw [decRDataR_pushRun_R1 _ (encRDataR_only_R01 rest), decRDataR_encRDataR rest, trimB_cons_true]
+      rw [decRDataR_pushRun_R1 _ (encRDataR_only_R01 rest), decRDataR_encRDataR rest,
+        trimB_cons_true]
 
 private theorem encRDataR_trimB : ∀ z : List Bool, encRDataR (trimB z) = encRDataR z
   | [] => rfl
@@ -878,7 +884,8 @@ private theorem encRDataR_replicate_true (d : ℕ) (z : List Bool)
       · dsimp only [encRDataR]
         cases encRDataR t <;> rfl
   | succ d ih =>
-      change pushRun .R1 0 (encRDataR (List.replicate (d + 1) true ++ z)) = (.R1, d + 1) :: encRDataR z
+      change pushRun .R1 0 (encRDataR (List.replicate (d + 1) true ++ z)) = (.R1, d + 1)
+        :: encRDataR z
       rw [ih]; rfl
 
 private theorem mrgL_pushRun (t : TokL) (ht : 1 ≤ specL.stride t) (n : ℕ) :
@@ -957,7 +964,8 @@ private theorem anchoredR_encRDataR : ∀ z : List Bool, AnchoredFrames specR (e
       | nil => trivial
       | cons f r => rw [h] at ih; exact ih
   | true :: rest =>
-      anchoredR_pushRun_nz .R1 ⟨1, by decide, by decide⟩ 0 (encRDataR rest) (anchoredR_encRDataR rest)
+      anchoredR_pushRun_nz .R1 ⟨1, by decide, by decide⟩ 0 (encRDataR rest)
+        (anchoredR_encRDataR rest)
 
 private theorem mrgL_L5_encZDataL (d : ℕ) (w : List Bool) :
     MergedRunFrames specL ((.L5, d) :: encZDataL w) := by
@@ -1064,7 +1072,8 @@ private def resolveA1 : ℕ → List Bool → List Bool → Sys
             resolveA1 fuel (true :: List.replicate (5 * q) false ++ true :: w_fin) z_rest
           else
             let q := r0 / 2
-            mkSys .C1 (encZDataL (false :: true :: List.replicate (5 * q + 3) false ++ true :: w_fin))
+            mkSys .C1 (encZDataL (false :: true :: List.replicate (5 * q + 3) false ++ true
+              :: w_fin))
               (encRDataR z_rest)
       | false :: false :: false :: false :: z' =>
           resolveA1 fuel (List.replicate 10 true ++ w) z'
@@ -1331,7 +1340,8 @@ private theorem d_scan_true : ∀ (k : ℕ) (L R : zB),
       simp only [List.replicate_succ, rdataOn, rblock, rd1]
       have h1 : (L {{2}}> ([1, 0, 0, 0, 0] +> rdataOn (List.replicate k true) R)) [target_tm]⊢^{5}
           ((ones5 +> L) {{2}}> rdataOn (List.replicate k true) R) :=
-        chk 5 2 2 [] [1, 0, 0, 0, 0] ones5 [] L (rdataOn (List.replicate k true) R) rfl rfl (by decide)
+        chk 5 2 2 [] [1, 0, 0, 0, 0] ones5 [] L (rdataOn (List.replicate k true) R) rfl rfl (by
+          decide)
       have h2 := d_scan_true k (ones5 +> L) R
       rw [← append_assoc_blank (ones5 ^ k) ones5 L, ← Counter.pow_succ_right] at h2
       rw [show 5 * (k + 1) = 5 + 5 * k by ring]
@@ -1361,7 +1371,8 @@ private theorem e_sweep5 : ∀ (k : ℕ) (L R : zB),
       rw [Counter.pow_succ_list, append_assoc_blank]
       have h1 := e_sweep5_step (ones5 ^ k +> L) R
       have h2 := e_sweep5 k L (rd0 +> R)
-      have h_rd : rdataOn (List.replicate k false) (rd0 +> R) = rdataOn (List.replicate (k + 1) false) R := by
+      have h_rd : rdataOn (List.replicate k false) (rd0 +> R) = rdataOn
+        (List.replicate (k + 1) false) R := by
         clear h1 h2
         induction k with
         | zero => rfl
@@ -1548,7 +1559,8 @@ private theorem step_inc_on (w z : List Bool) (R : zB) (hw : 0 < remB w) (hz : 0
 
 private theorem steps_inc_on : ∀ (m : ℕ) (w z : List Bool) (R : zB),
     m ≤ remB w → m ≤ remB z →
-    ∃ n, 6 * m ≤ n ∧ (Conf w (rdataOn z R)) [target_tm]⊢^{n} (Conf (iterInc m w) (rdataOn (iterInc m z) R))
+    ∃ n, 6 * m ≤ n ∧ (Conf w (rdataOn z R)) [target_tm]⊢^{n} (Conf (iterInc m w)
+      (rdataOn (iterInc m z) R))
   | 0, w, z, R, _, _ => ⟨0, le_rfl, rfl⟩
   | m + 1, w, z, R, hw, hz => by
       rcases steps_inc_on m w z R (by omega) (by omega) with ⟨n1, hn1, h1⟩
@@ -1590,7 +1602,8 @@ private theorem LOverflow_from_DL (L : ℕ) (R : zB) :
           ((data (List.replicate L true)) <{{1}} ([1] +> ([1, 1] +> R))) :=
         chk_to_HL false false 2 3 1 1 1 1 [1, 1] [0] [] [1, 1] (data (List.replicate L true)) R
           (fun h => nomatch h) (fun h => nomatch h)
-          (cfg_headLeft_eq_headRight 3 0 [1, 1] [] (data (List.replicate L true)) R) rfl (by decide) rfl
+          (cfg_headLeft_eq_headRight 3 0 [1, 1] [] (data (List.replicate L true)) R) rfl (by
+            decide) rfl
       have h2 := cReset L ([1, 1] +> R)
       have h_sh : ([1] +> ((([1, 1] : List (Fin 2)) ^ L) +> ([1, 1] +> R))) =
           ((([1, 1] : List (Fin 2)) ^ (L + 1)) +> ([1] +> R)) := by
@@ -1610,7 +1623,8 @@ private theorem LOverflow_default (L : ℕ) (z : List Bool) (hz : 0 < remB z) :
   exact ⟨n1 + n2, by omega, ms_trans h1 h2⟩
 
 private theorem R10001_core (k : ℕ) (w : List Bool) (r : zB) :
-    (Conf w (rdataOn (List.replicate k true) ([1] +> ([0, 0, 0, 1] +> r)))) [target_tm]⊢^{10 * k + 12}
+    (Conf w (rdataOn (List.replicate k true) ([1] +> ([0, 0, 0, 1] +> r))))
+      [target_tm]⊢^{10 * k + 12}
       (Conf (true :: w) (ones5 ^ k +> ([1, 1, 1] +> r))) := by
   have h1 := d_scan_true k ([0] +> data w) ([1] +> ([0, 0, 0, 1] +> r))
   have h2 : ((ones5 ^ k +> ([0] +> data w)) {{2}}> ([1, 0, 0, 0, 1] +> r)) [target_tm]⊢^{9}
@@ -1630,7 +1644,8 @@ private theorem R10001_core (k : ℕ) (w : List Bool) (r : zB) :
   have h4 : (([0] +> data w) <{{1}} ([1, 1] +> (ones5 ^ k +> ([1, 1, 1] +> r)))) [target_tm]⊢^{3}
       (Conf (true :: w) (ones5 ^ k +> ([1, 1, 1] +> r))) :=
     chk 3 1 2 [] [0, 1, 1] [0, 1, 1] [] (data w) (ones5 ^ k +> ([1, 1, 1] +> r))
-      (cfg_headLeft_eq_headRight 1 0 [] [1, 1] (data w) (ones5 ^ k +> ([1, 1, 1] +> r))) rfl (by decide)
+      (cfg_headLeft_eq_headRight 1 0 [] [1, 1] (data w) (ones5 ^ k +> ([1, 1, 1] +> r))) rfl (by
+        decide)
   have hall := ms_trans (ms_trans (ms_trans h1 h2) h3) h4
   rw [show 5 * k + 9 + 5 * k + 3 = 10 * k + 12 by ring] at hall
   exact hall
@@ -1675,7 +1690,8 @@ private theorem mode2_count : ∀ (k : ℕ) (w : List Bool) (r : zB), 2 ^ (k + 1
 private theorem default_count (k0 : ℕ) (w : List Bool) (r : zB) (hw : 2 ^ (k0 + 2) - 2 ≤ remB w) :
     ∃ n, 6 ≤ n ∧
       (Conf w (rdataOn (true :: List.replicate k0 false) ([0] +> r))) [target_tm]⊢^{n}
-      (Conf (iterInc (2 ^ (k0 + 2) - 2) w) (rdataOn (List.replicate (k0 + 1) true) ([1] +> r))) := by
+      (Conf (iterInc (2 ^ (k0 + 2) - 2) w) (rdataOn (List.replicate (k0 + 1) true)
+        ([1] +> r))) := by
   have hp := pow2_pos k0
   have hp1 : 2 ^ (k0 + 1) = 2 * 2 ^ k0 := by rw [Nat.pow_succ]; omega
   have hp2 : 2 ^ (k0 + 2) = 4 * 2 ^ k0 := by rw [Nat.pow_succ, hp1]; omega
@@ -1737,9 +1753,12 @@ private theorem rdata_shift1_false (k0 : ℕ) (r : zB) :
 private theorem rdata_one_replicate_false_succ (k0 : ℕ) (z3 : List Bool) :
     [1] +> rdata (List.replicate (k0 + 1) false ++ (true :: z3)) =
     rdataOn (true :: List.replicate k0 false) ([0] +> ([1] +> ([0, 0, 0, 0] +> rdata z3))) := by
-  simp only [List.replicate_succ, List.cons_append, rdata, rdataOn_append, rdataOn, rblock, rd0, rd1]
-  change [1, 0, 0, 0, 0] +> ([0] +> rdataOn (List.replicate k0 false) ([1] +> ([0, 0, 0, 0] +> rdata z3))) =
-    [1, 0, 0, 0, 0] +> rdataOn (List.replicate k0 false) ([0] +> ([1] +> ([0, 0, 0, 0] +> rdata z3)))
+  simp only [List.replicate_succ, List.cons_append, rdata, rdataOn_append, rdataOn, rblock, rd0,
+    rd1]
+  change [1, 0, 0, 0, 0] +> ([0] +> rdataOn (List.replicate k0 false)
+    ([1] +> ([0, 0, 0, 0] +> rdata z3))) =
+    [1, 0, 0, 0, 0] +> rdataOn (List.replicate k0 false) ([0] +> ([1] +>
+      ([0, 0, 0, 0] +> rdata z3)))
   rw [rdata_shift1_false]
 
 private theorem zero4_rdataOn_replicate_false (k : ℕ) (r : zB) :
@@ -1777,7 +1796,8 @@ private theorem odd_ones5_C_to_pad3 (p : ℕ) (u : List Bool) (r : zB) :
   have h1 : ((ones5 ^ k +> ([0] +> data u)) {{2}}> ([1, 1, 0, 0, 0, 0] +> r)) [target_tm]⊢^{5}
       ((ones5 ^ k +> ([0] +> data u)) <{{1}} ([1, 1, 1] +> r0)) :=
     chk_to_HL false false 4 2 1 1 1 1 [] [1, 1, 0, 0, 0, 0] [] [1, 1, 0, 0, 0]
-      (ones5 ^ k +> ([0] +> data u)) r (fun h => nomatch h) (fun h => nomatch h) rfl rfl (by decide) rfl
+      (ones5 ^ k +> ([0] +> data u)) r (fun h => nomatch h) (fun h => nomatch h) rfl rfl (by
+        decide) rfl
   have h2 := b_sweep5_HL k ([0] +> data u) ([1, 1, 1] +> r0)
   have h_sh : ones5 ^ k +> ([1, 1, 1] +> r0) = [1, 1] +> (ones5 ^ k +> ([1] +> r0)) := by
     clear h1 h2
@@ -1794,7 +1814,8 @@ private theorem odd_ones5_C_to_pad3 (p : ℕ) (u : List Bool) (r : zB) :
     rw [Counter.pow_succ_right, append_assoc_blank]
   rw [h_pow_split] at h2 h3
   have h4 := push_ones5_pair p (true :: u) (ones5 +> ([1] +> r0))
-  have h5 : (Conf (List.replicate (5 * p) false ++ (true :: u)) (ones5 +> ([1] +> r0))) [target_tm]⊢^{6}
+  have h5 : (Conf (List.replicate (5 * p) false ++ (true :: u)) (ones5 +> ([1] +> r0)))
+    [target_tm]⊢^{6}
       (Conf (List.replicate 3 false ++ (List.replicate (5 * p) false ++ (true :: u))) r0) :=
     chk 6 2 2 [0] [1, 1, 1, 1, 1, 1] [0, 1, 0, 1, 0, 1, 0] []
       (data (List.replicate (5 * p) false ++ (true :: u))) r0 rfl rfl (by decide)
@@ -1802,18 +1823,21 @@ private theorem odd_ones5_C_to_pad3 (p : ℕ) (u : List Bool) (r : zB) :
       List.replicate (5 * p + 3) false ++ (true :: u) := by
     rw [← List.append_assoc, ← List.replicate_add, show 3 + 5 * p = 5 * p + 3 by omega]
   rw [h_rep] at h5
-  exact ⟨5 + 5 * k + 3 + 10 * p + 6, by omega, ms_trans (ms_trans (ms_trans (ms_trans h1 h2) h3) h4) h5⟩
+  exact ⟨5 + 5 * k + 3 + 10 * p + 6, by omega, ms_trans (ms_trans
+    (ms_trans (ms_trans h1 h2) h3) h4) h5⟩
 
 private theorem c1_pow2_overflow (k0 : ℕ) :
     let d := k0 + 1
     let w_inc := iterInc (2 ^ d - 1) (List.replicate (d + 1) false)
     if k0 % 2 = 0 then
       ∃ n, 18 ≤ n ∧
-        (Conf (List.replicate d false) ([1] +> rdata (List.replicate d false ++ [true]))) [target_tm]⊢^{n}
+        (Conf (List.replicate d false) ([1] +> rdata (List.replicate d false ++ [true])))
+          [target_tm]⊢^{n}
         (Conf (List.replicate (5 * (k0 / 2) + 2) false ++ true :: w_inc) default)
     else
       ∃ n, 18 ≤ n ∧
-        (Conf (List.replicate d false) ([1] +> rdata (List.replicate d false ++ [true]))) [target_tm]⊢^{n}
+        (Conf (List.replicate d false) ([1] +> rdata (List.replicate d false ++ [true])))
+          [target_tm]⊢^{n}
         (Conf (List.replicate (5 * (k0 / 2) + 4) false ++ true :: w_inc) ([1] +> default)) := by
   dsimp only
   set d := k0 + 1
@@ -1822,7 +1846,8 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
   have h_rem_f := remB_replicate_false d
   have h_rem_z0 : remB (true :: List.replicate k0 false) = 2 ^ d - 2 := by
     simp only [remB, remB_replicate_false]; omega
-  have h_iter_z0 : iterInc (2 ^ d - 2) (true :: List.replicate k0 false) = List.replicate d true := by
+  have h_iter_z0 : iterInc (2 ^ d - 2) (true :: List.replicate k0 false)
+    = List.replicate d true := by
     have := iterInc_remB_eq (true :: List.replicate k0 false)
     rw [h_rem_z0] at this; simpa [d] using this
   have h_rdata : [1] +> rdata (List.replicate d false ++ [true]) =
@@ -1848,7 +1873,8 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
         ([1, 0, 0, 0, 0] +> rdataOn (List.replicate k0 false) ([1, 1] +> default))) :=
     step_to_HL 2 3 0 1 [0, 0, 0, 0] ([0] +> data (List.replicate d true))
       (rdataOn (List.replicate k0 false) ([1, 1] +> default)) rfl
-  rcases LOverflow_from_DL d ([1, 0, 0, 0, 0] +> rdataOn (List.replicate k0 false) ([1, 1] +> default)) with
+  rcases LOverflow_from_DL d ([1, 0, 0, 0, 0] +> rdataOn (List.replicate k0 false)
+    ([1, 1] +> default)) with
     ⟨n3, hn3, h3⟩
   have h4 := push_false_step (List.replicate d false)
     ([0, 0, 0, 0] +> rdataOn (List.replicate k0 false) ([1, 1] +> default))
@@ -1860,7 +1886,8 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
   rw [h_rep_d1, h_sh4] at h14
   have hrem_d1 : 2 ^ (k0 + 1) - 1 ≤ remB (List.replicate (d + 1) false) := by
     rw [remB_replicate_false, Nat.pow_succ]; omega
-  rcases mode2_count k0 (List.replicate (d + 1) false) ([0, 0, 0, 1] +> ([1] +> default)) hrem_d1 with
+  rcases mode2_count k0 (List.replicate (d + 1) false) ([0, 0, 0,
+    1] +> ([1] +> default)) hrem_d1 with
     ⟨n5, hn5, h5⟩
   set w_inc := iterInc (2 ^ d - 1) (List.replicate (d + 1) false)
   have h6 := R10001_core k0 w_inc ([1] +> default)
@@ -1876,7 +1903,8 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
         (Conf (List.replicate (5 * q + 2) false ++ (true :: w_inc)) default) := by
       have h8a : (Conf (List.replicate (5 * q) false ++ (true :: w_inc)) ([1, 1, 1, 1] +> default))
           [target_tm]⊢^{4}
-          (Conf (List.replicate 2 false ++ (List.replicate (5 * q) false ++ (true :: w_inc))) default) :=
+          (Conf (List.replicate 2 false ++ (List.replicate (5 * q) false ++ (true :: w_inc)))
+            default) :=
         chk 4 2 2 [0] [1, 1, 1, 1] [0, 1, 0, 1, 0] []
           (data (List.replicate (5 * q) false ++ (true :: w_inc))) default rfl rfl (by decide)
       have hrep : List.replicate 2 false ++ (List.replicate (5 * q) false ++ (true :: w_inc)) =
@@ -1888,7 +1916,8 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
   · set q := k0 / 2
     have hkq : k0 = 2 * q + 1 := by omega
     have h7 : (Conf (true :: w_inc) (ones5 ^ k0 +> ([1, 1, 1, 1] +> default))) [target_tm]⊢^{10 * q}
-        (Conf (List.replicate (5 * q) false ++ (true :: w_inc)) (ones5 +> ([1, 1, 1, 1] +> default))) := by
+        (Conf (List.replicate (5 * q) false ++ (true :: w_inc)) (ones5 +>
+          ([1, 1, 1, 1] +> default))) := by
       rw [hkq, Counter.pow_succ_right, append_assoc_blank]
       exact push_ones5_pair q (true :: w_inc) (ones5 +> ([1, 1, 1, 1] +> default))
     have h8 : (Conf (List.replicate (5 * q) false ++ (true :: w_inc))
@@ -1924,7 +1953,8 @@ private theorem ones5_comm_1 (k : ℕ) (r : zB) :
 private theorem qa_1001_even (q : ℕ) (w : List Bool) (r : zB) :
     (([1, 1, 1] +> (ones5 ^ (2 * q) +> ([0] +> data w))) {{0}}> ([1, 0, 0, 0, 0] +> r))
       [target_tm]⊢^{20 * q + 26}
-      (([1, 1, 1, 0] +> data (true :: List.replicate (5 * q) false ++ (true :: w))) {{0}}> ([1] +> r)) := by
+      (([1, 1, 1, 0] +> data (true :: List.replicate (5 * q) false ++ (true :: w))) {{0}}>
+        ([1] +> r)) := by
   have h1 : (([1, 1, 1] +> (ones5 ^ (2 * q) +> ([0] +> data w))) {{0}}> ([1, 0, 0, 0, 0] +> r))
       [target_tm]⊢^{9}
       (([1, 1] +> (ones5 ^ (2 * q) +> ([0] +> data w))) {{1}}> ([1, 1, 0, 0, 0, 1] +> r)) :=
@@ -1943,7 +1973,8 @@ private theorem qa_1001_even (q : ℕ) (w : List Bool) (r : zB) :
   have h4 := push_ones5_pair q (true :: w) ([1, 1, 0, 0, 0, 1] +> r)
   have h5 : (Conf (List.replicate (5 * q) false ++ (true :: w)) ([1, 1, 0, 0, 0, 1] +> r))
       [target_tm]⊢^{11}
-      (([1, 1, 1, 0] +> data (true :: List.replicate (5 * q) false ++ (true :: w))) {{0}}> ([1] +> r)) :=
+      (([1, 1, 1, 0] +> data (true :: List.replicate (5 * q) false ++ (true :: w))) {{0}}>
+        ([1] +> r)) :=
     chk 11 2 0 [0] [1, 1, 0, 0, 0, 1] [1, 1, 1, 0, 1, 1] [1]
       (data (List.replicate (5 * q) false ++ (true :: w))) r rfl rfl (by decide)
   have hall := ms_trans (ms_trans (ms_trans (ms_trans h1 h2) h3) h4) h5
@@ -1973,7 +2004,8 @@ private theorem qa_1001_odd (q : ℕ) (w : List Bool) (r : zB) :
   have h4 := push_ones5_pair q (true :: w) (ones5 +> ([1, 1, 0, 0, 0, 1] +> r))
   have h5 : (Conf (List.replicate (5 * q) false ++ (true :: w))
       (ones5 +> ([1, 1, 0, 0, 0, 1] +> r))) [target_tm]⊢^{20}
-      (Conf (false :: true :: (List.replicate 3 false ++ (List.replicate (5 * q) false ++ (true :: w))))
+      (Conf (false :: true :: (List.replicate 3 false ++ (List.replicate (5 * q) false
+        ++ (true :: w))))
         ([1] +> r)) :=
     chk 20 2 2 [0] [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1] [0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0] [1]
       (data (List.replicate (5 * q) false ++ (true :: w))) r rfl rfl (by decide)
@@ -1997,10 +2029,13 @@ private theorem pad3_to_qa1001 (r0 : ℕ) (w z_rest : List Bool)
   rw [h_eq]
   rcases mode2_count r0 w ([0, 0, 1] +> ([0, 0, 0, 0] +> rdata z_rest)) hrem with ⟨n1, hn1, h1⟩
   set w_fin := iterInc (2 ^ (r0 + 1) - 1) w
-  have h2 := d_scan_true r0 ([0] +> data w_fin) ([1] +> ([0, 0, 1] +> ([0, 0, 0, 0] +> rdata z_rest)))
-  have h3 : ((ones5 ^ r0 +> ([0] +> data w_fin)) {{2}}> ([1, 0, 0, 1] +> ([0, 0, 0, 0] +> rdata z_rest)))
+  have h2 := d_scan_true r0 ([0] +> data w_fin) ([1] +> ([0, 0, 1] +>
+    ([0, 0, 0, 0] +> rdata z_rest)))
+  have h3 : ((ones5 ^ r0 +> ([0] +> data w_fin)) {{2}}> ([1, 0, 0,
+    1] +> ([0, 0, 0, 0] +> rdata z_rest)))
       [target_tm]⊢^{3}
-      (([1, 1, 1] +> (ones5 ^ r0 +> ([0] +> data w_fin))) {{0}}> ([1, 0, 0, 0, 0] +> rdata z_rest)) :=
+      (([1, 1, 1] +> (ones5 ^ r0 +> ([0] +> data w_fin))) {{0}}> ([1, 0, 0, 0,
+        0] +> rdata z_rest)) :=
     chk 3 2 0 [] [1, 0, 0, 1] [1, 1, 1] [1]
       (ones5 ^ r0 +> ([0] +> data w_fin)) ([0, 0, 0, 0] +> rdata z_rest) rfl rfl (by decide)
   exact ⟨n1 + 5 * r0 + 3, by omega, ms_trans (ms_trans h1 h2) h3⟩
@@ -2036,7 +2071,8 @@ private theorem validC1Tail_of_strong (w z : List Bool) (hz_trim : trimB z = z)
         have hrem_ge : 2 ^ (d + 2) * 1 ≤ 2 ^ (d + 2) * 2 ^ z3.length := Nat.mul_le_mul_left _ hpz
         have hrem_d : 2 ^ (d + 1) ≤ remB w := by omega
         have h_sub : 2 ^ (d + 1) * 2 ^ z3.length ≤ remB w - (2 ^ (d + 1) - 2) := by
-          have : 2 ^ (d + 2) * 2 ^ z3.length = 2 ^ (d + 1) * 2 ^ z3.length + 2 ^ (d + 1) * 2 ^ z3.length := by
+          have : 2 ^ (d + 2) * 2 ^ z3.length = 2 ^ (d + 1) * 2 ^ z3.length
+            + 2 ^ (d + 1) * 2 ^ z3.length := by
             rw [hpd2]; ring
           have : 2 ^ (d + 1) * 1 ≤ 2 ^ (d + 1) * 2 ^ z3.length := Nat.mul_le_mul_left _ hpz
           omega
@@ -2089,9 +2125,11 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                   dsimp only [encRDataR]
                   refine ⟨⟨w, rfl, Or.inr (Or.inr (Or.inl rfl))⟩, 0, ?_⟩
                   rw [evalCfg_A0, eL_encZDataL]
-                  change (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1, 0, 0, 0, 0] +> default)) [target_tm]⊢^{0}
+                  change (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1, 0, 0, 0, 0] +> default))
+                    [target_tm]⊢^{0}
                     (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1] +> default))
-                  have h11 : ([1, 1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1, 1] +> default := by
+                  have h11 : ([1, 1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1,
+                    1] +> default := by
                     change (1 : Fin 2) >> ((1 : Fin 2) >> ([0, 0, 0, 0] +> default)) = _
                     rw [zero4_default]; rfl
                   rw [h11]; rfl
@@ -2100,7 +2138,8 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                   refine ⟨⟨w, rfl, Or.inr (Or.inr (Or.inr ⟨rest1, htail_trim, hne,
                     congrArg ((.R2, 0) :: (.Rz4, 0) :: ·) hrt.symm⟩))⟩, 0, ?_⟩
                   rw [evalCfg_A0, eL_encZDataL]
-                  change (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1, 0, 0, 0, 0] +> rdata rest1)) [target_tm]⊢^{0}
+                  change (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1, 0, 0, 0, 0] +> rdata rest1))
+                    [target_tm]⊢^{0}
                     (([1, 1, 1, 0] +> data w) {{0}}> ([1, 1, 0, 0, 0, 0] +> eR (f :: r)))
                   rw [← hrt, eR_encRDataR]; rfl
           | false =>
@@ -2114,7 +2153,8 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                         rw [trimB_cons_false_ne_nil (by rw [trimB_cons_true]; simp),
                           trimB_cons_true] at htz_idem
                         injection htz_idem with _ h2; injection h2
-                      have hstep : (([1, 1, 1, 0] +> data w) {{0}}> ([1] +> rdata (false :: true :: rest2)))
+                      have hstep : (([1, 1, 1, 0] +> data w) {{0}}>
+                        ([1] +> rdata (false :: true :: rest2)))
                           [target_tm]⊢^{58}
                           (([1, 1, 1, 0] +> data ([false, false, true, true, true] ++ w)) {{0}}>
                             ([1] +> rdata rest2)) :=
@@ -2125,12 +2165,16 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                       have hpow : 2 ^ (rest2.length + 1 + 1) = 4 * 2 ^ rest2.length := by
                         rw [Nat.pow_succ, Nat.pow_succ]; ring
                       rw [hpow] at hrem
-                      have hrem' : 2 ^ (trimB rest2).length ≤ remB ([false, false, true, true, true] ++ w) := by
-                        rw [htail_trim, remB_append]; simp only [remB, List.length_cons, List.length_nil]
+                      have hrem' : 2 ^ (trimB rest2).length ≤ remB
+                        ([false, false, true, true, true] ++ w) := by
+                        rw [htail_trim, remB_append];
+                        simp only [remB, List.length_cons, List.length_nil]
                         omega
                       have ih := resolveA1_sound fuel ([false, false, true, true, true] ++ w) rest2
-                        (by rw [htail_trim] <;> omega)
-                        (by rw [htail_trim]; simp only [List.length_append, List.length_cons, List.length_nil] <;> omega)
+                        (by rw [htail_trim]; omega)
+                        (by
+                          rw [htail_trim];
+                          simp only [List.length_append, List.length_cons, List.length_nil]; omega)
                         hrem'
                       exact ⟨ih.1, let ⟨n, hn⟩ := ih.2; ⟨58 + n, ms_trans hstep hn⟩⟩
                   | false =>
@@ -2141,13 +2185,16 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                           | true =>
                               -- k = 2!
                               have htail_trim : trimB rest3 = rest3 := by
-                                rw [trimB_cons_false_ne_nil (by rw [trimB_cons_false_ne_nil (by rw [trimB_cons_true]; simp)]; simp),
+                                rw [trimB_cons_false_ne_nil (by
+                                  rw [trimB_cons_false_ne_nil (by
+                                    rw [trimB_cons_true]; simp)]; simp),
                                   trimB_cons_false_ne_nil (by rw [trimB_cons_true]; simp),
                                   trimB_cons_true] at htz_idem
                                 injection htz_idem with _ h2; injection h2 with _ h3; injection h3
                               set w' := [true, true, false, true, true, true, true] ++ w
                               have hstep : (([1, 1, 1, 0] +> data w) {{0}}>
-                                  ([1] +> rdata (false :: false :: true :: rest3))) [target_tm]⊢^{61}
+                                  ([1] +> rdata (false :: false :: true :: rest3)))
+                                    [target_tm]⊢^{61}
                                   (Conf w' (rdata (true :: rest3))) :=
                                 chk 61 0 2 [1, 1, 1, 0]
                                   [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
@@ -2155,7 +2202,9 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                   (data w) (rdata rest3) rfl rfl (by decide)
                               refine ⟨Or.inr (Or.inr (Or.inr ⟨w', true :: rest3, rfl,
                                 by rw [trimB_cons_true, htail_trim], rfl, ?_, ?_⟩)), 61, ?_⟩
-                              · simp only [w', List.length_append, List.length_cons, List.length_nil]; omega
+                              · simp only [w', List.length_append, List.length_cons,
+                                  List.length_nil];
+                                omega
                               · simp only [List.length_cons] at hlen
                                 have hv := valB_lt (true :: rest3)
                                 have hr := remB_le w'
@@ -2175,12 +2224,15 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                   | true =>
                                       -- k = 3!
                                       have htail_trim : trimB rest4 = rest4 := by
-                                        have hne3 : trimB (true :: rest4) ≠ [] := by rw [trimB_cons_true]; simp
+                                        have hne3 : trimB (true :: rest4) ≠ [] := by
+                                          rw [trimB_cons_true]; simp
                                         have hne2 : trimB (false :: true :: rest4) ≠ [] := by
                                           rw [trimB_cons_false_ne_nil hne3]; simp
-                                        have hne1 : trimB (false :: false :: true :: rest4) ≠ [] := by
+                                        have hne1 : trimB (false :: false :: true :: rest4)
+                                          ≠ [] := by
                                           rw [trimB_cons_false_ne_nil hne2]; simp
-                                        rw [trimB_cons_false_ne_nil hne1, trimB_cons_false_ne_nil hne2,
+                                        rw [trimB_cons_false_ne_nil hne1,
+                                          trimB_cons_false_ne_nil hne2,
                                           trimB_cons_false_ne_nil hne3, trimB_cons_true] at htz_idem
                                         injection htz_idem with _ h2; injection h2 with _ h3
                                         injection h3 with _ h4; injection h4
@@ -2191,46 +2243,64 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                         (tail' = [] ∨ ∃ t, tail' = false :: t) at hsp
                                       set r0 := d + 1
                                       set z_rest := tail'.tail
-                                      set w_mid := [false, true, true, true, true, true, true, true] ++ w
+                                      set w_mid := [false, true, true, true, true, true, true, true]
+                                        ++ w
                                       have h82 : (([1, 1, 1, 0] +> data w) {{0}}>
-                                          ([1] +> rdata (false :: false :: false :: true :: rest4))) [target_tm]⊢^{82}
-                                          (([1, 1, 1, 0] +> data ([true, false, true, true, true, true, true, true] ++ w))
+                                          ([1] +> rdata (false :: false :: false :: true :: rest4)))
+                                            [target_tm]⊢^{82}
+                                          (([1, 1, 1, 0] +> data ([true, false, true, true, true,
+                                            true, true, true] ++ w))
                                             {{2}}> rdata (true :: rest4)) :=
                                         chk 82 0 2 [1, 1, 1, 0]
-                                          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
-                                          [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+                                          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+                                            0, 0]
+                                          [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                                            1]
                                           [1, 0, 0, 0, 0]
                                           (data w) (rdata rest4) rfl rfl (by decide)
                                       have hr4_rdata : rdata (true :: rest4) =
-                                          rdataOn (List.replicate r0 true) (rdataOn tail' default) := by
-                                        have hr4_eq : true :: rest4 = List.replicate r0 true ++ tail' := by
-                                          change true :: rest4 = true :: List.replicate d true ++ tail'
+                                          rdataOn (List.replicate r0 true)
+                                            (rdataOn tail' default) := by
+                                        have hr4_eq : true :: rest4 = List.replicate r0 true
+                                          ++ tail' := by
+                                          change true :: rest4 = true :: List.replicate d true
+                                            ++ tail'
                                           exact congrArg (List.cons true) hsp.1
                                         rw [hr4_eq, rdata, rdataOn_append]
                                       rw [hr4_rdata] at h82
-                                      have h_tail'_0 : rdataOn tail' default = [0] +> ([0, 0, 0, 0] +> rdata z_rest) := by
+                                      have h_tail'_0 : rdataOn tail' default
+                                        = [0] +> ([0, 0, 0, 0] +> rdata z_rest) := by
                                         rcases hsp.2 with ht_nil | ⟨t'', ht_cons⟩
                                         · simp only [z_rest, ht_nil, List.tail_nil, rdata, rdataOn]
                                           exact zero5_default.symm
-                                        · simp only [z_rest, ht_cons, List.tail_cons, rdata, rdataOn, rblock, rd0]
+                                        · simp only [z_rest, ht_cons, List.tail_cons, rdata,
+                                            rdataOn, rblock, rd0]
                                           rfl
                                       rw [h_tail'_0] at h82
                                       have h_de := de_scan_true r0
-                                        ([1, 1, 1, 0] +> data ([true, false, true, true, true, true, true, true] ++ w))
+                                        ([1, 1, 1, 0] +> data ([true, false, true, true, true, true,
+                                          true, true] ++ w))
                                         ([0, 0, 0, 0] +> rdata z_rest)
                                       have h_turn : (([1, 1, 1, 0] +>
-                                          data ([true, false, true, true, true, true, true, true] ++ w)) <{{3}}
-                                          (rdataOn (List.replicate r0 false) ([1] +> ([0, 0, 0, 0] +> rdata z_rest))))
+                                          data ([true, false, true, true, true, true, true, true]
+                                            ++ w)) <{{3}}
+                                          (rdataOn (List.replicate r0 false)
+                                            ([1] +> ([0, 0, 0, 0] +> rdata z_rest))))
                                           [target_tm]⊢^{12}
-                                          (Conf w_mid ([0, 0, 0] +> rdata (List.replicate r0 false ++ (true :: z_rest)))) := by
-                                        have h_r_eq : rdataOn (List.replicate r0 false) ([1] +> ([0, 0, 0, 0] +> rdata z_rest)) =
+                                          (Conf w_mid ([0, 0, 0] +> rdata
+                                            (List.replicate r0 false ++ (true :: z_rest)))) := by
+                                        have h_r_eq : rdataOn (List.replicate r0 false)
+                                          ([1] +> ([0, 0, 0, 0] +> rdata z_rest)) =
                                             rdata (List.replicate r0 false ++ (true :: z_rest)) :=
-                                          (rdataOn_append (List.replicate r0 false) (true :: z_rest) default).symm
+                                          (rdataOn_append (List.replicate r0 false)
+                                            (true :: z_rest) default).symm
                                         rw [h_r_eq]
-                                        exact chk 12 3 2 [1, 1, 0, 1, 1, 1, 0] [1] [0, 1, 0, 1, 1] [0, 0, 0]
+                                        exact chk 12 3 2 [1, 1, 0, 1, 1, 1, 0] [1] [0, 1, 0, 1,
+                                          1] [0, 0, 0]
                                           (data ([true, true, true, true, true, true] ++ w))
                                           (rdata (List.replicate r0 false ++ (true :: z_rest)))
-                                          (cfg_headLeft_eq_headRight 3 1 [1, 1, 0, 1, 1, 1, 0] [] _ _) rfl (by decide)
+                                          (cfg_headLeft_eq_headRight 3 1 [1, 1, 0, 1, 1, 1,
+                                            0] [] _ _) rfl (by decide)
                                       -- Arithmetic for pad3!
                                       have hz_rest_trim : trimB z_rest = z_rest := by
                                         rw [hsp.1, trimB_replicate_true] at htail_trim
@@ -2243,16 +2313,19 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                             intro h0; simp [trimB, h0] at ht'_trim
                                           rw [trimB_cons_false_ne_nil hne] at ht'_trim
                                           have h2 : trimB t'' = t'' := (List.cons.inj ht'_trim).2
-                                          have hzr : z_rest = t'' := by simp only [z_rest, ht_cons, List.tail_cons]
+                                          have hzr : z_rest = t'' := by
+                                            simp only [z_rest, ht_cons, List.tail_cons]
                                           rw [hzr]; exact h2
                                       have hr4_len : rest4.length = d + tail'.length := by
                                         rw [hsp.1, List.length_append, List.length_replicate]
                                       have hzrest_le : z_rest.length ≤ tail'.length := by
                                         simp only [z_rest, List.length_tail]; omega
                                       have hrem_mid : remB w_mid = 256 * remB w + 1 := by
-                                        simp only [w_mid, List.cons_append, List.nil_append, remB]; ring
+                                        simp only [w_mid, List.cons_append, List.nil_append, remB];
+                                        ring
                                       have hlen_mid : w_mid.length = 8 + w.length := by
-                                        simp only [w_mid, List.length_append, List.length_cons, List.length_nil]
+                                        simp only [w_mid, List.length_append, List.length_cons,
+                                          List.length_nil]
                                       have h_r0_z_le : r0 + 1 + z_rest.length ≤
                                           (false :: false :: false :: true :: rest4).length := by
                                         simp only [List.length_cons, hr4_len, r0]; omega
@@ -2260,25 +2333,34 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                           2 ^ (false :: false :: false :: true :: rest4).length :=
                                         Nat.pow_le_pow_right (by decide) h_r0_z_le
                                       have hpow_split : 2 ^ (r0 + 1 + z_rest.length) =
-                                          2 ^ (r0 + 1) * 2 ^ z_rest.length := Nat.pow_add 2 (r0 + 1) z_rest.length
+                                          2 ^ (r0 + 1) * 2 ^ z_rest.length :=
+                                            Nat.pow_add 2 (r0 + 1) z_rest.length
                                       have hp_zrest := pow2_pos z_rest.length
                                       have h_r0_le : 2 ^ (r0 + 1) - 1 ≤ remB w_mid := by
-                                        have : 2 ^ (r0 + 1) * 1 ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length :=
+                                        have : 2 ^ (r0 + 1) * 1 ≤ 2 ^
+                                          (r0 + 1) * 2 ^ z_rest.length :=
                                           Nat.mul_le_mul_left _ hp_zrest
                                         omega
-                                      rcases pad3_to_qa1001 r0 w_mid z_rest h_r0_le with ⟨np, _, hpad⟩
+                                      rcases pad3_to_qa1001 r0 w_mid z_rest h_r0_le with ⟨np, _,
+                                        hpad⟩
                                       set w_fin := iterInc (2 ^ (r0 + 1) - 1) w_mid
-                                      have hw_fin_len : w_fin.length = w_mid.length := length_iterInc _ _
-                                      have hw_fin_rem : remB w_fin = remB w_mid - (2 ^ (r0 + 1) - 1) :=
+                                      have hw_fin_len : w_fin.length = w_mid.length :=
+                                        length_iterInc _ _
+                                      have hw_fin_rem : remB w_fin
+                                        = remB w_mid - (2 ^ (r0 + 1) - 1) :=
                                         remB_iterInc _ _ h_r0_le
                                       have h_wfin_ge : 2 ^ z_rest.length ≤ remB w_fin := by
-                                        have h2r : 2 ≤ 2 ^ (r0 + 1) := by rw [Nat.pow_succ]; have := pow2_pos r0; omega
-                                        have : 2 ^ (r0 + 1) * 1 ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length :=
+                                        have h2r : 2 ≤ 2 ^ (r0 + 1) := by
+                                          rw [Nat.pow_succ]; have := pow2_pos r0; omega
+                                        have : 2 ^ (r0 + 1) * 1 ≤ 2 ^
+                                          (r0 + 1) * 2 ^ z_rest.length :=
                                           Nat.mul_le_mul_left _ hp_zrest
-                                        have : 1 * 2 ^ z_rest.length ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length :=
+                                        have : 1 * 2 ^ z_rest.length
+                                          ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length :=
                                           Nat.mul_le_mul_right _ (by omega)
                                         omega
-                                      have h_to_qa := ms_trans (ms_trans (ms_trans h82 h_de) h_turn) hpad
+                                      have h_to_qa := ms_trans (ms_trans
+                                        (ms_trans h82 h_de) h_turn) hpad
                                       dsimp only
                                       split_ifs with heven
                                       · change r0 % 2 = 0 at heven
@@ -2286,41 +2368,53 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                         have hr0q : r0 = 2 * q := by omega
                                         rw [hr0q] at h_to_qa
                                         have hqa := qa_1001_even q w_fin (rdata z_rest)
-                                        set w_a1 := true :: List.replicate (5 * q) false ++ (true :: w_fin)
+                                        set w_a1 := true :: List.replicate (5 * q) false
+                                          ++ (true :: w_fin)
                                         have hrem_a1 : 2 ^ (trimB z_rest).length ≤ remB w_a1 := by
                                           rw [hz_rest_trim]
                                           simp only [w_a1, List.cons_append, remB, remB_append,
                                             List.length_replicate, remB_replicate_false]
                                           have hpq := pow2_pos (5 * q)
-                                          have : 1 * (2 * remB w_fin) ≤ 2 ^ (5 * q) * (2 * remB w_fin) :=
+                                          have : 1 * (2 * remB w_fin)
+                                            ≤ 2 ^ (5 * q) * (2 * remB w_fin) :=
                                             Nat.mul_le_mul_right _ hpq
                                           omega
                                         have ih := resolveA1_sound fuel w_a1 z_rest
-                                          (by rw [hz_rest_trim]; simp only [List.length_cons, hr4_len] at hfuel <;> omega)
-                                          (by rw [hz_rest_trim]; simp only [w_a1, List.cons_append, List.length_cons,
-                                                List.length_append, List.length_replicate, hw_fin_len, hlen_mid]
-                                              simp only [List.length_cons, hr4_len] at hlen <;> omega)
+                                          (by
+                                            rw [hz_rest_trim];
+                                            simp only [List.length_cons, hr4_len] at hfuel; omega)
+                                          (by
+                                            rw [hz_rest_trim];
+                                            simp only [w_a1, List.cons_append, List.length_cons,
+                                              List.length_append, List.length_replicate,
+                                              hw_fin_len, hlen_mid]
+                                            simp only [List.length_cons, hr4_len] at hlen; omega)
                                           hrem_a1
-                                        exact ⟨ih.1, let ⟨n, hn⟩ := ih.2; ⟨_, ms_trans (ms_trans h_to_qa hqa) hn⟩⟩
+                                        exact ⟨ih.1, let ⟨n, hn⟩ :=
+                                          ih.2; ⟨_, ms_trans (ms_trans h_to_qa hqa) hn⟩⟩
                                       · change ¬ r0 % 2 = 0 at heven
                                         set q := r0 / 2
                                         have hr0q : r0 = 2 * q + 1 := by omega
                                         rw [hr0q] at h_to_qa
                                         have hqa := qa_1001_odd q w_fin (rdata z_rest)
-                                        set w_c1 := false :: true :: List.replicate (5 * q + 3) false ++ (true :: w_fin)
+                                        set w_c1 := false :: true
+                                          :: List.replicate (5 * q + 3) false ++ (true :: w_fin)
                                         have hrem_c1 : 2 ^ (z_rest.length + 1) ≤ remB w_c1 := by
                                           simp only [w_c1, List.cons_append, remB, remB_append,
                                             List.length_replicate, remB_replicate_false]
                                           have hpq := pow2_pos (5 * q + 3)
-                                          have : 1 * (2 * remB w_fin) ≤ 2 ^ (5 * q + 3) * (2 * remB w_fin) :=
+                                          have : 1 * (2 * remB w_fin)
+                                            ≤ 2 ^ (5 * q + 3) * (2 * remB w_fin) :=
                                             Nat.mul_le_mul_right _ hpq
                                           rw [Nat.pow_succ]; omega
                                         have hlen_c1 : z_rest.length + 1 ≤ w_c1.length := by
-                                          simp only [w_c1, List.cons_append, List.length_cons, List.length_append,
+                                          simp only [w_c1, List.cons_append, List.length_cons,
+                                            List.length_append,
                                             List.length_replicate, hw_fin_len, hlen_mid]
                                           simp only [List.length_cons, hr4_len] at hlen; omega
                                         refine ⟨Or.inr ⟨w_c1, z_rest, rfl, hz_rest_trim, rfl,
-                                          validC1Tail_of_strong w_c1 z_rest hz_rest_trim hlen_c1 hrem_c1⟩,
+                                          validC1Tail_of_strong w_c1 z_rest hz_rest_trim hlen_c1
+                                            hrem_c1⟩,
                                           82 + (10 * (2 * q + 1) + 1) + 12 + np + (20 * q + 40), ?_⟩
                                         rw [evalCfg_C1, eL_encZDataL, eR_encRDataR]
                                         exact ms_trans h_to_qa hqa
@@ -2329,39 +2423,56 @@ private theorem resolveA1_sound : ∀ (fuel : ℕ) (w z : List Bool),
                                       have htail_trim : trimB rest4 = rest4 := by
                                         have hne4 : trimB rest4 ≠ [] := by
                                           intro h0
-                                          have : trimB (false :: false :: false :: false :: rest4) = [] := by
+                                          have : trimB (false :: false :: false :: false :: rest4)
+                                            = [] := by
                                             simp [trimB, h0]
                                           rw [this] at htz_idem; nomatch htz_idem
                                         have hne3 : trimB (false :: rest4) ≠ [] := by
                                           rw [trimB_cons_false_ne_nil hne4]; simp
                                         have hne2 : trimB (false :: false :: rest4) ≠ [] := by
                                           rw [trimB_cons_false_ne_nil hne3]; simp
-                                        have hne1 : trimB (false :: false :: false :: rest4) ≠ [] := by
+                                        have hne1 : trimB (false :: false :: false :: rest4)
+                                          ≠ [] := by
                                           rw [trimB_cons_false_ne_nil hne2]; simp
-                                        rw [trimB_cons_false_ne_nil hne1, trimB_cons_false_ne_nil hne2,
-                                          trimB_cons_false_ne_nil hne3, trimB_cons_false_ne_nil hne4] at htz_idem
+                                        rw [trimB_cons_false_ne_nil hne1,
+                                          trimB_cons_false_ne_nil hne2,
+                                          trimB_cons_false_ne_nil hne3,
+                                            trimB_cons_false_ne_nil hne4] at htz_idem
                                         injection htz_idem with _ h2; injection h2 with _ h3
                                         injection h3 with _ h4; injection h4
                                       have hstep : (([1, 1, 1, 0] +> data w) {{0}}>
-                                          ([1] +> rdata (false :: false :: false :: false :: rest4))) [target_tm]⊢^{130}
-                                          (([1, 1, 1, 0] +> data (List.replicate 10 true ++ w)) {{0}}>
+                                          ([1] +> rdata (false :: false :: false :: false
+                                            :: rest4))) [target_tm]⊢^{130}
+                                          (([1, 1, 1, 0] +> data (List.replicate 10 true ++ w))
+                                            {{0}}>
                                             ([1] +> rdata rest4)) :=
                                         chk 130 0 0 [1, 1, 1, 0]
-                                          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-                                          [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] [1]
+                                          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                            0, 0]
+                                          [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                                            1, 1, 1, 1, 1] [1]
                                           (data w) (rdata rest4) rfl rfl (by decide)
                                       simp only [List.length_cons] at hfuel hlen hrem
-                                      have hpow : 2 ^ (rest4.length + 1 + 1 + 1 + 1) = 16 * 2 ^ rest4.length := by
-                                        rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_succ, Nat.pow_succ]; ring
+                                      have hpow : 2 ^ (rest4.length + 1 + 1 + 1 + 1)
+                                        = 16 * 2 ^ rest4.length := by
+                                        rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_succ, Nat.pow_succ];
+                                        ring
                                       rw [hpow] at hrem
-                                      have hrem' : 2 ^ (trimB rest4).length ≤ remB (List.replicate 10 true ++ w) := by
-                                        rw [htail_trim, remB_append, List.length_replicate, remB_replicate_true]
+                                      have hrem' : 2 ^ (trimB rest4).length
+                                        ≤ remB (List.replicate 10 true ++ w) := by
+                                        rw [htail_trim, remB_append, List.length_replicate,
+                                          remB_replicate_true]
                                         omega
-                                      have ih := resolveA1_sound fuel (List.replicate 10 true ++ w) rest4
-                                        (by rw [htail_trim] <;> omega)
-                                        (by rw [htail_trim]; simp only [List.length_append, List.length_replicate] <;> omega)
+                                      have ih := resolveA1_sound fuel
+                                        (List.replicate 10 true ++ w) rest4
+                                        (by rw [htail_trim]; omega)
+                                        (by
+                                          rw [htail_trim];
+                                          simp only [List.length_append, List.length_replicate];
+                                          omega)
                                         hrem'
-                                      exact ⟨ih.1, let ⟨n, hn⟩ := ih.2; ⟨130 + n, ms_trans hstep hn⟩⟩
+                                      exact ⟨ih.1, let ⟨n, hn⟩ :=
+                                        ih.2; ⟨130 + n, ms_trans hstep hn⟩⟩
 
 private theorem resolvePad3_sound (w : List Bool) (r0 : ℕ) (z_rest : List Bool)
     (hz_trim : trimB z_rest = z_rest)
@@ -2385,7 +2496,8 @@ private theorem resolvePad3_sound (w : List Bool) (r0 : ℕ) (z_rest : List Bool
   have hw_fin_len : w_fin.length = w.length := length_iterInc _ _
   have hw_fin_rem : remB w_fin = remB w - (2 ^ (r0 + 1) - 1) := remB_iterInc _ _ hle_r0
   have h_wfin_ge : 2 ^ z_rest.length ≤ remB w_fin := by
-    have h1 : 2 * 2 ^ z_rest.length ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length := Nat.mul_le_mul_right _ h2r0
+    have h1 : 2 * 2 ^ z_rest.length ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length :=
+      Nat.mul_le_mul_right _ h2r0
     have h2 : 2 ^ (r0 + 1) * 1 ≤ 2 ^ (r0 + 1) * 2 ^ z_rest.length := Nat.mul_le_mul_left _ hpz
     have h3 : 2 ^ (r0 + 1) * (2 ^ z_rest.length - 1) =
         2 ^ (r0 + 1) * 2 ^ z_rest.length - 2 ^ (r0 + 1) * 1 := Nat.mul_sub_left_distrib _ _ _
@@ -2401,14 +2513,15 @@ private theorem resolvePad3_sound (w : List Bool) (r0 : ℕ) (z_rest : List Bool
     set w_a1 := true :: List.replicate (5 * q) false ++ (true :: w_fin)
     have hrem_a1 : 2 ^ (trimB z_rest).length ≤ remB w_a1 := by
       rw [hz_trim]
-      simp only [w_a1, List.cons_append, remB, remB_append, List.length_replicate, remB_replicate_false]
+      simp only [w_a1, List.cons_append, remB, remB_append, List.length_replicate,
+        remB_replicate_false]
       have hpq := pow2_pos (5 * q)
       have : 1 * (2 * remB w_fin) ≤ 2 ^ (5 * q) * (2 * remB w_fin) := Nat.mul_le_mul_right _ hpq
       omega
     have ha1 := resolveA1_sound (z_rest.length + 1) w_a1 z_rest
-      (by rw [hz_trim] <;> omega)
+      (by rw [hz_trim]; omega)
       (by rw [hz_trim]; simp only [w_a1, List.cons_append, List.length_cons, List.length_append,
-            List.length_replicate, hw_fin_len] <;> omega)
+            List.length_replicate, hw_fin_len]; omega)
       hrem_a1
     refine ⟨ha1.1, let ⟨n, hn⟩ := ha1.2; ⟨np + (20 * q + 26) + n, by omega, ?_⟩⟩
     rw [hr0q]; exact ms_trans (ms_trans hpad hqa) hn
@@ -2418,7 +2531,8 @@ private theorem resolvePad3_sound (w : List Bool) (r0 : ℕ) (z_rest : List Bool
     have hqa := qa_1001_odd q w_fin (rdata z_rest)
     set w_c1 := false :: true :: List.replicate (5 * q + 3) false ++ (true :: w_fin)
     have hrem_c1 : 2 ^ (z_rest.length + 1) ≤ remB w_c1 := by
-      simp only [w_c1, List.cons_append, remB, remB_append, List.length_replicate, remB_replicate_false]
+      simp only [w_c1, List.cons_append, remB, remB_append, List.length_replicate,
+        remB_replicate_false]
       have hpq := pow2_pos (5 * q + 3)
       have : 1 * (2 * remB w_fin) ≤ 2 ^ (5 * q + 3) * (2 * remB w_fin) := Nat.mul_le_mul_right _ hpq
       rw [Nat.pow_succ]; omega
@@ -2493,7 +2607,8 @@ private theorem resolveC1R0_sound (w : List Bool) (k0 : ℕ) (z3 : List Bool)
     set w_inc := iterInc (2 ^ (k0 + 2) - 2) w
     have hw_inc_len : w_inc.length = w.length := length_iterInc _ _
     have hw_inc_rem : remB w_inc = remB w - (2 ^ (k0 + 2) - 2) := remB_iterInc _ _ hrem_d
-    have h2 := d_scan_true (k0 + 1) ([0] +> data w_inc) ([1] +> ([1] +> ([0, 0, 0, 0] +> rdata z3t)))
+    have h2 := d_scan_true (k0 + 1) ([0] +> data w_inc) ([1] +> ([1] +>
+      ([0, 0, 0, 0] +> rdata z3t)))
     split_ifs with heven
     · set q := (k0 + 1) / 2
       have hdq : k0 + 1 = 2 * q := by omega
@@ -2507,7 +2622,8 @@ private theorem resolveC1R0_sound (w : List Bool) (k0 : ℕ) (z3 : List Bool)
       rw [h_data_eq] at h3
       set w_new := List.replicate (5 * q) true ++ (false :: w_inc)
       have hw_new_len : z3t.length + 1 ≤ w_new.length := by
-        simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len]; omega
+        simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len];
+        omega
       have hw_new_rem : 2 ^ z3t.length ≤ remB w_new := by
         simp only [w_new, remB_append, List.length_replicate, remB_replicate_true, remB]
         have hpq := pow2_pos (5 * q)
@@ -2545,7 +2661,8 @@ private theorem resolveC1R0_sound (w : List Bool) (k0 : ℕ) (z3 : List Bool)
       rcases odd_ones5_C_to_pad3 p w_inc (rdata z3t) with ⟨n3, hn3, h3⟩
       set w_new := List.replicate (5 * p + 3) false ++ (true :: w_inc)
       have hw_new_len : z3t.length + 1 ≤ w_new.length := by
-        simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len]; omega
+        simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len];
+        omega
       have hw_new_rem : 2 ^ z3t.length ≤ remB w_new := by
         simp only [w_new, remB_append, List.length_replicate, remB_replicate_false, remB]
         have hpp := pow2_pos (5 * p + 3)
@@ -2575,7 +2692,8 @@ private theorem resolveC1R0_sound (w : List Bool) (k0 : ℕ) (z3 : List Bool)
             rw [hr0_eq, List.length_append, List.length_replicate, List.length_cons]; omega
           have hr0_eq' : b3 :: rest3 = List.replicate r0 false ++ true :: z_rest := by
             rw [← hz3_cases]; exact hr0_eq
-          have hpad := resolvePad3_sound w_new r0 z_rest hzrest_trim (by omega) (by rw [← hlen_z3]; exact hw_new_rem)
+          have hpad := resolvePad3_sound w_new r0 z_rest hzrest_trim (by omega) (by
+            rw [← hlen_z3]; exact hw_new_rem)
           rcases hpad.2 with ⟨n4, hn4, h4⟩
           rw [← hr0_eq'] at h4
           exact ⟨hpad.1, ⟨n1 + 5 * (2 * p + 1) + n3 + n4, by omega,
@@ -2596,11 +2714,14 @@ private theorem progGe2 {s s' : Sys} {n : ℕ} (hn : 2 ≤ n)
 private theorem encZDataL_head_Lz (w : List Bool) :
     encZDataL w ≠ [] ∧ ∀ f, (encZDataL w).head? = some f → f.1 = .Lz0 ∨ f.1 = .Lz1 := by
   cases w with
-  | nil => exact ⟨by simp [encZDataL], fun f hf => by simp [encZDataL] at hf; subst hf; exact Or.inr rfl⟩
+  | nil =>
+      exact ⟨by simp [encZDataL], fun f hf => by simp [encZDataL] at hf; subst hf; exact Or.inr rfl⟩
   | cons b wt =>
       cases b
-      · exact ⟨by simp [encZDataL], fun f hf => by simp [encZDataL] at hf; subst hf; exact Or.inl rfl⟩
-      · exact ⟨by simp [encZDataL], fun f hf => by simp [encZDataL] at hf; subst hf; exact Or.inr rfl⟩
+      · exact ⟨by simp [encZDataL], fun f hf => by
+          simp [encZDataL] at hf; subst hf; exact Or.inl rfl⟩
+      · exact ⟨by simp [encZDataL], fun f hf => by
+          simp [encZDataL] at hf; subst hf; exact Or.inr rfl⟩
 
 private theorem not_popsTop_encZDataL_ne (w : List Bool) (L' : List (TokL × ℕ))
     (hne : L' ≠ []) (hhead : ∀ f, L'.head? = some f → f.1 = .Lz0 ∨ f.1 = .Lz1) :
@@ -2893,7 +3014,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           have h10 : ([1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1] +> default := by
             change (1 : Fin 2) >> ([0, 0, 0, 0] +> default) = _; rw [zero4_default]; rfl
           rw [h10]
-          exact chkR 26 0 0 [1, 1, 1, 0] [1] [1, 1, 1, 0, 1, 1, 1, 1] [1] (data w) rfl rfl (by decide)
+          exact chkR 26 0 0 [1, 1, 1, 0] [1] [1, 1, 1, 0, 1, 1, 1, 1] [1] (data w) rfl rfl (by
+            decide)
       · dsimp only [stepMacro] at hsm; nomatch hsm
       · dsimp only [stepMacro] at hsm; nomatch hsm
   | C =>
@@ -2916,12 +3038,14 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             simp only [valB_append, List.length_replicate, valB_replicate_false, valB]; ring
           simp only [valB, Nat.mul_zero, Nat.add_zero] at hval
           have hpd := pow2_pos (d + 1)
-          refine ⟨⟨w, List.replicate (d + 1) false ++ [true], rfl, hzt, by simp, hrz, hw1, by omega⟩,
+          refine ⟨⟨w, List.replicate (d + 1) false ++ [true], rfl, hzt, by simp, hrz, hw1, by
+            omega⟩,
             5 * (d + 1) + 1, ?_, ?_⟩
           · refine progGe2 (by omega) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
               (fun hp => by rcases hp with ⟨_, h⟩; nomatch h)
           · rw [evalCfg_C, evalCfg_DL, eL_L5_cons, hrz, eR_encRDataR, eR_encRDataR]
-            change ((ones5 ^ (d + 1) +> eL (encZDataL w)) {{2}}> default) [target_tm]⊢^{5 * (d + 1) + 1}
+            change ((ones5 ^ (d + 1) +> eL (encZDataL w)) {{2}}> default)
+              [target_tm]⊢^{5 * (d + 1) + 1}
               ((eL (encZDataL w)) <{{3}} (rdata (List.replicate (d + 1) false ++ [true])))
             have h0 : (default : zB) = [0] +> default := Counter.zero_cons_default.symm
             rw [h0]
@@ -2932,7 +3056,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               rw [rdata, rdataOn_append]
               change rdataOn (List.replicate (d + 1) false) ([1] +> default) =
                 rdataOn (List.replicate (d + 1) false) ([1, 0, 0, 0, 0] +> default)
-              congr 1; change (1 : Fin 2) >> (default : zB) = (1 : Fin 2) >> ([0, 0, 0, 0] +> (default : zB))
+              congr 1;
+              change (1 : Fin 2) >> (default : zB) = (1 : Fin 2) >> ([0, 0, 0, 0] +> (default : zB))
               rw [zero4_default]
             rw [hr_eq] at h2
             rw [Nat.add_comm (5 * (d + 1)) 1]
@@ -2960,16 +3085,19 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             rw [valB_append, List.length_replicate, valB_replicate_false, valB]; ring
           simp only [valB] at hval
           have hpd := pow2_pos (d + 1)
-          have hval_new : valB (List.replicate (d + 1) false ++ (true :: zt)) + remB w < 2 ^ (w.length + 1) := by
+          have hval_new : valB (List.replicate (d + 1) false ++ (true :: zt)) + remB w
+            < 2 ^ (w.length + 1) := by
             rw [hvz, Nat.mul_add, Nat.mul_one]; omega
-          refine ⟨⟨w, List.replicate (d + 1) false ++ (true :: zt), rfl, htrim_new, by simp, hrz, hw1, hval_new⟩,
+          refine ⟨⟨w, List.replicate (d + 1) false ++ (true :: zt), rfl, htrim_new, by
+            simp, hrz, hw1, hval_new⟩,
             5 * (d + 1) + 1, ?_, ?_⟩
           · refine progGe2 (by omega) (fun _ => by simp [topFrameBitLen, frameBitLen, specL]) ?_
             intro hp
             have hle := len_pushRun_ge .R1 0 (encRDataR zt)
-            exact absurd hp (not_popsTop_of_len_le (by simp <;> omega))
+            exact absurd hp (not_popsTop_of_len_le (by simp; omega))
           · rw [evalCfg_C, evalCfg_DL, eL_L5_cons, hrz, eR_encRDataR, ← hr_eq, eR_encRDataR]
-            have h1 := step_to_HL 2 3 0 1 [0, 0, 0, 0] (ones5 ^ (d + 1) +> eL (encZDataL w)) (rdata zt) rfl
+            have h1 := step_to_HL 2 3 0 1 [0, 0, 0, 0] (ones5 ^ (d + 1) +> eL (encZDataL w))
+              (rdata zt) rfl
             have h2 := e_sweep5 (d + 1) (eL (encZDataL w)) ([1, 0, 0, 0, 0] +> rdata zt)
             have hr_eq2 : rdataOn (List.replicate (d + 1) false) ([1, 0, 0, 0, 0] +> rdata zt) =
                 rdata (List.replicate (d + 1) false ++ (true :: zt)) :=
@@ -2982,7 +3110,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           intro d lr heq
           have := (encZDataL_head_Lz w).2 (.L5, d) (by rw [heq]; rfl)
           rcases this with h | h <;> nomatch h
-        have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w, (.Rz4, 0) :: encRDataR z⟩ =
+        have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w, (.Rz4, 0) :: encRDataR z⟩
+          =
             (let p := splitLeadingFalse z
              let k := p.1
              let s_tail := p.2
@@ -3007,10 +3136,12 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           | cons b wt =>
               cases b with
               | false =>
-                  have hd : decZDataL ((.Lz0, 0) :: encDataL wt) = false :: wt := decZDataL_encZDataL (false :: wt)
+                  have hd : decZDataL ((.Lz0, 0) :: encDataL wt) = false :: wt :=
+                    decZDataL_encZDataL (false :: wt)
                   simp only [encZDataL, stepMacro, decRDataR_encRDataR, hz_trim, hd]
               | true =>
-                  have hd : decZDataL ((.Lz1, 0) :: encDataL wt) = true :: wt := decZDataL_encZDataL (true :: wt)
+                  have hd : decZDataL ((.Lz1, 0) :: encDataL wt) = true :: wt :=
+                    decZDataL_encZDataL (true :: wt)
                   simp only [encZDataL, stepMacro, decRDataR_encRDataR, hz_trim, hd]
         rw [hstep_eq] at hsm
         have hne_tz : trimB z ≠ [] := by rwa [hz_trim]
@@ -3031,9 +3162,11 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           have : 2 ^ (k + 1) * 1 ≤ 2 ^ (k + 1) * 2 ^ s_tail.length := Nat.mul_le_mul_left _ hp_st
           omega
         have h_rdata_z : ([0, 0, 0, 0] +> rdata z) =
-            rdataOn (List.replicate k false) ([0] +> ([0, 0, 0, 1] +> ([0, 0, 0, 0] +> rdata s_tail))) := by
+            rdataOn (List.replicate k false) ([0] +> ([0, 0, 0, 1] +>
+              ([0, 0, 0, 0] +> rdata s_tail))) := by
           rw [hk_eq, rdata, rdataOn_append, zero4_rdataOn_replicate_false]; rfl
-        rcases mode2_count k w ([0, 0, 0, 1] +> ([0, 0, 0, 0] +> rdata s_tail)) hrem_k with ⟨n1, hn1, h1⟩
+        rcases mode2_count k w ([0, 0, 0, 1] +> ([0, 0, 0, 0] +> rdata s_tail)) hrem_k with ⟨n1,
+          hn1, h1⟩
         rw [← h_rdata_z] at h1
         set w_inc := iterInc (2 ^ (k + 1) - 1) w
         have hw_inc_len : w_inc.length = w.length := length_iterInc _ _
@@ -3043,7 +3176,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             Nat.mul_le_mul_right _ h2k1
           have h_dist : 2 ^ (k + 1) * (2 ^ s_tail.length - 1) =
               2 ^ (k + 1) * 2 ^ s_tail.length - 2 ^ (k + 1) * 1 := Nat.mul_sub_left_distrib _ _ _
-          have h_le_pow : 2 ^ (k + 1) * 1 ≤ 2 ^ (k + 1) * 2 ^ s_tail.length := Nat.mul_le_mul_left _ hp_st
+          have h_le_pow : 2 ^ (k + 1) * 1 ≤ 2 ^ (k + 1) * 2 ^ s_tail.length :=
+            Nat.mul_le_mul_left _ hp_st
           rw [Nat.pow_succ]; omega
         have h2 := R10001_core k w_inc ([0, 0, 0, 0] +> rdata s_tail)
         have h12 := ms_trans h1 h2
@@ -3053,7 +3187,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           set mm := k / 2
           have hkm : k = 2 * mm := by omega
           rw [hkm] at h12
-          have h3a := push_ones5_pair mm (true :: w_inc) ([1, 1, 1] +> ([0, 0, 0, 0] +> rdata s_tail))
+          have h3a := push_ones5_pair mm (true :: w_inc) ([1, 1, 1] +>
+            ([0, 0, 0, 0] +> rdata s_tail))
           have h3b := push_false_step (List.replicate (5 * mm) false ++ (true :: w_inc))
             (rdata (true :: s_tail))
           set w_new := List.replicate (5 * mm + 1) false ++ (true :: w_inc)
@@ -3064,7 +3199,9 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             have hv := valB_lt (true :: s_tail)
             have hr := remB_le w_new
             have hle_len : (true :: s_tail).length ≤ w_new.length := by
-              simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len]; omega
+              simp only [w_new, List.length_append, List.length_replicate, List.length_cons,
+                hw_inc_len];
+              omega
             have hpow_le : 2 ^ (true :: s_tail).length ≤ 2 ^ w_new.length :=
               Nat.pow_le_pow_right (by decide) hle_len
             rw [Nat.pow_succ]; omega
@@ -3074,7 +3211,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             n1 + (10 * (2 * mm) + 12) + 10 * mm + 2, ?_, ?_⟩
           · refine progGe2 (by omega)
               (fun hp => False.elim (not_popsTop_encZDataL_encZDataL w w_new hp))
-              (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega)
+              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]; omega)
           · rw [evalCfg_C, evalCfg_C, eL_encZDataL, eL_encZDataL, eR_encRDataR]
             change (Conf w ([0, 0, 0, 0] +> eR (encRDataR z))) [target_tm]⊢^{_} _
             rw [eR_encRDataR]
@@ -3083,18 +3220,22 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           set mm := (k - 1) / 2
           have hkm : k = 2 * mm + 1 := by omega
           rw [hkm, Counter.pow_succ_right, append_assoc_blank] at h12
-          have h3a := push_ones5_pair mm (true :: w_inc) (ones5 +> ([1, 1, 1] +> ([0, 0, 0, 0] +> rdata s_tail)))
+          have h3a := push_ones5_pair mm (true :: w_inc) (ones5 +>
+            ([1, 1, 1] +> ([0, 0, 0, 0] +> rdata s_tail)))
           have h3b : (Conf (List.replicate (5 * mm) false ++ (true :: w_inc))
               (ones5 +> ([1, 1, 1] +> ([0, 0, 0, 0] +> rdata s_tail)))) [target_tm]⊢^{8}
-              (Conf (List.replicate (5 * mm + 4) false ++ (true :: w_inc)) ([0, 0, 0, 0] +> rdata s_tail)) := by
+              (Conf (List.replicate (5 * mm + 4) false ++ (true :: w_inc))
+                ([0, 0, 0, 0] +> rdata s_tail)) := by
             have h3b0 : (Conf (List.replicate (5 * mm) false ++ (true :: w_inc))
                 ([1, 1, 1, 1, 1, 1, 1, 1] +> ([0, 0, 0, 0] +> rdata s_tail))) [target_tm]⊢^{8}
                 (Conf (List.replicate 4 false ++ (List.replicate (5 * mm) false ++ (true :: w_inc)))
                   ([0, 0, 0, 0] +> rdata s_tail)) :=
               chk 8 2 2 [0] [1, 1, 1, 1, 1, 1, 1, 1] [0, 1, 0, 1, 0, 1, 0, 1, 0] []
-                (data (List.replicate (5 * mm) false ++ (true :: w_inc))) ([0, 0, 0, 0] +> rdata s_tail)
+                (data (List.replicate (5 * mm) false ++ (true :: w_inc)))
+                  ([0, 0, 0, 0] +> rdata s_tail)
                 rfl rfl (by decide)
-            have hrep : List.replicate 4 false ++ (List.replicate (5 * mm) false ++ (true :: w_inc)) =
+            have hrep : List.replicate 4 false ++ (List.replicate (5 * mm) false ++ (true :: w_inc))
+              =
                 List.replicate (5 * mm + 4) false ++ (true :: w_inc) := by
               rw [← List.append_assoc, ← List.replicate_add, show 4 + 5 * mm = 5 * mm + 4 by omega]
             rw [hrep] at h3b0; exact h3b0
@@ -3113,7 +3254,9 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               set a := 5 * mm + 4
               set L' := w_new.length
               have hL'_eq : L' = a + 1 + w.length := by
-                simp only [L', w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len]; omega
+                simp only [L', w_new, List.length_append, List.length_replicate, List.length_cons,
+                  hw_inc_len];
+                omega
               set u1 := List.replicate w.length false
               have hu1_rem : remB u1 = 2 ^ w.length - 1 := remB_replicate_false w.length
               have hw_inc_le : remB w_inc ≤ remB u1 := by
@@ -3122,13 +3265,15 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               set z1 := List.replicate a false ++ (false :: u1)
               have hz1_rep : z1 = List.replicate (a + (1 + w.length)) false := by
                 simp only [z1, u1]
-                have : false :: List.replicate w.length false = List.replicate (1 + w.length) false := by
+                have : false :: List.replicate w.length false = List.replicate
+                  (1 + w.length) false := by
                   rw [Nat.add_comm 1 w.length, List.replicate_succ]
                 rw [this, ← List.replicate_add]
               have hz1_rdata : rdataOn z1 default = default := by
                 change rdata z1 = default; rw [hz1_rep, rdata_replicate_false]
               have h_rem_w' : remB w_new = 2 ^ a * (2 * remB w_inc) + (2 ^ a - 1) := by
-                simp only [w_new, remB_append, List.length_replicate, remB, remB_replicate_false]; rfl
+                simp only [w_new, remB_append, List.length_replicate, remB, remB_replicate_false];
+                rfl
               have h_rem_z1 : remB z1 = 2 ^ a * (2 * remB u1 + 1) + (2 ^ a - 1) := by
                 simp only [z1, remB_append, List.length_replicate, remB, remB_replicate_false]
               have hp_a := pow2_pos a
@@ -3143,20 +3288,24 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 rw [remB_iterInc _ _ (by omega)]; omega
               rcases LOverflow_default L' (iterInc (remB w_new) z1) h_rem_iter_z1 with ⟨n5, hn5, h5⟩
               set z3 := iterInc (remB w_inc) u1
-              have hz2_eq : incB (iterInc (remB w_new) z1) = List.replicate a false ++ (true :: z3) := by
+              have hz2_eq : incB (iterInc (remB w_new) z1) = List.replicate a false
+                ++ (true :: z3) := by
                 have h_inc : incB (iterInc (remB w_new) z1) = iterInc (remB w_new + 1) z1 := rfl
                 have h_w'1 : remB w_new + 1 = 2 ^ a * (2 * remB w_inc + 1) := by
                   rw [h_rem_w', Nat.mul_add, Nat.mul_one]; omega
                 have h_le_u1 : 2 * remB w_inc + 1 ≤ remB (false :: u1) := by simp only [remB]; omega
-                rw [h_inc, h_w'1, iterInc_mul_pow2_replicate_false a (2 * remB w_inc + 1) (false :: u1) h_le_u1,
+                rw [h_inc, h_w'1, iterInc_mul_pow2_replicate_false a (2 * remB w_inc + 1)
+                  (false :: u1) h_le_u1,
                   iterInc_odd_cons_false (remB w_inc) u1 hw_inc_le]
               rw [hz2_eq, show a = (a - 1) + 1 by omega] at h5
               have hcond :
                   (((a - 1) + 1 + (trimB z3).length ≤ (List.replicate L' false).length ∧
                     2 ^ ((a - 1) + 2) - 2 ≤ remB (List.replicate L' false) ∧
-                    2 ^ (trimB z3).length ≤ 2 * (remB (List.replicate L' false) - (2 ^ ((a - 1) + 2) - 2))) ∨
+                    2 ^ (trimB z3).length ≤ 2 * (remB (List.replicate L' false) -
+                      (2 ^ ((a - 1) + 2) - 2))) ∨
                   (trimB z3 = [] ∧ (a - 1) + 1 = (List.replicate L' false).length ∧
-                    remB (List.replicate L' false) = 2 ^ (List.replicate L' false).length - 1)) := by
+                    remB (List.replicate L' false) = 2 ^ (List.replicate L' false).length -
+                      1)) := by
                 left
                 have hz3_len : (trimB z3).length ≤ w.length := by
                   have := trimB_length_le z3
@@ -3168,9 +3317,11 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 have hpow_L' : 2 ^ L' = 2 ^ (a + 1) * 2 ^ w.length := by rw [hL'_eq, Nat.pow_add]
                 have hpow_w : 2 ≤ 2 ^ w.length := by
                   have : 2 ^ 1 ≤ 2 ^ w.length := Nat.pow_le_pow_right (by decide) hw_pos; omega
-                have hpow_z3 : 2 ^ (trimB z3).length ≤ 2 ^ w.length := Nat.pow_le_pow_right (by decide) hz3_len
+                have hpow_z3 : 2 ^ (trimB z3).length ≤ 2 ^ w.length := Nat.pow_le_pow_right (by
+                  decide) hz3_len
                 have hpa1 := pow2_pos (a + 1)
-                have hmul1 : 2 ^ (a + 1) * 2 ≤ 2 ^ (a + 1) * 2 ^ w.length := Nat.mul_le_mul_left _ hpow_w
+                have hmul1 : 2 ^ (a + 1) * 2 ≤ 2 ^ (a + 1) * 2 ^ w.length :=
+                  Nat.mul_le_mul_left _ hpow_w
                 have hmul2 : 2 * 2 ^ w.length ≤ 2 ^ (a + 1) * 2 ^ w.length := by
                   have : 2 ≤ 2 ^ (a + 1) := by rw [Nat.pow_succ]; omega
                   exact Nat.mul_le_mul_right _ this
@@ -3182,7 +3333,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               have hres := resolveC1R0_sound (List.replicate L' false) (a - 1) z3 hcond
               rcases hres.2 with ⟨n6, hn6, h6⟩
               refine ⟨hres.1, n1 + (10 * (2 * mm + 1) + 12) + 10 * mm + 8 + n4 + n5 + n6, ?_, ?_⟩
-              · refine progGe2 (by omega) ?_ (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega)
+              · refine progGe2 (by omega) ?_ (fun _ => by
+                  simp [topFrameBitLen, frameBitLen, specR]; omega)
                 intro hp; rw [topFrameBitLen_encZDataL]; omega
               · rw [evalCfg_C, eL_encZDataL]
                 change (Conf w ([0, 0, 0, 0] +> eR (encRDataR z))) [target_tm]⊢^{_} _
@@ -3194,7 +3346,9 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               injection hsm with hs'; subst hs'
               have hne : s_tail ≠ [] := fun h0 => by subst h0; simp [encRDataR] at hrs
               have hlen_new : s_tail.length + 1 ≤ w_new.length := by
-                simp only [w_new, List.length_append, List.length_replicate, List.length_cons, hw_inc_len]; omega
+                simp only [w_new, List.length_append, List.length_replicate, List.length_cons,
+                  hw_inc_len];
+                omega
               have hrem_new : 2 ^ s_tail.length ≤ remB w_new := by
                 simp only [w_new, remB_append, List.length_replicate, remB_replicate_false, remB]
                 have hpm := pow2_pos (5 * mm + 4)
@@ -3202,7 +3356,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   Nat.mul_le_mul_right _ hpm
                 have : 2 ^ s_tail.length ≤ 2 ^ (s_tail.length + 1) := by rw [Nat.pow_succ]; omega
                 omega
-              refine ⟨Or.inr (Or.inl ⟨w_new, s_tail, rfl, hst_trim, hne, by rw [hrs], hlen_new, hrem_new⟩),
+              refine ⟨Or.inr (Or.inl ⟨w_new, s_tail, rfl, hst_trim, hne, by
+                rw [hrs], hlen_new, hrem_new⟩),
                 n1 + (10 * (2 * mm + 1) + 12) + 10 * mm + 8, ?_, ?_⟩
               · refine progGe2 (by omega)
                   (fun hp => False.elim (not_popsTop_encZDataL_encZDataL w w_new hp))
@@ -3220,10 +3375,12 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           | cons b ut =>
               cases b with
               | false =>
-                  have hd : decZDataL ((.Lz0, 0) :: encDataL ut) = false :: ut := decZDataL_encZDataL (false :: ut)
+                  have hd : decZDataL ((.Lz0, 0) :: encDataL ut) = false :: ut :=
+                    decZDataL_encZDataL (false :: ut)
                   simp only [encZDataL, stepMacro, hd]
               | true =>
-                  have hd : decZDataL ((.Lz1, 0) :: encDataL ut) = true :: ut := decZDataL_encZDataL (true :: ut)
+                  have hd : decZDataL ((.Lz1, 0) :: encDataL ut) = true :: ut :=
+                    decZDataL_encZDataL (true :: ut)
                   simp only [encZDataL, stepMacro, hd]
         rw [hstep_eq] at hsm
         injection hsm with hs'; subst hs'
@@ -3234,7 +3391,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           have := pow2_pos (a + 1); omega
         have hlen_w' : w'.length = a + 1 + u.length := by
           simp [w']
-        refine ⟨Or.inr (Or.inr (Or.inr ⟨w', z, rfl, hz_trim, rfl, by omega, by rw [hlen_w']; omega⟩)),
+        refine ⟨Or.inr (Or.inr (Or.inr ⟨w', z, rfl, hz_trim, rfl, by omega, by
+          rw [hlen_w']; omega⟩)),
           2 * (a + 1), ?_, ?_⟩
         · exact progGe2 (by omega)
             (fun hp => False.elim (not_popsTop_encZDataL_encZDataL u w' hp))
@@ -3257,11 +3415,13 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           refine ⟨⟨w, [true], rfl, rfl, by simp, rfl, hw1, by simp [valB]; omega⟩, 1, ?_, ?_⟩
           · refine ⟨le_rfl,
               fun hd _ => absurd ⟨[], [], encZDataL w, rfl, rfl, le_rfl⟩ hd,
-              fun hd _ => absurd (preservesOrGrows_of_bitLen_le (by simp [stackBitLen, frameBitLen, specR])) hd,
+              fun hd _ => absurd (preservesOrGrows_of_bitLen_le (by
+                simp [stackBitLen, frameBitLen, specR])) hd,
               fun hp => False.elim (not_popsTop_of_len_le le_rfl hp),
               fun hp => by rcases hp with ⟨_, h⟩; nomatch h⟩
           · rw [evalCfg_C, evalCfg_DL, eL_encZDataL]
-            change ((Conf w default)) [target_tm]⊢^{1} (([0] +> data w) <{{3}} ([1, 0, 0, 0, 0] +> default))
+            change ((Conf w default)) [target_tm]⊢^{1} (([0] +> data w) <{{3}}
+              ([1, 0, 0, 0, 0] +> default))
             have h0 : (default : zB) = [0] +> default := Counter.zero_cons_default.symm
             have h10 : ([1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1] +> default := by
               change (1 : Fin 2) >> ([0, 0, 0, 0] +> default) = _; rw [zero4_default]; rfl
@@ -3271,7 +3431,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             exact h1
         · -- R = (R1, d) :: encRDataR z_hi -> C ((L5, d) :: L) (encRDataR z_hi) in 5*(d+1) steps!
           rw [hrz] at hsm ⊢
-          have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w, (.R1, d) :: encRDataR z_hi⟩ =
+          have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w,
+            (.R1, d) :: encRDataR z_hi⟩ =
               some (mkSys .C ((.L5, d) :: encZDataL w) (encRDataR z_hi)) := by
             cases hw_c : w with
             | nil => rfl
@@ -3290,7 +3451,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             exact d_scan_true (d + 1) (eL (encZDataL w)) (rdata z_hi)
         · -- R = (R0, 0) :: encRDataR zt -> DL L (pushRun R1 0 (encRDataR zt)) in 1 raw step!
           rw [hrz] at hsm ⊢
-          have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w, (.R0, 0) :: encRDataR zt⟩ =
+          have hstep_eq : stepMacro ⟨.C, Fin.elim0, Fin.elim0, encZDataL w,
+            (.R0, 0) :: encRDataR zt⟩ =
               some (mkSys .DL (encZDataL w) (pushRun .R1 0 (encRDataR zt))) := by
             cases hw_c : w with
             | nil => rfl
@@ -3308,7 +3470,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 rcases g with ⟨t, d⟩
                 rw [h] at hf; dsimp only [pushRun] at hf
                 split at hf
-                · injection hf with _ htail; injection htail with hhd _; injection hhd with _ hd; omega
+                · injection hf with _ htail; injection htail with hhd _; injection hhd with _ hd;
+                  omega
                 · have := congrArg List.length hf; simp at this
           refine ⟨⟨w, true :: zt, rfl, by rw [trimB_cons_true, hzt_trim], by simp, rfl, hw1,
             by simp only [valB]; omega⟩, 1, ?_, ?_⟩
@@ -3341,11 +3504,13 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   (eL (encZDataL (true :: wt)) {{2}}> eR (encRDataR z))
                 rw [eL_encZDataL]
                 exact chk 5 3 2 [1, 0] [0] [0, 1, 1] [] (data wt) (eR (encRDataR z))
-                  (cfg_headLeft_eq_headRight 3 0 [1, 0] [] (data wt) (eR (encRDataR z))) rfl (by decide)
+                  (cfg_headLeft_eq_headRight 3 0 [1, 0] [] (data wt) (eR (encRDataR z))) rfl (by
+                    decide)
           | true =>
               -- DL Lz1 -> BL (encDataL wt) (pushRun R2 0 (encRDataR z)) in 3 raw steps!
               have hne_wt : encDataL wt ≠ [] := encDataL_ne_nil wt
-              have hstep_eq : stepMacro ⟨.DL, Fin.elim0, Fin.elim0, encZDataL (true :: wt), encRDataR z⟩ =
+              have hstep_eq : stepMacro ⟨.DL, Fin.elim0, Fin.elim0, encZDataL (true :: wt),
+                encRDataR z⟩ =
                   some (mkSys .BL (encDataL wt) (pushRun .R2 0 (encRDataR z))) := by
                 dsimp only [encZDataL]
                 cases h : encDataL wt with
@@ -3363,7 +3528,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               · rw [evalCfg_DL, evalCfg_BL, eL_encZDataL, eL_encDataL, eR_R2_push]
                 exact chk_to_HL false false 2 3 1 1 1 1 [1, 1] [0] [] [1, 1]
                   (data wt) (eR (encRDataR z)) (fun h => nomatch h) (fun h => nomatch h)
-                  (cfg_headLeft_eq_headRight 3 0 [1, 1] [] (data wt) (eR (encRDataR z))) rfl (by decide) rfl
+                  (cfg_headLeft_eq_headRight 3 0 [1, 1] [] (data wt) (eR (encRDataR z))) rfl (by
+                    decide) rfl
   | BL =>
       simp only [ValidState, ValidMode] at hv
       rcases hv with ⟨a, wt, z, rfl, hz_trim, hz_ne, rfl, hval⟩ |
@@ -3377,7 +3543,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           | zero =>
               dsimp only [stepMacro] at hsm; injection hsm with hs'; subst hs'
               have hvc : ValidC1Tail (a + 1 + 0) (2 ^ (a + 1) * remB [] + (2 ^ (a + 1) - 1)) z := by
-                simpa [remB] using validC1Tail_of_LOverflow (a + 1) z (by omega) hz_trim hz_ne (by simpa using hval)
+                simpa [remB] using validC1Tail_of_LOverflow (a + 1) z (by omega) hz_trim hz_ne (by
+                  simpa using hval)
               refine ⟨Or.inl ⟨a, [], z, rfl, hz_trim, rfl, hvc⟩, 5, ?_, ?_⟩
               · exact progGe2 (by omega)
                   (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
@@ -3386,14 +3553,16 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 exact cReset_0 (eR ((.R2, a) :: encRDataR z))
           | succ d' =>
               dsimp only [stepMacro] at hsm; injection hsm with hs'; subst hs'
-              have hpush : pushRun .R2 d' ((.R2, a) :: encRDataR z) = (.R2, a + d' + 1) :: encRDataR z := by
+              have hpush : pushRun .R2 d' ((.R2, a) :: encRDataR z) = (.R2, a + d' + 1)
+                :: encRDataR z := by
                 rfl
               rw [hpush]
               have hvc : ValidC1Tail (a + d' + 1 + 1 + 0)
                   (2 ^ (a + d' + 1 + 1) * remB [] + (2 ^ (a + d' + 1 + 1) - 1)) z := by
                 have hlen_eq : a + d' + 1 + 1 = a + 1 + (d' + 1) := by omega
                 rw [hlen_eq]
-                simpa [remB] using validC1Tail_of_LOverflow (a + 1 + (d' + 1)) z (by omega) hz_trim hz_ne hval
+                simpa [remB] using validC1Tail_of_LOverflow (a + 1 + (d' + 1)) z (by
+                  omega) hz_trim hz_ne hval
               refine ⟨Or.inl ⟨a + d' + 1, [], z, rfl, hz_trim, rfl, hvc⟩, 2 * (d' + 1) + 5, ?_, ?_⟩
               · exact progGe2 (by omega)
                   (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
@@ -3405,12 +3574,14 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           rw [heq] at hsm ⊢
           have hstep_eq : stepMacro ⟨.BL, Fin.elim0, Fin.elim0,
               (.L1, d) :: encDataL (false :: wt'), (.R2, a) :: encRDataR z⟩ =
-              some (mkSys .BL (encDataL (false :: wt')) (pushRun .R2 d ((.R2, a) :: encRDataR z))) := by
+              some (mkSys .BL (encDataL (false :: wt')) (pushRun .R2 d
+                ((.R2, a) :: encRDataR z))) := by
             cases h : encDataL (false :: wt') with
             | nil => exact absurd h hne_f
             | cons f r => cases d <;> rfl
           rw [hstep_eq] at hsm; injection hsm with hs'; subst hs'
-          have hpush : pushRun .R2 d ((.R2, a) :: encRDataR z) = (.R2, a + d + 1) :: encRDataR z := rfl
+          have hpush : pushRun .R2 d ((.R2, a) :: encRDataR z) = (.R2, a + d + 1) :: encRDataR z :=
+            rfl
           rw [hpush]
           rw [remB_append, List.length_replicate, remB_replicate_true, Nat.add_zero,
             List.length_append, List.length_replicate] at hval
@@ -3431,7 +3602,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
         · -- wt = false :: wt' -> C (true :: wt') in 4 raw steps!
           rcases encDataL_cons_false_eq wt' with ⟨d, lr, h0, h1⟩
           rw [h0] at hsm ⊢
-          have hstep_eq : stepMacro ⟨.BL, Fin.elim0, Fin.elim0, (.L0, d) :: lr, (.R2, a) :: encRDataR z⟩ =
+          have hstep_eq : stepMacro ⟨.BL, Fin.elim0, Fin.elim0, (.L0, d) :: lr,
+            (.R2, a) :: encRDataR z⟩ =
               some (mkSys .C (encZDataL (true :: wt')) ((.R2, a) :: encRDataR z)) := by
             cases d <;> simp only [stepMacro] <;> rw [← h1]
           rw [hstep_eq] at hsm; injection hsm with hs'; subst hs'
@@ -3445,7 +3617,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             exact absurd hp (not_popsTop_of_len_le hle)
           · rw [evalCfg_BL, evalCfg_C, ← h0, eL_encDataL, eL_encZDataL]
             exact chk 4 1 2 [0] [1, 1] [0, 1, 1] [] (data wt') (eR ((.R2, a) :: encRDataR z))
-              (cfg_headLeft_eq_headRight 1 1 [0] [1] (data wt') (eR ((.R2, a) :: encRDataR z))) rfl (by decide)
+              (cfg_headLeft_eq_headRight 1 1 [0] [1] (data wt') (eR ((.R2, a) :: encRDataR z))) rfl
+                (by decide)
       · -- BL with R = encRDataR z (k = 0, entered from A0 empty!)
         rcases encDataL_cons_true_split wt with ⟨d, heq, rfl⟩ | ⟨d, wt', heq, rfl⟩ | ⟨wt', rfl⟩
         · -- wt = true^d, d >= 1 since hwt1!
@@ -3457,7 +3630,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               dsimp only [stepMacro] at hsm; injection hsm with hs'; subst hs'
               rw [pushRun_R2_encRDataR]
               rw [remB_replicate_true, List.length_replicate, Nat.add_zero] at hval
-              have hvc : ValidC1Tail (d' + 1 + 0) (2 ^ (d' + 1) * remB [] + (2 ^ (d' + 1) - 1)) z := by
+              have hvc : ValidC1Tail (d' + 1 + 0) (2 ^ (d' + 1) * remB []
+                + (2 ^ (d' + 1) - 1)) z := by
                 simpa [remB] using validC1Tail_of_LOverflow (d' + 1) z (by omega) hz_trim hz_ne hval
               refine ⟨Or.inl ⟨d', [], z, rfl, hz_trim, rfl, hvc⟩, 2 * (d' + 1) + 5, ?_, ?_⟩
               · exact progGe2 (by omega)
@@ -3533,7 +3707,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           have hpu2 : 2 ≤ 2 ^ u.length := by
             have : 2 ^ 1 ≤ 2 ^ u.length := Nat.pow_le_pow_right (by decide) hu1
             omega
-          have hval_ok : (2 ^ (0 + 1) - 1) + 2 ^ (0 + 1) * valB [] + remB u + 1 < 2 ^ (u.length + 1) := by
+          have hval_ok : (2 ^ (0 + 1) - 1) + 2 ^ (0 + 1) * valB [] + remB u + 1
+            < 2 ^ (u.length + 1) := by
             simp only [valB, Nat.pow_succ]; omega
           refine ⟨Or.inl ⟨0, u, [], rfl, rfl, Or.inl rfl, rfl, hu1, hval_ok⟩, 5, ?_, ?_⟩
           · exact progGe2 (by omega)
@@ -3546,7 +3721,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             have h10 : ([1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1] +> default := by
               change (1 : Fin 2) >> ([0, 0, 0, 0] +> default) = _; rw [zero4_default]; rfl
             rw [← h10]
-            exact chk 5 2 2 [] [1, 0, 0, 0, 0] ones5 [] (eL (encZDataL u)) default rfl rfl (by decide)
+            exact chk 5 2 2 [] [1, 0, 0, 0, 0] ones5 [] (eL (encZDataL u)) default rfl rfl (by
+              decide)
         · -- R = (R1, d) :: encRDataR z_hi!
           rw [hrz] at hsm ⊢
           rcases hvc with ⟨hu1, hlen_zt, hrem_zt⟩
@@ -3572,18 +3748,22 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   · rw [evalCfg_C1, evalCfg_DL, eL_encZDataL, eL_encZDataL]
                     change (Conf u ([1, 1, 0, 0, 0, 0] +> default)) [target_tm]⊢^{3}
                       (([0] +> data (false :: u)) <{{3}} ([1, 0, 0, 0, 0] +> default))
-                    have h1 : (Conf u ([1, 1] +> default)) [target_tm]⊢^{2} (Conf (false :: u) default) :=
+                    have h1 : (Conf u ([1, 1] +> default)) [target_tm]⊢^{2}
+                      (Conf (false :: u) default) :=
                       push_false_step u default
                     have h2 : (Conf (false :: u) ([0] +> default)) [target_tm]⊢^{1}
                         (([0] +> data (false :: u)) <{{3}} ([1] +> default)) :=
                       step_to_HL 2 3 0 1 [] ([0] +> data (false :: u)) default rfl
-                    have h11 : ([1, 1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1, 1] +> default := by
+                    have h11 : ([1, 1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1,
+                      1] +> default := by
                       change (1 : Fin 2) >> ((1 : Fin 2) >> ([0, 0, 0, 0] +> default)) = _
                       rw [zero4_default]; rfl
-                    have h10 : ([1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB) = [1] +> default := by
+                    have h10 : ([1, 0, 0, 0, 0] : List (Fin 2)) +> (default : zB)
+                      = [1] +> default := by
                       change (1 : Fin 2) >> ([0, 0, 0, 0] +> default) = _; rw [zero4_default]; rfl
                     rw [h11, h10]
-                    rw [show (default : zB) = [0] +> default from Counter.zero_cons_default.symm] at h1
+                    rw [show (default : zB) = [0] +> default from
+                      Counter.zero_cons_default.symm] at h1
                     exact ms_trans h1 h2
               | cons f r =>
                   -- R = (R1, 0) :: f :: r -> C (false :: u) ((Rz4, 0) :: f :: r) in 2 raw steps!
@@ -3593,7 +3773,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   have hne_zhi : z_hi ≠ [] := fun h0 => by subst h0; simp [encRDataR] at hrzhi
                   refine ⟨Or.inr (Or.inl ⟨false :: u, z_hi, rfl, hzhi_trim, hne_zhi,
                     congrArg ((.Rz4, 0) :: ·) hrzhi.symm,
-                    by change z_hi.length ≤ u.length at hlen_zt; simp only [List.length_cons]; omega,
+                    by
+                      change z_hi.length ≤ u.length at hlen_zt; simp only [List.length_cons]; omega,
                     by simp only [remB]; exact hrem_zt⟩),
                     2, ?_, ?_⟩
                   · exact progGe2 (by omega)
@@ -3602,7 +3783,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   · rw [evalCfg_C1, evalCfg_C, eL_encZDataL, eL_encZDataL]
                     exact push_false_step u ([0, 0, 0, 0] +> eR (f :: r))
           | succ d' =>
-              -- R = (R1, d'+1) :: encRDataR z_hi -> C (false :: u) ((Rz4, 0) :: (R1, d') :: encRDataR z_hi)!
+              -- R = (R1, d'+1) :: encRDataR z_hi -> C (false :: u) ((Rz4, 0) :: (R1, d') ::
+              -- encRDataR z_hi)!
               dsimp only [stepMacro] at hsm
               rw [decZDataL_encZDataL] at hsm; injection hsm with hs'; subst hs'
               set z_tail := List.replicate (d' + 1) true ++ z_hi
@@ -3622,7 +3804,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 have hRz4 : eR ((.Rz4, 0) :: (.R1, d') :: encRDataR z_hi) =
                     [0, 0, 0, 0] +> eR ((.R1, d') :: encRDataR z_hi) := rfl
                 rw [hRz4, eR_R1_push d', Counter.pow_succ_list, append_assoc_blank]
-                exact push_false_step u ([0, 0, 0, 0] +> (([1, 0, 0, 0, 0] ^ (d' + 1)) +> eR (encRDataR z_hi)))
+                exact push_false_step u ([0, 0, 0, 0] +> (([1, 0, 0, 0, 0] ^ (d' + 1)) +> eR
+                  (encRDataR z_hi)))
         · -- R = (R0, 0) :: encRDataR zt -> resolveC1R0!
           rw [hrz] at hsm ⊢
           dsimp only [stepMacro] at hsm
@@ -3632,7 +3815,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           rcases trimB_ne_nil_exists_true (false :: zt) hne_tz with ⟨d, z3, hdz, hz3_trim⟩
           rw [hz_trim] at hdz
           have hd_pos : 1 ≤ d := by cases d <;> simp at hdz ⊢
-          have hsp : splitLeadingFalse (false :: zt) = (d, z3) := by rw [hdz, splitLeadingFalse_spec]
+          have hsp : splitLeadingFalse (false :: zt) = (d, z3) := by
+            rw [hdz, splitLeadingFalse_spec]
           simp only [ValidC1Tail, hsp] at hvc
           simp only [hsp]
           have hcond :
@@ -3645,14 +3829,15 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
           rcases hres.2 with ⟨n, hn, hrun⟩
           refine ⟨hres.1, n, ?_, ?_⟩
           · refine progGe2 (by omega)
-              (fun hp => by rw [topFrameBitLen_encZDataL] <;> omega)
-              (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega)
+              (fun hp => by rw [topFrameBitLen_encZDataL]; omega)
+              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]; omega)
           · rw [evalCfg_C1, eL_encZDataL, ← hrz, eR_encRDataR, hdz, show d = (d - 1) + 1 by omega]
             exact hrun
 
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
-      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone := by
+      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h)
+        ∧ (step target_tm cfg_h).isNone := by
   rcases s with ⟨m, rL, rR, L, R⟩
   rw [fin0_eq rL, fin0_eq rR] at hsm ⊢
   cases m with
@@ -3663,13 +3848,16 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
       · simp [stepMacro] at hsm
       · simp [stepMacro] at hsm
       · -- A0 with R = [(R2, 0)] -> halts in 1 raw step at F1!
-        refine ⟨1, (([0, 1, 1, 1] +> eL (encZDataL w)) {{5}}> ([1] +> default)), by decide, by decide,
+        refine ⟨1, (([0, 1, 1, 1] +> eL (encZDataL w)) {{5}}> ([1] +> default)), by decide, by
+          decide,
           ?_, ?_⟩
         · rw [evalCfg_A0]
-          exact chk 1 0 5 [1, 1, 1] [1, 1] [0, 1, 1, 1] [1] (eL (encZDataL w)) default rfl rfl (by decide)
+          exact chk 1 0 5 [1, 1, 1] [1, 1] [0, 1, 1, 1] [1] (eL (encZDataL w)) default rfl rfl (by
+            decide)
         · simp [step, target_tm, ListBlank.append]
       · -- A0 with R = (R2, 0) :: (Rz4, 0) :: encRDataR z -> halts in 1 raw step at F1!
-        refine ⟨1, (([0, 1, 1, 1] +> eL (encZDataL w)) {{5}}> ([1, 0, 0, 0, 0] +> eR (encRDataR z))),
+        refine ⟨1, (([0, 1, 1, 1] +> eL (encZDataL w)) {{5}}> ([1, 0, 0, 0,
+          0] +> eR (encRDataR z))),
           by decide, by decide, ?_, ?_⟩
         · rw [evalCfg_A0]
           exact chk 1 0 5 [1, 1, 1] [1, 1] [0, 1, 1, 1] [1]
@@ -3703,13 +3891,20 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
       · cases u with
         | nil => simp [encZDataL, stepMacro] at hsm
         | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
-      · rcases encRDataR_head_case z hz_trim with ⟨rfl, hrz⟩ | ⟨d, z_hi, _, _, rfl, hrz⟩ | ⟨zt, _, _, rfl, hrz⟩
+      · rcases encRDataR_head_case z hz_trim with ⟨rfl, hrz⟩ | ⟨d, z_hi, _, _, rfl, hrz⟩ | ⟨zt, _,
+          _, rfl, hrz⟩
         · rw [hrz] at hsm
-          cases w with | nil => simp [encZDataL, stepMacro] at hsm | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
+          cases w with
+            | nil => simp [encZDataL, stepMacro] at hsm
+            | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
         · rw [hrz] at hsm
-          cases w with | nil => simp [encZDataL, stepMacro] at hsm | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
+          cases w with
+            | nil => simp [encZDataL, stepMacro] at hsm
+            | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
         · rw [hrz] at hsm
-          cases w with | nil => simp [encZDataL, stepMacro] at hsm | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
+          cases w with
+            | nil => simp [encZDataL, stepMacro] at hsm
+            | cons b _ => cases b <;> simp [encZDataL, stepMacro] at hsm
   | DL =>
       simp only [ValidState, ValidMode] at hv
       rcases hv with ⟨w, z, rfl, _, _, rfl, hw1, _⟩
@@ -3744,7 +3939,8 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
       simp only [ValidState, ValidMode] at hv
       rcases hv with ⟨_, _, _, rfl, _, rfl, _⟩ | ⟨_, z, rfl, hz_trim, rfl, _⟩
       · simp [stepMacro] at hsm
-      · rcases encRDataR_head_case z hz_trim with ⟨rfl, hrz⟩ | ⟨d, z_hi, _, _, rfl, hrz⟩ | ⟨zt, _, _, rfl, hrz⟩
+      · rcases encRDataR_head_case z hz_trim with ⟨rfl, hrz⟩ | ⟨d, z_hi, _, _, rfl, hrz⟩ | ⟨zt, _,
+          _, rfl, hrz⟩
         · rw [hrz] at hsm; simp [stepMacro] at hsm
         · rw [hrz] at hsm
           cases d with
@@ -3752,13 +3948,15 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
           | succ d' => simp [stepMacro] at hsm
         · rw [hrz] at hsm; simp [stepMacro] at hsm
 
-/-! ## Section 6: Orbit Checkpoints (`s₀` .. `s695`), Depth Family, and Unbounded Run-Drain Family -/
+/-! ## Section 6: Orbit Checkpoints (`s₀` .. `s695`), Depth Family, and Unbounded Run-Drain
+Family -/
 
 private def altWord : ℕ → List Bool
   | 0 => [false, true]
   | n + 1 => false :: true :: altWord n
 
-private theorem head_pushRun {Tok : Type*} [DecidableEq Tok] (t : Tok) (k : ℕ) (L : List (Tok × ℕ)) :
+private theorem head_pushRun {Tok : Type*} [DecidableEq Tok] (t : Tok) (k : ℕ)
+    (L : List (Tok × ℕ)) :
     ∃ d r, pushRun t k L = (t, d) :: r := by
   cases L with
   | nil => exact ⟨k, [], rfl⟩
@@ -3812,20 +4010,33 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
     iterWordMacro stepMacro (m + n) s = some s₂ := by
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
-private def s64 : Sys := mkSys .C [(.Lz1, 0), (.L0, 2), (.L1, 0), (.L0, 0), (.L1, 0)] [(.R0, 0), (.R1, 2)]
-private def s68 : Sys := mkSys .C [(.Lz0, 0), (.L1, 0), (.L0, 1), (.L1, 0), (.L0, 0), (.L1, 0)] [(.R1, 3)]
-private def s69 : Sys := mkSys .C [(.L5, 3), (.Lz0, 0), (.L1, 0), (.L0, 1), (.L1, 0), (.L0, 0), (.L1, 0)] []
-private def s140 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 1), (.L1, 1)] [(.R1, 1), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
-private def s210 : Sys := mkSys .C [(.Lz1, 0), (.L1, 2)] [(.R2, 2), (.R1, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R1, 1)]
-private def s280 : Sys := mkSys .C [(.Lz1, 0), (.L0, 0), (.L1, 2), (.L0, 4), (.L1, 0)] [(.R2, 3), (.R1, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
-private def s350 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 0), (.L0, 2), (.L1, 3), (.L0, 4), (.L1, 0)] [(.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
-private def s420 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 0), (.L1, 4), (.L0, 4), (.L1, 0)] [(.R1, 2), (.R0, 0), (.R1, 1)]
+private def s64 : Sys := mkSys .C [(.Lz1, 0), (.L0, 2), (.L1, 0), (.L0, 0), (.L1, 0)] [(.R0, 0),
+    (.R1, 2)]
+private def s68 : Sys := mkSys .C [(.Lz0, 0), (.L1, 0), (.L0, 1), (.L1, 0), (.L0, 0),
+    (.L1, 0)] [(.R1, 3)]
+private def s69 : Sys := mkSys .C [(.L5, 3), (.Lz0, 0), (.L1, 0), (.L0, 1), (.L1, 0), (.L0, 0),
+    (.L1, 0)] []
+private def s140 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 1), (.L1, 1)] [(.R1, 1),
+    (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
+private def s210 : Sys := mkSys .C [(.Lz1, 0), (.L1, 2)] [(.R2, 2), (.R1, 0), (.R0, 0), (.R1, 0),
+    (.R0, 0), (.R1, 1)]
+private def s280 : Sys := mkSys .C [(.Lz1, 0), (.L0, 0), (.L1, 2), (.L0, 4), (.L1, 0)] [(.R2, 3),
+    (.R1, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
+private def s350 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 0), (.L0, 2), (.L1, 3), (.L0, 4),
+    (.L1, 0)] [(.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
+private def s420 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 0), (.L1, 4), (.L0, 4),
+    (.L1, 0)] [(.R1, 2), (.R0, 0), (.R1, 1)]
 private def s453 : Sys := mkSys .C [(.Lz0, 0), (.L1, 7), (.L0, 4), (.L1, 0)] [(.R1, 5)]
-private def s520 : Sys := mkSys .C [(.Lz1, 0), (.L0, 3), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R2, 3), (.R1, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R1, 0)]
-private def s590 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 0), (.L0, 2), (.L1, 0), (.L0, 2), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R0, 0), (.R1, 1)]
-private def s660 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 0), (.L1, 1), (.L0, 2), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R1, 2), (.R0, 0), (.R1, 2)]
-private def s693 : Sys := mkSys .C [(.Lz0, 0), (.L1, 4), (.L0, 2), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R1, 6)]
-private def s695 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 4), (.L0, 2), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
+private def s520 : Sys := mkSys .C [(.Lz1, 0), (.L0, 3), (.L1, 0), (.L0, 3), (.L1, 0)] [(.R2, 3),
+    (.R1, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R1, 0)]
+private def s590 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 0), (.L0, 2), (.L1, 0), (.L0, 2), (.L1, 0),
+    (.L0, 3), (.L1, 0)] [(.R0, 0), (.R0, 0), (.R1, 0), (.R0, 0), (.R0, 0), (.R1, 1)]
+private def s660 : Sys := mkSys .DL [(.Lz1, 0), (.L0, 0), (.L1, 0), (.L0, 0), (.L1, 1), (.L0, 2),
+    (.L1, 0), (.L0, 3), (.L1, 0)] [(.R1, 2), (.R0, 0), (.R1, 2)]
+private def s693 : Sys := mkSys .C [(.Lz0, 0), (.L1, 4), (.L0, 2), (.L1, 0), (.L0, 3),
+    (.L1, 0)] [(.R1, 6)]
+private def s695 : Sys := mkSys .DL [(.Lz0, 0), (.L1, 4), (.L0, 2), (.L1, 0), (.L0, 3),
+    (.L1, 0)] [(.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R0, 0), (.R1, 0)]
 
 private theorem r64 : iterWordMacro stepMacro 64 s₀ = some s64 := rfl
 private theorem r68 : iterWordMacro stepMacro 68 s₀ = some s68 := iterChunk (n := 4) r64 rfl
@@ -3854,7 +4065,8 @@ private theorem encZDataL_rep_true : ∀ k : ℕ,
 private def sFam (d : ℕ) : Sys := mkSys .C [(.Lz1, 0), (.L1, d + 1)] [(.R1, d)]
 
 private theorem valid_sFam (d : ℕ) : ValidState (sFam d) := by
-  refine Or.inr (Or.inr (Or.inr ⟨List.replicate (d + 2) true, List.replicate (d + 1) true, ?_, ?_, ?_, ?_, ?_⟩))
+  refine Or.inr (Or.inr (Or.inr ⟨List.replicate (d + 2) true, List.replicate (d + 1) true, ?_, ?_,
+    ?_, ?_, ?_⟩))
   · exact (encZDataL_rep_true (d + 1)).symm
   · rw [show List.replicate (d + 1) true = List.replicate (d + 1) true ++ [] by simp,
       trimB_replicate_true]; rfl
@@ -3881,16 +4093,34 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.L0, .L1, .L5, .Lz0, .Lz1], [.R0, .R1, .R2, .Rz4],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .L0 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .L1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .L5 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .Lz0 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .Lz1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .L0 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .L1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .L5 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .Lz0 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .Lz1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩),
       (fun t => match t with
-        | .R0 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .R1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .R2 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .Rz4 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .R0 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .R1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .R2 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .Rz4 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       match m with
       | .A0 => Or.inr (Or.inr fun _ _ _ _ => rfl)

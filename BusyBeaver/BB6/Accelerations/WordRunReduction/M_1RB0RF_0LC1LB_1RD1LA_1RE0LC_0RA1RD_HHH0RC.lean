@@ -229,7 +229,8 @@ private def stepMacro (s : Sys) : Option Sys :=
                   | (.W01, d₂) :: r₂ =>
                       let rp := peelW01 d₂ r₂
                       match l_rest with
-                      | [] => some (mkSys .FwdD [(.U1, 0)] ((.W01, 0) :: (.W1, 0) :: (.W001, 0) :: rp))
+                      | [] =>
+                          some (mkSys .FwdD [(.U1, 0)] ((.W01, 0) :: (.W1, 0) :: (.W001, 0) :: rp))
                       | (.U001, _) :: l₂ => some (mkSys .RetC l₂ ((.W001, 0) :: rp))
                       | (.U0001, _) :: l₂ =>
                           some (mkSys .FwdD (pushU1 3 l₂) ((.W1, 0) :: (.W001, 0) :: rp))
@@ -244,7 +245,8 @@ private def stepMacro (s : Sys) : Option Sys :=
                   match r_rest with
                   | [] => some (mkSys .SweepB ((.U1, 0) :: (.U01, 0) :: lr3) [])
                   | (.W01, d₂) :: r₂ =>
-                      some (mkSys .FwdD ((.U1, 0) :: (.U001, 0) :: lr3) ((.W1, 0) :: (.W01, d₂) :: r₂))
+                      some (mkSys .FwdD ((.U1, 0) :: (.U001, 0) :: lr3)
+                        ((.W1, 0) :: (.W01, d₂) :: r₂))
                   | _ => none
               | 0 =>
                   some (mkSys .FwdD ((.U1, 0) :: (.U001, 0) :: lr3) r_rest)
@@ -263,8 +265,10 @@ private def stepMacro (s : Sys) : Option Sys :=
               match l_rest with
               | [] => some (mkSys .SweepB [(.U1, 0)] (pushW01 0 s.R))
               | (.U01, _) :: l₂ => some (mkSys .SweepB (pushU1 1 l₂) (pushW01 0 s.R))
-              | (.U001, _) :: l₂ => some (mkSys .SweepB ((.U1, 0) :: (.U01, 0) :: l₂) (pushW01 0 s.R))
-              | (.U0001, _) :: l₂ => some (mkSys .SweepB ((.U1, 0) :: (.U001, 0) :: l₂) (pushW01 0 s.R))
+              | (.U001, _) :: l₂ =>
+                  some (mkSys .SweepB ((.U1, 0) :: (.U01, 0) :: l₂) (pushW01 0 s.R))
+              | (.U0001, _) :: l₂ =>
+                  some (mkSys .SweepB ((.U1, 0) :: (.U001, 0) :: l₂) (pushW01 0 s.R))
               | (.U1, d₂ + 1) :: l₂ =>
                   some (mkSys .FwdD ((.U1, 0) :: (.U001, 0) :: peelU1 d₂ l₂) ((.W1, 0) :: s.R))
               | (.U1, 0) :: [] =>
@@ -345,11 +349,13 @@ private theorem chkLR {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6)
     c₁ [target_tm]⊢^{n} c₂ :=
   chk_eq true true n q q' ls rs ls' rs' default default (fun _ => rfl) (fun _ => rfl) h₁ h₂ hc
 
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by
+    decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
-private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by decide) :
+private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by
+    decide) :
     eR ((t, d) :: R) = specR.word t +> eR R := by
   rw [eR, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
@@ -768,7 +774,8 @@ private theorem stepRetCU1_sound :
         noW1_pushW01 0 hnR, (head_pushW01 0 R).2⟩, 10, by decide, by decide,
         len_pushRun_ge .W01 0 R, ?_⟩
       dsimp only [mkSys]; simp only [evalCfg_mk]; rw [eL_U1, eR_pushW01 0 R]
-      exact chk 10 2 2 [1, 1] [1, 0, 1, 1] [] [1, 0, 1, 1, 0, 1] (eL l_rest) (eR R) rfl rfl (by decide)
+      exact chk 10 2 2 [1, 1] [1, 0, 1, 1] [] [1, 0, 1, 1, 0, 1] (eL l_rest) (eR R) rfl rfl (by
+        decide)
   | 0, [], R, s', _, hmR, hnR, _, hsm => by
       dsimp [stepRetCU1] at hsm; injection hsm with hs'; subst hs'
       refine ⟨⟨(fun hs => nomatch hs), mergedRunFrames_pushRun (by decide) 0 hmR,
@@ -785,7 +792,8 @@ private theorem stepRetCU1_sound :
         len_pushRun_ge .W01 0 R, ?_⟩
       dsimp only [mkSys]; simp only [evalCfg_mk]
       rw [eL_U1, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0 R]
-      exact chk 7 2 1 [1, 0, 1] [1, 0, 1, 1] [1, 0, 0, 1] [1, 0, 1] (eL l₂) (eR R) rfl rfl (by decide)
+      exact chk 7 2 1 [1, 0, 1] [1, 0, 1, 1] [1, 0, 0, 1] [1, 0, 1] (eL l₂) (eR R) rfl rfl (by
+        decide)
   | 0, (.U001, d₂) :: l₂, R, s', hmL, hmR, hnR, _, hsm => by
       dsimp [stepRetCU1] at hsm; injection hsm with hs'; subst hs'
       have hm₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
@@ -794,7 +802,8 @@ private theorem stepRetCU1_sound :
         len_pushRun_ge .W01 0 R, ?_⟩
       dsimp only [mkSys]; simp only [evalCfg_mk]
       rw [eL_U1, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0 R]
-      exact chk 7 2 1 [1, 0, 0, 1] [1, 0, 1, 1] [1, 0, 0, 0, 1] [1, 0, 1] (eL l₂) (eR R) rfl rfl (by decide)
+      exact chk 7 2 1 [1, 0, 0, 1] [1, 0, 1, 1] [1, 0, 0, 0, 1] [1, 0, 1] (eL l₂) (eR R) rfl rfl (by
+        decide)
   | 0, (.U0001, d₂) :: l₂, R, s', hmL, hmR, hnR, _, hsm => by
       dsimp [stepRetCU1] at hsm; injection hsm with hs'; subst hs'
       have hm₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
@@ -890,13 +899,15 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                               | W1 => nomatch hsm
                               | W001 =>
                                   dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                  have hmR₃ := mergedRunFrames_tail (mergedRunFrames_tail (mergedRunFrames_tail hmR))
+                                  have hmR₃ := mergedRunFrames_tail
+                                    (mergedRunFrames_tail (mergedRunFrames_tail hmR))
                                   have hnR₃ := noW1_tail (noW1_tail (noW1_tail hnR))
                                   refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL,
                                     mergedRunFrames_pushRun (by decide) 0 hmR₃,
                                     noW1_pushW01 0 hnR₃, trivial, (head_pushW01 0 r₃).2⟩, 5,
                                     progGe2 (by decide)
-                                      (fun hp => False.elim (not_popsTop_of_len_le (by simp; omega) hp))
+                                      (fun hp => False.elim (not_popsTop_of_len_le (by
+                                        simp; omega) hp))
                                       (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                   dsimp only [mkSys]; simp only [evalCfg_mk]
                                   rw [eR_f dR, eR_W1, eR_f d₃, eL_U1, eL_f 0 L, eR_pushW01 0 r₃]
@@ -913,8 +924,10 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                       refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL,
                                         mrgR_w1_w01 d₃' hmR₂', hnR₃, trivial, trivial⟩, 5,
                                         progGe2 (by decide)
-                                          (fun hp => False.elim (not_popsTop_of_len_le (by simp; omega) hp))
-                                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                          (fun hp => False.elim (not_popsTop_of_len_le (by
+                                            simp; omega) hp))
+                                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]),
+                                            ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eR_f dR, eR_W1, eR_w01_peel (d₃' + 1) r₃,
                                         show peelW01 (d₃' + 1) r₃ = (.W01, d₃') :: r₃ from rfl,
@@ -924,12 +937,15 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   | zero =>
                                       cases r₃ with
                                       | nil =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
                                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL, trivial,
                                             trivial, trivial, trivial⟩, 8,
                                             progGe2 (by decide)
-                                              (fun hp => False.elim (not_popsTop_of_len_le (by simp; omega) hp))
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                              (fun hp => False.elim (not_popsTop_of_len_le (by
+                                                simp; omega) hp))
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
                                           rw [eR_f dR, eR_W1, eR_W01, eL_U1, eL_f 0 L]
                                           exact chkR 8 3 1 [] [0, 0, 1, 1, 0, 1] [1, 0, 0, 1] [1]
@@ -938,39 +954,52 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                           rcases f₄ with ⟨t₄, d₄⟩; cases t₄ with
                                           | W01 => nomatch hsm
                                           | W1 =>
-                                              dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                              have hmR₄ := mergedRunFrames_tail (mergedRunFrames_tail (mergedRunFrames_tail hmR))
+                                              dsimp [stepMacro] at hsm; injection hsm with hs';
+                                              subst hs'
+                                              have hmR₄ := mergedRunFrames_tail
+                                                (mergedRunFrames_tail (mergedRunFrames_tail hmR))
                                               have hnR₄ := noW1_tail (noW1_tail (noW1_tail hnR))
                                               refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL,
-                                                mergedRunFrames_pushRun (by decide) 0 (mrgR_peelW1 hmR₄ d₄),
+                                                mergedRunFrames_pushRun (by
+                                                  decide) 0 (mrgR_peelW1 hmR₄ d₄),
                                                 noW1_pushW01 0 (noW1_peelW1 hnR₄),
                                                 head_pushW01 0 _⟩, 8,
                                                 progGe2 (by decide)
-                                                  (fun hp => False.elim (not_popsTop_of_len_le (by simp; omega) hp))
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                  (fun hp => False.elim (not_popsTop_of_len_le (by
+                                                    simp; omega) hp))
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                               dsimp only [mkSys]; simp only [evalCfg_mk]
                                               rw [eR_f dR, eR_W1, eR_W01, eR_w1_peel d₄ r₄,
                                                 eL_U1, eL_f 0 L, eR_pushW01 0 (peelW1 d₄ r₄)]
-                                              exact chk 8 3 1 [] [0, 0, 1, 1, 0, 1, 1] [1, 0, 0, 1] [1, 0, 1]
+                                              exact chk 8 3 1 [] [0, 0, 1, 1, 0, 1, 1] [1, 0, 0,
+                                                1] [1, 0, 1]
                                                 (eL L) (eR (peelW1 d₄ r₄)) rfl rfl (by decide)
                                           | W001 =>
-                                              dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                              have hmR₅ := mergedRunFrames_tail (mergedRunFrames_tail
+                                              dsimp [stepMacro] at hsm; injection hsm with hs';
+                                              subst hs'
+                                              have hmR₅ := mergedRunFrames_tail
+                                                (mergedRunFrames_tail
                                                 (mergedRunFrames_tail (mergedRunFrames_tail hmR)))
-                                              have hnR₅ := noW1_tail (noW1_tail (noW1_tail (noW1_tail hnR)))
+                                              have hnR₅ := noW1_tail
+                                                (noW1_tail (noW1_tail (noW1_tail hnR)))
                                               refine ⟨⟨mrgL_u1_fixed (by decide) rfl
                                                   (mergedRunFrames_pushRun (by decide) 0 hmL),
                                                 mergedRunFrames_pushRun (by decide) 0 hmR₅,
                                                 noW1_pushW01 0 hnR₅, head_pushW01 0 r₄⟩, 32,
                                                 progGe2 (by decide)
                                                   (fun hp => False.elim (not_popsTop_of_len_le
-                                                    (Nat.le_trans (len_pushRun_ge .U1 0 L) (Nat.le_trans (Nat.le_succ _) (Nat.le_succ _))) hp))
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                    (Nat.le_trans (len_pushRun_ge .U1 0 L)
+                                                      (Nat.le_trans (Nat.le_succ _)
+                                                        (Nat.le_succ _))) hp))
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                               dsimp only [mkSys]; simp only [evalCfg_mk]
                                               rw [eR_f dR, eR_W1, eR_W01, eR_f d₄,
                                                 eL_U1, eL_f 0, eL_pushU1 0 L, eR_pushW01 0 r₄]
                                               exact chk 32 3 1 [] [0, 0, 1, 1, 0, 1, 0, 0, 1]
-                                                [1, 0, 0, 0, 1, 1] [1, 0, 1] (eL L) (eR r₄) rfl rfl (by decide)
+                                                [1, 0, 0, 0, 1, 1] [1, 0,
+                                                  1] (eL L) (eR r₄) rfl rfl (by decide)
           | W1 =>
               cases L with
               | nil => nomatch hsm
@@ -982,7 +1011,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                       | zero =>
                           cases dR with
                           | succ dR' =>
-                              have hmR' := mergedRunFrames_pushRun (t := .W01) (by decide) 0 (mrgR_peelW1 hmR dR')
+                              have hmR' := mergedRunFrames_pushRun (t := .W01) (by
+                                decide) 0 (mrgR_peelW1 hmR dR')
                               have hnR' := noW1_pushW01 0 (noW1_peelW1_succ hnR)
                               have hhd' := head_pushW01 0 (peelW1 dR' r_rest)
                               cases l_rest with
@@ -991,9 +1021,11 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   refine ⟨⟨(fun hs => nomatch hs), hmR', hnR', hhd'⟩, 3,
                                     progGe2 (by decide)
                                       (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                      (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest hp)), ?_⟩
+                                      (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest hp)),
+                                        ?_⟩
                                   dsimp only [mkSys]; simp only [evalCfg_mk]
-                                  rw [eL_U1, eR_w1_peel1 dR' r_rest, eR_pushW01 0 (peelW1 dR' r_rest)]
+                                  rw [eL_U1, eR_w1_peel1 dR' r_rest,
+                                    eR_pushW01 0 (peelW1 dR' r_rest)]
                                   exact chkL 3 3 1 [1] [1, 1] [1] [1, 0, 1]
                                     (eR (peelW1 dR' r_rest)) rfl rfl (by decide)
                               | cons fL₂ l₂ =>
@@ -1005,7 +1037,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                       refine ⟨⟨hmL₂, hmR', hnR', hhd'.2⟩, 6,
                                         progGe2 (by decide)
                                           (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest hp)), ?_⟩
+                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest
+                                            hp)), ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eL_U1, eL_f dL₂ l₂, eR_w1_peel1 dR' r_rest,
                                         eR_pushW01 0 (peelW1 dR' r_rest)]
@@ -1014,10 +1047,12 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   | U0001 =>
                                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                                       have hmL₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
-                                      refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL₂, hmR', hnR', hhd'⟩, 3,
+                                      refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL₂, hmR', hnR',
+                                        hhd'⟩, 3,
                                         progGe2 (by decide)
                                           (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest hp)), ?_⟩
+                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest
+                                            hp)), ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eL_U1, eL_f dL₂ l₂, eL_U1, eL_f 0 l₂,
                                         eR_w1_peel1 dR' r_rest, eR_pushW01 0 (peelW1 dR' r_rest)]
@@ -1029,34 +1064,44 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   cases l_rest with
                                   | nil =>
                                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                      refine ⟨⟨(fun hs => nomatch hs), trivial, trivial, trivial, trivial⟩, 3,
+                                      refine ⟨⟨(fun hs => nomatch hs), trivial, trivial, trivial,
+                                        trivial⟩, 3,
                                         progGe2 (by decide)
                                           (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]),
+                                            ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]; rw [eL_U1, eR_W1]
                                       exact chkLR 3 3 1 [1] [1] [1] [1] rfl rfl (by decide)
                                   | cons fL₂ l₂ =>
                                       rcases fL₂ with ⟨tL₂, dL₂⟩; cases tL₂ with
                                       | U1 | U01 => nomatch hsm
                                       | U001 =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                          have hmL₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
+                                          have hmL₂ := mergedRunFrames_tail
+                                            (mergedRunFrames_tail hmL)
                                           refine ⟨⟨hmL₂, trivial, trivial, trivial⟩, 6,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
                                           rw [eL_U1, eL_f dL₂ l₂, eR_W1]
                                           exact chkR 6 3 2 [1, 0, 0, 1] [1] [] [1, 0, 1, 1]
                                             (eL l₂) rfl rfl (by decide)
                                       | U0001 =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                          have hmL₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
+                                          have hmL₂ := mergedRunFrames_tail
+                                            (mergedRunFrames_tail hmL)
                                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL₂, trivial,
                                             trivial, trivial, trivial⟩, 3,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
                                           rw [eL_U1, eL_f dL₂ l₂, eL_U1, eL_f 0 l₂, eR_W1]
                                           exact chkR 3 3 1 [1, 0, 0, 0, 1] [1] [1, 0, 0, 1] [1]
@@ -1069,43 +1114,59 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                       have hnRp := noW1_peelW01 (noW1_tail hnR) d₂
                                       cases l_rest with
                                       | nil =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
                                           refine ⟨⟨(fun hs => nomatch hs), mrgR_w01_w1_w001 hmRp,
                                             hnRp, trivial, trivial⟩, 7,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
-                                          rw [eL_U1, eR_W1, eR_w01_peel d₂ r₂, eR_W01, eR_W1, eR_f 0]
+                                          rw [eL_U1, eR_W1, eR_w01_peel d₂ r₂, eR_W01, eR_W1,
+                                            eR_f 0]
                                           exact chkL 7 3 3 [1] [1, 0, 1] [1] [0, 1, 1, 0, 0, 1]
                                             (eR (peelW01 d₂ r₂)) rfl rfl (by decide)
                                       | cons fL₂ l₂ =>
                                           rcases fL₂ with ⟨tL₂, dL₂⟩; cases tL₂ with
                                           | U1 | U01 => nomatch hsm
                                           | U001 =>
-                                              dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                              have hmL₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
+                                              dsimp [stepMacro] at hsm; injection hsm with hs';
+                                              subst hs'
+                                              have hmL₂ := mergedRunFrames_tail
+                                                (mergedRunFrames_tail hmL)
                                               refine ⟨⟨hmL₂, mergedRunFrames_cons_fixed rfl hmRp,
                                                 hnRp, trivial⟩, 6,
                                                 progGe2 (by decide)
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specL])
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                               dsimp only [mkSys]; simp only [evalCfg_mk]
-                                              rw [eL_U1, eL_f dL₂ l₂, eR_W1, eR_w01_peel d₂ r₂, eR_f 0]
-                                              exact chk 6 3 2 [1, 0, 0, 1] [1, 0, 1] [] [1, 0, 1, 1, 0, 0, 1]
+                                              rw [eL_U1, eL_f dL₂ l₂, eR_W1, eR_w01_peel d₂ r₂,
+                                                eR_f 0]
+                                              exact chk 6 3 2 [1, 0, 0, 1] [1, 0, 1] [] [1, 0, 1, 1,
+                                                0, 0, 1]
                                                 (eL l₂) (eR (peelW01 d₂ r₂)) rfl rfl (by decide)
                                           | U0001 =>
-                                              dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                              have hmL₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
+                                              dsimp [stepMacro] at hsm; injection hsm with hs';
+                                              subst hs'
+                                              have hmL₂ := mergedRunFrames_tail
+                                                (mergedRunFrames_tail hmL)
                                               refine ⟨⟨mergedRunFrames_pushRun (by decide) 3 hmL₂,
-                                                mrgR_w1_w001 hmRp, hnRp, validHead_fwdD_pushU1 1 l₂ _⟩, 9,
+                                                mrgR_w1_w001 hmRp, hnRp,
+                                                  validHead_fwdD_pushU1 1 l₂ _⟩, 9,
                                                 progGe2 (by decide)
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specL])
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                               dsimp only [mkSys]; simp only [evalCfg_mk]
                                               rw [eL_U1, eL_f dL₂ l₂, eR_W1, eR_w01_peel d₂ r₂,
                                                 eL_pushU1 3 l₂, eR_W1, eR_f 0]
-                                              exact chk 9 3 3 [1, 0, 0, 0, 1] [1, 0, 1] [1, 1, 1, 1] [1, 0, 0, 1]
+                                              exact chk 9 3 3 [1, 0, 0, 0, 1] [1, 0, 1] [1, 1, 1,
+                                                1] [1, 0, 0, 1]
                                                 (eL l₂) (eR (peelW01 d₂ r₂)) rfl rfl (by decide)
                       | succ dL₁ =>
                           cases dL₁ with
@@ -1131,13 +1192,16 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   | zero =>
                                       cases r_rest with
                                       | nil =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
                                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmLp,
                                             trivial, trivial, trivial, trivial⟩, 8,
                                             progGe2 (by decide)
                                               (fun hp => False.elim (not_popsTop_of_len_le
-                                                (by have := len_peelU1_ge dL' l_rest; simp; omega) hp))
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                (by have := len_peelU1_ge dL' l_rest; simp; omega)
+                                                  hp))
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
                                           rw [eL_u1_peel2 dL' l_rest, eR_W1, eL_U1, eL_f 0]
                                           exact chkR 8 3 1 [1, 1, 1] [1, 1] [1, 0, 1] [1]
@@ -1146,34 +1210,45 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                           rcases fR₂ with ⟨tR₂, d₂⟩; cases tR₂ with
                                           | W1 | W001 => nomatch hsm
                                           | W01 =>
-                                              dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
+                                              dsimp [stepMacro] at hsm; injection hsm with hs';
+                                              subst hs'
                                               refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmLp,
                                                 mrgR_w1_w01 d₂ (mergedRunFrames_tail hmR),
-                                                noW1_tail (R := (.W01, d₂) :: r₂) hnR, trivial, trivial⟩, 5,
+                                                noW1_tail (R := (.W01, d₂) :: r₂) hnR, trivial,
+                                                  trivial⟩, 5,
                                                 progGe2 (by decide)
                                                   (fun hp => False.elim (not_popsTop_of_len_le
-                                                    (by have := len_peelU1_ge dL' l_rest; simp; omega) hp))
-                                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                                                    (by
+                                                      have := len_peelU1_ge dL' l_rest; simp;
+                                                      omega) hp))
+                                                  (fun _ => by
+                                                    simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                               dsimp only [mkSys]; simp only [evalCfg_mk]
                                               rw [eL_u1_peel2 dL' l_rest, eR_W1, eR_w01_peel d₂ r₂,
                                                 eL_U1, eL_f 0, eR_W1, eR_w01_peel d₂ r₂]
-                                              exact chk 5 3 3 [1, 1, 1] [1, 1, 0, 1] [1, 0, 0, 1] [1, 0, 1]
-                                                (eL (peelU1 dL' l_rest)) (eR (peelW01 d₂ r₂)) rfl rfl (by decide)
+                                              exact chk 5 3 3 [1, 1, 1] [1, 1, 0, 1] [1, 0, 0,
+                                                1] [1, 0, 1]
+                                                (eL (peelU1 dL' l_rest))
+                                                  (eR (peelW01 d₂ r₂)) rfl rfl (by decide)
                                   | succ dR' =>
                                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                      have hmRp := mergedRunFrames_pushRun (t := .W01) (by decide) 0 (mrgR_peelW1 hmR dR')
-                                      have hnRp := noW1_pushW01 0 (noW1_peelW1 (d := dR') (noW1_peelW1_succ hnR))
+                                      have hmRp := mergedRunFrames_pushRun (t := .W01) (by
+                                        decide) 0 (mrgR_peelW1 hmR dR')
+                                      have hnRp := noW1_pushW01 0
+                                        (noW1_peelW1 (d := dR') (noW1_peelW1_succ hnR))
                                       refine ⟨⟨hmLp, hmRp, hnRp, (head_pushW01 0 _).2⟩, 11,
                                         progGe2 (by decide)
                                           (fun hp => by
                                             have hd0 := popsTop_peelU1 hp
                                             subst hd0; simp [topFrameBitLen, frameBitLen, specL])
-                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest hp)), ?_⟩
+                                          (fun hp => False.elim (not_popsTop_bumpW1 _ dR' r_rest
+                                            hp)), ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eL_u1_peel2 dL' l_rest, eR_w1_peel2 dR' r_rest,
                                         eR_pushW01 0 (peelW1 dR' r_rest)]
                                       exact chk 11 3 2 [1, 1, 1] [1, 1, 1] [] [1, 0, 1, 1, 0, 1]
-                                        (eL (peelU1 dL' l_rest)) (eR (peelW1 dR' r_rest)) rfl rfl (by decide)
+                                        (eL (peelU1 dL' l_rest)) (eR (peelW1 dR' r_rest)) rfl rfl
+                                          (by decide)
   | SweepB =>
       cases L with
       | nil =>
@@ -1217,7 +1292,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                   (fun hp => False.elim (not_popsTop_of_len_le le_rfl hp)), ?_⟩
               dsimp only [mkSys]; simp only [evalCfg_mk]
               rw [eL_f dL l_rest, eL_U1, eL_f 0 l_rest]
-              exact chk 5 1 3 [0, 0, 0, 1] [1] [1, 1, 1, 0, 1] [] (eL l_rest) (eR R) rfl rfl (by decide)
+              exact chk 5 1 3 [0, 0, 0, 1] [1] [1, 1, 1, 0, 1] [] (eL l_rest) (eR R) rfl rfl (by
+                decide)
           | U01 =>
               cases R with
               | cons fR r_rest =>
@@ -1247,7 +1323,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                           refine ⟨⟨(fun hs => nomatch hs), hmRp, hnRp, hhdRp⟩, 4,
                             progGe2 (by decide)
                               (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                              (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
+                              (fun hp => False.elim (not_popsTop_of_len_le
+                                (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
                           dsimp only [mkSys]; simp only [evalCfg_mk]
                           rw [eL_f dL [], eL_U1, eR_pushW01 0]
                           exact chkL 4 1 1 [0, 1] [1] [1] [1, 0, 1]
@@ -1256,11 +1333,13 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                           rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
                           | U01 =>
                               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                              refine ⟨⟨mergedRunFrames_pushRun (by decide) 1 (mergedRunFrames_tail hmL₁),
+                              refine ⟨⟨mergedRunFrames_pushRun (by
+                                decide) 1 (mergedRunFrames_tail hmL₁),
                                 hmRp, hnRp, hhdRp⟩, 4,
                                 progGe2 (by decide)
                                   (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                  (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
+                                  (fun hp => False.elim (not_popsTop_of_len_le
+                                    (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
                               dsimp only [mkSys]; simp only [evalCfg_mk]
                               rw [eL_f dL, eL_f d₂ l₂, eL_pushU1 1 l₂, eR_pushW01 0]
                               exact chk 4 1 1 [0, 1, 0, 1] [1] [1, 1] [1, 0, 1]
@@ -1271,7 +1350,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                 hmRp, hnRp, hhdRp⟩, 4,
                                 progGe2 (by decide)
                                   (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                  (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
+                                  (fun hp => False.elim (not_popsTop_of_len_le
+                                    (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
                               dsimp only [mkSys]; simp only [evalCfg_mk]
                               rw [eL_f dL, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0]
                               exact chk 4 1 1 [0, 1, 0, 0, 1] [1] [1, 0, 1] [1, 0, 1]
@@ -1282,7 +1362,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                 hmRp, hnRp, hhdRp⟩, 4,
                                 progGe2 (by decide)
                                   (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                  (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
+                                  (fun hp => False.elim (not_popsTop_of_len_le
+                                    (len_pushRun_ge TokR.W01 0 _) hp)), ?_⟩
                               dsimp only [mkSys]; simp only [evalCfg_mk]
                               rw [eL_f dL, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0]
                               exact chk 4 1 1 [0, 1, 0, 0, 0, 1] [1] [1, 0, 0, 1] [1, 0, 1]
@@ -1295,13 +1376,15 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                     mrgR_w1_w01 dR hmR, hnR, trivial, trivial⟩, 6,
                                     progGe2 (by decide)
                                       (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                      (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp)), ?_⟩
+                                      (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp)),
+                                        ?_⟩
                                   dsimp only [mkSys]; simp only [evalCfg_mk]
                                   rw [eL_f dL, eL_u1_peel (d₂' + 1) l₂,
                                     show peelU1 (d₂' + 1) l₂ = (.U1, d₂') :: l₂ from rfl,
                                     eL_u1_peel d₂' l₂, eL_U1, eL_f 0, eR_W1]
                                   exact chk 6 1 3 [0, 1, 1, 1] [1] [1, 0, 0, 1] [1]
-                                    (eL (peelU1 d₂' l₂)) (eR ((.W01, dR) :: r_rest)) rfl rfl (by decide)
+                                    (eL (peelU1 d₂' l₂)) (eR ((.W01, dR) :: r_rest)) rfl rfl (by
+                                      decide)
                               | zero =>
                                   cases l₂ with
                                   | nil =>
@@ -1310,7 +1393,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                         hnR, trivial, trivial⟩, 6,
                                         progGe2 (by decide)
                                           (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                          (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp)), ?_⟩
+                                          (fun hp => False.elim (not_popsTop_of_len_le (by
+                                            simp) hp)), ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eL_f dL, eL_U1, eR_W1]
                                       exact chkL 6 1 3 [0, 1, 1] [1] [1] [1]
@@ -1319,25 +1403,32 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                       rcases f₃ with ⟨t₃, d₃⟩; cases t₃ with
                                       | U1 => nomatch hsm
                                       | U01 =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                          have hmL₃ := mergedRunFrames_tail (mergedRunFrames_tail hmL₁)
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
+                                          have hmL₃ := mergedRunFrames_tail
+                                            (mergedRunFrames_tail hmL₁)
                                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl hmL₃,
                                             mrgR_w1_w01 dR hmR, hnR, trivial, trivial⟩, 6,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
-                                              (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp)), ?_⟩
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun hp => False.elim (not_popsTop_of_len_le (by
+                                                simp) hp)), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
                                           rw [eL_f dL, eL_U1, eL_f d₃ l₃, eL_U1, eL_f 0 l₃, eR_W1]
                                           exact chk 6 1 3 [0, 1, 1, 0, 1] [1] [1, 0, 0, 0, 1] [1]
                                             (eL l₃) (eR ((.W01, dR) :: r_rest)) rfl rfl (by decide)
                                       | U001 =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                          have hmL₃ := mergedRunFrames_tail (mergedRunFrames_tail hmL₁)
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
+                                          have hmL₃ := mergedRunFrames_tail
+                                            (mergedRunFrames_tail hmL₁)
                                           refine ⟨⟨mrgL_u1d_fixed 2 (by decide) rfl hmL₃,
                                             mrgR_w1_w001 (mrgR_peelW01 hmR dR),
                                             noW1_peelW01 hnR dR, trivial⟩, 15,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
                                               (fun hp => False.elim (not_popsTop_of_len_le
                                                 (by cases dR <;> simp [peelW01]) hp)), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
@@ -1347,13 +1438,16 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                             [1, 1, 1, 0, 1] [1, 0, 0, 1]
                                             (eL l₃) (eR (peelW01 dR r_rest)) rfl rfl (by decide)
                                       | U0001 =>
-                                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                                          have hmL₃ := mergedRunFrames_tail (mergedRunFrames_tail hmL₁)
+                                          dsimp [stepMacro] at hsm; injection hsm with hs';
+                                          subst hs'
+                                          have hmL₃ := mergedRunFrames_tail
+                                            (mergedRunFrames_tail hmL₁)
                                           refine ⟨⟨mrgL_u1d_fixed 2 (by decide) rfl hmL₃,
                                             mrgR_w1_w001 (mrgR_peelW01 hmR dR),
                                             noW1_peelW01 hnR dR, trivial⟩, 15,
                                             progGe2 (by decide)
-                                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                                              (fun _ => by
+                                                simp [topFrameBitLen, frameBitLen, specL])
                                               (fun hp => False.elim (not_popsTop_of_len_le
                                                 (by cases dR <;> simp [peelW01]) hp)), ?_⟩
                                           dsimp only [mkSys]; simp only [evalCfg_mk]
@@ -1367,7 +1461,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                   cases l_rest with
                   | nil =>
                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                      refine ⟨⟨(fun hs => nomatch hs), (fun hs => nomatch hs), trivial, trivial, trivial⟩, 4,
+                      refine ⟨⟨(fun hs => nomatch hs), (fun hs => nomatch hs), trivial, trivial,
+                        trivial⟩, 4,
                         progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                           (fun ⟨_, h⟩ => nomatch h), ?_⟩
                       dsimp only [mkSys]; simp only [evalCfg_mk]
@@ -1377,18 +1472,22 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                       rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
                       | U01 =>
                           dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                          refine ⟨⟨mergedRunFrames_pushRun (by decide) 1 (mergedRunFrames_tail hmL₁),
+                          refine ⟨⟨mergedRunFrames_pushRun (by decide) 1
+                            (mergedRunFrames_tail hmL₁),
                             (fun hs => nomatch hs), trivial, trivial, trivial⟩, 4,
-                            progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                            progGe2 (by decide) (fun _ => by
+                              simp [topFrameBitLen, frameBitLen, specL])
                               (fun ⟨_, h⟩ => nomatch h), ?_⟩
                           dsimp only [mkSys]; simp only [evalCfg_mk]
                           rw [eL_f dL, eL_f d₂ l₂, eL_pushU1 1 l₂, eR_pushW01 0 []]
-                          exact chkR 4 1 1 [0, 1, 0, 1] [1] [1, 1] [1, 0, 1] (eL l₂) rfl rfl (by decide)
+                          exact chkR 4 1 1 [0, 1, 0, 1] [1] [1, 1] [1, 0, 1] (eL l₂) rfl rfl (by
+                            decide)
                       | U001 =>
                           dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl (mergedRunFrames_tail hmL₁),
                             (fun hs => nomatch hs), trivial, trivial, trivial⟩, 4,
-                            progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                            progGe2 (by decide) (fun _ => by
+                              simp [topFrameBitLen, frameBitLen, specL])
                               (fun ⟨_, h⟩ => nomatch h), ?_⟩
                           dsimp only [mkSys]; simp only [evalCfg_mk]
                           rw [eL_f dL, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0 []]
@@ -1398,7 +1497,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                           dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                           refine ⟨⟨mrgL_u1_fixed (by decide) rfl (mergedRunFrames_tail hmL₁),
                             (fun hs => nomatch hs), trivial, trivial, trivial⟩, 4,
-                            progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                            progGe2 (by decide) (fun _ => by
+                              simp [topFrameBitLen, frameBitLen, specL])
                               (fun ⟨_, h⟩ => nomatch h), ?_⟩
                           dsimp only [mkSys]; simp only [evalCfg_mk]
                           rw [eL_f dL, eL_f d₂ l₂, eL_U1, eL_f 0 l₂, eR_pushW01 0 []]
@@ -1410,7 +1510,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                               refine ⟨⟨mrgL_u1_fixed (by decide) rfl (mrgL_peelU1 hmL₁ d₂'),
                                 (fun hs => nomatch hs), trivial, trivial, trivial⟩, 6,
-                                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                                progGe2 (by decide) (fun _ => by
+                                  simp [topFrameBitLen, frameBitLen, specL])
                                   (fun ⟨_, h⟩ => nomatch h), ?_⟩
                               dsimp only [mkSys]; simp only [evalCfg_mk]
                               rw [eL_f dL, eL_u1_peel (d₂' + 1) l₂,
@@ -1424,7 +1525,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                   dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                                   refine ⟨⟨(fun hs => nomatch hs), (fun hs => nomatch hs),
                                     trivial, trivial, trivial⟩, 6,
-                                    progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                                    progGe2 (by decide) (fun _ => by
+                                      simp [topFrameBitLen, frameBitLen, specL])
                                       (fun ⟨_, h⟩ => nomatch h), ?_⟩
                                   dsimp only [mkSys]; simp only [evalCfg_mk]
                                   rw [eL_f dL, eL_U1, eR_W1]
@@ -1466,7 +1568,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                           (fun ⟨_, h⟩ => nomatch h), ?_⟩
                                       dsimp only [mkSys]; simp only [evalCfg_mk]
                                       rw [eL_f dL, eL_U1, eL_f d₃ l₃, eL_U1, eL_f 0 l₃, eR_W1]
-                                      exact chkR 15 1 3 [0, 1, 1, 0, 0, 0, 1] [1] [1, 1, 1, 0, 0, 1] [1]
+                                      exact chkR 15 1 3 [0, 1, 1, 0, 0, 0, 1] [1] [1, 1, 1, 0, 0,
+                                        1] [1]
                                         (eL l₃) rfl rfl (by decide)
   | RetC =>
       have hnRp := noW1_pushW1_ret hnR hvh
@@ -1508,7 +1611,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                 mrgR_w1_w01_pushW1 hmR, hnRp, validHead_fwdD_pushU1 1 l_rest _⟩, 8,
                 progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                   (fun hp => False.elim (not_popsTop_of_len_le
-                    (Nat.le_trans (len_pushRun_ge .W1 0 R) (Nat.le_trans (Nat.le_succ _) (Nat.le_succ _))) hp)), ?_⟩
+                    (Nat.le_trans (len_pushRun_ge .W1 0 R) (Nat.le_trans (Nat.le_succ _)
+                      (Nat.le_succ _))) hp)), ?_⟩
               dsimp only [mkSys]; simp only [evalCfg_mk]
               rw [eL_f dL l_rest, eL_pushU1 3 l_rest, eR_W1, eR_W01, eR_pushW1 0 R]
               exact chk 8 2 3 [0, 0, 0, 1] [1, 0, 1, 1] [1, 1, 1, 1] [1, 0, 1, 1]
@@ -1542,7 +1646,8 @@ private theorem stepRetCU1_none_absurd :
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s)
     (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
-      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone := by
+      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h)
+        ∧ (step target_tm cfg_h).isNone := by
   rcases s with ⟨m, rL, rR, L, R⟩; rcases hv with ⟨hmL, hmR, hnR, hvh⟩
   cases m with
   | FwdD =>
@@ -1582,7 +1687,8 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s)
                           | nil => nomatch hsm
                           | cons f₃ r₃ =>
                               rcases f₃ with ⟨t₃, d₃⟩; cases t₃ with
-                              | W1 => exact False.elim ((mergedRunFrames_tail hmR).2.1 (by decide) rfl)
+                              | W1 =>
+                                  exact False.elim ((mergedRunFrames_tail hmR).2.1 (by decide) rfl)
                               | W001 => nomatch hsm
                               | W01 =>
                                   cases d₃ with
@@ -1680,7 +1786,8 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s)
                                   | cons f₃ _ =>
                                       rcases f₃ with ⟨t₃, _⟩; cases t₃ with
                                       | U1 =>
-                                          exact False.elim ((mergedRunFrames_tail hmL).2.1 (by decide) rfl)
+                                          exact False.elim ((mergedRunFrames_tail hmL).2.1 (by
+                                            decide) rfl)
                                       | U01 | U001 | U0001 => nomatch hsm
               | nil =>
                   cases l_rest with
@@ -1697,7 +1804,8 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s)
                               | cons f₃ _ =>
                                   rcases f₃ with ⟨t₃, _⟩; cases t₃ with
                                   | U1 =>
-                                      exact False.elim ((mergedRunFrames_tail hmL).2.1 (by decide) rfl)
+                                      exact False.elim ((mergedRunFrames_tail hmL).2.1 (by
+                                        decide) rfl)
                                   | U01 | U001 | U0001 => nomatch hsm
   | RetC =>
       cases L with
@@ -1727,19 +1835,46 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
     iterWordMacro stepMacro (m + n) s = some s₂ := by
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
-private def s71 : Sys := mkSys .RetC [(.U1, 0)] [(.W001, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0), (.W01, 1)]
-private def s124 : Sys := mkSys .FwdD [(.U1, 9), (.U001, 0), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W1, 2)]
-private def s200 : Sys := mkSys .FwdD [(.U1, 2)] [(.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 2), (.W1, 0), (.W01, 3), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0), (.W01, 1), (.W1, 0)]
-private def s280 : Sys := mkSys .FwdD [(.U1, 3), (.U01, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W1, 11), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 4), (.W1, 0)]
-private def s360 : Sys := mkSys .SweepB [(.U1, 12), (.U001, 0), (.U01, 0), (.U001, 0), (.U1, 3), (.U001, 0), (.U1, 7), (.U001, 0), (.U1, 5), (.U001, 0), (.U1, 1), (.U001, 0), (.U001, 0)] [(.W1, 1)]
-private def s440 : Sys := mkSys .SweepB [(.U1, 0), (.U001, 0), (.U1, 6), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 7), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0), (.W01, 1), (.W1, 5)]
-private def s467 : Sys := mkSys .FwdD [(.U1, 2)] [(.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 2), (.W1, 0), (.W01, 4), (.W1, 0), (.W01, 7), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0), (.W01, 1), (.W1, 2)]
-private def s540 : Sys := mkSys .RetC [(.U1, 3), (.U001, 0), (.U01, 0), (.U001, 0), (.U1, 13), (.U001, 0), (.U1, 7), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 0), (.W1, 0)]
-private def s583 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U01, 0), (.U01, 0), (.U1, 7), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 10), (.W1, 0), (.W01, 1), (.W1, 6)]
-private def s589 : Sys := mkSys .RetC [(.U1, 19), (.U001, 0), (.U01, 0), (.U01, 0), (.U1, 7), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 0), (.W1, 0), (.W01, 1), (.W1, 3)]
-private def s660 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U001, 0)] [(.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 2), (.W1, 0), (.W01, 3), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 10), (.W1, 0), (.W01, 1), (.W1, 0)]
-private def s737 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U1, 3), (.U001, 0), (.U01, 0), (.U1, 5), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 12), (.W1, 0), (.W01, 1)]
-private def s748 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U01, 0), (.U1, 3), (.U001, 0), (.U01, 0), (.U1, 5), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 13), (.W1, 3)]
+private def s71 : Sys := mkSys .RetC [(.U1, 0)] [(.W001, 0), (.W1, 0), (.W01, 0), (.W1, 0),
+    (.W01, 1), (.W1, 0), (.W01, 1)]
+private def s124 : Sys := mkSys .FwdD [(.U1, 9), (.U001, 0), (.U001, 0), (.U1, 3), (.U001, 0),
+    (.U001, 0), (.U001, 0)] [(.W1, 2)]
+private def s200 : Sys := mkSys .FwdD [(.U1, 2)] [(.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0),
+    (.W1, 0), (.W01, 2), (.W1, 0), (.W01, 3), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0),
+      (.W01, 1), (.W1, 0)]
+private def s280 : Sys := mkSys .FwdD [(.U1, 3), (.U01, 0), (.U1, 3), (.U001, 0), (.U001, 0),
+    (.U001, 0)] [(.W1, 11), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 4), (.W1, 0)]
+private def s360 : Sys := mkSys .SweepB [(.U1, 12), (.U001, 0), (.U01, 0), (.U001, 0), (.U1, 3),
+    (.U001, 0), (.U1, 7), (.U001, 0), (.U1, 5), (.U001, 0), (.U1, 1), (.U001, 0),
+      (.U001, 0)] [(.W1, 1)]
+private def s440 : Sys := mkSys .SweepB [(.U1, 0), (.U001, 0), (.U1, 6), (.U001, 0), (.U1, 3),
+    (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 7), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1),
+      (.W1, 0), (.W01, 1), (.W1, 5)]
+private def s467 : Sys := mkSys .FwdD [(.U1, 2)] [(.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0),
+    (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 2), (.W1, 0), (.W01, 4), (.W1, 0),
+      (.W01, 7), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 1), (.W1, 0), (.W01, 1), (.W1, 2)]
+private def s540 : Sys := mkSys .RetC [(.U1, 3), (.U001, 0), (.U01, 0), (.U001, 0), (.U1, 13),
+    (.U001, 0), (.U1, 7), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+      (.U001, 0), (.U001, 0), (.U001, 0)] [(.W01, 0), (.W1, 0)]
+private def s583 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U01, 0), (.U01, 0), (.U1, 7),
+    (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+      (.U001, 0)] [(.W01, 10), (.W1, 0), (.W01, 1), (.W1, 6)]
+private def s589 : Sys := mkSys .RetC [(.U1, 19), (.U001, 0), (.U01, 0), (.U01, 0), (.U1, 7),
+    (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+      (.U001, 0)] [(.W01, 0), (.W1, 0), (.W01, 1), (.W1, 3)]
+private def s660 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U001, 0)] [(.W01, 0), (.W1, 0),
+    (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0),
+      (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 2), (.W1, 0),
+        (.W01, 3), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 0), (.W1, 0), (.W01, 10), (.W1, 0),
+          (.W01, 1), (.W1, 0)]
+private def s737 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U1, 3), (.U001, 0), (.U01, 0),
+    (.U1, 5), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+      (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+        (.U001, 0)] [(.W01, 12), (.W1, 0), (.W01, 1)]
+private def s748 : Sys := mkSys .FwdD [(.U1, 0), (.U001, 0), (.U01, 0), (.U1, 3), (.U001, 0),
+    (.U01, 0), (.U1, 5), (.U001, 0), (.U1, 3), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+      (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0), (.U001, 0),
+        (.U001, 0)] [(.W01, 13), (.W1, 3)]
 
 private theorem r71 : iterWordMacro stepMacro 71 s₀ = some s71 := rfl
 private theorem r124 : iterWordMacro stepMacro 124 s₀ = some s124 := iterChunk (n := 53) r71 rfl
@@ -1770,14 +1905,28 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.U1, .U01, .U001, .U0001], [.W1, .W01, .W001],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .U1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .U01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .U001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .U0001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .U1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .U01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .U001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .U0001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩),
       (fun t => match t with
-        | .W1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .W01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .W001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .W1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .W01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .W001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       Or.inr (Or.inr fun _ _ _ _ => rfl)⟩),
     (fun s hv => ⟨hv.1, hv.2.1, anchoredL_all s.L, anchoredR_all s.R⟩),
@@ -1792,7 +1941,8 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     word_run_step_sound, stepMacro_none_halts,
     ⟨fun D => mkSys .SweepB (List.replicate D (.U01, 0)) [],
       fun D => ⟨⟨valid_depth D, trivial, trivial, trivial, trivial⟩, by simp⟩⟩,
-    ⟨s₀, ⟨(fun hs => nomatch hs), ⟨(fun hs => nomatch hs), (fun _ h => nomatch h), (fun hs => nomatch hs)⟩,
+    ⟨s₀, ⟨(fun hs => nomatch hs), ⟨(fun hs => nomatch hs), (fun _ h => nomatch h),
+      (fun hs => nomatch hs)⟩,
       trivial, trivial, trivial⟩,
     by decide,
     ⟨8, by decide, chkLR 8 0 3 [] [] [1] [0, 1, 1] rfl rfl (by decide)⟩,

@@ -56,7 +56,6 @@ private theorem target_eq_target_tm : target = target_tm := by
 
 open BusyBeaver.WordRunStack BusyBeaver.WordRunReduction
 
-set_option maxRecDepth 20000
 
 private inductive WordMode where
   | mB0
@@ -131,14 +130,17 @@ private theorem evalCfg_mk (m : WordMode) (rL rR : Fin 0 → ℕ)
       (applyView (vL m) (eL L)) {{qMode m}}> (applyView (vR m) (eR R)) := by
   rw [fin0_eq rL, fin0_eq rR]; rfl
 
-private theorem zero_cons_default : ([0] : List (Fin 2)) +> (default : ListBlank (Fin 2)) = default := by
+private theorem zero_cons_default : ([0] : List (Fin 2)) +> (default : ListBlank (Fin 2))
+    = default := by
   ext n; cases n <;> rfl
 
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t
+    = 0 := by decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
-private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by decide) :
+private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t
+    = 0 := by decide) :
     eR ((t, d) :: R) = specR.word t +> eR R := by
   rw [eR, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
@@ -154,12 +156,14 @@ private theorem eR_R1 (d : ℕ) (R : List (TokR × ℕ)) :
 
 private theorem eL_l1_succ (d : ℕ) (L : List (TokL × ℕ)) :
     eL ((.L1, d + 1) :: L) = [1] +> eL ((.L1, d) :: L) := by
-  rw [eL_L1 (d + 1), eL_L1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split, append_assoc_blank]
+  rw [eL_L1 (d + 1), eL_L1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split,
+    append_assoc_blank]
   rfl
 
 private theorem eR_r1_succ (d : ℕ) (R : List (TokR × ℕ)) :
     eR ((.R1, d + 1) :: R) = [1] +> eR ((.R1, d) :: R) := by
-  rw [eR_R1 (d + 1), eR_R1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split, append_assoc_blank]
+  rw [eR_R1 (d + 1), eR_R1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split,
+    append_assoc_blank]
   rfl
 
 private abbrev pushL1 (k : ℕ) (L : List (TokL × ℕ)) : List (TokL × ℕ) := pushRun .L1 k L
@@ -202,15 +206,29 @@ private theorem stackBitLen_pushR1 (n : ℕ) (R : List (TokR × ℕ)) :
   omega
 
 private def bL0 (q : Fin 31) : Fin 31 :=
-  match q.val with | 0 => 0 | 1 => 0 | 2 => 3 | 3 => 0 | 4 => 6 | 5 => 8 | 6 => 10 | 7 => 12 | 8 => 0 | 9 => 14 | 10 => 10 | 11 => 17 | 12 => 0 | 13 => 18 | 14 => 20 | 15 => 21 | 16 => 23 | 17 => 0 | 18 => 0 | 19 => 25 | 20 => 20 | 21 => 27 | 22 => 21 | 23 => 0 | 24 => 28 | 25 => 0 | 26 => 6 | 27 => 27 | 28 => 0 | 29 => 12 | 30 => 0 | _ => 0
+  match q.val with
+  | 0 => 0 | 1 => 0 | 2 => 3 | 3 => 0 | 4 => 6 | 5 => 8 | 6 => 10 | 7 => 12 | 8 => 0 | 9 => 14
+  | 10 => 10 | 11 => 17 | 12 => 0 | 13 => 18 | 14 => 20 | 15 => 21 | 16 => 23 | 17 => 0 | 18 => 0
+  | 19 => 25 | 20 => 20 | 21 => 27 | 22 => 21 | 23 => 0 | 24 => 28 | 25 => 0 | 26 => 6 | 27 => 27
+  | 28 => 0 | 29 => 12 | 30 => 0 | _ => 0
 private def bL1 (q : Fin 31) : Fin 31 :=
-  match q.val with | 0 => 0 | 1 => 2 | 2 => 4 | 3 => 5 | 4 => 7 | 5 => 9 | 6 => 11 | 7 => 4 | 8 => 13 | 9 => 15 | 10 => 16 | 11 => 9 | 12 => 5 | 13 => 19 | 14 => 11 | 15 => 22 | 16 => 4 | 17 => 13 | 18 => 24 | 19 => 26 | 20 => 16 | 21 => 11 | 22 => 15 | 23 => 5 | 24 => 0 | 25 => 5 | 26 => 29 | 27 => 16 | 28 => 30 | 29 => 26 | 30 => 0 | _ => 0
+  match q.val with
+  | 0 => 0 | 1 => 2 | 2 => 4 | 3 => 5 | 4 => 7 | 5 => 9 | 6 => 11 | 7 => 4 | 8 => 13 | 9 => 15
+  | 10 => 16 | 11 => 9 | 12 => 5 | 13 => 19 | 14 => 11 | 15 => 22 | 16 => 4 | 17 => 13 | 18 => 24
+  | 19 => 26 | 20 => 16 | 21 => 11 | 22 => 15 | 23 => 5 | 24 => 0 | 25 => 5 | 26 => 29 | 27 => 16
+  | 28 => 30 | 29 => 26 | 30 => 0 | _ => 0
 private def pZL (q : Fin 31) : Fin 31 := if q = 1 then 1 else bL0 q
 
 private def bR0 (q : Fin 21) : Fin 21 :=
-  match q.val with | 0 => 0 | 1 => 0 | 2 => 3 | 3 => 0 | 4 => 6 | 5 => 8 | 6 => 0 | 7 => 10 | 8 => 0 | 9 => 0 | 10 => 0 | 11 => 14 | 12 => 15 | 13 => 17 | 14 => 0 | 15 => 0 | 16 => 0 | 17 => 0 | 18 => 0 | 19 => 20 | 20 => 0 | _ => 0
+  match q.val with
+  | 0 => 0 | 1 => 0 | 2 => 3 | 3 => 0 | 4 => 6 | 5 => 8 | 6 => 0 | 7 => 10 | 8 => 0 | 9 => 0
+  | 10 => 0 | 11 => 14 | 12 => 15 | 13 => 17 | 14 => 0 | 15 => 0 | 16 => 0 | 17 => 0 | 18 => 0
+  | 19 => 20 | 20 => 0 | _ => 0
 private def bR1 (q : Fin 21) : Fin 21 :=
-  match q.val with | 0 => 0 | 1 => 2 | 2 => 4 | 3 => 5 | 4 => 7 | 5 => 9 | 6 => 5 | 7 => 11 | 8 => 5 | 9 => 12 | 10 => 13 | 11 => 7 | 12 => 16 | 13 => 18 | 14 => 5 | 15 => 13 | 16 => 12 | 17 => 5 | 18 => 19 | 19 => 16 | 20 => 13 | _ => 0
+  match q.val with
+  | 0 => 0 | 1 => 2 | 2 => 4 | 3 => 5 | 4 => 7 | 5 => 9 | 6 => 5 | 7 => 11 | 8 => 5 | 9 => 12
+  | 10 => 13 | 11 => 7 | 12 => 16 | 13 => 18 | 14 => 5 | 15 => 13 | 16 => 12 | 17 => 5 | 18 => 19
+  | 19 => 16 | 20 => 13 | _ => 0
 private def pZR (q : Fin 21) : Fin 21 := if q = 1 then 1 else bR0 q
 
 private def iterB1L : ℕ → Fin 31 → Fin 31
@@ -234,9 +252,77 @@ private def dfaR : List (TokR × ℕ) → Fin 21
   | (.R01, _) :: rest => bR0 (bR1 (dfaR rest))
 
 private def validTuple : WordMode → Fin 31 → Fin 21 → Bool
-  | .mB0, ql, qr => match ql.val, qr.val with | 1, 8 => true | 1, 9 => true | 1, 15 => true | 1, 16 => true | 1, 17 => true | 1, 18 => true | 1, 20 => true | 2, 3 => true | 2, 8 => true | 2, 9 => true | 2, 10 => true | 2, 14 => true | 2, 15 => true | 2, 16 => true | 2, 17 => true | 2, 18 => true | 2, 20 => true | 3, 4 => true | 3, 9 => true | 3, 16 => true | 3, 18 => true | 4, 8 => true | 4, 9 => true | 4, 10 => true | 4, 14 => true | 4, 15 => true | 4, 16 => true | 4, 17 => true | 4, 18 => true | 4, 20 => true | 5, 1 => true | 5, 3 => true | 5, 4 => true | 5, 6 => true | 5, 7 => true | 5, 8 => true | 5, 9 => true | 5, 10 => true | 5, 11 => true | 5, 14 => true | 5, 15 => true | 5, 16 => true | 5, 17 => true | 5, 18 => true | 5, 20 => true | 6, 4 => true | 6, 8 => true | 6, 9 => true | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true | 6, 20 => true | 7, 3 => true | 7, 8 => true | 7, 9 => true | 7, 10 => true | 7, 14 => true | 7, 15 => true | 7, 16 => true | 7, 17 => true | 7, 18 => true | 7, 20 => true | 8, 4 => true | 8, 9 => true | 8, 16 => true | 8, 18 => true | 9, 1 => true | 9, 8 => true | 9, 9 => true | 9, 10 => true | 9, 14 => true | 9, 15 => true | 9, 16 => true | 9, 17 => true | 9, 18 => true | 9, 20 => true | 10, 8 => true | 10, 9 => true | 10, 15 => true | 10, 16 => true | 10, 17 => true | 10, 18 => true | 10, 20 => true | 11, 3 => true | 11, 4 => true | 11, 7 => true | 11, 8 => true | 11, 9 => true | 11, 10 => true | 11, 11 => true | 11, 14 => true | 11, 15 => true | 11, 16 => true | 11, 17 => true | 11, 18 => true | 11, 20 => true | 12, 4 => true | 12, 9 => true | 12, 16 => true | 12, 18 => true | 13, 1 => true | 13, 3 => true | 13, 4 => true | 13, 6 => true | 13, 7 => true | 13, 8 => true | 13, 9 => true | 13, 10 => true | 13, 11 => true | 13, 14 => true | 13, 15 => true | 13, 16 => true | 13, 17 => true | 13, 18 => true | 13, 20 => true | 14, 4 => true | 14, 8 => true | 14, 9 => true | 14, 15 => true | 14, 16 => true | 14, 17 => true | 14, 18 => true | 14, 20 => true | 15, 1 => true | 15, 2 => true | 15, 4 => true | 15, 7 => true | 15, 8 => true | 15, 9 => true | 15, 10 => true | 15, 11 => true | 15, 14 => true | 15, 15 => true | 15, 16 => true | 15, 17 => true | 15, 18 => true | 15, 20 => true | 16, 3 => true | 16, 8 => true | 16, 9 => true | 16, 10 => true | 16, 14 => true | 16, 15 => true | 16, 16 => true | 16, 17 => true | 16, 18 => true | 16, 20 => true | 17, 4 => true | 17, 9 => true | 17, 16 => true | 17, 18 => true | 19, 1 => true | 19, 3 => true | 19, 8 => true | 19, 9 => true | 19, 10 => true | 19, 14 => true | 19, 15 => true | 19, 16 => true | 19, 17 => true | 19, 18 => true | 19, 20 => true | 20, 8 => true | 20, 9 => true | 20, 15 => true | 20, 16 => true | 20, 17 => true | 20, 18 => true | 20, 20 => true | 21, 4 => true | 21, 8 => true | 21, 9 => true | 21, 15 => true | 21, 16 => true | 21, 17 => true | 21, 18 => true | 21, 20 => true | 22, 8 => true | 22, 9 => true | 22, 10 => true | 22, 14 => true | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true | 22, 20 => true | 23, 4 => true | 23, 9 => true | 23, 16 => true | 23, 18 => true | 24, 3 => true | 24, 8 => true | 24, 10 => true | 24, 15 => true | 24, 17 => true | 24, 20 => true | 25, 4 => true | 25, 9 => true | 25, 16 => true | 25, 18 => true | 26, 1 => true | 26, 2 => true | 26, 4 => true | 26, 7 => true | 26, 8 => true | 26, 9 => true | 26, 10 => true | 26, 11 => true | 26, 14 => true | 26, 15 => true | 26, 16 => true | 26, 17 => true | 26, 18 => true | 26, 20 => true | 27, 8 => true | 27, 9 => true | 27, 15 => true | 27, 16 => true | 27, 17 => true | 27, 18 => true | 27, 20 => true | 29, 3 => true | 29, 8 => true | 29, 9 => true | 29, 10 => true | 29, 14 => true | 29, 15 => true | 29, 16 => true | 29, 17 => true | 29, 18 => true | 29, 20 => true | 30, 3 => true | 30, 8 => true | 30, 10 => true | 30, 15 => true | 30, 17 => true | 30, 20 => true | _, _ => false
-  | .mER, ql, qr => match ql.val, qr.val with | 1, 13 => true | 3, 13 => true | 6, 1 => true | 6, 2 => true | 6, 4 => true | 6, 5 => true | 6, 7 => true | 6, 11 => true | 6, 12 => true | 6, 13 => true | 6, 19 => true | 8, 13 => true | 10, 2 => true | 10, 4 => true | 10, 5 => true | 10, 7 => true | 10, 9 => true | 10, 11 => true | 10, 12 => true | 10, 13 => true | 10, 16 => true | 10, 18 => true | 10, 19 => true | 12, 13 => true | 14, 5 => true | 14, 12 => true | 14, 13 => true | 14, 19 => true | 17, 13 => true | 18, 13 => true | 20, 5 => true | 20, 9 => true | 20, 12 => true | 20, 13 => true | 20, 16 => true | 20, 18 => true | 20, 19 => true | 21, 1 => true | 21, 2 => true | 21, 4 => true | 21, 5 => true | 21, 7 => true | 21, 11 => true | 21, 12 => true | 21, 13 => true | 21, 19 => true | 23, 13 => true | 25, 13 => true | 27, 2 => true | 27, 4 => true | 27, 5 => true | 27, 7 => true | 27, 9 => true | 27, 11 => true | 27, 12 => true | 27, 13 => true | 27, 16 => true | 27, 18 => true | 27, 19 => true | _, _ => false
-  | .mDR, ql, qr => match ql.val, qr.val with | 3, 10 => true | 3, 15 => true | 3, 20 => true | 8, 10 => true | 8, 15 => true | 8, 20 => true | 17, 1 => true | 17, 3 => true | 17, 6 => true | 17, 8 => true | 17, 10 => true | 17, 14 => true | 17, 15 => true | 17, 17 => true | 17, 20 => true | 18, 10 => true | 18, 15 => true | 18, 20 => true | 23, 1 => true | 23, 3 => true | 23, 6 => true | 23, 8 => true | 23, 10 => true | 23, 14 => true | 23, 15 => true | 23, 17 => true | 23, 20 => true | 28, 10 => true | 28, 15 => true | 28, 20 => true | _, _ => false
+  | .mB0, ql, qr =>
+      match ql.val, qr.val with
+      | 1, 8 => true | 1, 9 => true | 1, 15 => true | 1, 16 => true | 1, 17 => true | 1, 18 => true
+      | 1, 20 => true | 2, 3 => true | 2, 8 => true | 2, 9 => true | 2, 10 => true | 2, 14 => true
+      | 2, 15 => true | 2, 16 => true | 2, 17 => true | 2, 18 => true | 2, 20 => true | 3, 4 => true
+      | 3, 9 => true | 3, 16 => true | 3, 18 => true | 4, 8 => true | 4, 9 => true | 4, 10 => true
+      | 4, 14 => true | 4, 15 => true | 4, 16 => true | 4, 17 => true | 4, 18 => true
+      | 4, 20 => true | 5, 1 => true | 5, 3 => true | 5, 4 => true | 5, 6 => true | 5, 7 => true
+      | 5, 8 => true | 5, 9 => true | 5, 10 => true | 5, 11 => true | 5, 14 => true | 5, 15 => true
+      | 5, 16 => true | 5, 17 => true | 5, 18 => true | 5, 20 => true | 6, 4 => true | 6, 8 => true
+      | 6, 9 => true | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true | 6, 20 => true
+      | 7, 3 => true | 7, 8 => true | 7, 9 => true | 7, 10 => true | 7, 14 => true | 7, 15 => true
+      | 7, 16 => true | 7, 17 => true | 7, 18 => true | 7, 20 => true | 8, 4 => true | 8, 9 => true
+      | 8, 16 => true | 8, 18 => true | 9, 1 => true | 9, 8 => true | 9, 9 => true | 9, 10 => true
+      | 9, 14 => true | 9, 15 => true | 9, 16 => true | 9, 17 => true | 9, 18 => true
+      | 9, 20 => true | 10, 8 => true | 10, 9 => true | 10, 15 => true | 10, 16 => true
+      | 10, 17 => true | 10, 18 => true | 10, 20 => true | 11, 3 => true | 11, 4 => true
+      | 11, 7 => true | 11, 8 => true | 11, 9 => true | 11, 10 => true | 11, 11 => true
+      | 11, 14 => true | 11, 15 => true | 11, 16 => true | 11, 17 => true | 11, 18 => true
+      | 11, 20 => true | 12, 4 => true | 12, 9 => true | 12, 16 => true | 12, 18 => true
+      | 13, 1 => true | 13, 3 => true | 13, 4 => true | 13, 6 => true | 13, 7 => true
+      | 13, 8 => true | 13, 9 => true | 13, 10 => true | 13, 11 => true | 13, 14 => true
+      | 13, 15 => true | 13, 16 => true | 13, 17 => true | 13, 18 => true | 13, 20 => true
+      | 14, 4 => true | 14, 8 => true | 14, 9 => true | 14, 15 => true | 14, 16 => true
+      | 14, 17 => true | 14, 18 => true | 14, 20 => true | 15, 1 => true | 15, 2 => true
+      | 15, 4 => true | 15, 7 => true | 15, 8 => true | 15, 9 => true | 15, 10 => true
+      | 15, 11 => true | 15, 14 => true | 15, 15 => true | 15, 16 => true | 15, 17 => true
+      | 15, 18 => true | 15, 20 => true | 16, 3 => true | 16, 8 => true | 16, 9 => true
+      | 16, 10 => true | 16, 14 => true | 16, 15 => true | 16, 16 => true | 16, 17 => true
+      | 16, 18 => true | 16, 20 => true | 17, 4 => true | 17, 9 => true | 17, 16 => true
+      | 17, 18 => true | 19, 1 => true | 19, 3 => true | 19, 8 => true | 19, 9 => true
+      | 19, 10 => true | 19, 14 => true | 19, 15 => true | 19, 16 => true | 19, 17 => true
+      | 19, 18 => true | 19, 20 => true | 20, 8 => true | 20, 9 => true | 20, 15 => true
+      | 20, 16 => true | 20, 17 => true | 20, 18 => true | 20, 20 => true | 21, 4 => true
+      | 21, 8 => true | 21, 9 => true | 21, 15 => true | 21, 16 => true | 21, 17 => true
+      | 21, 18 => true | 21, 20 => true | 22, 8 => true | 22, 9 => true | 22, 10 => true
+      | 22, 14 => true | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true
+      | 22, 20 => true | 23, 4 => true | 23, 9 => true | 23, 16 => true | 23, 18 => true
+      | 24, 3 => true | 24, 8 => true | 24, 10 => true | 24, 15 => true | 24, 17 => true
+      | 24, 20 => true | 25, 4 => true | 25, 9 => true | 25, 16 => true | 25, 18 => true
+      | 26, 1 => true | 26, 2 => true | 26, 4 => true | 26, 7 => true | 26, 8 => true
+      | 26, 9 => true | 26, 10 => true | 26, 11 => true | 26, 14 => true | 26, 15 => true
+      | 26, 16 => true | 26, 17 => true | 26, 18 => true | 26, 20 => true | 27, 8 => true
+      | 27, 9 => true | 27, 15 => true | 27, 16 => true | 27, 17 => true | 27, 18 => true
+      | 27, 20 => true | 29, 3 => true | 29, 8 => true | 29, 9 => true | 29, 10 => true
+      | 29, 14 => true | 29, 15 => true | 29, 16 => true | 29, 17 => true | 29, 18 => true
+      | 29, 20 => true | 30, 3 => true | 30, 8 => true | 30, 10 => true | 30, 15 => true
+      | 30, 17 => true | 30, 20 => true | _, _ => false
+  | .mER, ql, qr =>
+      match ql.val, qr.val with
+      | 1, 13 => true | 3, 13 => true | 6, 1 => true | 6, 2 => true | 6, 4 => true | 6, 5 => true
+      | 6, 7 => true | 6, 11 => true | 6, 12 => true | 6, 13 => true | 6, 19 => true | 8, 13 => true
+      | 10, 2 => true | 10, 4 => true | 10, 5 => true | 10, 7 => true | 10, 9 => true
+      | 10, 11 => true | 10, 12 => true | 10, 13 => true | 10, 16 => true | 10, 18 => true
+      | 10, 19 => true | 12, 13 => true | 14, 5 => true | 14, 12 => true | 14, 13 => true
+      | 14, 19 => true | 17, 13 => true | 18, 13 => true | 20, 5 => true | 20, 9 => true
+      | 20, 12 => true | 20, 13 => true | 20, 16 => true | 20, 18 => true | 20, 19 => true
+      | 21, 1 => true | 21, 2 => true | 21, 4 => true | 21, 5 => true | 21, 7 => true
+      | 21, 11 => true | 21, 12 => true | 21, 13 => true | 21, 19 => true | 23, 13 => true
+      | 25, 13 => true | 27, 2 => true | 27, 4 => true | 27, 5 => true | 27, 7 => true
+      | 27, 9 => true | 27, 11 => true | 27, 12 => true | 27, 13 => true | 27, 16 => true
+      | 27, 18 => true | 27, 19 => true | _, _ => false
+  | .mDR, ql, qr =>
+      match ql.val, qr.val with
+      | 3, 10 => true | 3, 15 => true | 3, 20 => true | 8, 10 => true | 8, 15 => true
+      | 8, 20 => true | 17, 1 => true | 17, 3 => true | 17, 6 => true | 17, 8 => true
+      | 17, 10 => true | 17, 14 => true | 17, 15 => true | 17, 17 => true | 17, 20 => true
+      | 18, 10 => true | 18, 15 => true | 18, 20 => true | 23, 1 => true | 23, 3 => true
+      | 23, 6 => true | 23, 8 => true | 23, 10 => true | 23, 14 => true | 23, 15 => true
+      | 23, 17 => true | 23, 20 => true | 28, 10 => true | 28, 15 => true | 28, 20 => true
+      | _, _ => false
 
 private def ValidState (s : Sys) : Prop :=
   MergedRunFrames specL s.L ∧ MergedRunFrames specR s.R ∧
@@ -244,7 +330,8 @@ private def ValidState (s : Sys) : Prop :=
 private theorem iterB1L_add (d : ℕ) : ∀ (k : ℕ) (q : Fin 31),
     iterB1L (d + k + 1) q = iterB1L k (iterB1L d q)
   | 0, q => by rw [Nat.add_zero]; rfl
-  | k + 1, q => by rw [show d + (k + 1) + 1 = (d + k + 1) + 1 by omega, iterB1L, iterB1L_add d k q]; rfl
+  | k + 1, q => by
+      rw [show d + (k + 1) + 1 = (d + k + 1) + 1 by omega, iterB1L, iterB1L_add d k q]; rfl
 
 private theorem dfaL_pushL1 (k : ℕ) (L : List (TokL × ℕ)) :
     dfaL (pushL1 k L) = iterB1L k (dfaL L) := by
@@ -260,7 +347,8 @@ private theorem dfaL_pushL1 (k : ℕ) (L : List (TokL × ℕ)) :
 private theorem iterB1R_add (d : ℕ) : ∀ (k : ℕ) (q : Fin 21),
     iterB1R (d + k + 1) q = iterB1R k (iterB1R d q)
   | 0, q => by rw [Nat.add_zero]; rfl
-  | k + 1, q => by rw [show d + (k + 1) + 1 = (d + k + 1) + 1 by omega, iterB1R, iterB1R_add d k q]; rfl
+  | k + 1, q => by
+      rw [show d + (k + 1) + 1 = (d + k + 1) + 1 by omega, iterB1R, iterB1R_add d k q]; rfl
 
 private theorem dfaR_pushR1 (k : ℕ) (R : List (TokR × ℕ)) :
     dfaR (pushR1 k R) = iterB1R k (dfaR R) := by
@@ -359,10 +447,10 @@ private def pushZeroL : List (TokL × ℕ) → List (TokL × ℕ)
   | (.Z000, _) :: rest => (.Z000, 0) :: pushZeroL rest
 
 private theorem pZL_of_bL0 (q : Fin 31) : pZL (bL0 q) = bL0 (bL0 q) :=
-  if_neg (dfa_basic_props.1 q).1
+  ite_eq_right (dfa_basic_props.1 q).1
 
 private theorem pZL_of_bL1 (q : Fin 31) : pZL (bL1 q) = bL0 (bL1 q) :=
-  if_neg (dfa_basic_props.1 q).2
+  ite_eq_right (dfa_basic_props.1 q).2
 
 private theorem pushZeroL_props : ∀ {L : List (TokL × ℕ)},
     MergedRunFrames specL L → pZL (dfaL L) ≠ 0 →
@@ -374,37 +462,52 @@ private theorem pushZeroL_props : ∀ {L : List (TokL × ℕ)},
   | (.L1, 0) :: rest, hm, _ =>
       ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail hm), (pZL_of_bL1 _).symm,
        by rw [pushZeroL, eL_f, eL_L1]; rfl,
-       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.1, stackBitLen, fblL.2.1]; omega⟩⟩
+       fun _ => ⟨(fun h => nomatch h), by
+         dsimp only [pushZeroL]
+         rw [stackBitLen, fblL.1, stackBitLen, fblL.2.1]; omega⟩⟩
   | (.L1, d + 1) :: rest, hm, _ =>
-      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide) hm), (pZL_of_bL1 _).symm,
+      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide) hm),
+        (pZL_of_bL1 _).symm,
        by rw [pushZeroL, eL_f, eL_l1_succ]; rfl,
-       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.1, stackBitLen, fblL.2.1, stackBitLen, fblL.1]; omega⟩⟩
+       fun _ => ⟨(fun h => nomatch h), by
+         dsimp only [pushZeroL]
+         rw [stackBitLen, fblL.1, stackBitLen, fblL.2.1, stackBitLen, fblL.1]; omega⟩⟩
   | (.Z01, _) :: [], _, hpz => False.elim (hpz dfa_basic_props.2.2.1.1)
   | (.Z01, d1) :: (.L1, 0) :: r2, hm, _ =>
       ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail (mergedRunFrames_tail hm)),
        (pZL_of_bL0 _).symm,
        by rw [pushZeroL, eL_f 0 r2, eL_f d1 ((.L1, 0) :: r2), eL_L1 0 r2]; rfl,
-       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2]; omega⟩⟩
+       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.1,
+         stackBitLen, fblL.1, stackBitLen, fblL.2.2.2]; omega⟩⟩
   | (.Z01, d1) :: (.L1, d2 + 1) :: r2, hm, _ =>
-      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide) (mergedRunFrames_tail hm)),
+      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide)
+        (mergedRunFrames_tail hm)),
        (pZL_of_bL0 _).symm,
-       by rw [pushZeroL, eL_f 0 ((.L1, d2) :: r2), eL_f d1 ((.L1, d2 + 1) :: r2), eL_l1_succ d2 r2]; rfl,
-       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2, stackBitLen, fblL.1]; omega⟩⟩
+       by
+         rw [pushZeroL, eL_f 0 ((.L1, d2) :: r2), eL_f d1 ((.L1, d2 + 1) :: r2),
+           eL_l1_succ d2 r2]
+         rfl,
+       fun _ => ⟨(fun h => nomatch h), by dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.1,
+         stackBitLen, fblL.1, stackBitLen, fblL.2.2.2, stackBitLen, fblL.1]; omega⟩⟩
   | (.Z01, _) :: (.Z01, _) :: r2, _, hpz => False.elim (hpz (dfa_basic_props.2.2.1.2 _))
   | (.Z01, _) :: (.Z0011, _) :: r2, _, hpz => False.elim (hpz (dfa_basic_props.2.2.1.2 _))
   | (.Z01, _) :: (.Z000, _) :: r2, _, hpz => False.elim (hpz (dfa_basic_props.2.2.1.2 _))
   | (.Z0011, d1) :: rest, hm, _ => by
-      refine ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_pushRun (by decide) 1 (mergedRunFrames_tail hm)),
+      refine ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_pushRun (by decide) 1
+        (mergedRunFrames_tail hm)),
         ?_, by rw [pushZeroL, eL_f 0 (pushL1 1 rest), eL_pushL1, eL_f d1 rest]; rfl,
         fun _ => ⟨(fun h => nomatch h), ?_⟩⟩
       · dsimp only [pushZeroL, dfaL]; rw [dfaL_pushL1]; exact (pZL_of_bL0 _).symm
-      · dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.2.2, stackBitLen, fblL.2.2.1, stackBitLen_pushL1]; omega
+      · dsimp only [pushZeroL];
+        rw [stackBitLen, fblL.2.2.2, stackBitLen, fblL.2.2.1, stackBitLen_pushL1]; omega
   | (.Z000, d1) :: rest, hm, hpz => by
       rcases dfa_basic_props.2.2.2.1 (dfaL rest) hpz with ⟨hq1, hpzr, heq⟩
       have hne : rest ≠ [] := fun hr => hq1 (by subst hr; rfl)
       rcases pushZeroL_props (mergedRunFrames_tail hm) hpzr with ⟨hm', hd', he', hb'⟩
       rcases hb' hne with ⟨_, hlen⟩
-      refine ⟨mergedRunFrames_cons_fixed rfl hm', ?_, by rw [pushZeroL, eL_f 0 (pushZeroL rest), he', eL_f d1 rest]; rfl,
+      refine ⟨mergedRunFrames_cons_fixed rfl hm', ?_, by
+          rw [pushZeroL, eL_f 0 (pushZeroL rest), he', eL_f d1 rest]
+          rfl,
         fun _ => ⟨(fun h => nomatch h), ?_⟩⟩
       · dsimp only [pushZeroL, dfaL]; rw [hd']; exact heq
       · dsimp only [pushZeroL]; rw [stackBitLen, fblL.2.2.1, stackBitLen, fblL.2.2.1]; omega
@@ -423,11 +526,11 @@ private theorem pushZeroR_props : ∀ {R : List (TokR × ℕ)},
   | [], _, _ => ⟨trivial, rfl, zero_cons_default.symm⟩
   | (.R1, 0) :: rest, hm, _ =>
       ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail hm),
-       (if_neg (dfa_basic_props.2.1 _).1).symm,
+       (ite_eq_right (dfa_basic_props.2.1 _).1).symm,
        by rw [pushZeroR, eR_f, eR_R1]; rfl⟩
   | (.R1, d + 1) :: rest, hm, _ =>
       ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide) hm),
-       (if_neg (dfa_basic_props.2.1 _).1).symm,
+       (ite_eq_right (dfa_basic_props.2.1 _).1).symm,
        by rw [pushZeroR, eR_f, eR_r1_succ]; rfl⟩
   | (.R01, _) :: rest, _, hpz => False.elim (hpz (dfa_basic_props.2.1 _).2)
 
@@ -458,7 +561,8 @@ private theorem peel0L_props : ∀ {L : List (TokL × ℕ)},
       refine ⟨mergedRunFrames_cons_fixed rfl
         (mergedRunFrames_pushRun (by decide) 0 (mergedRunFrames_tail hm)),
         by rw [peel0L, eL_f d1 rest, eL_f 0 (pushL1 0 rest), eL_pushL1]; rfl, ?_, Or.inr ⟨?_, ?_⟩⟩
-      · intro _; dsimp only [peel0L]; rw [stackBitLen, fblL.2.2.2, stackBitLen, fblL.2.1, stackBitLen_pushL1]; omega
+      · intro _; dsimp only [peel0L];
+        rw [stackBitLen, fblL.2.2.2, stackBitLen, fblL.2.1, stackBitLen_pushL1]; omega
       · rw [peel0L, dfaL]; exact (dfa_basic_props.1 _).1
       · rw [peel0L, dfaL, dfaL_pushL1]; rfl
   | (.Z000, _) :: [], _, _, hnz => False.elim (hnz rfl)
@@ -470,28 +574,44 @@ private theorem peel0L_props : ∀ {L : List (TokL × ℕ)},
   | (.Z000, d1) :: (.L1, 1) :: r2, hm, _, _ =>
       ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail (mergedRunFrames_tail hm)),
        by rw [peel0L, eL_f d1 ((.L1, 1) :: r2), eL_L1 1 r2, eL_f 0 r2]; rfl,
-       fun _ => by dsimp only [peel0L]; rw [stackBitLen, fblL.2.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2]; omega,
+       fun _ => by
+         dsimp only [peel0L]
+         rw [stackBitLen, fblL.2.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2]; omega,
        Or.inr ⟨(dfa_basic_props.1 _).1, rfl⟩⟩
   | (.Z000, d1) :: (.L1, d2 + 2) :: r2, hm, _, _ =>
-      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide) (mergedRunFrames_tail hm)),
-       by rw [peel0L, eL_f d1 ((.L1, d2 + 2) :: r2), eL_l1_succ (d2 + 1) r2, eL_l1_succ d2 r2, eL_f 0 ((.L1, d2) :: r2)]; rfl,
-       fun _ => by dsimp only [peel0L]; rw [stackBitLen, fblL.2.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2, stackBitLen, fblL.1]; omega,
+      ⟨mergedRunFrames_cons_fixed rfl (mergedRunFrames_decrement (by decide)
+        (mergedRunFrames_tail hm)),
+       by
+         rw [peel0L, eL_f d1 ((.L1, d2 + 2) :: r2), eL_l1_succ (d2 + 1) r2, eL_l1_succ d2 r2,
+           eL_f 0 ((.L1, d2) :: r2)]
+         rfl,
+       fun _ => by
+         dsimp only [peel0L]
+         rw [stackBitLen, fblL.2.2.1, stackBitLen, fblL.1, stackBitLen, fblL.2.2.2,
+           stackBitLen, fblL.1]
+         omega,
        Or.inr ⟨(dfa_basic_props.1 _).1, rfl⟩⟩
   | (.Z000, d1) :: (.Z01, d2) :: r2, hm, _, hnz => by
       rcases peel0L_props (mergedRunFrames_tail hm) trivial (dfaL_zero_step _ _ hnz) with
         ⟨hm', he', hb', hnil | ⟨_, hbeq⟩⟩
       · nomatch hnil.1
       · refine ⟨mergedRunFrames_cons_fixed rfl hm',
-          by dsimp only [peel0L] at he' ⊢; rw [eL_f d1 ((.Z01, d2) :: r2), he', eL_f 0 (pushL1 0 r2)]; rfl, ?_,
+          by
+            dsimp only [peel0L] at he' ⊢
+            rw [eL_f d1 ((.Z01, d2) :: r2), he', eL_f 0 (pushL1 0 r2)]; rfl, ?_,
           Or.inr ⟨(dfa_basic_props.1 _).1, congrArg (fun x => bL0 (bL0 (bL0 x))) hbeq⟩⟩
         intro _; have hbl := hb' (fun h => nomatch h)
-        dsimp only [peel0L] at hbl ⊢; rw [stackBitLen, fblL.2.2.1, hbl, stackBitLen, fblL.2.2.1]; omega
+        dsimp only [peel0L] at hbl ⊢
+        rw [stackBitLen, fblL.2.2.1, hbl, stackBitLen, fblL.2.2.1]; omega
   | (.Z000, d1) :: (.Z0011, d2) :: r2, hm, _, hnz => by
       rcases peel0L_props (mergedRunFrames_tail hm) trivial (dfaL_zero_step _ _ hnz) with
         ⟨hm', he', _, hnil | ⟨_, hbeq⟩⟩
       · nomatch hnil.1
       · refine ⟨mergedRunFrames_cons_fixed rfl hm',
-          by dsimp only [peel0L] at he' ⊢; rw [eL_f d1 ((.Z0011, d2) :: r2), he', eL_f 0 ((.Z01, 0) :: pushL1 0 r2)]; rfl, ?_,
+          by
+            dsimp only [peel0L] at he' ⊢
+            rw [eL_f d1 ((.Z0011, d2) :: r2), he', eL_f 0 ((.Z01, 0) :: pushL1 0 r2)]
+            rfl, ?_,
           Or.inr ⟨(dfa_basic_props.1 _).1, congrArg (fun x => bL0 (bL0 (bL0 x))) hbeq⟩⟩
         intro _; dsimp only [peel0L]
         simp only [stackBitLen, fblL.2.1, fblL.2.2.1, fblL.2.2.2, stackBitLen_pushL1]; omega
@@ -500,7 +620,9 @@ private theorem peel0L_props : ∀ {L : List (TokL × ℕ)},
         ⟨hm', he', hb', hnil | ⟨_, hbeq⟩⟩
       · nomatch hnil.1
       · refine ⟨mergedRunFrames_cons_fixed rfl hm',
-          by dsimp only [peel0L]; rw [eL_f d1 ((.Z000, d2) :: r2), he', eL_f 0 (peel0L ((.Z000, d2) :: r2))]; rfl, ?_,
+          by
+            dsimp only [peel0L]
+            rw [eL_f d1 ((.Z000, d2) :: r2), he', eL_f 0 (peel0L ((.Z000, d2) :: r2))]; rfl, ?_,
           Or.inr ⟨(dfa_basic_props.1 _).1, congrArg (fun x => bL0 (bL0 (bL0 x))) hbeq⟩⟩
         intro _; have hbl := hb' (fun h => nomatch h)
         dsimp only [peel0L]; rw [stackBitLen, fblL.2.2.1, hbl, stackBitLen, fblL.2.2.1]; omega
@@ -563,10 +685,105 @@ private theorem progGrowR {s s' : Sys} {n : ℕ} (hn : 2 ≤ n)
     (fun ⟨t, _⟩ => by cases t <;> (simp only [frameBitLen, specR, List.length]; omega)) hR hpopL
 
 private def validMB1 (ql : Fin 31) (qr : Fin 21) : Bool :=
-  match ql.val, qr.val with | 1, 8 => true | 1, 15 => true | 1, 17 => true | 1, 18 => true | 1, 20 => true | 2, 8 => true | 2, 15 => true | 2, 17 => true | 2, 18 => true | 2, 20 => true | 3, 3 => true | 3, 8 => true | 3, 15 => true | 3, 17 => true | 3, 20 => true | 4, 2 => true | 4, 4 => true | 4, 7 => true | 4, 8 => true | 4, 9 => true | 4, 11 => true | 4, 15 => true | 4, 16 => true | 4, 17 => true | 4, 18 => true | 4, 20 => true | 5, 3 => true | 5, 6 => true | 5, 8 => true | 5, 10 => true | 5, 14 => true | 5, 15 => true | 5, 17 => true | 5, 18 => true | 5, 20 => true | 6, 3 => true | 6, 4 => true | 6, 7 => true | 6, 8 => true | 6, 9 => true | 6, 11 => true | 6, 12 => true | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true | 6, 19 => true | 6, 20 => true | 7, 8 => true | 7, 15 => true | 7, 17 => true | 7, 18 => true | 7, 20 => true | 8, 3 => true | 8, 8 => true | 8, 15 => true | 8, 17 => true | 8, 20 => true | 9, 8 => true | 9, 9 => true | 9, 15 => true | 9, 16 => true | 9, 17 => true | 9, 18 => true | 9, 20 => true | 10, 4 => true | 10, 7 => true | 10, 8 => true | 10, 9 => true | 10, 11 => true | 10, 12 => true | 10, 15 => true | 10, 16 => true | 10, 17 => true | 10, 18 => true | 10, 19 => true | 10, 20 => true | 11, 3 => true | 11, 6 => true | 11, 8 => true | 11, 10 => true | 11, 14 => true | 11, 15 => true | 11, 17 => true | 11, 18 => true | 11, 20 => true | 12, 3 => true | 12, 8 => true | 12, 15 => true | 12, 17 => true | 12, 20 => true | 13, 3 => true | 13, 6 => true | 13, 8 => true | 13, 10 => true | 13, 14 => true | 13, 15 => true | 13, 17 => true | 13, 18 => true | 13, 20 => true | 14, 3 => true | 14, 8 => true | 14, 9 => true | 14, 12 => true | 14, 15 => true | 14, 16 => true | 14, 17 => true | 14, 18 => true | 14, 19 => true | 14, 20 => true | 15, 1 => true | 15, 2 => true | 15, 3 => true | 15, 4 => true | 15, 6 => true | 15, 7 => true | 15, 8 => true | 15, 9 => true | 15, 10 => true | 15, 11 => true | 15, 14 => true | 15, 15 => true | 15, 16 => true | 15, 17 => true | 15, 18 => true | 15, 20 => true | 16, 8 => true | 16, 15 => true | 16, 17 => true | 16, 18 => true | 16, 20 => true | 17, 3 => true | 17, 8 => true | 17, 15 => true | 17, 17 => true | 17, 20 => true | 19, 8 => true | 19, 15 => true | 19, 17 => true | 19, 18 => true | 19, 20 => true | 20, 8 => true | 20, 9 => true | 20, 12 => true | 20, 15 => true | 20, 16 => true | 20, 17 => true | 20, 18 => true | 20, 19 => true | 20, 20 => true | 21, 3 => true | 21, 4 => true | 21, 7 => true | 21, 8 => true | 21, 9 => true | 21, 11 => true | 21, 12 => true | 21, 15 => true | 21, 16 => true | 21, 17 => true | 21, 18 => true | 21, 19 => true | 21, 20 => true | 22, 2 => true | 22, 4 => true | 22, 7 => true | 22, 8 => true | 22, 9 => true | 22, 11 => true | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true | 22, 20 => true | 23, 3 => true | 23, 8 => true | 23, 15 => true | 23, 17 => true | 23, 20 => true | 25, 3 => true | 25, 8 => true | 25, 15 => true | 25, 17 => true | 25, 20 => true | 26, 1 => true | 26, 2 => true | 26, 3 => true | 26, 4 => true | 26, 6 => true | 26, 7 => true | 26, 8 => true | 26, 9 => true | 26, 10 => true | 26, 11 => true | 26, 14 => true | 26, 15 => true | 26, 16 => true | 26, 17 => true | 26, 18 => true | 26, 20 => true | 27, 4 => true | 27, 7 => true | 27, 8 => true | 27, 9 => true | 27, 11 => true | 27, 12 => true | 27, 15 => true | 27, 16 => true | 27, 17 => true | 27, 18 => true | 27, 19 => true | 27, 20 => true | 29, 8 => true | 29, 15 => true | 29, 17 => true | 29, 18 => true | 29, 20 => true | _, _ => false
+  match ql.val, qr.val with
+  | 1, 8 => true | 1, 15 => true | 1, 17 => true | 1, 18 => true | 1, 20 => true | 2, 8 => true
+  | 2, 15 => true | 2, 17 => true | 2, 18 => true | 2, 20 => true | 3, 3 => true | 3, 8 => true
+  | 3, 15 => true | 3, 17 => true | 3, 20 => true | 4, 2 => true | 4, 4 => true | 4, 7 => true
+  | 4, 8 => true | 4, 9 => true | 4, 11 => true | 4, 15 => true | 4, 16 => true | 4, 17 => true
+  | 4, 18 => true | 4, 20 => true | 5, 3 => true | 5, 6 => true | 5, 8 => true | 5, 10 => true
+  | 5, 14 => true | 5, 15 => true | 5, 17 => true | 5, 18 => true | 5, 20 => true | 6, 3 => true
+  | 6, 4 => true | 6, 7 => true | 6, 8 => true | 6, 9 => true | 6, 11 => true | 6, 12 => true
+  | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true | 6, 19 => true | 6, 20 => true
+  | 7, 8 => true | 7, 15 => true | 7, 17 => true | 7, 18 => true | 7, 20 => true | 8, 3 => true
+  | 8, 8 => true | 8, 15 => true | 8, 17 => true | 8, 20 => true | 9, 8 => true | 9, 9 => true
+  | 9, 15 => true | 9, 16 => true | 9, 17 => true | 9, 18 => true | 9, 20 => true | 10, 4 => true
+  | 10, 7 => true | 10, 8 => true | 10, 9 => true | 10, 11 => true | 10, 12 => true | 10, 15 => true
+  | 10, 16 => true | 10, 17 => true | 10, 18 => true | 10, 19 => true | 10, 20 => true
+  | 11, 3 => true | 11, 6 => true | 11, 8 => true | 11, 10 => true | 11, 14 => true | 11, 15 => true
+  | 11, 17 => true | 11, 18 => true | 11, 20 => true | 12, 3 => true | 12, 8 => true
+  | 12, 15 => true | 12, 17 => true | 12, 20 => true | 13, 3 => true | 13, 6 => true | 13, 8 => true
+  | 13, 10 => true | 13, 14 => true | 13, 15 => true | 13, 17 => true | 13, 18 => true
+  | 13, 20 => true | 14, 3 => true | 14, 8 => true | 14, 9 => true | 14, 12 => true | 14, 15 => true
+  | 14, 16 => true | 14, 17 => true | 14, 18 => true | 14, 19 => true | 14, 20 => true
+  | 15, 1 => true | 15, 2 => true | 15, 3 => true | 15, 4 => true | 15, 6 => true | 15, 7 => true
+  | 15, 8 => true | 15, 9 => true | 15, 10 => true | 15, 11 => true | 15, 14 => true
+  | 15, 15 => true | 15, 16 => true | 15, 17 => true | 15, 18 => true | 15, 20 => true
+  | 16, 8 => true | 16, 15 => true | 16, 17 => true | 16, 18 => true | 16, 20 => true
+  | 17, 3 => true | 17, 8 => true | 17, 15 => true | 17, 17 => true | 17, 20 => true | 19, 8 => true
+  | 19, 15 => true | 19, 17 => true | 19, 18 => true | 19, 20 => true | 20, 8 => true
+  | 20, 9 => true | 20, 12 => true | 20, 15 => true | 20, 16 => true | 20, 17 => true
+  | 20, 18 => true | 20, 19 => true | 20, 20 => true | 21, 3 => true | 21, 4 => true | 21, 7 => true
+  | 21, 8 => true | 21, 9 => true | 21, 11 => true | 21, 12 => true | 21, 15 => true
+  | 21, 16 => true | 21, 17 => true | 21, 18 => true | 21, 19 => true | 21, 20 => true
+  | 22, 2 => true | 22, 4 => true | 22, 7 => true | 22, 8 => true | 22, 9 => true | 22, 11 => true
+  | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true | 22, 20 => true
+  | 23, 3 => true | 23, 8 => true | 23, 15 => true | 23, 17 => true | 23, 20 => true | 25, 3 => true
+  | 25, 8 => true | 25, 15 => true | 25, 17 => true | 25, 20 => true | 26, 1 => true | 26, 2 => true
+  | 26, 3 => true | 26, 4 => true | 26, 6 => true | 26, 7 => true | 26, 8 => true | 26, 9 => true
+  | 26, 10 => true | 26, 11 => true | 26, 14 => true | 26, 15 => true | 26, 16 => true
+  | 26, 17 => true | 26, 18 => true | 26, 20 => true | 27, 4 => true | 27, 7 => true | 27, 8 => true
+  | 27, 9 => true | 27, 11 => true | 27, 12 => true | 27, 15 => true | 27, 16 => true
+  | 27, 17 => true | 27, 18 => true | 27, 19 => true | 27, 20 => true | 29, 8 => true
+  | 29, 15 => true | 29, 17 => true | 29, 18 => true | 29, 20 => true | _, _ => false
 
 private def validMD0 (ql : Fin 31) (qr : Fin 21) : Bool :=
-  match ql.val, qr.val with | 1, 4 => true | 1, 9 => true | 1, 11 => true | 1, 16 => true | 1, 18 => true | 1, 20 => true | 2, 6 => true | 2, 9 => true | 2, 10 => true | 2, 11 => true | 2, 14 => true | 2, 15 => true | 2, 16 => true | 2, 18 => true | 2, 20 => true | 3, 1 => true | 3, 2 => true | 3, 3 => true | 3, 4 => true | 3, 6 => true | 3, 7 => true | 3, 8 => true | 3, 9 => true | 3, 10 => true | 3, 11 => true | 3, 14 => true | 3, 15 => true | 3, 16 => true | 3, 17 => true | 3, 18 => true | 3, 20 => true | 4, 4 => true | 4, 9 => true | 4, 11 => true | 4, 16 => true | 4, 18 => true | 4, 20 => true | 5, 2 => true | 5, 6 => true | 5, 9 => true | 5, 10 => true | 5, 11 => true | 5, 14 => true | 5, 15 => true | 5, 16 => true | 5, 18 => true | 5, 20 => true | 6, 1 => true | 6, 3 => true | 6, 4 => true | 6, 6 => true | 6, 8 => true | 6, 9 => true | 6, 10 => true | 6, 11 => true | 6, 14 => true | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true | 6, 20 => true | 7, 6 => true | 7, 9 => true | 7, 10 => true | 7, 11 => true | 7, 14 => true | 7, 15 => true | 7, 16 => true | 7, 18 => true | 7, 20 => true | 8, 1 => true | 8, 2 => true | 8, 3 => true | 8, 4 => true | 8, 6 => true | 8, 7 => true | 8, 8 => true | 8, 9 => true | 8, 10 => true | 8, 11 => true | 8, 14 => true | 8, 15 => true | 8, 16 => true | 8, 17 => true | 8, 18 => true | 8, 20 => true | 9, 1 => true | 9, 2 => true | 9, 3 => true | 9, 6 => true | 9, 8 => true | 9, 9 => true | 9, 10 => true | 9, 11 => true | 9, 14 => true | 9, 15 => true | 9, 16 => true | 9, 17 => true | 9, 18 => true | 9, 20 => true | 10, 4 => true | 10, 9 => true | 10, 11 => true | 10, 16 => true | 10, 18 => true | 10, 20 => true | 11, 2 => true | 11, 6 => true | 11, 9 => true | 11, 10 => true | 11, 11 => true | 11, 14 => true | 11, 15 => true | 11, 16 => true | 11, 18 => true | 11, 20 => true | 12, 1 => true | 12, 2 => true | 12, 3 => true | 12, 4 => true | 12, 6 => true | 12, 7 => true | 12, 8 => true | 12, 9 => true | 12, 10 => true | 12, 11 => true | 12, 14 => true | 12, 15 => true | 12, 16 => true | 12, 17 => true | 12, 18 => true | 12, 20 => true | 13, 2 => true | 13, 4 => true | 13, 9 => true | 13, 11 => true | 13, 16 => true | 13, 18 => true | 13, 20 => true | 14, 1 => true | 14, 3 => true | 14, 4 => true | 14, 6 => true | 14, 8 => true | 14, 9 => true | 14, 10 => true | 14, 11 => true | 14, 14 => true | 14, 15 => true | 14, 16 => true | 14, 17 => true | 14, 18 => true | 14, 20 => true | 15, 6 => true | 15, 9 => true | 15, 10 => true | 15, 11 => true | 15, 14 => true | 15, 15 => true | 15, 16 => true | 15, 18 => true | 15, 20 => true | 16, 6 => true | 16, 9 => true | 16, 10 => true | 16, 11 => true | 16, 14 => true | 16, 15 => true | 16, 16 => true | 16, 18 => true | 16, 20 => true | 17, 1 => true | 17, 2 => true | 17, 3 => true | 17, 4 => true | 17, 6 => true | 17, 7 => true | 17, 8 => true | 17, 9 => true | 17, 10 => true | 17, 11 => true | 17, 14 => true | 17, 15 => true | 17, 16 => true | 17, 17 => true | 17, 18 => true | 17, 20 => true | 18, 4 => true | 18, 9 => true | 18, 11 => true | 18, 16 => true | 18, 18 => true | 19, 1 => true | 19, 2 => true | 19, 3 => true | 19, 6 => true | 19, 8 => true | 19, 9 => true | 19, 10 => true | 19, 11 => true | 19, 14 => true | 19, 15 => true | 19, 16 => true | 19, 17 => true | 19, 18 => true | 19, 20 => true | 20, 4 => true | 20, 9 => true | 20, 11 => true | 20, 16 => true | 20, 18 => true | 20, 20 => true | 21, 1 => true | 21, 3 => true | 21, 4 => true | 21, 6 => true | 21, 8 => true | 21, 9 => true | 21, 10 => true | 21, 11 => true | 21, 14 => true | 21, 15 => true | 21, 16 => true | 21, 17 => true | 21, 18 => true | 21, 20 => true | 22, 1 => true | 22, 2 => true | 22, 3 => true | 22, 6 => true | 22, 8 => true | 22, 9 => true | 22, 10 => true | 22, 11 => true | 22, 14 => true | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true | 22, 20 => true | 23, 1 => true | 23, 2 => true | 23, 3 => true | 23, 4 => true | 23, 6 => true | 23, 7 => true | 23, 8 => true | 23, 9 => true | 23, 10 => true | 23, 11 => true | 23, 14 => true | 23, 15 => true | 23, 16 => true | 23, 17 => true | 23, 18 => true | 23, 20 => true | 25, 1 => true | 25, 2 => true | 25, 3 => true | 25, 4 => true | 25, 6 => true | 25, 7 => true | 25, 8 => true | 25, 9 => true | 25, 10 => true | 25, 11 => true | 25, 14 => true | 25, 15 => true | 25, 16 => true | 25, 17 => true | 25, 18 => true | 25, 20 => true | 26, 4 => true | 26, 9 => true | 26, 11 => true | 26, 16 => true | 26, 18 => true | 26, 20 => true | 27, 4 => true | 27, 9 => true | 27, 11 => true | 27, 16 => true | 27, 18 => true | 27, 20 => true | 28, 4 => true | 28, 9 => true | 28, 11 => true | 28, 16 => true | 28, 18 => true | 29, 1 => true | 29, 2 => true | 29, 3 => true | 29, 6 => true | 29, 8 => true | 29, 9 => true | 29, 10 => true | 29, 11 => true | 29, 14 => true | 29, 15 => true | 29, 16 => true | 29, 17 => true | 29, 18 => true | 29, 20 => true | _, _ => false
+  match ql.val, qr.val with
+  | 1, 4 => true | 1, 9 => true | 1, 11 => true | 1, 16 => true | 1, 18 => true | 1, 20 => true
+  | 2, 6 => true | 2, 9 => true | 2, 10 => true | 2, 11 => true | 2, 14 => true | 2, 15 => true
+  | 2, 16 => true | 2, 18 => true | 2, 20 => true | 3, 1 => true | 3, 2 => true | 3, 3 => true
+  | 3, 4 => true | 3, 6 => true | 3, 7 => true | 3, 8 => true | 3, 9 => true | 3, 10 => true
+  | 3, 11 => true | 3, 14 => true | 3, 15 => true | 3, 16 => true | 3, 17 => true | 3, 18 => true
+  | 3, 20 => true | 4, 4 => true | 4, 9 => true | 4, 11 => true | 4, 16 => true | 4, 18 => true
+  | 4, 20 => true | 5, 2 => true | 5, 6 => true | 5, 9 => true | 5, 10 => true | 5, 11 => true
+  | 5, 14 => true | 5, 15 => true | 5, 16 => true | 5, 18 => true | 5, 20 => true | 6, 1 => true
+  | 6, 3 => true | 6, 4 => true | 6, 6 => true | 6, 8 => true | 6, 9 => true | 6, 10 => true
+  | 6, 11 => true | 6, 14 => true | 6, 15 => true | 6, 16 => true | 6, 17 => true | 6, 18 => true
+  | 6, 20 => true | 7, 6 => true | 7, 9 => true | 7, 10 => true | 7, 11 => true | 7, 14 => true
+  | 7, 15 => true | 7, 16 => true | 7, 18 => true | 7, 20 => true | 8, 1 => true | 8, 2 => true
+  | 8, 3 => true | 8, 4 => true | 8, 6 => true | 8, 7 => true | 8, 8 => true | 8, 9 => true
+  | 8, 10 => true | 8, 11 => true | 8, 14 => true | 8, 15 => true | 8, 16 => true | 8, 17 => true
+  | 8, 18 => true | 8, 20 => true | 9, 1 => true | 9, 2 => true | 9, 3 => true | 9, 6 => true
+  | 9, 8 => true | 9, 9 => true | 9, 10 => true | 9, 11 => true | 9, 14 => true | 9, 15 => true
+  | 9, 16 => true | 9, 17 => true | 9, 18 => true | 9, 20 => true | 10, 4 => true | 10, 9 => true
+  | 10, 11 => true | 10, 16 => true | 10, 18 => true | 10, 20 => true | 11, 2 => true
+  | 11, 6 => true | 11, 9 => true | 11, 10 => true | 11, 11 => true | 11, 14 => true
+  | 11, 15 => true | 11, 16 => true | 11, 18 => true | 11, 20 => true | 12, 1 => true
+  | 12, 2 => true | 12, 3 => true | 12, 4 => true | 12, 6 => true | 12, 7 => true | 12, 8 => true
+  | 12, 9 => true | 12, 10 => true | 12, 11 => true | 12, 14 => true | 12, 15 => true
+  | 12, 16 => true | 12, 17 => true | 12, 18 => true | 12, 20 => true | 13, 2 => true
+  | 13, 4 => true | 13, 9 => true | 13, 11 => true | 13, 16 => true | 13, 18 => true
+  | 13, 20 => true | 14, 1 => true | 14, 3 => true | 14, 4 => true | 14, 6 => true | 14, 8 => true
+  | 14, 9 => true | 14, 10 => true | 14, 11 => true | 14, 14 => true | 14, 15 => true
+  | 14, 16 => true | 14, 17 => true | 14, 18 => true | 14, 20 => true | 15, 6 => true
+  | 15, 9 => true | 15, 10 => true | 15, 11 => true | 15, 14 => true | 15, 15 => true
+  | 15, 16 => true | 15, 18 => true | 15, 20 => true | 16, 6 => true | 16, 9 => true
+  | 16, 10 => true | 16, 11 => true | 16, 14 => true | 16, 15 => true | 16, 16 => true
+  | 16, 18 => true | 16, 20 => true | 17, 1 => true | 17, 2 => true | 17, 3 => true | 17, 4 => true
+  | 17, 6 => true | 17, 7 => true | 17, 8 => true | 17, 9 => true | 17, 10 => true | 17, 11 => true
+  | 17, 14 => true | 17, 15 => true | 17, 16 => true | 17, 17 => true | 17, 18 => true
+  | 17, 20 => true | 18, 4 => true | 18, 9 => true | 18, 11 => true | 18, 16 => true
+  | 18, 18 => true | 19, 1 => true | 19, 2 => true | 19, 3 => true | 19, 6 => true | 19, 8 => true
+  | 19, 9 => true | 19, 10 => true | 19, 11 => true | 19, 14 => true | 19, 15 => true
+  | 19, 16 => true | 19, 17 => true | 19, 18 => true | 19, 20 => true | 20, 4 => true
+  | 20, 9 => true | 20, 11 => true | 20, 16 => true | 20, 18 => true | 20, 20 => true
+  | 21, 1 => true | 21, 3 => true | 21, 4 => true | 21, 6 => true | 21, 8 => true | 21, 9 => true
+  | 21, 10 => true | 21, 11 => true | 21, 14 => true | 21, 15 => true | 21, 16 => true
+  | 21, 17 => true | 21, 18 => true | 21, 20 => true | 22, 1 => true | 22, 2 => true | 22, 3 => true
+  | 22, 6 => true | 22, 8 => true | 22, 9 => true | 22, 10 => true | 22, 11 => true | 22, 14 => true
+  | 22, 15 => true | 22, 16 => true | 22, 17 => true | 22, 18 => true | 22, 20 => true
+  | 23, 1 => true | 23, 2 => true | 23, 3 => true | 23, 4 => true | 23, 6 => true | 23, 7 => true
+  | 23, 8 => true | 23, 9 => true | 23, 10 => true | 23, 11 => true | 23, 14 => true
+  | 23, 15 => true | 23, 16 => true | 23, 17 => true | 23, 18 => true | 23, 20 => true
+  | 25, 1 => true | 25, 2 => true | 25, 3 => true | 25, 4 => true | 25, 6 => true | 25, 7 => true
+  | 25, 8 => true | 25, 9 => true | 25, 10 => true | 25, 11 => true | 25, 14 => true
+  | 25, 15 => true | 25, 16 => true | 25, 17 => true | 25, 18 => true | 25, 20 => true
+  | 26, 4 => true | 26, 9 => true | 26, 11 => true | 26, 16 => true | 26, 18 => true
+  | 26, 20 => true | 27, 4 => true | 27, 9 => true | 27, 11 => true | 27, 16 => true
+  | 27, 18 => true | 27, 20 => true | 28, 4 => true | 28, 9 => true | 28, 11 => true
+  | 28, 16 => true | 28, 18 => true | 29, 1 => true | 29, 2 => true | 29, 3 => true | 29, 6 => true
+  | 29, 8 => true | 29, 9 => true | 29, 10 => true | 29, 11 => true | 29, 14 => true
+  | 29, 15 => true | 29, 16 => true | 29, 17 => true | 29, 18 => true | 29, 20 => true
+  | _, _ => false
 
 private theorem mB1_cls :
     (∀ ql : Fin 31, validMB1 ql 1 = true → validTuple .mB0 ql (bR1 1) = true) ∧
@@ -588,7 +805,8 @@ private theorem valid_dfaR_nz : ∀ (m : WordMode) (ql : Fin 31) (qr : Fin 21),
 private theorem dfaR_zero_step : ∀ (f : TokR × ℕ) (rest : List (TokR × ℕ)),
     dfaR (f :: rest) ≠ 0 → dfaR rest ≠ 0
   | (.R1, d), rest, h, hr => by
-      have hz : ∀ k : ℕ, iterB1R k 0 = 0 := fun k => by induction k with | zero => rfl | succ k ih => rw [iterB1R, ih]; rfl
+      have hz : ∀ k : ℕ, iterB1R k 0 = 0 := fun k => by induction k with
+        | zero => rfl | succ k ih => rw [iterB1R, ih]; rfl
       exact h (by rw [dfaR, hr, hz])
   | (.R01, _), rest, h, hr => h (by rw [dfaR, hr]; rfl)
 
@@ -621,29 +839,36 @@ private theorem finishMB1_sound (L : List (TokL × ℕ)) (R : List (TokR × ℕ)
               rcases mB1_cls.2.1 (dfaL L) (dfaR rest) hr_nz hv with ⟨hpz, hvt⟩
               rcases pushZeroL_props hmL hpz with ⟨hmL', hdL', heL', hbL'⟩
               have hlenL : stackBitLen specL L ≤ stackBitLen specL (pushZeroL L) := by
-                cases L with | nil => exact le_rfl | cons _ _ => have := (hbL' (fun h => nomatch h)).2; omega
+                cases L with
+                  | nil => exact le_rfl | cons _ _ => have := (hbL' (fun h => nomatch h)).2; omega
               refine ⟨⟨hmL', mergedRunFrames_tail hmR, by rw [finishMB1, mkSys, hdL']; exact hvt⟩,
                 hlenL, (fun _ => by rw [topFrameBitLen, fblR.1]; omega), 1, by decide, ?_⟩
-              dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, heL', eR_R1]; dsimp only [vL, vR, qMode, applyView]
+              dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, heL', eR_R1];
+              dsimp only [vL, vR, qMode, applyView]
               exact chk 1 1 4 [] [1, 1] [0] [1] (eL L) (eR rest) rfl rfl (by decide)
           | succ k =>
               have hrem_nz : dfaR ((.R1, k) :: rest) ≠ 0 := fun hz =>
-                hnzR (fun h => nomatch h) (by change bR1 (dfaR ((.R1, k) :: rest)) = 0; rw [hz]; rfl)
+                hnzR (fun h => nomatch h) (by
+                  change bR1 (dfaR ((.R1, k) :: rest)) = 0; rw [hz]; rfl)
               rcases mB1_cls.2.1 (dfaL L) (dfaR ((.R1, k) :: rest)) hrem_nz hv with ⟨hpz, hvt⟩
               rcases pushZeroL_props hmL hpz with ⟨hmL', hdL', heL', hbL'⟩
               have hlenL : stackBitLen specL L ≤ stackBitLen specL (pushZeroL L) := by
-                cases L with | nil => exact le_rfl | cons _ _ => have := (hbL' (fun h => nomatch h)).2; omega
+                cases L with
+                  | nil => exact le_rfl | cons _ _ => have := (hbL' (fun h => nomatch h)).2; omega
               refine ⟨⟨hmL', mergedRunFrames_decrement (by decide) hmR,
                 by rw [finishMB1, mkSys, hdL']; exact hvt⟩, hlenL,
-                (fun hp => False.elim (not_popsTop_of_len_le (by simp [finishMB1]) hp)), 1, by decide, ?_⟩
-              dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, heL', eR_r1_succ]; dsimp only [vL, vR, qMode, applyView]
+                (fun hp => False.elim (not_popsTop_of_len_le (by simp [finishMB1]) hp)),
+                  1, by decide, ?_⟩
+              dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, heL', eR_r1_succ];
+              dsimp only [vL, vR, qMode, applyView]
               exact chk 1 1 4 [] [1, 1] [0] [1] (eL L) (eR ((.R1, k) :: rest)) rfl rfl (by decide)
         | R01 =>
           have hvt := mB1_cls.2.2 (dfaL L) (dfaR rest) hr_nz hv
           refine ⟨⟨hmL, mergedRunFrames_pushRun (by decide) 1 (mergedRunFrames_tail hmR),
             by rw [finishMB1, mkSys, dfaR_pushR1]; exact hvt⟩, le_rfl,
             (fun _ => by rw [topFrameBitLen, fblR.2]), 2, by decide, ?_⟩
-          dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, eR_f, eR_pushR1]; dsimp only [vL, vR, qMode, applyView]
+          dsimp only [finishMB1, mkSys]; rw [evalCfg_mk, eR_f, eR_pushR1];
+          dsimp only [vL, vR, qMode, applyView]
           exact chk 2 1 1 [] [1, 0, 1] [] [0, 1, 1] (eL L) (eR rest) rfl rfl (by decide)
 
 private def finishMD0 (L : List (TokL × ℕ)) : List (TokR × ℕ) → Sys
@@ -666,7 +891,8 @@ private theorem finishMD0_sound (L : List (TokL × ℕ)) (R1 : List (TokR × ℕ
         by rw [finishMD0, mkSys, dfaL_pushL1]; exact mD0_cls.1 (dfaL L) hv⟩, ?_,
         (fun _ => by decide), 5, by decide, ?_⟩
       · dsimp only [finishMD0, mkSys]; rw [stackBitLen_pushL1]; omega
-      · dsimp only [finishMD0, mkSys]; rw [evalCfg_mk, eL_pushL1]; dsimp only [vL, vR, qMode, applyView]
+      · dsimp only [finishMD0, mkSys]; rw [evalCfg_mk, eL_pushL1];
+        dsimp only [vL, vR, qMode, applyView]
         exact chkR 5 3 1 [] [0, 1] [1, 1, 1] [0] (eL L) rfl rfl (by decide)
   | cons f rest =>
       have hr_nz : dfaR rest ≠ 0 := dfaR_zero_step f rest (hnzR (fun h => nomatch h))
@@ -685,9 +911,11 @@ private theorem finishMD0_sound (L : List (TokL × ℕ)) (R1 : List (TokR × ℕ
                 exact chk 3 3 1 [] [0, 1, 1] [1] [0, 0] (eL L) (eR rest) rfl rfl (by decide)
           | succ k =>
               have hrem_nz : dfaR ((.R1, k) :: rest) ≠ 0 := fun hz =>
-                hnzR (fun h => nomatch h) (by change bR1 (dfaR ((.R1, k) :: rest)) = 0; rw [hz]; rfl)
+                hnzR (fun h => nomatch h) (by
+                  change bR1 (dfaR ((.R1, k) :: rest)) = 0; rw [hz]; rfl)
               rcases mD0_cls.2.1 (dfaL L) (dfaR ((.R1, k) :: rest)) hrem_nz hv with ⟨hpz, hvt⟩
-              rcases pushZeroR_props (mergedRunFrames_decrement (by decide) hmR) hpz with ⟨hmR', hdR', heR'⟩
+              rcases pushZeroR_props (mergedRunFrames_decrement (by decide) hmR) hpz with ⟨hmR',
+                hdR', heR'⟩
               have hlen_ge : (((.R1, k + 1) :: rest) : List (TokR × ℕ)).length ≤
                   (pushZeroR ((.R1, k) :: rest)).length := by cases k <;> simp [pushZeroR]
               refine ⟨⟨mergedRunFrames_pushRun (by decide) 0 hmL, hmR',
@@ -696,7 +924,8 @@ private theorem finishMD0_sound (L : List (TokL × ℕ)) (R1 : List (TokR × ℕ
               · dsimp only [finishMD0, mkSys]; rw [stackBitLen_pushL1]; omega
               · dsimp only [finishMD0, mkSys]; rw [evalCfg_mk, eL_pushL1, heR', eR_r1_succ]
                 dsimp only [vL, vR, qMode, applyView]
-                exact chk 3 3 1 [] [0, 1, 1] [1] [0, 0] (eL L) (eR ((.R1, k) :: rest)) rfl rfl (by decide)
+                exact chk 3 3 1 [] [0, 1, 1] [1] [0, 0] (eL L) (eR ((.R1, k) :: rest)) rfl rfl
+                  (by decide)
       | R01 =>
           have hvb1 := mD0_cls.2.2 (dfaL L) (dfaR rest) hr_nz hv
           rcases finishMB1_sound (pushL1 2 L) rest
@@ -741,7 +970,8 @@ private theorem mB0_cls :
       validTuple .mB0 p2 (bR1 (bR1 (bR0 (bR1 qr)))) = true) ∧
     (∀ (p2 : Fin 31) (qr : Fin 21), p2 ≠ 0 → p2 ≠ 1 → validTuple .mB0 (bL0 (bL0 p2)) qr = true →
       validMB1 (bL1 (bL1 p2)) qr = true) :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by
+    decide⟩
 
 private theorem eR_r1_head (d : ℕ) (R : List (TokR × ℕ)) :
     ∃ tailR : ListBlank (Fin 2), eR ((.R1, d) :: R) = [1] +> tailR := by
@@ -844,14 +1074,16 @@ private theorem sweepERR1_sound : ∀ (d : ℕ) (L : List (TokL × ℕ)) (r_rest
       rcases sweepERR1_sound d (pushZeroL L) r_rest hmL'
         (mergedRunFrames_decrement (by decide) hmR) hvt_mid with
         ⟨hvs, hr_eq, _, hgrow_ne, n', _, hdn', hr_sub⟩
-      have hgrow_all : stackBitLen specL L ≤ stackBitLen specL (sweepERR1 d (pushZeroL L) r_rest).L := by
+      have hgrow_all : stackBitLen specL L ≤ stackBitLen specL (sweepERR1 d
+        (pushZeroL L) r_rest).L := by
         cases L with
         | nil => exact Nat.zero_le _
         | cons _ _ =>
             rcases hbL' (fun h => nomatch h) with ⟨hne', hbl1⟩
             have hbl2 := hgrow_ne hne'; omega
       refine ⟨hvs, hr_eq, hgrow_all, (fun hne => by
-          rcases hbL' hne with ⟨hne', hbl1⟩; have hbl2 := hgrow_ne hne'; dsimp only [sweepERR1]; omega),
+          rcases hbL' hne with ⟨hne', hbl1⟩; have hbl2 := hgrow_ne hne'; dsimp only [sweepERR1];
+          omega),
         5 + n', by omega, by omega, ?_⟩
       rcases eR_r1_head d r_rest with ⟨tailR, htailR⟩
       have hpre : (evalCfg (mkSys .mER L ((.R1, d + 1) :: r_rest))) [target_tm]⊢^{5}
@@ -905,7 +1137,8 @@ private theorem sweepB0L1_sound : ∀ (d : ℕ) (l_rest : List (TokL × ℕ)) (R
       exact chk 4 1 1 [1, 1] [0] [] [0, 1, 1] (eL l_rest) (eR R) rfl rfl (by decide)
   | d + 2, l_rest, R, hmL, hmR, hvt => by
       have hmid_nz : dfaL ((.L1, d) :: l_rest) ≠ 0 := fun hz =>
-        (valid_dfaL_nz .mB0 _ _ hvt) (by change bL1 (bL1 (dfaL ((.L1, d) :: l_rest))) = 0; rw [hz]; rfl)
+        (valid_dfaL_nz .mB0 _ _ hvt) (by
+          change bL1 (bL1 (dfaL ((.L1, d) :: l_rest))) = 0; rw [hz]; rfl)
       have hvt_mid : validTuple .mB0 (dfaL ((.L1, d) :: l_rest)) (dfaR (pushR1 1 R)) = true := by
         rw [dfaR_pushR1]; exact mB0_cls.2.2.2.1 _ (dfaR R) hmid_nz hvt
       rcases sweepB0L1_sound d l_rest (pushR1 1 R)
@@ -931,12 +1164,14 @@ private theorem stepZ01_00_sound (d1 : ℕ) (X : List (TokL × ℕ)) (R : List (
     (hmR : MergedRunFrames specR R)
     (hvt : validTuple .mB0 (dfaL ((.Z01, d1) :: X)) (dfaR R) = true) :
     ValidState (stepZ01_00 X R) ∧
-    ∃ n, 2 ≤ n ∧ StrictFrameProgress specL specR (mkSys .mB0 ((.Z01, d1) :: X) R) (stepZ01_00 X R) n ∧
+    ∃ n, 2 ≤ n ∧ StrictFrameProgress specL specR (mkSys .mB0 ((.Z01, d1) :: X) R) (stepZ01_00 X R) n
+      ∧
       ((evalCfg (mkSys .mB0 ((.Z01, d1) :: X) R)) [target_tm]⊢^{n} evalCfg (stepZ01_00 X R)) := by
   have hnzX : dfaL X ≠ 0 := dfaL_zero_step (.Z01, d1) X (valid_dfaL_nz .mB0 _ _ hvt)
   rcases peel0L_two_zeros hs (mergedRunFrames_tail hmL) hnzX with
     ⟨hm2, he2, _, hnz2, hne2_1, hbeq2⟩
-  have hvt_in : validTuple .mB0 (bL0 (bL1 (bL0 (bL0 (dfaL (peel0L (peel0L X))))))) (dfaR R) = true := by
+  have hvt_in : validTuple .mB0 (bL0 (bL1 (bL0 (bL0 (dfaL (peel0L (peel0L X))))))) (dfaR R)
+    = true := by
     simpa [dfaL, ← hbeq2] using hvt
   refine ⟨⟨hm2, mrgR_r1_r01 hmR, mB0_cls.2.2.2.2.2.2.2.1 _ (dfaR R) hnz2 hne2_1 hvt_in⟩,
     4, by decide, progGrowR (by decide)
@@ -1034,7 +1269,8 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
               have habs := mDR_cls.2.1 (dfaL L) w
               dsimp only [dfaR] at hvt; rw [hw, habs] at hvt; nomatch hvt
           | R01 =>
-              have hr_nz : dfaR rest ≠ 0 := dfaR_zero_step (.R01, d) rest (valid_dfaR_nz .mDR _ _ hvt)
+              have hr_nz : dfaR rest ≠ 0 := dfaR_zero_step (.R01,
+                d) rest (valid_dfaR_nz .mDR _ _ hvt)
               rcases finishMD0_sound L rest hmL (mergedRunFrames_tail hmR)
                 (fun _ => hr_nz) (mDR_cls.2.2 (dfaL L) (dfaR rest) hr_nz hvt) with
                 ⟨hvs, hbl, _, n, hn3, hr⟩
@@ -1048,7 +1284,8 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
           rcases f with ⟨t, d⟩; cases t with
           | R01 => nomatch hh
           | R1 =>
-              rcases sweepERR1_sound d L r_rest hmL hmR hvt with ⟨hvs, _, hgrowL, _, n, hn2, hdn, hr⟩
+              rcases sweepERR1_sound d L r_rest hmL hmR hvt with ⟨hvs, _, hgrowL, _, n, hn2, hdn,
+                hr⟩
               exact ⟨hvs, n, hn2, progGrowL hn2 hgrowL
                 (fun _ => by dsimp only; rw [topFrameBitLen, fblR.1]; omega), hr⟩
   | mB0 =>
@@ -1078,7 +1315,8 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
               | nil =>
                   refine ⟨⟨trivial, mrgR_r1_r01 hmR, mB0_cls.2.2.2.2.1 (dfaR R) hvt⟩,
                     4, by decide, progGrowR (by decide)
-                      (by dsimp only [step1, mkSys]; rw [stackBitLen, fblR.1, stackBitLen, fblR.2]; omega)
+                      (by dsimp only [step1, mkSys]; rw [stackBitLen, fblR.1, stackBitLen,
+                        fblR.2]; omega)
                       (fun _ => by dsimp only; rw [topFrameBitLen, fblL.2.1]; omega), ?_⟩
                   dsimp only [step1, mkSys]; simp only [evalCfg_mk]
                   rw [eL_f d1 [], eR_R1 1, eR_f 0 R]; dsimp only [vL, vR, qMode, applyView]
@@ -1096,13 +1334,15 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
                         (mrgR_r1_r01 hmR) (fun _ => validMB1_qr_nz _ _ hvb1) hvb1 with
                         ⟨hvs, _, _, nb1, hnb1, hrb1⟩
                       refine ⟨hvs, 4 + nb1, by omega, progGrowR (by omega)
-                        (by dsimp only [step1, finishMB1, mkSys]; rw [stackBitLen, fblR.1, stackBitLen, fblR.2]; omega)
+                        (by dsimp only [step1, finishMB1, mkSys]; rw [stackBitLen, fblR.1,
+                          stackBitLen, fblR.2]; omega)
                         (fun _ => by dsimp only; rw [topFrameBitLen, fblL.2.1]; omega), ?_⟩
                       have hpre : (evalCfg (mkSys .mB0 ((.Z01, d1) :: (.Z01, d2) :: r2) R))
                           [target_tm]⊢^{4}
                           ((eL r2) {{1}}> ([1] +> eR ((.R1, 1) :: (.R01, 0) :: R))) := by
                         dsimp only [mkSys]; simp only [evalCfg_mk]
-                        rw [eL_f d1, eL_f d2, eR_R1 1, eR_f 0 R]; dsimp only [vL, vR, qMode, applyView]
+                        rw [eL_f d1, eL_f d2, eR_R1 1, eR_f 0 R];
+                        dsimp only [vL, vR, qMode, applyView]
                         exact chk 4 1 1 [0, 1, 0, 1] [0] [] [1, 1, 1, 0, 1]
                           (eL r2) (eR R) rfl rfl (by decide)
                       exact ReachesIn.trans hpre hrb1
@@ -1112,12 +1352,15 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
                           have hr2_nz : dfaL r2 ≠ 0 := dfaL_zero_step (.L1, 0) r2
                             (dfaL_zero_step (.Z01, d1) _ (valid_dfaL_nz .mB0 _ _ hvt))
                           rcases finishMD0_sound ((.Z01, 0) :: r2) R
-                            (mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail (mergedRunFrames_tail hmL)))
-                            hmR (fun _ => hnzR) (mB0_cls.2.2.2.2.2.1 (dfaL r2) (dfaR R) hr2_nz hvt) with
+                            (mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail
+                              (mergedRunFrames_tail hmL)))
+                            hmR (fun _ => hnzR) (mB0_cls.2.2.2.2.2.1 (dfaL r2)
+                              (dfaR R) hr2_nz hvt) with
                             ⟨hvs, hbl, hpopR, nd0, hnd0, hrd0⟩
                           have hgrowL : stackBitLen specL ((.Z01, d1) :: (.L1, 0) :: r2) ≤
                               stackBitLen specL (finishMD0 ((.Z01, 0) :: r2) R).L := by
-                            rw [stackBitLen, fblL.2.1, stackBitLen, fblL.1]; rw [stackBitLen, fblL.2.1] at hbl; omega
+                            rw [stackBitLen, fblL.2.1, stackBitLen, fblL.1];
+                            rw [stackBitLen, fblL.2.1] at hbl; omega
                           refine ⟨hvs, 5 + nd0, by omega, progGrowL (by omega)
                             (by dsimp only [step1]; exact hgrowL)
                             (fun hp => by dsimp only [step1] at hp ⊢; have := hpopR hp; omega), ?_⟩
@@ -1126,7 +1369,8 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
                               ((eL ((.Z01, 0) :: r2)) {{3}}> ([0, 1] +> eR R)) := by
                             dsimp only [mkSys]; simp only [evalCfg_mk]
                             rw [eL_f d1, eL_L1 0, eL_f 0]; dsimp only [vL, vR, qMode, applyView]
-                            exact chk 5 1 3 [0, 1, 1] [0] [0, 1] [0, 1] (eL r2) (eR R) rfl rfl (by decide)
+                            exact chk 5 1 3 [0, 1, 1] [0] [0, 1] [0,
+                              1] (eL r2) (eR R) rfl rfl (by decide)
                           exact ReachesIn.trans hpre hrd0
                       | succ k2 =>
                           have hla_nz : dfaL ((.L1, k2) :: r2) ≠ 0 := fun hz =>
@@ -1149,7 +1393,8 @@ private theorem step1_sound (s : Sys) (hv : ValidState s) (hh : isHaltSys s = fa
                               [target_tm]⊢^{5}
                               ((eL ((.Z01, 0) :: (.L1, k2) :: r2)) {{3}}> ([0, 1] +> eR R)) := by
                             dsimp only [mkSys]; simp only [evalCfg_mk]
-                            rw [eL_f d1, eL_l1_succ k2, eL_f 0]; dsimp only [vL, vR, qMode, applyView]
+                            rw [eL_f d1, eL_l1_succ k2, eL_f 0];
+                            dsimp only [vL, vR, qMode, applyView]
                             exact chk 5 1 3 [0, 1, 1] [0] [0, 1] [0, 1]
                               (eL ((.L1, k2) :: r2)) (eR R) rfl rfl (by decide)
                           exact ReachesIn.trans hpre hrd0
@@ -1202,7 +1447,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
       ((evalCfg s) [target_tm]⊢^{n} evalCfg s') := by
   unfold stepMacro at hsm
   cases hh : isHaltSys s
-  · rw [if_neg (by simp [hh])] at hsm
+  · rw [ite_eq_right (by simp [hh])] at hsm
     rcases step1_sound s hv hh with ⟨hv1, n1, hn1, hprog1, hr1⟩
     split_ifs at hsm with hcond
     · injection hsm with hs'; subst hs'
@@ -1215,7 +1460,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
         ⟨by omega, fun _ _ => by omega, fun _ _ => by omega,
          fun _ => by omega, fun _ => by omega⟩,
         ReachesIn.trans hr1 hr2⟩
-  · rw [if_pos (by simp [hh])] at hsm; nomatch hsm
+  · rw [ite_eq_left (by simp [hh])] at hsm; nomatch hsm
 
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
@@ -1224,7 +1469,7 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
   have hh : isHaltSys s = true := by
     unfold stepMacro at hsm
     cases h : isHaltSys s
-    · rw [if_neg (by simp [h])] at hsm; split_ifs at hsm
+    · rw [ite_eq_right (by simp [h])] at hsm; split_ifs at hsm
     · rfl
   rcases s with ⟨m, rL, rR, L, R⟩
   rw [fin0_eq rL, fin0_eq rR] at hv hh ⊢
@@ -1286,7 +1531,7 @@ private theorem s_fam_stepMacro (d : ℕ) : stepMacro (s_fam d) = some (step1 (s
   | succ k =>
       unfold stepMacro
       have hh : isHaltSys (s_fam (k + 1)) = false := rfl
-      rw [if_neg (by simp [hh])]
+      rw [ite_eq_right (by simp [hh])]
       have hgt : 2 < topFrameBitLen specR (s_fam (k + 1)).R := by
         dsimp only [s_fam, mkSys]; rw [topFrameBitLen, fblR.1]; omega
       simp [hgt]
@@ -1318,58 +1563,262 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
     iterWordMacro stepMacro (m + n) s = some s₂ := by
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
-private def s20 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.Z0011, 0)] [(.R01, 0), (.R01, 0), (.R1, 3)]
-private def s40 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 4), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s60 : Sys := mkSys .mB0 [(.Z0011, 0), (.L1, 0), (.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0), (.R1, 5)]
-private def s80 : Sys := mkSys .mB0 [(.L1, 4), (.Z01, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3)]
-private def s100 : Sys := mkSys .mB0 [(.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 2), (.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 1)]
-private def s110 : Sys := mkSys .mDR [(.Z01, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s130 : Sys := mkSys .mB0 [(.L1, 1), (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0), (.R1, 5), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s150 : Sys := mkSys .mB0 [(.Z0011, 0)] [(.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 5), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s170 : Sys := mkSys .mB0 [(.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 3), (.R01, 0), (.R1, 7), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s178 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.L1, 3), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R01, 0), (.R1, 7), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s198 : Sys := mkSys .mB0 [(.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s218 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 4), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s238 : Sys := mkSys .mB0 [(.Z000, 0), (.Z000, 0), (.L1, 1), (.Z0011, 0), (.L1, 1)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s248 : Sys := mkSys .mB0 [(.L1, 17)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s250 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 18), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s270 : Sys := mkSys .mB0 [(.L1, 3), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 3)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s290 : Sys := mkSys .mER [(.Z01, 0), (.L1, 6)] [(.R1, 12), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s310 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s330 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s350 : Sys := mkSys .mB0 [(.L1, 5), (.Z0011, 0), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s370 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 4)] [(.R1, 4), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s390 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.Z0011, 0), (.L1, 7)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s410 : Sys := mkSys .mB0 [(.L1, 1), (.Z0011, 0), (.L1, 5), (.Z0011, 0), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s430 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s450 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s470 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.Z000, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 2), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s490 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 3)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s510 : Sys := mkSys .mB0 [(.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1), (.Z0011, 0), (.L1, 1)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s530 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s550 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 7), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 4)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s570 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.L1, 5)] [(.R1, 4), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s590 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z0011, 0)] [(.R1, 7), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s610 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z0011, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s630 : Sys := mkSys .mB0 [(.L1, 2), (.Z01, 0), (.Z000, 0), (.L1, 5), (.Z0011, 0), (.L1, 5), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s650 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s670 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 3), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s690 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.L1, 1), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s710 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z0011, 0), (.Z0011, 0)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s730 : Sys := mkSys .mB0 [(.L1, 17), (.Z0011, 0), (.Z0011, 0)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s750 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.L1, 1), (.Z0011, 0)] [(.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s770 : Sys := mkSys .mB0 [(.L1, 11), (.Z0011, 0), (.L1, 5), (.Z0011, 0)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s790 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.L1, 3), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s810 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 2)] [(.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s830 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 1)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s850 : Sys := mkSys .mB0 [(.L1, 3), (.Z0011, 0), (.L1, 1), (.Z000, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s870 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.L1, 5), (.Z0011, 0), (.L1, 7), (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s890 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 4)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s910 : Sys := mkSys .mB0 [(.L1, 2), (.Z01, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 3), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.L1, 3)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s930 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 5)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s950 : Sys := mkSys .mB0 [(.L1, 1), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.L1, 7)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s962 : Sys := mkSys .mB0 [(.L1, 25)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
-private def s964 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 26), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s20 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.Z0011, 0)] [(.R01, 0), (.R01, 0),
+    (.R1, 3)]
+private def s40 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 4), (.R01, 0), (.R01, 0),
+    (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s60 : Sys := mkSys .mB0 [(.Z0011, 0), (.L1, 0), (.Z01, 0), (.Z000, 0), (.Z000, 0),
+    (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0), (.R1, 5)]
+private def s80 : Sys := mkSys .mB0 [(.L1, 4), (.Z01, 0), (.Z000, 0), (.Z0011, 0),
+    (.L1, 1)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3)]
+private def s100 : Sys := mkSys .mB0 [(.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 2),
+    (.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 1)]
+private def s110 : Sys := mkSys .mDR [(.Z01, 0), (.Z01, 0), (.L1, 0), (.Z000, 0),
+    (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s130 : Sys := mkSys .mB0 [(.L1, 1), (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0),
+    (.R1, 5), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s150 : Sys := mkSys .mB0 [(.Z0011, 0)] [(.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1),
+    (.R01, 0), (.R1, 5), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s170 : Sys := mkSys .mB0 [(.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 3), (.R01, 0),
+    (.R1, 7), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R1, 1)]
+private def s178 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.L1, 3), (.Z000, 0), (.Z000, 0),
+    (.L1, 1)] [(.R01, 0), (.R1, 7), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 5), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s198 : Sys := mkSys .mB0 [(.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z0011, 0)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0),
+      (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s218 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 4),
+    (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s238 : Sys := mkSys .mB0 [(.Z000, 0), (.Z000, 0), (.L1, 1), (.Z0011, 0),
+    (.L1, 1)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s248 : Sys := mkSys .mB0 [(.L1, 17)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0),
+    (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s250 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 18), (.R01, 0), (.R1, 1),
+    (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s270 : Sys := mkSys .mB0 [(.L1, 3), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0),
+    (.L1, 3)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s290 : Sys := mkSys .mER [(.Z01, 0), (.L1, 6)] [(.R1, 12), (.R01, 0), (.R1, 1),
+    (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s310 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0),
+        (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s330 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z0011, 0),
+    (.L1, 1), (.Z0011, 0), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s350 : Sys := mkSys .mB0 [(.L1, 5), (.Z0011, 0), (.Z000, 0), (.Z000, 0), (.Z0011, 0),
+    (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+      (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s370 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0),
+    (.Z01, 0), (.L1, 4)] [(.R1, 4), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s390 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0),
+    (.L1, 3), (.Z0011, 0), (.Z0011, 0), (.L1, 7)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+      (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s410 : Sys := mkSys .mB0 [(.L1, 1), (.Z0011, 0), (.L1, 5), (.Z0011, 0), (.Z000, 0),
+    (.Z000, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s430 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1),
+    (.Z000, 0), (.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s450 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s470 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.Z000, 0), (.Z0011, 0), (.Z0011, 0),
+    (.L1, 1), (.Z000, 0), (.Z01, 0), (.L1, 2), (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s490 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0),
+    (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 3)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+            (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s510 : Sys := mkSys .mB0 [(.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.L1, 1),
+    (.Z0011, 0), (.L1, 1)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+            (.R01, 0), (.R1, 1)]
+private def s530 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s550 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0),
+    (.L1, 7), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 4)] [(.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s570 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z0011, 0), (.L1, 5)] [(.R1, 4), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s590 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0), (.Z000, 0),
+    (.Z0011, 0)] [(.R1, 7), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s610 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z0011, 0), (.Z000, 0), (.Z000, 0),
+    (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R01, 0), (.R1, 3),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+            (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s630 : Sys := mkSys .mB0 [(.L1, 2), (.Z01, 0), (.Z000, 0), (.L1, 5), (.Z0011, 0),
+    (.L1, 5), (.Z000, 0), (.Z000, 0), (.L1, 1)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s650 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0),
+    (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s670 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z0011, 0), (.L1, 3),
+    (.Z000, 0), (.Z01, 0), (.L1, 0)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s690 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z000, 0), (.Z000, 0), (.L1, 1),
+      (.Z0011, 0)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+          (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s710 : Sys := mkSys .mB0 [(.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0),
+    (.Z0011, 0), (.Z0011, 0)] [(.R1, 5), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s730 : Sys := mkSys .mB0 [(.L1, 17), (.Z0011, 0), (.Z0011, 0)] [(.R1, 1), (.R01, 0),
+    (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s750 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.Z0011, 0),
+    (.L1, 1), (.Z0011, 0), (.L1, 1), (.Z0011, 0)] [(.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+            (.R01, 0), (.R1, 1)]
+private def s770 : Sys := mkSys .mB0 [(.L1, 11), (.Z0011, 0), (.L1, 5), (.Z0011, 0)] [(.R1, 1),
+    (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s790 : Sys := mkSys .mB0 [(.L1, 0), (.Z01, 0), (.Z01, 0), (.L1, 1), (.Z01, 0),
+    (.Z01, 0), (.L1, 1), (.Z01, 0), (.Z000, 0), (.L1, 3), (.Z0011, 0), (.L1, 3), (.Z000, 0),
+      (.Z000, 0), (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s810 : Sys := mkSys .mDR [(.Z01, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1), (.Z000, 0),
+    (.Z01, 0), (.L1, 0), (.Z0011, 0), (.Z000, 0), (.Z01, 0), (.L1, 2)] [(.R01, 0), (.R1, 3),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+            (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s830 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z000, 0), (.Z0011, 0),
+    (.Z0011, 0), (.L1, 1)] [(.R1, 6), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3),
+        (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s850 : Sys := mkSys .mB0 [(.L1, 3), (.Z0011, 0), (.L1, 1), (.Z000, 0), (.Z000, 0),
+    (.L1, 3), (.Z0011, 0), (.L1, 1)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0),
+        (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s870 : Sys := mkSys .mB0 [(.L1, 0), (.Z000, 0), (.L1, 5), (.Z0011, 0), (.L1, 7),
+    (.Z0011, 0), (.L1, 1)] [(.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+        (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+            (.R01, 0), (.R1, 1)]
+private def s890 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z0011, 0), (.Z0011, 0), (.L1, 1),
+    (.Z000, 0), (.Z01, 0), (.L1, 4)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0),
+        (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+            (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s910 : Sys := mkSys .mB0 [(.L1, 2), (.Z01, 0), (.Z01, 0), (.L1, 1), (.Z01, 0),
+    (.Z000, 0), (.L1, 3), (.Z000, 0), (.Z01, 0), (.L1, 0), (.Z0011, 0), (.L1, 1), (.Z0011, 0),
+      (.L1, 3)] [(.R1, 1), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s930 : Sys := mkSys .mER [(.Z01, 0), (.L1, 2), (.Z000, 0), (.Z01, 0), (.L1, 0),
+    (.Z0011, 0), (.Z0011, 0), (.L1, 5)] [(.R1, 2), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 3), (.R01, 0), (.R1, 1),
+        (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+            (.R1, 1)]
+private def s950 : Sys := mkSys .mB0 [(.L1, 1), (.Z000, 0), (.Z000, 0), (.Z0011, 0), (.L1, 1),
+    (.Z0011, 0), (.L1, 7)] [(.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R1, 3), (.R01, 0),
+          (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+            (.R01, 0), (.R1, 1)]
+private def s962 : Sys := mkSys .mB0 [(.L1, 25)] [(.R1, 1), (.R01, 0), (.R1, 1), (.R01, 0),
+    (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0),
+        (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1),
+          (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
+private def s964 : Sys := mkSys .mER [(.Z01, 0), (.L1, 0)] [(.R1, 26), (.R01, 0), (.R1, 1),
+    (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0),
+      (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0),
+        (.R01, 0), (.R1, 3), (.R01, 0), (.R01, 0), (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0),
+          (.R1, 1), (.R01, 0), (.R01, 0), (.R01, 0), (.R1, 1)]
 
 private theorem r20 : iterWordMacro stepMacro 20 s₀ = some s20 := rfl
 private theorem r40 : iterWordMacro stepMacro 40 s₀ = some s40 := iterChunk (n := 20) r20 rfl
@@ -1377,6 +1826,8 @@ private theorem r60 : iterWordMacro stepMacro 60 s₀ = some s60 := iterChunk (n
 private theorem r80 : iterWordMacro stepMacro 80 s₀ = some s80 := iterChunk (n := 20) r60 rfl
 private theorem r100 : iterWordMacro stepMacro 100 s₀ = some s100 := iterChunk (n := 20) r80 rfl
 private theorem r110 : iterWordMacro stepMacro 110 s₀ = some s110 := iterChunk (n := 10) r100 rfl
+set_option maxRecDepth 20000 in
+section
 private theorem r130 : iterWordMacro stepMacro 130 s₀ = some s130 := iterChunk (n := 20) r110 rfl
 private theorem r150 : iterWordMacro stepMacro 150 s₀ = some s150 := iterChunk (n := 20) r130 rfl
 private theorem r170 : iterWordMacro stepMacro 170 s₀ = some s170 := iterChunk (n := 20) r150 rfl
@@ -1424,6 +1875,8 @@ private theorem r950 : iterWordMacro stepMacro 950 s₀ = some s950 := iterChunk
 private theorem r962 : iterWordMacro stepMacro 962 s₀ = some s962 := iterChunk (n := 12) r950 rfl
 private theorem r964 : iterWordMacro stepMacro 964 s₀ = some s964 := iterChunk (n := 2) r962 rfl
 
+end
+
 -- END EXPLORATORY DEFINITIONS AND LEMMAS
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
@@ -1439,16 +1892,29 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.L1, .Z01, .Z000, .Z0011], [.R1, .R01],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .L1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .Z01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .Z000 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .Z0011 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .L1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide,
+              fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .Z01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl,
+              fun h => by contradiction⟩
+        | .Z000 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl,
+              fun h => by contradiction⟩
+        | .Z0011 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl,
+              fun h => by contradiction⟩),
       (fun t => match t with
-        | .R1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .R01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .R1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide,
+              fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .R01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl,
+              fun h => by contradiction⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       Or.inr (Or.inr fun _ _ _ _ => rfl)⟩),
-    (fun s hv => ⟨hv.1, hv.2.1, anchoredL_of_dfa (valid_dfaL_nz s.mode _ _ hv.2.2), anchoredR_all s.R⟩),
+    (fun s hv => ⟨hv.1, hv.2.1, anchoredL_of_dfa (valid_dfaL_nz s.mode _ _ hv.2.2),
+      anchoredR_all s.R⟩),
     encHalf_isNowhereDenseFamily_of_kraft ValidState (fun s => s.regsL) (fun s => s.L)
       specL [.L1, .Z01, .Z000, .Z0011] 4
       (by decide) (fun i => i.elim0) (fun t => by cases t <;> decide)

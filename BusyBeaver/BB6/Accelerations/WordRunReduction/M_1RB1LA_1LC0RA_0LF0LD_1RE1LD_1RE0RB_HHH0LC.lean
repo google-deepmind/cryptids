@@ -574,11 +574,13 @@ private theorem chkLR {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6)
     (hc : checkHeadRight true true target_tm n q ls rs q' ls' rs' = true) :
     c₁ [target_tm]⊢^{n} c₂ :=
   chk_eq true true n q q' ls rs ls' rs' default default (fun _ => rfl) (fun _ => rfl) h₁ h₂ hc
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by
+    decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
-private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by decide) :
+private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by
+    decide) :
     eR ((t, d) :: R) = specR.word t +> eR R := by
   rw [eR, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
@@ -619,7 +621,8 @@ private theorem eR_consume0R {R : List (TokR × ℕ)} (h : headR1 R = false) :
       | R001 => rw [consume0R, eR_f d rr, eR_f 0 rr]; rfl
       | R0001 => rw [consume0R, eR_f d rr, eR_f 0 rr]; rfl
 
-private theorem eR_consume00R {R : List (TokR × ℕ)} (h1 : headR1 R = false) (h2 : headR01 R = false) :
+private theorem eR_consume00R {R : List (TokR × ℕ)} (h1 : headR1 R = false)
+    (h2 : headR01 R = false) :
     ([] +> eR R : ListBlank (Fin 2)) = [0, 0] +> eR (consume00R R) := by
   cases R with
   | nil =>
@@ -677,10 +680,12 @@ private theorem prog_sweepL10 {rL rR : Fin 0 → ℕ} {lr : List (TokL × ℕ)} 
     fun _ => by simp [topFrameBitLen, frameBitLen, specL],
     fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .R1 0 R) hp)⟩
 
-private theorem prog1_modeB_R10 {rL rR : Fin 0 → ℕ} {dL : ℕ} {lr : List (TokL × ℕ)} {rr : List (TokR × ℕ)} :
+private theorem prog1_modeB_R10 {rL rR : Fin 0 → ℕ} {dL : ℕ} {lr : List (TokL × ℕ)}
+    {rr : List (TokR × ℕ)} :
     StrictFrameProgress specL specR ⟨.ModeB, rL, rR, (.L1, dL) :: lr, (.R1, 0) :: rr⟩
       (mkSys .FwdA ((.L01, 0) :: peelL1 dL lr) rr) 1 := by
-  have hgrowL : stackBitLen specL ((.L1, dL) :: lr) ≤ stackBitLen specL ((.L01, 0) :: peelL1 dL lr) := by
+  have hgrowL : stackBitLen specL ((.L1, dL) :: lr) ≤ stackBitLen specL
+    ((.L01, 0) :: peelL1 dL lr) := by
     cases dL with
     | zero => simp [peelL1, stackBitLen, frameBitLen, specL]
     | succ k => simp [peelL1, stackBitLen, frameBitLen, specL]; omega
@@ -761,10 +766,13 @@ private theorem stepModeB_R1_raw (dL dR : ℕ) (lr : List (TokL × ℕ)) (rr : L
       rw [peelL1, eR_R1, Counter.pow_succ_list, append_assoc_blank,
         eL_L1 k ((.L01, 0) :: peelL1 dL lr), eL_f 0 (peelL1 dL lr)]
       dsimp [specL]
-      have h1 : (([0, 1] +> eL (peelL1 dL lr)) {{1}}> ([1] +> ((([1] : List (Fin 2)) ^ (k + 1)) +> eR rr)))
+      have h1 : (([0, 1] +> eL (peelL1 dL lr)) {{1}}> ([1] +> ((([1] : List (Fin 2)) ^
+        (k + 1)) +> eR rr)))
           [target_tm]⊢^{1}
-          (([0] +> ([0, 1] +> eL (peelL1 dL lr))) {{0}}> ([] +> ((([1] : List (Fin 2)) ^ (k + 1)) +> eR rr))) :=
-        chk 1 1 0 [0, 1] [1] [0, 0, 1] [] (eL (peelL1 dL lr)) ((([1] : List (Fin 2)) ^ (k + 1)) +> eR rr)
+          (([0] +> ([0, 1] +> eL (peelL1 dL lr))) {{0}}> ([] +> ((([1] : List (Fin 2)) ^
+            (k + 1)) +> eR rr))) :=
+        chk 1 1 0 [0, 1] [1] [0, 0, 1] [] (eL (peelL1 dL lr)) ((([1] : List (Fin 2)) ^
+          (k + 1)) +> eR rr)
           rfl rfl (by decide)
       have h2 := walkWordRight (M := target_tm) 3 0 [0] [1] [] [1] (by decide) (k + 1)
         ([0, 1] +> eL (peelL1 dL lr)) (eR rr)
@@ -833,19 +841,22 @@ private theorem stepModeB_raw_mrg (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ
                   | R01 | R001 | R0001 => simp [headR1] at hR_eq
                   | R1 =>
                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                      have hm_base := mergedRunFrames_cons_fixed (spec := specL) (t := .L01) rfl (mrgL_peelL1 hmL dL)
-                      have hmL' : MergedRunFrames specL (peelL1 dR ((.L01, 0) :: peelL1 dL lr)) := by
+                      have hm_base := mergedRunFrames_cons_fixed (spec := specL) (t := .L01) rfl
+                        (mrgL_peelL1 hmL dL)
+                      have hmL' : MergedRunFrames specL (peelL1 dR
+                        ((.L01, 0) :: peelL1 dL lr)) := by
                         cases dR with
                         | zero => exact hm_base
                         | succ k => exact mrgL_l1_fixed (by decide) hm_base
-                      refine ⟨hmL', mergedRunFrames_tail hmR, 3 * dR + 1, ?_, stepModeB_R1_raw dL dR lr rr⟩
+                      refine ⟨hmL', mergedRunFrames_tail hmR, 3 * dR + 1, ?_,
+                        stepModeB_R1_raw dL dR lr rr⟩
                       cases dR with
                       | zero => exact prog1_modeB_R10
                       | succ k =>
                           exact progGe2 (by omega)
                             (fun hp => False.elim (not_popsTop_of_len_le
                               (by cases dL <;> simp [peelL1]) hp))
-                            (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega)
+                            (fun _ => by simp [topFrameBitLen, frameBitLen, specR]; omega)
           | false =>
               rw [stepModeB_nonR1_eq dL lr R hR_eq] at hsm
               have hm_cR := mrgR_consume0R hR_eq hmR
@@ -859,10 +870,14 @@ private theorem stepModeB_raw_mrg (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ
                       | nil =>
                           dsimp at hsm; injection hsm with hs'; subst hs'
                           refine ⟨(fun h => nomatch h), hm_cR, 9,
-                            progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
-                              (fun _ => by dsimp only <;> omega), ?_⟩
-                          dsimp only [mkSys]; rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq, eL_L1, eL_L1]; dsimp [eL]
-                          exact chkL 9 1 1 [0, 1, 1] [0] [0, 1, 1, 1, 1] [] (eR (consume0R R)) rfl rfl (by decide)
+                            progGe2 (by decide) (fun _ => by
+                              simp [topFrameBitLen, frameBitLen, specL])
+                              (fun _ => by dsimp only; omega), ?_⟩
+                          dsimp only [mkSys];
+                          rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq, eL_L1, eL_L1];
+                          dsimp [eL]
+                          exact chkL 9 1 1 [0, 1, 1] [0] [0, 1, 1, 1,
+                            1] [] (eR (consume0R R)) rfl rfl (by decide)
                       | cons f₂ lr₂ =>
                           rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
                           | L1 => nomatch hsm
@@ -870,37 +885,45 @@ private theorem stepModeB_raw_mrg (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ
                               dsimp at hsm; injection hsm with hs'; subst hs'
                               have hm₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
                               refine ⟨mergedRunFrames_pushRun (by decide) 4 hm₂, hm_cR, 9,
-                                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
-                                  (fun _ => by dsimp only <;> omega), ?_⟩
-                              dsimp only [mkSys]; rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq,
+                                progGe2 (by decide) (fun _ => by
+                                  simp [topFrameBitLen, frameBitLen, specL])
+                                  (fun _ => by dsimp only; omega), ?_⟩
+                              dsimp only [mkSys];
+                              rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq,
                                 eL_L1, eL_f d₂ lr₂, eL_pushL1]; dsimp [specL]
-                              exact chk 9 1 1 [0, 1, 1, 0, 1] [0] [0, 1, 1, 1, 1, 1] [] (eL lr₂) (eR (consume0R R)) rfl rfl (by decide)
+                              exact chk 9 1 1 [0, 1, 1, 0, 1] [0] [0, 1, 1, 1, 1,
+                                1] [] (eL lr₂) (eR (consume0R R)) rfl rfl (by decide)
                           | L001 =>
                               dsimp at hsm; injection hsm with hs'; subst hs'
                               have hm₂ := mergedRunFrames_cons_fixed (spec := specL) (t := .L01) rfl
                                 (mergedRunFrames_tail (mergedRunFrames_tail hmL))
                               refine ⟨mrgL_l1_fixed (by decide) hm₂, hm_cR, 9,
-                                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
-                                  (fun _ => by dsimp only <;> omega), ?_⟩
-                              dsimp only [mkSys]; rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq,
+                                progGe2 (by decide) (fun _ => by
+                                  simp [topFrameBitLen, frameBitLen, specL])
+                                  (fun _ => by dsimp only; omega), ?_⟩
+                              dsimp only [mkSys];
+                              rw [evalCfg_ModeB, evalCfg_ModeB, eR_consume0R hR_eq,
                                 eL_L1, eL_f d₂ lr₂, eL_L1, eL_f 0 lr₂]; dsimp [specL]
-                              exact chk 9 1 1 [0, 1, 1, 0, 0, 1] [0] [0, 1, 1, 1, 1, 0, 1] [] (eL lr₂) (eR (consume0R R)) rfl rfl (by decide)
+                              exact chk 9 1 1 [0, 1, 1, 0, 0, 1] [0] [0, 1, 1, 1, 1, 0,
+                                1] [] (eL lr₂) (eR (consume0R R)) rfl rfl (by decide)
                   | succ dL2 =>
                       cases dL2 with
                       | zero =>
                           dsimp at hsm; injection hsm with hs'; subst hs'
                           refine ⟨mergedRunFrames_tail hmL, mergedRunFrames_cons_fixed rfl hm_cR, 4,
-                            progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                            progGe2 (by decide) (fun _ => by
+                              simp [topFrameBitLen, frameBitLen, specL])
                               (fun _ => hbitR), ?_⟩
                           dsimp only [mkSys]; rw [evalCfg_ModeB, evalCfg_SweepD, eR_consume0R hR_eq,
                             eL_L1, eR_f 0 (consume0R R)]; dsimp [specR]
-                          exact chk 4 1 3 [0, 1, 1, 1] [0] [] [1, 0, 0, 0, 1] (eL lr) (eR (consume0R R)) rfl rfl (by decide)
+                          exact chk 4 1 3 [0, 1, 1, 1] [0] [] [1, 0, 0, 0,
+                            1] (eL lr) (eR (consume0R R)) rfl rfl (by decide)
                       | succ k =>
                           dsimp at hsm; injection hsm with hs'; subst hs'
                           refine ⟨mergedRunFrames_tail hmL, mrgR_r1_r0001 hm_cR, k + 5,
                             progGe2 (by omega)
-                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
-                              (fun _ => by dsimp only <;> omega),
+                              (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                              (fun _ => by dsimp only; omega),
                             stepModeB_dL3_raw k lr R hR_eq⟩
 private theorem stepMacro_raw_mrg (s s' : Sys) (hmL : MergedRunFrames specL s.L)
     (hmR : MergedRunFrames specR s.R) (hsm : stepMacro s = some s') :
@@ -922,29 +945,34 @@ private theorem stepMacro_raw_mrg (s s' : Sys) (hmL : MergedRunFrames specL s.L)
           rcases fL with ⟨tL, dL⟩; cases tL with
           | L1 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-              refine ⟨mergedRunFrames_tail hmL, mergedRunFrames_pushRun (by decide) dL hmR, dL + 1, ?_, ?_⟩
+              refine ⟨mergedRunFrames_tail hmL, mergedRunFrames_pushRun (by decide) dL hmR, dL + 1,
+                ?_, ?_⟩
               · cases dL with
                 | zero => exact prog_sweepL10
                 | succ k =>
                     exact progGe2 (by omega)
-                      (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
-                      (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .R1 (k + 1) R) hp))
+                      (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
+                      (fun hp => False.elim (not_popsTop_of_len_le
+                        (len_pushRun_ge .R1 (k + 1) R) hp))
               · rw [evalCfg_SweepD]; have hw := sweepSweepD_L1 dL lr R
                 dsimp only [mkSys] at hw; rwa [evalCfg_SweepD] at hw
           | L01 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
               refine ⟨mergedRunFrames_pushRun (by decide) 1 (mergedRunFrames_tail hmL), hmR, 3,
-                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                   (fun hp => False.elim (not_popsTop_of_len_le le_rfl hp)), ?_⟩
-              dsimp only [mkSys]; rw [evalCfg_SweepD, evalCfg_ModeB, eL_f dL lr, eL_pushL1]; dsimp [specL]
+              dsimp only [mkSys]; rw [evalCfg_SweepD, evalCfg_ModeB, eL_f dL lr, eL_pushL1];
+              dsimp [specL]
               exact chk 3 3 1 [0, 1] [1] [0, 1, 1] [] (eL lr) (eR R) rfl rfl (by decide)
           | L001 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-              have hm2 := mergedRunFrames_cons_fixed (spec := specL) (t := .L01) rfl (mergedRunFrames_tail hmL)
+              have hm2 := mergedRunFrames_cons_fixed (spec := specL) (t := .L01) rfl
+                (mergedRunFrames_tail hmL)
               refine ⟨mrgL_l1_fixed (by decide) hm2, hmR, 3,
-                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                progGe2 (by decide) (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                   (fun hp => False.elim (not_popsTop_of_len_le le_rfl hp)), ?_⟩
-              dsimp only [mkSys]; rw [evalCfg_SweepD, evalCfg_ModeB, eL_f dL lr, eL_L1, eL_f 0 lr]; dsimp [specL]
+              dsimp only [mkSys]; rw [evalCfg_SweepD, evalCfg_ModeB, eL_f dL lr, eL_L1, eL_f 0 lr];
+              dsimp [specL]
               exact chk 3 3 1 [0, 0, 1] [1] [0, 1, 0, 1] [] (eL lr) (eR R) rfl rfl (by decide)
   | FwdA =>
       cases R with
@@ -952,10 +980,11 @@ private theorem stepMacro_raw_mrg (s s' : Sys) (hmL : MergedRunFrames specL s.L)
           rcases fR with ⟨tR, dR⟩; cases tR with
           | R1 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-              refine ⟨mergedRunFrames_pushRun (by decide) dR hmL, mergedRunFrames_tail hmR, 3 * (dR + 1),
+              refine ⟨mergedRunFrames_pushRun (by decide) dR hmL, mergedRunFrames_tail hmR,
+                3 * (dR + 1),
                 progGe2 (by omega)
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .L1 dR L) hp))
-                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]; omega), ?_⟩
               rw [evalCfg_FwdA]; have hw := sweepFwdA_R1 L dR rr
               dsimp only [mkSys] at hw; rwa [evalCfg_FwdA] at hw
           | R01 =>
@@ -972,26 +1001,30 @@ private theorem stepMacro_raw_mrg (s s' : Sys) (hmL : MergedRunFrames specL s.L)
                         progGe2 (by decide)
                           (fun hp => False.elim (not_popsTop_of_len_le
                             (by cases dL <;> simp [peelL1]) hp))
-                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
-                      dsimp only [mkSys]; rw [evalCfg_FwdA, evalCfg_FwdA, eR_f dR rr, eL_peelL1 dL lr,
+                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
+                      dsimp only [mkSys];
+                      rw [evalCfg_FwdA, evalCfg_FwdA, eR_f dR rr, eL_peelL1 dL lr,
                         eL_L1, eL_f 0 (peelL1 dL lr)]; dsimp [specL, specR]
-                      exact chk 2 0 0 [0, 1] [0, 1] [0, 1, 0, 1] [] (eL (peelL1 dL lr)) (eR rr) rfl rfl (by decide)
+                      exact chk 2 0 0 [0, 1] [0, 1] [0, 1, 0, 1] [] (eL (peelL1 dL lr))
+                        (eR rr) rfl rfl (by decide)
                   | L01 =>
                       dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                      have hm_001 := mergedRunFrames_cons_fixed (spec := specL) (t := .L001) rfl (mergedRunFrames_tail hmL)
+                      have hm_001 := mergedRunFrames_cons_fixed (spec := specL) (t := .L001) rfl
+                        (mergedRunFrames_tail hmL)
                       refine ⟨mrgL_l1_fixed (by decide) hm_001, mergedRunFrames_tail hmR, 2,
                         progGe2 (by decide)
                           (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
-                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                          (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                       dsimp only [mkSys]; rw [evalCfg_FwdA, evalCfg_FwdA, eR_f dR rr, eL_f dL lr,
                         eL_L1, eL_f 0 lr]; dsimp [specL, specR]
-                      exact chk 2 0 0 [0, 0, 1] [0, 1] [0, 1, 0, 0, 1] [] (eL lr) (eR rr) rfl rfl (by decide)
+                      exact chk 2 0 0 [0, 0, 1] [0, 1] [0, 1, 0, 0,
+                        1] [] (eL lr) (eR rr) rfl rfl (by decide)
           | R001 | R0001 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
               refine ⟨mergedRunFrames_pushRun (by decide) 1 hmL, mrgR_consume00R rfl rfl hmR, 6,
                 progGe2 (by decide)
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .L1 1 L) hp))
-                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
               dsimp only [mkSys]; rw [evalCfg_FwdA, evalCfg_ModeB, eR_consume00R rfl rfl, eL_pushL1]
               exact chk 6 0 1 [0] [0, 0] [0, 1, 1] [] (eL L) (eR (consume00R _)) rfl rfl (by decide)
       | nil =>
@@ -1000,7 +1033,8 @@ private theorem stepMacro_raw_mrg (s s' : Sys) (hmL : MergedRunFrames specL s.L)
             progGe2 (by decide)
               (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .L1 1 L) hp))
               (fun ⟨_, h⟩ => nomatch h), ?_⟩
-          dsimp only [mkSys]; rw [evalCfg_FwdA, evalCfg_ModeB, eR_consume00R (R := []) rfl rfl, eL_pushL1]
+          dsimp only [mkSys];
+          rw [evalCfg_FwdA, evalCfg_ModeB, eR_consume00R (R := []) rfl rfl, eL_pushL1]
           exact chk 6 0 1 [0] [0, 0] [0, 1, 1] [] (eL L) (eR (consume00R [])) rfl rfl (by decide)
   | ModeB => exact stepModeB_raw_mrg rL rR L R s' hmL hmR hsm
 private theorem noAdjL1_tail {f : TokL × ℕ} {rest : List (TokL × ℕ)}
@@ -1197,7 +1231,8 @@ private theorem pureR_isR01_bad_false {R : List (TokR × ℕ)} (hp : pureR R = t
 
 private theorem goodRD_shape {R : List (TokR × ℕ)} (h : goodRD R = true) :
     (∃ d₁ rt, R = (.R0001, d₁) :: rt ∧ isR01_R1_0_R001s rt = false ∧ goodRTail rt = true) ∨
-    (∃ d₂ rt, R = (.R1, 0) :: (.R0001, d₂) :: rt ∧ isR01_R1_0_R001s rt = false ∧ goodRTail rt = true) ∨
+    (∃ d₂ rt, R = (.R1, 0) :: (.R0001, d₂) :: rt ∧ isR01_R1_0_R001s rt = false ∧ goodRTail rt
+      = true) ∨
     (∃ kR d₂ rt, R = (.R1, kR + 1) :: (.R0001, d₂) :: rt ∧ pureR rt = true) := by
   cases R with
   | nil => simp [goodRD] at h
@@ -1222,14 +1257,16 @@ private theorem goodRD_shape {R : List (TokR × ℕ)} (h : goodRD R = true) :
 
 private theorem goodRD_not_R0001R01_goodRB {R : List (TokR × ℕ)}
     (hd : goodRD R = true) (hns : startsR0001R01 R = false) : goodRB R = true := by
-  rcases goodRD_shape hd with ⟨d₁, rt, rfl, _, hrt⟩ | ⟨d₂, rt, rfl, hnb, hrt⟩ | ⟨kR, d₂, rt, rfl, hrt⟩
+  rcases goodRD_shape hd with ⟨d₁, rt, rfl, _, hrt⟩ | ⟨d₂, rt, rfl, hnb, hrt⟩ | ⟨kR, d₂, rt, rfl,
+    hrt⟩
   · have hn01 : headR01 rt = false := by
       cases rt with
       | nil => rfl
       | cons g _ => rcases g with ⟨tg, _⟩; cases tg <;> first | rfl | simp [startsR0001R01] at hns
     exact goodRTail_not_R01_imp_pureR hrt hn01
   · simp [goodRB, goodRA, hnb, hrt]
-  · simp [goodRB, headNotR01, startsR0001R01, goodRA, pureR_imp_goodRTail hrt, pureR_isR01_bad_false hrt]
+  · simp [goodRB, headNotR01, startsR0001R01, goodRA, pureR_imp_goodRTail hrt,
+      pureR_isR01_bad_false hrt]
     cases rt with
     | nil => rfl
     | cons g _ => rcases g with ⟨tg, _⟩; cases tg <;> first | rfl | simp [pureR] at hrt
@@ -1238,7 +1275,8 @@ private theorem goodRB_nonR1_shape {R : List (TokR × ℕ)}
     (hb : goodRB R = true) (hn1 : headR1 R = false) :
     R = [] ∨
     (∃ d₁ rr, R = (.R01, d₁) :: rr ∧ goodRTail rr = true) ∨
-    (∃ d₁ rr, R = (.R001, d₁) :: rr ∧ headR1 rr = true ∧ isSingleR1_1 rr = false ∧ pureR rr = true) ∨
+    (∃ d₁ rr, R = (.R001, d₁) :: rr ∧ headR1 rr = true ∧ isSingleR1_1 rr = false ∧ pureR rr = true)
+      ∨
     (∃ d₁ rr, R = (.R0001, d₁) :: rr ∧ pureR rr = true) := by
   cases R with
   | nil => exact Or.inl rfl
@@ -1290,7 +1328,8 @@ private theorem badFinSweepD_iff {L : List (TokL × ℕ)} {R : List (TokR × ℕ
     (∃ dL d₂, L = [(.L01, dL), (.L1, 1)] ∧ R = [(.R1, 1), (.R0001, d₂)]) ∨
     (∃ dL d₂, L = [(.L1, 0), (.L01, dL), (.L1, 1)] ∧ R = [(.R1, 0), (.R0001, d₂)]) ∨
     (∃ dL d₁, L = [(.L1, 1), (.L01, dL), (.L1, 1)] ∧ R = [(.R0001, d₁)]) ∨
-    (∃ dL lr d₂, L = (.L1, 0) :: (.L01, dL) :: lr ∧ R = [(.R1, 0), (.R0001, d₂)] ∧ reachesEndL12 lr = true) ∨
+    (∃ dL lr d₂, L = (.L1, 0) :: (.L01, dL) :: lr ∧ R = [(.R1, 0), (.R0001, d₂)] ∧ reachesEndL12 lr
+      = true) ∨
     (∃ dL lr d₁, L = (.L1, 1) :: (.L01, dL) :: lr ∧ R = [(.R0001, d₁)] ∧ reachesEndL12 lr = true) ∨
     (∃ dL lr d₂, L = (.L01, dL) :: lr ∧ R = [(.R1, 1), (.R0001, d₂)] ∧ reachesEndL12 lr = true) ∨
     (∃ d₁ rt, R = (.R0001, d₁) :: rt ∧ reachesEndL12 L = true ∧ isR001Star_R1_0 rt = true) := by
@@ -1309,7 +1348,8 @@ private theorem badFinModeB_iff {L : List (TokL × ℕ)} {R : List (TokR × ℕ)
     (∃ lr d₂, L = (.L1, 1) :: lr ∧ R = [(.R1, 1), (.R0001, d₂)] ∧ reachesEndL12 lr = true) ∨
     (∃ dL lr, L = (.L1, 4) :: (.L01, dL) :: lr ∧ R = [] ∧ reachesEndL12 lr = true) ∨
     (∃ lr d₁, L = (.L1, 2) :: lr ∧ R = [(.R01, d₁)] ∧ reachesEndL12 lr = true) ∨
-    (∃ lr d₁ rt, L = (.L1, 2) :: lr ∧ R = (.R0001, d₁) :: rt ∧ reachesEndL12 lr = true ∧ isR001Star_R1_0 rt = true) := by
+    (∃ lr d₁ rt, L = (.L1, 2) :: lr ∧ R = (.R0001, d₁) :: rt ∧ reachesEndL12 lr = true
+      ∧ isR001Star_R1_0 rt = true) := by
   unfold badFinModeB at h; split at h <;> simp_all
 
 private theorem badFinFwdA_iff {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
@@ -1373,13 +1413,19 @@ private theorem bfSD_re_R0001 {L : List (TokL × ℕ)} (d₁ : ℕ) {rt : List (
     exact Bool.and_eq_true_iff.mpr ⟨hL, hR⟩
 
 private theorem bfFA_L01_1 (dL : ℕ) : isBadFin .FwdA [(.L01, dL), (.L1, 1)] [(.R1, 2)] = true := rfl
-private theorem bfFA_L10_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 0), (.L01, dL), (.L1, 1)] [(.R1, 1)] = true := rfl
-private theorem bfFA_L11_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 1), (.L01, dL), (.L1, 1)] [(.R1, 0)] = true := rfl
-private theorem bfFA_L10_R11 (d₂ : ℕ) : isBadFin .FwdA [(.L1, 0)] [(.R1, 1), (.R0001, d₂)] = true := rfl
-private theorem bfFA_L11_R10 (d₂ : ℕ) : isBadFin .FwdA [(.L1, 1)] [(.R1, 0), (.R0001, d₂)] = true := rfl
+private theorem bfFA_L10_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 0), (.L01, dL), (.L1, 1)] [(.R1, 1)]
+    = true := rfl
+private theorem bfFA_L11_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 1), (.L01, dL), (.L1, 1)] [(.R1, 0)]
+    = true := rfl
+private theorem bfFA_L10_R11 (d₂ : ℕ) : isBadFin .FwdA [(.L1, 0)] [(.R1, 1), (.R0001, d₂)] = true :=
+    rfl
+private theorem bfFA_L11_R10 (d₂ : ℕ) : isBadFin .FwdA [(.L1, 1)] [(.R1, 0), (.R0001, d₂)] = true :=
+    rfl
 private theorem bfFA_L12_R0001 (d₁ : ℕ) : isBadFin .FwdA [(.L1, 2)] [(.R0001, d₁)] = true := rfl
-private theorem bfFA_L10_R001 (dg : ℕ) : isBadFin .FwdA [(.L1, 0)] [(.R001, dg), (.R1, 2)] = true := rfl
-private theorem bfFA_L12_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 2), (.L01, dL), (.L1, 1)] [] = true := rfl
+private theorem bfFA_L10_R001 (dg : ℕ) : isBadFin .FwdA [(.L1, 0)] [(.R001, dg), (.R1, 2)] = true :=
+    rfl
+private theorem bfFA_L12_1 (dL : ℕ) : isBadFin .FwdA [(.L1, 2), (.L01, dL), (.L1, 1)] [] = true :=
+    rfl
 private theorem bfFA_re_R10 {L : List (TokL × ℕ)} (d₂ : ℕ) (h : reachesEndL12 L = true) :
     isBadFin .FwdA L [(.R1, 0), (.R0001, d₂)] = true := by
   rcases reachesEndL12_cons2 h with ⟨_, rfl⟩ | ⟨_, _, rfl, _⟩ <;> exact h
@@ -1390,9 +1436,11 @@ private theorem bfFA_L10_L01 (dL d₁ : ℕ) {rt : List (TokR × ℕ)} (h : isR0
     isBadFin .FwdA [(.L1, 0), (.L01, dL)] ((.R0001, d₁) :: rt) = true := h
 
 private theorem bfMB_L12_R13 : isBadFin .ModeB [(.L1, 2)] [(.R1, 3)] = true := rfl
-private theorem bfMB_L13_R11 (d₂ : ℕ) : isBadFin .ModeB [(.L1, 3)] [(.R1, 1), (.R0001, d₂)] = true := rfl
+private theorem bfMB_L13_R11 (d₂ : ℕ) : isBadFin .ModeB [(.L1, 3)] [(.R1, 1), (.R0001, d₂)]
+    = true := rfl
 private theorem bfMB_L14_R01 (d₁ : ℕ) : isBadFin .ModeB [(.L1, 4)] [(.R01, d₁)] = true := rfl
-private theorem bfMB_L14_1 (dL : ℕ) : isBadFin .ModeB [(.L1, 4), (.L01, dL), (.L1, 1)] [] = true := rfl
+private theorem bfMB_L14_1 (dL : ℕ) : isBadFin .ModeB [(.L1, 4), (.L01, dL), (.L1, 1)] [] = true :=
+    rfl
 private theorem bfMB_L10_R11 (d₂ : ℕ) {rt : List (TokR × ℕ)} (h : isR001Star_R1_0 rt = true) :
     isBadFin .ModeB [(.L1, 0)] ((.R1, 1) :: (.R0001, d₂) :: rt) = true := h
 private theorem bfMB_L11_re {lr : List (TokL × ℕ)} (d₂ : ℕ) (h : reachesEndL12 lr = true) :
@@ -1553,7 +1601,8 @@ private theorem sweepD_L1_validMode (d : ℕ) (lr : List (TokL × ℕ)) (R : Lis
   simp only [validSweepD, isDoubleL01, Bool.false_and, Bool.not_false, Bool.and_true,
     Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvs
   rcases hvs with ⟨hd, h1, h2, _, h4, hg⟩
-  rcases goodRD_shape hd with ⟨d₁, rt, rfl, hnb, hrt⟩ | ⟨d₂, rt, rfl, _, hrt⟩ | ⟨kR, d₂, rt, rfl, hrt⟩
+  rcases goodRD_shape hd with ⟨d₁, rt, rfl, hnb, hrt⟩ | ⟨d₂, rt, rfl, _, hrt⟩ | ⟨kR, d₂, rt, rfl,
+    hrt⟩
   · refine validMode_sweepD_after_L1 hnaL hnaR' hg ?_ ?_ ?_ ?_
     · cases d with
       | zero => simp [goodRD, hnb, hrt]
@@ -1645,7 +1694,8 @@ private theorem sweepD_L01_validMode (dL : ℕ) (lr : List (TokL × ℕ)) (R : L
                   have hnrl' : reachesL12 ((.L01, d₂) :: (.L1, d₃) :: lr₃) = false := by
                     rw [reachesL12_cons_L01]; exact (Bool.not_eq_true' _).mp hnrl
                   have hg' := goodLTop2_cons_L1_L01 1 d₂ (strictL2_imp_goodLTop2 hsl)
-                  have hbad' : isBadFin .ModeB ((.L1, 1) :: (.L01, d₂) :: (.L1, d₃) :: lr₃) R = false := by
+                  have hbad' : isBadFin .ModeB ((.L1, 1) :: (.L01, d₂) :: (.L1, d₃) :: lr₃) R
+                    = false := by
                     apply Bool.eq_false_iff.mpr; intro hb
                     rcases badFinModeB_iff hb with
                       ⟨_, _, hL, _⟩ | ⟨hL, _⟩ | ⟨_, _, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, hL, _⟩ |
@@ -1671,7 +1721,8 @@ private theorem sweepD_L01_validMode (dL : ℕ) (lr : List (TokL × ℕ)) (R : L
           have hg1 : strictL2 ((.L1, d₂) :: lr₂) = true := by
             dsimp [goodLTop2, strictL2, headL1] at hg; exact hg
           have hg' : goodLTop2 ((.L1, d₂ + 2) :: lr₂) = true :=
-            goodLTop2_pushL1_succ 0 (L := (.L1, d₂) :: lr₂) (strictL2_imp_goodLTop2 hg1) (Or.inr rfl)
+            goodLTop2_pushL1_succ 0 (L := (.L1, d₂) :: lr₂) (strictL2_imp_goodLTop2 hg1)
+              (Or.inr rfl)
           have hbad' : isBadFin .ModeB ((.L1, d₂ + 2) :: lr₂) R = false := by
             apply Bool.eq_false_iff.mpr; intro hb
             rcases badFinModeB_iff hb with
@@ -1700,12 +1751,14 @@ private theorem sweepD_L01_validMode (dL : ℕ) (lr : List (TokL × ℕ)) (R : L
               rw [bfSD_re_R0001 d₁ hre' hs] at hbad; nomatch hbad
           have hnsgl : isSingleL01 lr₂ = false := by
             cases lr₂ with | nil => rfl | cons g r3 =>
-              rcases g with ⟨tg, _⟩; cases tg <;> cases r3 <;> first | rfl | simp [strictL2, headL1] at hg1
+              rcases g with ⟨tg, _⟩; cases tg <;> cases r3 <;> first | rfl | simp [strictL2,
+                headL1] at hg1
           have hnd2 : isDoubleL01 lr₂ = false := by
             cases lr₂ with | nil => rfl | cons g r3 =>
               rcases g with ⟨tg, _⟩; cases tg <;> first | rfl |
                 (cases r3 with | nil => rfl | cons g2 _ =>
-                  rcases g2 with ⟨tg2, _⟩; cases tg2 <;> first | rfl | simp [strictL2, headL1] at hg1)
+                  rcases g2 with ⟨tg2, _⟩; cases tg2 <;> first | rfl | simp [strictL2,
+                    headL1] at hg1)
           cases d₂ with
           | zero =>
               have hl001_f : headL001 lr₂ = false := by
@@ -1816,7 +1869,7 @@ private theorem fwdA_R01_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : Lis
     validMode s'.mode s'.L s'.R = true := by
   have hnaR' : noAdjR1 rr = true := noAdjR1_tail hnaR
   simp only [validFwdA, goodRA, goodRTail, startsR0001R01, headR01, Bool.false_and,
-    Bool.not_false, Bool.true_and, if_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvf
+    Bool.not_false, Bool.true_and, ite_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvf
   rcases hvf with ⟨hn01_1, hhr1, hpr, _, hL⟩
   cases rr with
   | nil => simp [headR1] at hhr1
@@ -1900,7 +1953,8 @@ private theorem fwdA_R01_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : Lis
                     simp [goodLTop2, strictL2, hhl1, hnrt, hsl_lr]
                   have hn10_r001s : startsR1_0_R001s ((.R1, d₂) :: rr₂) = false := by
                     cases d₂ <;> exact hnr01_bad
-                  simp [validMode, validFwdA, headNotL001, startsR0001R01, headR01, headR1, headR0001,
+                  simp [validMode, validFwdA, headNotL001, startsR0001R01, headR01, headR1,
+                    headR0001,
                     headL001, isSingleL01, isDoubleL01, hnaL', hnaR', hbad_f, hra', hg',
                     hns11, hn11_r, hn10_r001s]
 private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List (TokL × ℕ))
@@ -1922,7 +1976,8 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
     cases rr with | nil => rfl | cons g rt =>
       rcases g with ⟨tg, _⟩; cases tg <;> try rfl
       cases rt with | nil => rfl | cons g2 _ =>
-        rcases g2 with ⟨tg2, _⟩; cases tg2 <;> first | rfl | (dsimp [goodRA, pureR] at hra_top; nomatch hra_top)
+        rcases g2 with ⟨tg2, _⟩; cases tg2 <;>
+          first | rfl | (dsimp [goodRA, pureR] at hra_top; nomatch hra_top)
   have hra_rr : goodRA rr = true := by
     cases rr with | nil => rfl | cons g rt =>
       rcases g with ⟨tg, _⟩; cases tg with
@@ -1940,7 +1995,7 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
       | L01 =>
           simp only [validFwdA, headNotL001, startsR0001R01, headR01, headR0001, startsR0001_bad,
             isR001s_R1_0, reduceCtorEq, decide_true, decide_false, Bool.and_false, Bool.or_false,
-            Bool.false_and, Bool.not_false, Bool.true_and, if_false, Bool.and_eq_true,
+            Bool.false_and, Bool.not_false, Bool.true_and, ite_false, Bool.and_eq_true,
             Bool.not_eq_true', and_assoc] at hvf
           rcases hvf with ⟨_, _, hn_l12, hrest⟩
           cases hsgl : isSingleL01 ((.L01, d0) :: lr)
@@ -1952,7 +2007,8 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
                 | L01 | L001 => simp [headL1] at hhl
                 | L1 =>
                     dsimp [pushL1, pushRun] at hnaL' ⊢
-                    have hbad' : isBadFin .FwdA ((.L1, dR) :: (.L01, d0) :: (.L1, d₂) :: lr₂) rr = false := by
+                    have hbad' : isBadFin .FwdA ((.L1, dR) :: (.L01, d0) :: (.L1, d₂) :: lr₂) rr
+                      = false := by
                       apply Bool.eq_false_iff.mpr; intro hb
                       rcases badFinFwdA_iff hb with
                         ⟨_, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, hL, _⟩ |
@@ -1990,7 +2046,8 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
           have hsgl_top : isSingleL01 ((.L1, d0) :: lr) = false := rfl
           simp only [validFwdA, headNotL001, startsR0001R01, headR01, headR0001, hsgl_top,
             reduceCtorEq, decide_true, decide_false, Bool.false_or, Bool.or_false, Bool.and_false,
-            Bool.false_and, Bool.not_false, Bool.true_and, if_false, Bool.and_eq_true, and_assoc] at hvf
+            Bool.false_and, Bool.not_false, Bool.true_and, ite_false, Bool.and_eq_true,
+              and_assoc] at hvf
           rcases hvf with ⟨_, hrest⟩
           cases hsgl : isSingleL01 lr
           · simp [hsgl] at hrest; rcases hrest with ⟨hg_lr, hbody⟩
@@ -2007,12 +2064,14 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
               · subst hR; simp [headR1] at hnr1_rr
               · injection hL with h1 hlr; injection h1
                 subst hlr hR
-                rcases (show (d0 = 0 ∧ dR = 1) ∨ (d0 = 1 ∧ dR = 0) by omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+                rcases (show (d0 = 0 ∧ dR = 1) ∨ (d0 = 1 ∧ dR = 0) by
+                  omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
                 · rw [bfFA_L10_R11 d₁] at hbad; nomatch hbad
                 · rw [bfFA_L11_R10 d₁] at hbad; nomatch hbad
               · injection hL with h1 hlr; injection h1
                 subst hlr hR
-                rcases (show (d0 = 0 ∧ dR = 1) ∨ (d0 = 1 ∧ dR = 0) by omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+                rcases (show (d0 = 0 ∧ dR = 1) ∨ (d0 = 1 ∧ dR = 0) by
+                  omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
                 · rw [bfFA_L10_1 dL] at hbad; nomatch hbad
                 · rw [bfFA_L11_1 dL] at hbad; nomatch hbad
               · nomatch hL
@@ -2023,7 +2082,8 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
             have hbody' : (if isDoubleL01 lr then headR0001 rr || headR1_and_R0001_second rr
                 else if headL001 lr then
                   match d0 + dR + 1 with
-                  | 0 => headR1 rr && !isSingleR1_1 rr && !startsR1_1_R0001 rr && !startsR1_0_R001s rr
+                  | 0 =>
+                      headR1 rr && !isSingleR1_1 rr && !startsR1_1_R0001 rr && !startsR1_0_R001s rr
                   | 1 => !isSingleR1_0 rr && !startsR1_0_R0001 rr && !isR001s_R1_0 rr
                   | 2 => decide (rr ≠ []) && !headR0001 rr
                   | _ + 3 => true
@@ -2037,7 +2097,8 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
                   | zero =>
                       have : d0 = 0 ∧ dR = 0 := by omega
                       rcases this with ⟨rfl, rfl⟩
-                      simp only [startsR1_0_R001s, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hbody
+                      simp only [startsR1_0_R001s, Bool.and_eq_true, Bool.not_eq_true',
+                        and_assoc] at hbody
                       have hnr001s : isR001s_R1_0 rr = false := hbody.2.2.2
                       dsimp
                       cases rr with
@@ -2079,7 +2140,7 @@ private theorem fwdA_R1_validMode (dR : ℕ) (rr : List (TokR × ℕ)) (L : List
             simp only [validMode, validFwdA, headNotL001, hsgl_p, hsgl, hnaL', hnaR', hbad',
               hra_rr, hns_rr, hnr01_rr, hg_lr, hnz, reduceCtorEq, ne_eq, not_false_eq_true,
               decide_true, decide_false, Bool.and_true, Bool.false_and, Bool.and_false,
-              Bool.false_or, Bool.not_false, Bool.true_and, if_false]
+              Bool.false_or, Bool.not_false, Bool.true_and, ite_false]
             exact hbody'
           · simp [hsgl] at hrest
 private theorem consume00R_goodRB {R : List (TokR × ℕ)}
@@ -2216,9 +2277,10 @@ private theorem fwdA_other_L01_validMode (d0 : ℕ) (lr : List (TokL × ℕ)) (R
   have hn10_r : isSingleR1_0 R = false ∧ startsR1_0_R0001 R = false := by
     cases R with
     | nil => exact ⟨rfl, rfl⟩
-    | cons g _ => rcases g with ⟨tg, _⟩; cases tg <;> first | exact ⟨rfl, rfl⟩ | simp [headR1] at hnr1
+    | cons g _ =>
+        rcases g with ⟨tg, _⟩; cases tg <;> first | exact ⟨rfl, rfl⟩ | simp [headR1] at hnr1
   simp only [validFwdA, headNotL001, hnr01, hn10_r.1, hn10_r.2, reduceCtorEq, ne_eq, eq_self,
-    not_true_eq_false, if_false, decide_true, decide_false, Bool.false_or, Bool.false_and,
+    not_true_eq_false, ite_false, decide_true, decide_false, Bool.false_or, Bool.false_and,
     Bool.and_false, Bool.or_false, Bool.not_false, Bool.true_and, true_and,
     Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvf
   rcases hvf with ⟨hra, hns0001_bad, hn_l12, hbody⟩
@@ -2258,7 +2320,8 @@ private theorem fwdA_other_L01_validMode (d0 : ℕ) (lr : List (TokL × ℕ)) (R
         · simp [hhl1, hr0001_f] at hhl
         · cases lr with | nil => simp [headL1] at hhl1 | cons f2 _ =>
             rcases f2 with ⟨t2, _⟩; cases t2 <;> first | rfl | simp [headL1] at hhl1
-    have hdbl_ok : (if isDoubleL01 ((.L01, d0) :: lr) then headR01 (consume00R R) else true) = true := by
+    have hdbl_ok : (if isDoubleL01 ((.L01, d0) :: lr) then headR01 (consume00R R) else true)
+      = true := by
       cases hd2 : isDoubleL01 ((.L01, d0) :: lr)
       · rfl
       · have hhl1 : headL1 lr = false := by
@@ -2294,7 +2357,7 @@ private theorem fwdA_other_L1_validMode (d0 : ℕ) (lr : List (TokL × ℕ)) (R 
   have hnaR' := noAdjR1_consume00R hnaR
   have hsgl_top : isSingleL01 ((.L1, d0) :: lr) = false := rfl
   simp only [validFwdA, headNotL001, hsgl_top, hnr01, reduceCtorEq, ne_eq, not_false_eq_true,
-    if_false, decide_true, decide_false, Bool.false_and, Bool.false_or, Bool.true_and,
+    ite_false, decide_true, decide_false, Bool.false_and, Bool.false_or, Bool.true_and,
     Bool.and_true, Bool.not_false, Bool.and_eq_true, Bool.not_eq_true'] at hvf
   rcases hvf with ⟨hra, hns_r, hn_d0_l12, hbody⟩
   have hrb := consume00R_goodRB hnr1 hnr01 hra
@@ -2544,7 +2607,8 @@ private theorem reachesL12_base_imp {m : ℕ} {lr : List (TokL × ℕ)}
       | zero =>
           cases lr with
           | nil => nomatch h
-          | cons f _ => rcases f with ⟨t, _⟩; cases t <;> first | exact Or.inl ⟨rfl, rfl⟩ | nomatch h
+          | cons f _ =>
+              rcases f with ⟨t, _⟩; cases t <;> first | exact Or.inl ⟨rfl, rfl⟩ | nomatch h
 
 private theorem reachesEndL12_base_imp {m : ℕ} {lr : List (TokL × ℕ)}
     (h : reachesEndL12 ((.L01, 0) :: (.L1, m) :: lr) = true) :
@@ -2572,7 +2636,7 @@ private theorem modeB_R1_validMode (dL dR : ℕ) (lr : List (TokL × ℕ)) (rr :
     cases dR <;> exact hna_base
   simp only [validModeB, startsR01R01, headR001, headR0001, headR1, startsR01_bad,
     startsR001_R1_0_R001s, Bool.false_and, Bool.and_false, Bool.not_true, Bool.not_false,
-    Bool.true_and, Bool.and_true, if_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvb
+    Bool.true_and, Bool.and_true, ite_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvb
   rcases hvb with ⟨hgL, hrb, hl001, hnd12, hn_r10_bad, hn_l12_3, hd_case⟩
   cases dL with
   | zero =>
@@ -2673,7 +2737,8 @@ private theorem modeB_R1_validMode (dL dR : ℕ) (lr : List (TokL × ℕ)) (rr :
                   have hkR : kR ≠ 0 := by
                     rintro rfl; simp [startsR1_1_R0001] at hn11
                   have hbad' : isBadFin .FwdA
-                      ((.L1, kR) :: (.L01, 0) :: (.L01, d₃) :: r₂) ((.R0001, d₂) :: rt) = false := by
+                      ((.L1, kR) :: (.L01, 0) :: (.L01, d₃) :: r₂) ((.R0001, d₂) :: rt)
+                        = false := by
                     apply Bool.eq_false_iff.mpr; intro hb
                     rcases badFinFwdA_iff hb with
                       ⟨_, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, hL, _⟩ |
@@ -2741,7 +2806,8 @@ private theorem modeB_R1_validMode (dL dR : ℕ) (lr : List (TokL × ℕ)) (rr :
           · have hnb0001 := goodRA_startsR0001_bad_f hrb
             have hn10_rr : isSingleR1_0 rr = false ∧ startsR1_0_R0001 rr = false := by
               cases rr with | nil => exact ⟨rfl, rfl⟩ | cons g _ =>
-                rcases g with ⟨tg, _⟩; cases tg <;> first | exact ⟨rfl, rfl⟩ | simp [headR1] at hnr1_rr
+                rcases g with ⟨tg, _⟩; cases tg <;>
+                  first | exact ⟨rfl, rfl⟩ | simp [headR1] at hnr1_rr
             have hnr_s : (reachesL12 ((.L01, 0) :: (.L1, m) :: lr) && isR001s_R1_0 rr) = false := by
               apply Bool.eq_false_iff.mpr; intro h
               rcases Bool.and_eq_true_iff.mp h with ⟨hre, hs⟩
@@ -2825,7 +2891,8 @@ private theorem consume0R_dL1_props {R : List (TokR × ℕ)}
   · exact ⟨rfl, rfl, rfl, rfl, fun _ => ⟨rfl, rfl⟩, (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
   · cases rr with
     | nil =>
-        exact ⟨rfl, rfl, rfl, rfl, fun _ => ⟨rfl, rfl⟩, (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
+        exact ⟨rfl, rfl, rfl, rfl, fun _ => ⟨rfl, rfl⟩, (fun _ h => nomatch h),
+          (fun _ h => nomatch h)⟩
     | cons g rest =>
         rcases g with ⟨tg, dg⟩; cases tg with
         | R0001 => simp [goodRTail] at hrr
@@ -2897,7 +2964,8 @@ private theorem consume0R_dL23_props {R : List (TokR × ℕ)}
       | nil => injection hc with _ hrt; subst hrt; nomatch hs
       | cons g r2 =>
           rcases g with ⟨tg, dg⟩; cases tg with
-          | R1 => dsimp [consume0R, pushR1, pushRun] at hc; injection hc with h1; injection h1; omega
+          | R1 =>
+              dsimp [consume0R, pushR1, pushRun] at hc; injection hc with h1; injection h1; omega
           | R01 | R0001 => injection hc with _ hrt; subst hrt; nomatch hs
           | R001 => injection hc with _ hrt; subst hrt; exact ⟨d₁, rfl, hs⟩
   · have hn01_1 : isR01_R1_1 ((.R01, 0) :: rr) = false := by
@@ -3011,7 +3079,8 @@ private theorem modeB_dL1_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                 | R1 => simp [headR1] at hnr1
                 | R01 | R001 | R0001 => dsimp [stepMacro] at hsm; injection hsm with h; exact h.symm
           subst hs'; dsimp only [mkSys]
-          have hnaL' : noAdjL1 (pushL1 4 lr₂) = true := noAdjL1_pushL1 4 (by dsimp [noAdjL1] at hnaL; exact hnaL)
+          have hnaL' : noAdjL1 (pushL1 4 lr₂) = true := noAdjL1_pushL1 4 (by
+            dsimp [noAdjL1] at hnaL; exact hnaL)
           have hr0001_f : headR0001 R = false := by
             cases h0 : headR0001 R; · rfl
             · simp [h0, headL01] at hr0001_cond
@@ -3063,10 +3132,12 @@ private theorem modeB_dL1_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                       | L1 =>
                           dsimp [pushL1, pushRun] at hnaL' ⊢
                           have hg' := goodLTop2_cons_L1_L01 4 d₃ (strictL2_imp_goodLTop2 hsl3)
-                          have hbad' : isBadFin .ModeB ((.L1, 4) :: (.L01, d₃) :: (.L1, d₄) :: lr₄) (consume0R R) = false := by
+                          have hbad' : isBadFin .ModeB ((.L1, 4) :: (.L01, d₃) :: (.L1, d₄) :: lr₄)
+                            (consume0R R) = false := by
                             apply Bool.eq_false_iff.mpr; intro hb
                             rcases badFinModeB_iff hb with
-                              ⟨_, _, hL, _⟩ | ⟨hL, _⟩ | ⟨_, _, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, hL, _⟩ |
+                              ⟨_, _, hL, _⟩ | ⟨hL, _⟩ | ⟨_, _, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, hL,
+                                _⟩ |
                               ⟨_, _, hL, _⟩ | ⟨_, hL, _⟩ | ⟨_, _, hR⟩ | ⟨_, _, hL, _⟩ |
                               ⟨_, _, _, hR, _⟩ | ⟨_, _, hL, _⟩ | ⟨_, _, _, hL, _⟩
                             · nomatch hL
@@ -3082,20 +3153,24 @@ private theorem modeB_dL1_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                             · nomatch hL
                             · nomatch hL
                           simp [validMode, validModeB, headL001, isSingleL01, isDoubleL01,
-                            hc1_t, hnaL', hnaR', hbad', hg', hrb_c, hns01_c, hnr001_c, hnb10_c, hnb001_c]
+                            hc1_t, hnaL', hnaR', hbad', hg', hrb_c, hns01_c, hnr001_c, hnb10_c,
+                              hnb001_c]
               | L1 =>
                   dsimp [pushL1, pushRun] at hnaL' ⊢
                   dsimp [goodLTop2, strictL2, headL1] at hgL
                   have hg' : goodLTop2 ((.L1, d₃ + 5) :: lr₃) = true :=
-                    goodLTop2_pushL1_succ 3 (L := (.L1, d₃) :: lr₃) (strictL2_imp_goodLTop2 hgL) (Or.inl (by omega))
+                    goodLTop2_pushL1_succ 3 (L := (.L1, d₃) :: lr₃) (strictL2_imp_goodLTop2 hgL)
+                      (Or.inl (by omega))
                   have hnsgl3 : isSingleL01 lr₃ = false := by
                     cases lr₃ with | nil => rfl | cons g r4 =>
-                      rcases g with ⟨tg, _⟩; cases tg <;> cases r4 <;> first | rfl | simp [strictL2, headL1] at hgL
+                      rcases g with ⟨tg, _⟩; cases tg <;> cases r4 <;> first | rfl | simp [strictL2,
+                        headL1] at hgL
                   have hndbl3 : isDoubleL01 lr₃ = false := by
                     cases lr₃ with | nil => rfl | cons g r4 =>
                       rcases g with ⟨tg, _⟩; cases tg <;> first | rfl |
                         (cases r4 with | nil => rfl | cons g2 _ =>
-                          rcases g2 with ⟨tg2, _⟩; cases tg2 <;> first | rfl | simp [strictL2, headL1] at hgL)
+                          rcases g2 with ⟨tg2, _⟩; cases tg2 <;> first | rfl | simp [strictL2,
+                            headL1] at hgL)
                   have hbad' : isBadFin .ModeB ((.L1, d₃ + 5) :: lr₃) (consume0R R) = false := rfl
                   have hle3 : 3 ≤ d₃ + 5 := by omega
                   have hge1 : 1 ≤ d₃ + 5 := by omega
@@ -3105,7 +3180,7 @@ private theorem modeB_dL1_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                   have hne3 : d₃ + 5 ≠ 3 := by omega
                   simp [validMode, validModeB, hnaL', hnaR', hbad', hg', hrb_c,
                     hns01_c, hnr001_c, hnb10_c, hnb001_c, hnsgl3, hndbl3,
-                    hle3, hge1, hge2, hgt3, hne4, hne3]
+                    hle3, hge1, hge2, hne4, hne3]
 private theorem goodLTop2_tail_of_L1 (d : ℕ) {lr : List (TokL × ℕ)}
     (hnaL : noAdjL1 ((.L1, d) :: lr) = true) (hg : goodLTop2 ((.L1, d) :: lr) = true) :
     goodLTop2 lr = true := by
@@ -3141,7 +3216,7 @@ private theorem modeB_dL2_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
   dsimp only [validModeB] at hvb
   simp only [hnr1, hd1, hd2, hd3, hd4, hd5, hd6, hd7,
     Bool.false_and, Bool.and_false, Bool.not_false, Bool.true_and,
-    Bool.and_true, Bool.or_false, if_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvb
+    Bool.and_true, Bool.or_false, ite_true, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hvb
   rcases hvb with ⟨hgL, hrb, hl001, hns01, _, hns001, hnre, hnr001, hndbl, hsgl_cond⟩
   have hg_lr := goodLTop2_tail_of_L1 2 hnaL hgL
   rcases consume0R_dL23_props hnr1 hrb hns01 hns001 with
@@ -3151,7 +3226,8 @@ private theorem modeB_dL2_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
   have hns_r' : startsR0001R01 ((.R0001, 0) :: consume0R R) = false := by
     cases h : consume0R R with
     | nil => rfl
-    | cons g _ => rw [h] at hp_c; rcases g with ⟨tg, _⟩; cases tg <;> first | rfl | simp [pureR] at hp_c
+    | cons g _ =>
+        rw [h] at hp_c; rcases g with ⟨tg, _⟩; cases tg <;> first | rfl | simp [pureR] at hp_c
   have hbad' : isBadFin .SweepD lr ((.R0001, 0) :: consume0R R) = false := by
     apply Bool.eq_false_iff.mpr; intro hb
     rcases badFinSweepD_iff hb with
@@ -3174,7 +3250,9 @@ private theorem modeB_dL2_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
       · rw [bfMB_L12_re_R01 d₁ hre] at hbad; nomatch hbad
       · rw [bfMB_L12_re_R0001 d₁ hre hsr] at hbad; nomatch hbad
   cases lr with
-  | nil => simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, hnaR', hbad', hd', hns_r']
+  | nil =>
+      simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, hnaR', hbad', hd',
+        hns_r']
   | cons f₂ lr₂ =>
       rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
       | L1 => nomatch hnl1
@@ -3195,8 +3273,10 @@ private theorem modeB_dL2_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                 | R1 | R001 | R0001 => nomatch hsgl_cond
                 | R01 =>
                     have hc1 : headR1 (consume0R ((.R01, d₁) :: rr)) = true := by
-                      cases rr with | nil => rfl | cons g2 _ => rcases g2 with ⟨tg2, _⟩; cases tg2 <;> rfl
-                    have hn11' : isR0001_R1_1 ((.R0001, 0) :: consume0R ((.R01, d₁) :: rr)) = false := by
+                      cases rr with
+                        | nil => rfl | cons g2 _ => rcases g2 with ⟨tg2, _⟩; cases tg2 <;> rfl
+                    have hn11' : isR0001_R1_1 ((.R0001, 0) :: consume0R ((.R01, d₁) :: rr))
+                      = false := by
                       apply Bool.eq_false_iff.mpr; intro h11
                       cases rr with
                       | nil => nomatch h11
@@ -3214,7 +3294,8 @@ private theorem modeB_dL2_validMode (lr : List (TokL × ℕ)) (R : List (TokR ×
                                       cases lr₂ with
                                       | cons _ _ => nomatch hsgl_t
                                       | nil =>
-                                          rw [bfMB_L12_L01 d₂ d₁ (rt := [(.R1, 0)]) rfl] at hbad; nomatch hbad
+                                          rw [bfMB_L12_L01 d₂ d₁ (rt := [(.R1, 0)]) rfl] at hbad;
+                                          nomatch hbad
                     have hnr1' : headR1 ((.R0001, 0) :: consume0R ((.R01, d₁) :: rr)) = false := rfl
                     simp [validMode, validSweepD, hnr1', headR0001, h1, hndbl, hnre,
                       hnaL', hnaR', hbad', hd', hg_lr, hns_r', hc1, hn11']
@@ -3265,7 +3346,8 @@ private theorem modeB_dL3_validMode (k : ℕ) (lr : List (TokL × ℕ)) (R : Lis
         · nomatch hR
         · nomatch hR
       cases lr with
-      | nil => simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, startsR0001R01,
+      | nil =>
+          simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, startsR0001R01,
           hnaR', hbad', hd']
       | cons f₂ lr₂ =>
           rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
@@ -3278,7 +3360,7 @@ private theorem modeB_dL3_validMode (k : ℕ) (lr : List (TokL × ℕ)) (R : Lis
                 hnaL', hnaR', hbad', hd', hg_lr]
   | succ m =>
       have hgt3 : 3 < m + 1 + 3 := by omega
-      simp [hgt3] at hn_r001_gt3
+      simp at hn_r001_gt3
       have hp_c := hp_imp hn_r001_gt3
       have hd' : goodRD ((.R1, m + 1) :: (.R0001, 0) :: consume0R R) = true := hp_c
       have hbad' : isBadFin .SweepD lr ((.R1, m + 1) :: (.R0001, 0) :: consume0R R) = false := by
@@ -3310,7 +3392,8 @@ private theorem modeB_dL3_validMode (k : ℕ) (lr : List (TokL × ℕ)) (R : Lis
           rw [bfMB_L14_re d₂ hre] at hbad; nomatch hbad
         · nomatch hR
       cases lr with
-      | nil => simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, startsR0001R01,
+      | nil =>
+          simp [validMode, validSweepD, noAdjL1, isDoubleL01, goodLTop2, strictL2, startsR0001R01,
           hnaR', hbad', hd']
       | cons f₂ lr₂ =>
           rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
@@ -3320,7 +3403,8 @@ private theorem modeB_dL3_validMode (k : ℕ) (lr : List (TokL × ℕ)) (R : Lis
                 hnaL', hnaR', hbad', hd', hg_lr]
           | L001 =>
               have hm_ne0 : m ≠ 0 := by rintro rfl; simp [headL001] at hl001
-              have hn11' : startsR1_1_R0001 ((.R1, m + 1) :: (.R0001, 0) :: consume0R R) = false := by
+              have hn11' : startsR1_1_R0001 ((.R1, m + 1) :: (.R0001, 0) :: consume0R R)
+                = false := by
                 cases m with | zero => exact False.elim (hm_ne0 rfl) | succ _ => rfl
               simp [validMode, validSweepD, isDoubleL01, headR1, startsR0001R01, hn11',
                 hnaL', hnaR', hbad', hd', hg_lr]
@@ -3350,10 +3434,12 @@ private theorem modeB_validMode (L : List (TokL × ℕ)) (R : List (TokR × ℕ)
                     | zero => exact modeB_dL1_validMode lr _ s' hnaL hnaR rfl hbad hvb hsm
                     | succ n1 => cases n1 with
                       | zero =>
-                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'; dsimp only [mkSys]
+                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs';
+                          dsimp only [mkSys]
                           exact modeB_dL2_validMode lr _ hnaL hnaR rfl hbad hvb
                       | succ k =>
-                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'; dsimp only [mkSys]
+                          dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs';
+                          dsimp only [mkSys]
                           exact modeB_dL3_validMode k lr _ hnaL hnaR rfl hbad hvb
           | nil =>
               cases dL with
@@ -3362,10 +3448,12 @@ private theorem modeB_validMode (L : List (TokL × ℕ)) (R : List (TokR × ℕ)
                 | zero => exact modeB_dL1_validMode lr [] s' hnaL hnaR rfl hbad hvb hsm
                 | succ n1 => cases n1 with
                   | zero =>
-                      dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'; dsimp only [mkSys]
+                      dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs';
+                      dsimp only [mkSys]
                       exact modeB_dL2_validMode lr [] hnaL hnaR rfl hbad hvb
                   | succ k =>
-                      dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'; dsimp only [mkSys]
+                      dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs';
+                      dsimp only [mkSys]
                       exact modeB_dL3_validMode k lr [] hnaL hnaR rfl hbad hvb
 
 private theorem stepMacro_validMode (s s' : Sys)
@@ -3384,7 +3472,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
   exact ⟨⟨hmL', hmR', stepMacro_validMode s s' hvm hsm⟩, n, hprog, hstep⟩
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
-      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone := by
+      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h)
+        ∧ (step target_tm cfg_h).isNone := by
   rcases s with ⟨m, rL, rR, L, R⟩; rcases hv with ⟨_, _, hvm⟩
   cases m with
   | SweepD =>
@@ -3438,29 +3527,38 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
                   have heR : ([] +> eR R : ListBlank (Fin 2)) = [0] +> eR cR := eR_consume0R hnotR1
                   cases lr with
                   | nil =>
-                      refine ⟨4, ([] +> default) {{5}}> ([0, 0, 0, 0, 1] +> eR cR), by decide, by decide, ?_, by simp [step, target_tm]⟩
+                      refine ⟨4, ([] +> default) {{5}}> ([0, 0, 0, 0, 1] +> eR cR), by decide, by
+                        decide, ?_, by simp [step, target_tm]⟩
                       rw [evalCfg_ModeB, heR, eL_L1]; dsimp [eL]
                       exact chkL 4 1 5 [0, 1] [0] [] [0, 0, 0, 0, 1] (eR cR) rfl rfl (by decide)
                   | cons f₂ lr₂ =>
                       rcases f₂ with ⟨t₂, d₂⟩; cases t₂ with
                       | L1 => simp [cleanHaltL] at hch
                       | L001 =>
-                          refine ⟨4, ([1] +> eL lr₂) {{5}}> ([0, 0, 0, 0, 1] +> eR cR), by decide, by decide, ?_, by simp [step, target_tm]⟩
+                          refine ⟨4, ([1] +> eL lr₂) {{5}}> ([0, 0, 0, 0, 1] +> eR cR), by
+                            decide, by decide, ?_, by simp [step, target_tm]⟩
                           rw [evalCfg_ModeB, heR, eL_L1, eL_f d₂ lr₂]; dsimp [specL]
-                          exact chk 4 1 5 [0, 1, 0, 0, 1] [0] [1] [0, 0, 0, 0, 1] (eL lr₂) (eR cR) rfl rfl (by decide)
+                          exact chk 4 1 5 [0, 1, 0, 0, 1] [0] [1] [0, 0, 0, 0,
+                            1] (eL lr₂) (eR cR) rfl rfl (by decide)
                       | L01 =>
                           cases lr₂ with
                           | nil =>
-                              refine ⟨6, ([] +> default) {{5}}> ([0, 0, 0, 0, 0, 0, 1] +> eR cR), by decide, by decide, ?_, by simp [step, target_tm]⟩
+                              refine ⟨6, ([] +> default) {{5}}> ([0, 0, 0, 0, 0, 0, 1] +> eR cR), by
+                                decide, by decide, ?_, by simp [step, target_tm]⟩
                               rw [evalCfg_ModeB, heR, eL_L1, eL_f d₂ []]; dsimp [specL, eL]
-                              exact chkL 6 1 5 [0, 1, 0, 1] [0] [] [0, 0, 0, 0, 0, 0, 1] (eR cR) rfl rfl (by decide)
+                              exact chkL 6 1 5 [0, 1, 0, 1] [0] [] [0, 0, 0, 0, 0, 0,
+                                1] (eR cR) rfl rfl (by decide)
                           | cons f₃ lr₃ =>
                               rcases f₃ with ⟨t₃, d₃⟩; cases t₃ with
                               | L1 | L01 => simp [cleanHaltL] at hch
                               | L001 =>
-                                  refine ⟨6, ([1] +> eL lr₃) {{5}}> ([0, 0, 0, 0, 0, 0, 1] +> eR cR), by decide, by decide, ?_, by simp [step, target_tm]⟩
-                                  rw [evalCfg_ModeB, heR, eL_L1, eL_f d₂ _, eL_f d₃ lr₃]; dsimp [specL]
-                                  exact chk 6 1 5 [0, 1, 0, 1, 0, 0, 1] [0] [1] [0, 0, 0, 0, 0, 0, 1] (eL lr₃) (eR cR) rfl rfl (by decide)
+                                  refine ⟨6, ([1] +> eL lr₃) {{5}}>
+                                    ([0, 0, 0, 0, 0, 0, 1] +> eR cR), by decide, by decide, ?_, by
+                                      simp [step, target_tm]⟩
+                                  rw [evalCfg_ModeB, heR, eL_L1, eL_f d₂ _, eL_f d₃ lr₃];
+                                  dsimp [specL]
+                                  exact chk 6 1 5 [0, 1, 0, 1, 0, 0, 1] [0] [1] [0, 0, 0, 0, 0, 0,
+                                    1] (eL lr₃) (eR cR) rfl rfl (by decide)
 private theorem mrgR_rep_r001 : ∀ D : ℕ, MergedRunFrames specR (List.replicate D (.R001, 0))
   | 0 => trivial
   | 1 => fun _ => rfl
@@ -3509,17 +3607,24 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
     iterWordMacro stepMacro (m + n) s = some s₂ := by
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
-private def s83 : Sys := mkSys .FwdA [(.L1, 0), (.L001, 0), (.L1, 3)] [(.R1, 0), (.R001, 0), (.R1, 3), (.R001, 0), (.R001, 0)]
-private def s151 : Sys := mkSys .ModeB [(.L1, 10), (.L01, 0), (.L1, 3), (.L01, 0), (.L1, 6), (.L01, 0), (.L1, 3)] []
-private def s215 : Sys := mkSys .ModeB [(.L1, 5), (.L01, 0), (.L1, 17), (.L01, 0), (.L1, 3)] [(.R01, 0), (.R1, 1), (.R001, 0)]
+private def s83 : Sys := mkSys .FwdA [(.L1, 0), (.L001, 0), (.L1, 3)] [(.R1, 0), (.R001, 0),
+    (.R1, 3), (.R001, 0), (.R001, 0)]
+private def s151 : Sys := mkSys .ModeB [(.L1, 10), (.L01, 0), (.L1, 3), (.L01, 0), (.L1, 6),
+    (.L01, 0), (.L1, 3)] []
+private def s215 : Sys := mkSys .ModeB [(.L1, 5), (.L01, 0), (.L1, 17), (.L01, 0),
+    (.L1, 3)] [(.R01, 0), (.R1, 1), (.R001, 0)]
 private def s254 : Sys := mkSys .ModeB [(.L1, 34), (.L01, 0), (.L1, 3)] [(.R0001, 0), (.R1, 0)]
 private def s256 : Sys := mkSys .ModeB [(.L1, 5)] [(.R1, 31), (.R0001, 0), (.R001, 0), (.R1, 0)]
 private def s320 : Sys := mkSys .ModeB [(.L1, 21)] [(.R0001, 0), (.R1, 15), (.R001, 0), (.R1, 0)]
-private def s384 : Sys := mkSys .FwdA [(.L1, 8), (.L01, 0), (.L1, 13), (.L01, 0), (.L1, 12)] [(.R0001, 0), (.R1, 2), (.R001, 0)]
-private def s448 : Sys := mkSys .SweepD [(.L01, 0), (.L1, 8), (.L01, 0), (.L1, 25)] [(.R1, 10), (.R0001, 0)]
-private def s512 : Sys := mkSys .ModeB [(.L1, 8), (.L01, 0), (.L1, 32)] [(.R01, 0), (.R1, 5), (.R001, 0), (.R1, 1)]
+private def s384 : Sys := mkSys .FwdA [(.L1, 8), (.L01, 0), (.L1, 13), (.L01, 0),
+    (.L1, 12)] [(.R0001, 0), (.R1, 2), (.R001, 0)]
+private def s448 : Sys := mkSys .SweepD [(.L01, 0), (.L1, 8), (.L01, 0), (.L1, 25)] [(.R1, 10),
+    (.R0001, 0)]
+private def s512 : Sys := mkSys .ModeB [(.L1, 8), (.L01, 0), (.L1, 32)] [(.R01, 0), (.R1, 5),
+    (.R001, 0), (.R1, 1)]
 private def s526 : Sys := mkSys .ModeB [(.L1, 37)] [(.R0001, 0), (.R1, 9), (.R001, 0), (.R1, 1)]
-private def s590 : Sys := mkSys .ModeB [(.L1, 5), (.L01, 0), (.L1, 14)] [(.R01, 0), (.R1, 14), (.R001, 0), (.R1, 9), (.R001, 0), (.R1, 1)]
+private def s590 : Sys := mkSys .ModeB [(.L1, 5), (.L01, 0), (.L1, 14)] [(.R01, 0), (.R1, 14),
+    (.R001, 0), (.R1, 9), (.R001, 0), (.R1, 1)]
 private def s613 : Sys := mkSys .ModeB [(.L1, 20), (.L01, 0), (.L1, 17), (.L01, 0), (.L1, 20)] []
 
 private theorem r83 : iterWordMacro stepMacro 83 s₀ = some s83 := rfl
@@ -3550,14 +3655,28 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.L1, .L01, .L001], [.R1, .R01, .R001, .R0001],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .L1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .L01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .L001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .L1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .L01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .L001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩),
       (fun t => match t with
-        | .R1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .R01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .R001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .R0001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .R1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .R01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .R001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .R0001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       match m with
       | .FwdA => Or.inr (Or.inr fun _ _ _ _ => rfl)

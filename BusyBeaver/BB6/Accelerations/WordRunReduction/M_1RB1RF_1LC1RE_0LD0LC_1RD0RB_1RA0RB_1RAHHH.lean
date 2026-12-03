@@ -102,14 +102,28 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.O1, .O01], [.W001, .Z00, .W01, .D011, .D0011],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .O1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .O01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩),
+        | .O1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .O01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩),
       (fun t => match t with
-        | .W001 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .Z00 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .W01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .D011 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .D0011 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .W001 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .Z00 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .W01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .D011 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .D0011 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
     (fun m => match m with
       | .BR => ⟨1, .id [], .id [], by decide, by decide, Or.inr (Or.inr fun _ _ _ _ => rfl)⟩
       | .CL => ⟨2, .id [], .id [], by decide, by decide, Or.inr (Or.inl fun _ _ _ _ => rfl)⟩
@@ -125,7 +139,9 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨127, 1478, s127, s1478, by decide, by decide, by decide, reach_s127, reach_s1478,
       by decide, by decide, by decide, by decide⟩,
     ⟨836, 1477, 27, 30, s836, s837, s1477, s1478,
-      by decide, by decide, by decide, by decide, by decide, reach_s836, step_s836, reach_s1477, step_s1477,
+      by
+        decide, by decide, by decide, by decide, by decide, reach_s836, step_s836, reach_s1477,
+          step_s1477,
       Or.inl ⟨fin0_eq _, ⟨(.O1, 26), rfl⟩, by decide⟩,
       Or.inl ⟨fin0_eq _, ⟨(.O1, 29), rfl⟩, by decide⟩⟩,
     (fun _ => ⟨836, s836, s837, by decide, by decide, reach_s836, step_s836,

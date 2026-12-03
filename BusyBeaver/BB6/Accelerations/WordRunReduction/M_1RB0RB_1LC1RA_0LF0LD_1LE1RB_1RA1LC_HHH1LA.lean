@@ -232,7 +232,8 @@ private theorem evalCfg_SweepR (rL rR : Fin 0 → ℕ) (L : List (TokL × ℕ)) 
   rw [fin0_eq rL, fin0_eq rR]; rfl
 
 private theorem headLeft_nil_eq (q : Fin 6) (rs : List (Fin 2)) (r : ListBlank (Fin 2)) :
-    ((default : ListBlank (Fin 2)) <{{q}} (rs +> r)) = (([] +> default) {{q}}> ((0 :: rs) +> r)) := by
+    ((default : ListBlank (Fin 2)) <{{q}} (rs +> r)) = (([] +> default) {{q}}>
+      ((0 :: rs) +> r)) := by
   have hd : (default : ListBlank (Fin 2)).head = 0 := rfl
   have tl : (default : ListBlank (Fin 2)).tail = default := rfl
   simp [hd, tl, ListBlank.append]
@@ -291,23 +292,27 @@ private theorem chk_to_DL {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (bl br : Bool) (m : 
     (chk_eq bl br m q 2 ls rs ls' (1 :: rs') l r hbl hbr h₁ rfl hc)
     (step_to_headLeft 2 3 1 0 rs' (ls' +> l) r rfl)
 
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by
+    decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
-private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by decide) :
+private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by
+    decide) :
     eR ((t, d) :: R) = specR.word t +> eR R := by
   rw [eR, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
 private theorem eL_L6 (d : ℕ) (L : List (TokL × ℕ)) :
     eL ((.L6, d) :: L) = (([0, 1, 1, 1, 1, 1] : List (Fin 2)) ^ (d + 1)) +> eL L := by
   rw [eL, encHalf_cons, show specL.stride .L6 = 1 from rfl,
-    show specL.word .L6 = [0, 1, 1, 1, 1, 1] from rfl, show specL.offset .L6 = 1 from rfl, Nat.one_mul]
+    show specL.word .L6 = [0, 1, 1, 1, 1, 1] from rfl, show specL.offset .L6 = 1 from rfl,
+      Nat.one_mul]
 
 private theorem eR_R6 (d : ℕ) (R : List (TokR × ℕ)) :
     eR ((.R6, d) :: R) = (([0, 1, 1, 1, 1, 1] : List (Fin 2)) ^ (d + 1)) +> eR R := by
   rw [eR, encHalf_cons, show specR.stride .R6 = 1 from rfl,
-    show specR.word .R6 = [0, 1, 1, 1, 1, 1] from rfl, show specR.offset .R6 = 1 from rfl, Nat.one_mul]
+    show specR.word .R6 = [0, 1, 1, 1, 1, 1] from rfl, show specR.offset .R6 = 1 from rfl,
+      Nat.one_mul]
 
 private theorem eL_pushL6 (n : ℕ) (L : List (TokL × ℕ)) :
     eL (pushL6 n L) = (([0, 1, 1, 1, 1, 1] : List (Fin 2)) ^ (n + 1)) +> eL L :=
@@ -511,7 +516,8 @@ private theorem stepCL_sound (L : List (TokL × ℕ)) (R' : List (TokR × ℕ)) 
                       refine ⟨⟨trivial, hmRR, Or.inl trivial⟩,
                         3, by decide, by simp; omega,
                         (fun hp => by rcases hp with ⟨_, h⟩; nomatch h), ?_⟩
-                      dsimp only [mkSys, cfgCL]; rw [evalCfg_BR, eL_f d _, eL_f d₂ [], eR_f 0 _, eR_f 0 R']
+                      dsimp only [mkSys, cfgCL];
+                      rw [evalCfg_BR, eL_f d _, eL_f d₂ [], eR_f 0 _, eR_f 0 R']
                       exact chkL 3 2 1 [1, 1] [0, 1] [] [1, 0, 1] (eR R')
                         (cfg_headLeft_eq_headRight 2 0 [1, 1] [1] default (eR R')) rfl (by decide)
                   | cons f₃ lr₃ =>
@@ -519,15 +525,19 @@ private theorem stepCL_sound (L : List (TokL × ℕ)) (R' : List (TokR × ℕ)) 
                       | L01 | L6 => nomatch hsm
                       | L1 =>
                           dsimp [stepCL] at hsm; injection hsm with hs'; subst hs'
-                          have hm₃ := mergedRunFrames_tail (mergedRunFrames_tail (mergedRunFrames_tail hmL))
+                          have hm₃ := mergedRunFrames_tail (mergedRunFrames_tail
+                            (mergedRunFrames_tail hmL))
                           refine ⟨⟨mrgL_l01 hm₃, hmRR, Or.inl hvf⟩,
                             3, by decide, by simp; omega,
                             fun ⟨_, h⟩ => by
-                              injection h with _ h2; have := congrArg List.length h2; simp at this, ?_⟩
+                              injection h with _ h2; have := congrArg List.length h2;
+                              simp at this, ?_⟩
                           dsimp only [mkSys, cfgCL]
-                          rw [evalCfg_BR, eL_f d _, eL_f d₂ _, eL_f d₃ lr₃, eL_f 0 lr₃, eR_f 0 _, eR_f 0 R']
+                          rw [evalCfg_BR, eL_f d _, eL_f d₂ _, eL_f d₃ lr₃, eL_f 0 lr₃, eR_f 0 _,
+                            eR_f 0 R']
                           exact chk 3 2 1 [1, 1, 1] [0, 1] [0, 1] [1, 0, 1] (eL lr₃) (eR R')
-                            (cfg_headLeft_eq_headRight 2 0 [1, 1, 1] [1] (eL lr₃) (eR R')) rfl (by decide)
+                            (cfg_headLeft_eq_headRight 2 0 [1, 1, 1] [1] (eL lr₃) (eR R')) rfl (by
+                              decide)
               | L01 =>
                   dsimp [stepCL] at hsm; injection hsm with hs'; subst hs'
                   have hm₂ := mergedRunFrames_tail (mergedRunFrames_tail hmL)
@@ -541,7 +551,8 @@ private theorem stepCL_sound (L : List (TokL × ℕ)) (R' : List (TokR × ℕ)) 
               | L6 =>
                   dsimp [stepCL] at hsm; injection hsm with hs'; subst hs'
                   have hm₁ := mergedRunFrames_tail hmL
-                  refine ⟨⟨mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_peelL6 hm₁ d₂)))))),
+                  refine ⟨⟨mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_l1 (mrgL_l1
+                    (mrgL_l1 (mrgL_peelL6 hm₁ d₂)))))),
                     hmRR, Or.inl (validL_peelL6 hvf d₂)⟩,
                     3, by decide, by simp; omega,
                     fun hp => False.elim (not_popsTop_of_len_le
@@ -551,7 +562,8 @@ private theorem stepCL_sound (L : List (TokL × ℕ)) (R' : List (TokR × ℕ)) 
                     eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 _, eR_f 0 _, eR_f 0 R']
                   exact chk 3 2 1 [1, 0, 1, 1, 1, 1, 1] [0, 1] [1, 1, 1, 1, 1, 1] [1, 0, 1]
                     (eL (peelL6 d₂ lr₂)) (eR R')
-                    (cfg_headLeft_eq_headRight 2 0 [1, 0, 1, 1, 1, 1, 1] [1] (eL (peelL6 d₂ lr₂)) (eR R'))
+                    (cfg_headLeft_eq_headRight 2 0 [1, 0, 1, 1, 1, 1,
+                      1] [1] (eL (peelL6 d₂ lr₂)) (eR R'))
                     rfl (by decide)
       | L6 =>
           dsimp [stepCL] at hsm; injection hsm with hs'; subst hs'
@@ -610,7 +622,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                 (cfg_headLeft_eq_headRight 3 1 [] [] (eL lr) (eR R)) rfl (by decide)
           | L01 =>
               dsimp [stepMacro] at hsm
-              have hdL : dL = 0 := by cases lr with | nil => exact hmL rfl | cons _ _ => exact hmL.1 rfl
+              have hdL : dL = 0 := by cases lr with
+                | nil => exact hmL rfl | cons _ _ => exact hmL.1 rfl
               subst hdL
               have hvf : ValidL false lr := hvh.1.elim id False.elim
               have hpre : (evalCfg ⟨.DL, rL, rR, (.L01, 0) :: lr, R⟩) [target_tm]⊢^{2}
@@ -679,7 +692,6 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
               rw [evalCfg_AR, evalCfg_AR, eR_r6_peel dR rr, eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 L]
               exact chk 6 0 0 [1] [0, 1, 1, 1, 1, 1] [1, 0, 1, 0, 1, 1, 1] []
                 (eL L) (eR (peelR6 dR rr)) rfl rfl (by decide)
-
   | BR =>
       cases R with
       | nil =>
@@ -721,10 +733,12 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                           rcases fR₂ with ⟨tR₂, dR₂⟩; cases tR₂ with
                           | R01 =>
                               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                              exact br_to_ar rL rR ((.L01, dL) :: lr) dR ((.R01, dR₂) :: rr₂) hmL hmR hvf
+                              exact br_to_ar rL rR ((.L01, dL) :: lr) dR
+                                ((.R01, dR₂) :: rr₂) hmL hmR hvf
                           | R6 =>
                               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
-                              exact br_to_ar rL rR ((.L01, dL) :: lr) dR ((.R6, dR₂) :: rr₂) hmL hmR hvf
+                              exact br_to_ar rL rR ((.L01, dL) :: lr) dR
+                                ((.R6, dR₂) :: rr₂) hmL hmR hvf
                           | R1 =>
                               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
                               have hdL : dL = 0 := by
@@ -735,10 +749,12 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                                 progGe2 (by decide)
                                   (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                                   (fun ⟨_, h⟩ => by
-                                    injection h with _ h2; have := congrArg List.length h2; simp at this), ?_⟩
+                                    injection h with _ h2; have := congrArg List.length h2;
+                                    simp at this), ?_⟩
                               dsimp only [mkSys]
                               rw [evalCfg_BR, evalCfg_SweepR, eL_f 0 lr, eR_f dR _, eR_f dR₂ rr₂]
-                              exact chk 2 1 1 [0, 1] [1, 1] [0, 1, 0, 1] [] (eL lr) (eR rr₂) rfl rfl (by decide)
+                              exact chk 2 1 1 [0, 1] [1, 1] [0, 1, 0,
+                                1] [] (eL lr) (eR rr₂) rfl rfl (by decide)
           | R01 =>
               dsimp [stepMacro] at hsm
               have hpre : (evalCfg ⟨.BR, rL, rR, L, (.R01, dR) :: rr⟩) [target_tm]⊢^{1}
@@ -780,7 +796,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
             progGe2 (by decide)
               (fun hp => False.elim (not_popsTop_of_len_le (by simp; omega) hp))
               (fun ⟨_, h⟩ => nomatch h), ?_⟩
-          dsimp only [mkSys]; rw [evalCfg_SweepR, evalCfg_AR, eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 L]
+          dsimp only [mkSys];
+          rw [evalCfg_SweepR, evalCfg_AR, eL_f 0 _, eL_f 0 _, eL_f 0 _, eL_f 0 L]
           exact chkR 7 1 0 [0, 1, 0, 1] [] [1, 1, 1, 1, 1] [] (eL L) rfl rfl (by decide)
       | cons fR rr =>
           rcases fR with ⟨tR, dR⟩; cases tR with
@@ -801,7 +818,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s)
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .L6 0 L) hp))
                   (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
               dsimp only [mkSys]; rw [evalCfg_SweepR, evalCfg_BR, eL_pushL6 0 L, eR_f 0 rr]
-              exact chk 8 1 1 [0, 1, 0, 1] [0, 1] [0, 1, 1, 1, 1, 1] [] (eL L) (eR rr) rfl rfl (by decide)
+              exact chk 8 1 1 [0, 1, 0, 1] [0, 1] [0, 1, 1, 1, 1, 1] [] (eL L) (eR rr) rfl rfl (by
+                decide)
           | R6 =>
               dsimp [stepMacro] at hsm; injection hsm with hs'; subst hs'
               refine ⟨⟨mergedRunFrames_pushRun (by decide) dR hmL, mergedRunFrames_tail hmR,
@@ -841,11 +859,14 @@ private theorem stepCL_none_halts (L : List (TokL × ℕ)) (R' : List (TokR × �
 
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
-      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone := by
+      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h)
+        ∧ (step target_tm cfg_h).isNone := by
   rcases s with ⟨m, rL, rR, L, R⟩; rcases hv with ⟨_, _, hvh⟩
   cases m with
-  | AR => cases R with | nil => nomatch hsm | cons f _ => rcases f with ⟨t, _⟩; cases t <;> nomatch hsm
-  | SweepR => cases R with | nil => nomatch hsm | cons f _ => rcases f with ⟨t, _⟩; cases t <;> nomatch hsm
+  | AR =>
+      cases R with | nil => nomatch hsm | cons f _ => rcases f with ⟨t, _⟩; cases t <;> nomatch hsm
+  | SweepR =>
+      cases R with | nil => nomatch hsm | cons f _ => rcases f with ⟨t, _⟩; cases t <;> nomatch hsm
   | DL =>
       cases L with
       | nil => nomatch hsm
@@ -935,20 +956,62 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
     iterWordMacro stepMacro (m + n) s = some s₂ := by
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
-private def s75 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0)]
-private def s126 : Sys := mkSys .BR [(.L6, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R1, 0)]
-private def s131 : Sys := mkSys .DL [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R6, 0), (.R01, 0), (.R1, 0)]
-private def s176 : Sys := mkSys .DL [(.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0)]
-private def s255 : Sys := mkSys .SweepR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0)]
-private def s335 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R1, 0), (.R6, 1), (.R01, 0), (.R1, 0)]
-private def s415 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R6, 1), (.R01, 0), (.R1, 0)]
-private def s495 : Sys := mkSys .SweepR [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
-private def s572 : Sys := mkSys .SweepR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R6, 2), (.R01, 0), (.R1, 0)]
-private def s650 : Sys := mkSys .DL [(.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
-private def s680 : Sys := mkSys .DL [(.L6, 4), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0)]
-private def s755 : Sys := mkSys .BR [(.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0)] [(.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R6, 2), (.R01, 0), (.R1, 0)]
-private def s830 : Sys := mkSys .AR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0)] [(.R01, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
-private def s862 : Sys := mkSys .DL [(.L6, 5), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0)] [(.R01, 0), (.R1, 0)]
+private def s75 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0),
+    (.L1, 0), (.L1, 0)] [(.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0)]
+private def s126 : Sys := mkSys .BR [(.L6, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0),
+    (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+      (.L1, 0)] [(.R1, 0)]
+private def s131 : Sys := mkSys .DL [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0),
+    (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+      (.L1, 0)] [(.R6, 0), (.R01, 0), (.R1, 0)]
+private def s176 : Sys := mkSys .DL [(.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0),
+    (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0),
+      (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0)]
+private def s255 : Sys := mkSys .SweepR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0),
+    (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+      (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+        (.L1, 0)] [(.R01, 0), (.R1, 0)]
+private def s335 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+    (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0),
+      (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R1, 0), (.R6, 1), (.R01, 0),
+        (.R1, 0)]
+private def s415 : Sys := mkSys .AR [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0),
+    (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0), (.R01, 0),
+      (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0),
+        (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R6, 1), (.R01, 0), (.R1, 0)]
+private def s495 : Sys := mkSys .SweepR [(.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0),
+    (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0),
+      (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+        (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+          (.L1, 0)] [(.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
+private def s572 : Sys := mkSys .SweepR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0),
+    (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0),
+      (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+        (.L1, 0)] [(.R6, 2), (.R01, 0), (.R1, 0)]
+private def s650 : Sys := mkSys .DL [(.L01, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0),
+    (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0),
+      (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0)] [(.R01, 0), (.R1, 0), (.R1, 0),
+        (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0),
+          (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0),
+            (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
+private def s680 : Sys := mkSys .DL [(.L6, 4), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+    (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0),
+      (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0),
+        (.L1, 0)] [(.R01, 0), (.R1, 0)]
+private def s755 : Sys := mkSys .BR [(.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0),
+    (.L01, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0),
+      (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0),
+        (.L1, 0)] [(.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R6, 2),
+          (.R01, 0), (.R1, 0)]
+private def s830 : Sys := mkSys .AR [(.L01, 0), (.L01, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0),
+    (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0),
+      (.L1, 0)] [(.R01, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0),
+        (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0),
+          (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0),
+            (.R01, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R1, 0), (.R01, 0), (.R1, 0)]
+private def s862 : Sys := mkSys .DL [(.L6, 5), (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L01, 0),
+    (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L1, 0), (.L6, 0),
+      (.L1, 0), (.L1, 0), (.L01, 0), (.L01, 0), (.L1, 0)] [(.R01, 0), (.R1, 0)]
 
 private theorem r75 : iterWordMacro stepMacro 75 s₀ = some s75 := rfl
 private theorem r126 : iterWordMacro stepMacro 126 s₀ = some s126 := iterChunk (n := 51) r75 rfl
@@ -980,13 +1043,25 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨[.L1, .L01, .L6], [.R1, .R01, .R6],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .L1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .L01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .L6 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩),
+        | .L1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .L01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .L6 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩),
       (fun t => match t with
-        | .R1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .R01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .R6 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩)⟩,
+        | .R1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .R01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .R6 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       match m with
       | .DL => Or.inr (Or.inl fun _ _ _ _ => rfl)

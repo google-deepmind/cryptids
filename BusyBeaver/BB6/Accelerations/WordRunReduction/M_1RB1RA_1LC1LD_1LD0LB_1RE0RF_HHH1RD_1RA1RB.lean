@@ -346,14 +346,17 @@ private theorem chkLR {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6)
     c₁ [target_tm]⊢^{n} c₂ :=
   chk_eq true true n q q' ls rs ls' rs' default default (fun _ => rfl) (fun _ => rfl) h₁ h₂ hc
 
-private theorem zero_cons_default : ([0] : List (Fin 2)) +> (default : ListBlank (Fin 2)) = default := by
+private theorem zero_cons_default : ([0] : List (Fin 2)) +> (default : ListBlank (Fin 2))
+    = default := by
   ext n; cases n <;> rfl
 
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by
+    decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
-private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by decide) :
+private theorem eR_f {t : TokR} (d : ℕ) (R : List (TokR × ℕ)) (ht : specR.stride t = 0 := by
+    decide) :
     eR ((t, d) :: R) = specR.word t +> eR R := by
   rw [eR, encHalf_cons, ht, Nat.zero_mul]; cases t <;> first | contradiction | rfl
 
@@ -377,7 +380,8 @@ private theorem eR_pushW1 (n : ℕ) (R : List (TokR × ℕ)) :
 
 private theorem eL_u1_succ (d : ℕ) (L : List (TokL × ℕ)) :
     eL ((.U1, d + 1) :: L) = [1] +> eL ((.U1, d) :: L) := by
-  rw [eL_U1 (d + 1), eL_U1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split, append_assoc_blank]
+  rw [eL_U1 (d + 1), eL_U1 d, show d + 1 + 1 = 1 + (d + 1) by omega, list_pow_split,
+    append_assoc_blank]
   rfl
 
 private theorem eL_u1_add3 (d : ℕ) (L : List (TokL × ℕ)) :
@@ -903,7 +907,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                                     ⟨hgc, hn01, hle1, fun _ => trivial⟩⟩,
                                     5, progGe2 (by decide)
                                       (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
-                                      (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                                      (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                                   simp only [evalCfg_mk]
                                   rw [eL_u1_succ (d' + 1) l_rest, eR_f dR r_rest, eR_consume0R hc,
                                     eL_f 0 ((.U1, d' + 1) :: l_rest)]
@@ -923,7 +927,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                                 hgc, hhdc⟩,
                                 3, progGe2 (by decide)
                                   (fun hp => False.elim (not_popsTop_of_len_le (le_rfl) hp))
-                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                               simp only [evalCfg_mk]
                               rw [eR_f dR r_rest, eR_consume0R hc]
                               exact chk 3 0 5 [] [0, 1, 1, 0] [0] [1, 1, 0]
@@ -943,7 +947,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                                 ⟨trivial, huL⟩, hgc, hhdc⟩,
                                 6, progGe2 (by decide)
                                   (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
-                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                               simp only [evalCfg_mk]
                               rw [eL_u1_succ d l_rest, eR_f dR r_rest, eR_consume0R hc,
                                 eL_f 0 ((.U1, d) :: l_rest)]
@@ -959,7 +963,8 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
             · trivial
             · cases R with
               | nil => trivial
-              | cons f _ => rcases f with ⟨t, _⟩; cases t with | W1 => trivial | _ => exact False.elim hhw
+              | cons f _ =>
+                  rcases f with ⟨t, _⟩; cases t with | W1 => trivial | _ => exact False.elim hhw
           refine ⟨⟨trivial, hmR, trivial, hgR, hn01⟩,
             5, progGe2 (by decide) (fun hp => nomatch hp)
               (fun hp => False.elim (not_popsTop_of_len_le (le_rfl) hp)), ?_⟩
@@ -975,7 +980,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
               refine ⟨⟨mergedRunFrames_tail hmL, mergedRunFrames_pushRun (by decide) dL hmR,
                 huL, goodR_pushW1 dL hgR, Or.inr (headIsW1_pushW1 dL R)⟩,
                 9 * (dL + 1), progGe2 (by omega)
-                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL]; omega)
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .W1 dL R) hp)),
                 sweepDrainFU1 dL l_rest R⟩
           | U01 =>
@@ -994,7 +999,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 goodR_pushW1 0 hgR, Or.inr (headIsW1_pushW1 0 R),
                 not_startsWithW10W01_pushW1_of_notW01 hn01⟩,
                 12, progGe2 (by decide)
-                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                  (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .W1 0 R) hp)), ?_⟩
               simp only [evalCfg_mk]
               rw [eL_f dL l_rest, eL_U1 0 ((.U01, 0) :: pushU1 1 l_rest),
@@ -1016,7 +1021,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                 u01Ok_pushU1 1 huL, headIsU1_pushU1 1 L, hvE.2⟩,
                 2, progGe2 (by decide)
                   (fun hp => False.elim (not_popsTop_of_len_le (len_pushRun_ge .U1 1 L) hp))
-                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
               simp only [evalCfg_mk]
               rw [eL_pushU1 1 L, eR_f 0 r_rest]
               exact chk 2 4 4 [] [1, 0, 1] [1, 1] [1] (eL L) (eR r_rest) rfl rfl (by decide)
@@ -1056,7 +1061,7 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                                 ⟨trivial, huL⟩, hgc, hhdc, hnsw⟩,
                                 3, progGe2 (by decide)
                                   (fun hp => False.elim (not_popsTop_of_len_le (by simp) hp))
-                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR] <;> omega), ?_⟩
+                                  (fun _ => by simp [topFrameBitLen, frameBitLen, specR]), ?_⟩
                               simp only [evalCfg_mk]
                               rw [eL_U1 0 ((.U01, 0) :: (.U1, dL) :: l_rest),
                                 eL_f 0 ((.U1, dL) :: l_rest), eR_W1 0 r_rest, eR_consume0R hc]
@@ -1088,14 +1093,16 @@ private theorem word_run_step_sound (s s' : Sys) (hv : ValidState s) (hsm : step
                   refine ⟨⟨mergedRunFrames_tail hmL, mrgR_prepend01R hmR hp, huL.2,
                     prepend01R_sweepC_props hgR hvC.1 hvC.2.1 hvC.2.2 huL.1 hp⟩,
                     2, progGe2 (by decide)
-                      (fun _ => by simp [topFrameBitLen, frameBitLen, specL] <;> omega)
+                      (fun _ => by simp [topFrameBitLen, frameBitLen, specL])
                       (fun hpR => False.elim (not_popsTop_of_len_le (len_prepend01R_ge hp) hpR)),
                     ?_⟩
                   simp only [evalCfg_mk]
                   rw [eL_f dL l_rest, eR_prepend01R hp]
-                  exact chk 2 2 2 [0, 1] [1, 1] [] [1, 1, 0, 1] (eL l_rest) (eR R) rfl rfl (by decide)
+                  exact chk 2 2 2 [0, 1] [1, 1] [] [1, 1, 0, 1] (eL l_rest) (eR R) rfl rfl (by
+                    decide)
           | U1 =>
-              have hnwR : HeadNotW1 R := by cases dL with | zero => exact hvC.1 | succ _ => exact hvC
+              have hnwR : HeadNotW1 R := by cases dL with
+                | zero => exact hvC.1 | succ _ => exact hvC
               have hn111 : dL = 0 → HeadNotW0111 R := by
                 intro hd0; subst hd0; exact hvC.2
               rcases stepSweepCU1_sound dL l_rest R s' hmL hmR huL hgR hnwR hn111 hsm with
@@ -1118,7 +1125,8 @@ private theorem stepSweepCU1_none_absurd :
           have hle : HeadW1Le1 R := by
             cases R with
             | nil => trivial
-            | cons f _ => rcases f with ⟨t, _⟩; cases t with | W1 => exact False.elim hnwR | _ => trivial
+            | cons f _ =>
+                rcases f with ⟨t, _⟩; cases t with | W1 => exact False.elim hnwR | _ => trivial
           exact prepend01R_none_absurd hle hp
   | 0, (.U01, _) :: l₂, R, _, hnwR, hsm => by
       dsimp [stepSweepCU1] at hsm
@@ -1128,7 +1136,8 @@ private theorem stepSweepCU1_none_absurd :
           have hle : HeadW1Le1 R := by
             cases R with
             | nil => trivial
-            | cons f _ => rcases f with ⟨t, _⟩; cases t with | W1 => exact False.elim hnwR | _ => trivial
+            | cons f _ =>
+                rcases f with ⟨t, _⟩; cases t with | W1 => exact False.elim hnwR | _ => trivial
           exact prepend01R_none_absurd hle hp
   | 0, (.U1, _) :: _, _, hmL, _, _ => hmL.2.1 (by decide) rfl
   | 1, [], _, _, _, hsm => nomatch hsm
@@ -1140,7 +1149,8 @@ private theorem stepSweepCU1_none_absurd :
 
 private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) :
     ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)),
-      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone := by
+      1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h)
+        ∧ (step target_tm cfg_h).isNone := by
   rcases s with ⟨m, rL, rR, L, R⟩
   rw [fin0_eq rL, fin0_eq rR] at hv hsm ⊢
   rcases hv with ⟨hmL, hmR, _, hvm⟩
@@ -1232,7 +1242,8 @@ private theorem stepMacro_none_halts (s : Sys) (hv : ValidState s) (hsm : stepMa
               | some _ => rw [hp] at hsm; nomatch hsm
               | none => exact False.elim (prepend01R_none_absurd hvC.2.1 hp)
           | U1 =>
-              have hnwR : HeadNotW1 R := by cases dL with | zero => exact hvC.1 | succ _ => exact hvC
+              have hnwR : HeadNotW1 R := by cases dL with
+                | zero => exact hvC.1 | succ _ => exact hvC
               exact False.elim (stepSweepCU1_none_absurd dL l_rest R hmL hnwR hsm)
 
 private theorem mrgR_rep_w011 : ∀ D : ℕ, MergedRunFrames specR (List.replicate D (.W011, 0))
@@ -1272,14 +1283,19 @@ private theorem iterChunk {m n : ℕ} {s s₁ s₂ : Sys}
   rw [iterWordMacro_add, h₁, Option.bind_some, h₂]
 
 private def s73 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 6)] [(.W1, 17)]
-private def s93 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 0)] [(.W1, 19), (.W011, 0), (.W011, 0), (.W011, 0)]
+private def s93 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 0)] [(.W1, 19), (.W011, 0),
+    (.W011, 0), (.W011, 0)]
 private def s95 : Sys := mkSys .DrainF [(.U1, 20), (.U01, 0), (.U1, 0)] [(.W1, 1), (.W011, 0)]
 private def s101 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 4)] [(.W1, 25)]
 private def s103 : Sys := mkSys .SweepC [(.U1, 26), (.U01, 0), (.U1, 4)] []
-private def s146 : Sys := mkSys .SweepC [(.U1, 5), (.U01, 0), (.U1, 6)] [(.W0111, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0)]
+private def s146 : Sys := mkSys .SweepC [(.U1, 5), (.U01, 0), (.U1, 6)] [(.W0111, 0), (.W011, 0),
+    (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0)]
 private def s210 : Sys := iterVal 64 s146
 private def s274 : Sys := iterVal 64 s210
-private def s329 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 0)] [(.W1, 7), (.W0111, 0), (.W011, 0), (.W0111, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0)]
+private def s329 : Sys := mkSys .FwdA [(.U1, 0), (.U01, 0), (.U1, 0)] [(.W1, 7), (.W0111, 0),
+    (.W011, 0), (.W0111, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0),
+      (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0), (.W011, 0),
+        (.W011, 0)]
 
 private theorem r73 : iterWordMacro stepMacro 73 s₀ = some s73 := rfl
 private theorem r93 : iterWordMacro stepMacro 93 s₀ = some s93 := iterChunk (n := 20) r73 rfl
@@ -1302,17 +1318,30 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     (fun a b h => by cases a <;> cases b <;> first | rfl | nomatch h),
     (fun a b h => by cases a <;> cases b <;> first | rfl | nomatch h),
     (fun i => i.elim0), (fun i => i.elim0),
-    ⟨[.FwdA, .SweepC, .DrainF, .FwdE], by decide, by decide, by decide, fun m => by cases m <;> decide⟩,
+    ⟨[.FwdA, .SweepC, .DrainF, .FwdE], by decide, by decide, by decide, fun m => by
+      cases m <;> decide⟩,
     ⟨[.U1, .U01], [.W1, .W01, .W011, .W0111],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .U1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .U01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .U1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .U01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩),
       (fun t => match t with
-        | .W1 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .W01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .W011 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .W0111 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
+        | .W1 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .W01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .W011 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .W0111 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩)⟩,
     (fun m => ⟨qMode m, vL m, vR m, by cases m <;> decide, by cases m <;> decide,
       Or.inr (Or.inr fun _ _ _ _ => rfl)⟩),
     (fun s hv => ⟨hv.1, hv.2.1, anchoredL_all s.L, anchoredR_all s.R⟩),

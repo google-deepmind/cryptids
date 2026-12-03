@@ -70,7 +70,8 @@ private theorem tm_eq_target_tm : tm = target_tm := by
 private theorem h_s0_bounce : BR 100 (sysToBase s0) (sysToBase (mkSys .sARB [] s1R)) :=
   s0_reaches_s1_base
 
-/-! ### Base-Tail Alignment Between `SolutionPart4` Word Stacks and `SolutionPart2..3` Bounce Theorems -/
+/-! ### Base-Tail Alignment Between `SolutionPart4` Word Stacks and `SolutionPart2..3` Bounce
+Theorems -/
 
 private theorem tokRToBase_tailM1W_S (k' : ℕ) :
     tokRToBase (NFam.S k').tailM1W = baseT (k' + 2) := by
@@ -204,10 +205,12 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
           have hAeq := splitLast_some hsl
           rw [hAeq] at hA ⊢
           have ⟨hpre, haL, _⟩ := allPos_split_append hA
-          rw [sysToBase_mkZ (zFamOf k') _ (apc (by omega) hpre) _ (by omega), tokRToBase_zFamOf_tailW]
+          rw [sysToBase_mkZ (zFamOf k') _ (apc (by omega) hpre) _ (by omega),
+            tokRToBase_zFamOf_tailW]
           exact bounce_S_eq_cons k' A_pre hpre aLast haL
       · rw [tokRToBase_encSARAR_ge2 (.S k') A hA x h2, tokRToBase_tailM1W_S]
-        rw [sysToBase_mkNonZ (sFamOf k') _ (apc (by omega) hA) _ (by omega), tokRToBase_sFamOf_tailW]
+        rw [sysToBase_mkNonZ (sFamOf k') _ (apc (by omega) hA) _ (by omega),
+          tokRToBase_sFamOf_tailW]
         have hxle : x ≤ fibB (k' + 2) := by
           have hne : x ≠ fibB (k' + 2) + 1 := fun h => heq (beq_iff_eq.mpr h)
           omega
@@ -242,7 +245,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
               have hpreEq := splitLast_some hsl2
               rw [hpreEq] at hpre ⊢
               have ⟨hpre', haL, _⟩ := allPos_split_append hpre
-              rw [sysToBase_mkZ (.M1Z k') _ (apc (by omega) hpre') _ (by omega), tokRToBase_zTailW_M1Z]
+              rw [sysToBase_mkZ (.M1Z k') _ (apc (by omega) hpre') _ (by omega),
+                tokRToBase_zTailW_M1Z]
               exact bounce_S_x1_eq_cons k' A_pre' hpre' aLast haL
           · rw [sysToBase_mkNonZ (sFamOf k') _
                 (apc (by omega) (allPos_append hpre (ap1 (by omega)))) _ (by omega),
@@ -277,7 +281,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
           rw [sysToBase_mkZ (.M2Z k') _ (apc (by omega) hpre) _ (by omega), tokRToBase_zTailW_M2Z]
           exact bounce_M1_eq_cons k' A_pre hpre aLast haL
       · rw [tokRToBase_encSARAR_ge2 (.M1 k') A hA x h2, tokRToBase_tailM1W_M1]
-        rw [sysToBase_mkNonZ (.S k') _ (apc (by omega) (allPos_append hA (ap1 (by omega)))) _ (by omega),
+        rw [sysToBase_mkNonZ (.S k') _ (apc (by omega) (allPos_append hA (ap1 (by omega)))) _ (by
+          omega),
           tokRToBase_tailW_S]
         have hxle : x ≤ fibB (k' + 3) := by
           have hne : x ≠ fibB (k' + 3) + 1 := fun h => heq (beq_iff_eq.mpr h)
@@ -313,10 +318,12 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
               have hpreEq := splitLast_some hsl2
               rw [hpreEq] at hpre ⊢
               have ⟨hpre', haL, _⟩ := allPos_split_append hpre
-              rw [sysToBase_mkZ (.M3Z k') _ (apc (by omega) hpre') _ (by omega), tokRToBase_zTailW_M3Z]
+              rw [sysToBase_mkZ (.M3Z k') _ (apc (by omega) hpre') _ (by omega),
+                tokRToBase_zTailW_M3Z]
               exact bounce_M1_x1_eq_cons k' A_pre' hpre' aLast haL
           · rw [sysToBase_mkNonZ (.S k') _
-                (apc (by omega) (allPos_append hpre (apc (by omega) (ap1 (by omega))))) _ (by omega),
+                (apc (by omega) (allPos_append hpre (apc (by omega) (ap1 (by omega))))) _ (by
+                  omega),
               tokRToBase_tailW_S]
             have hale : a ≤ fibB (k' + 3) - 1 := by
               have hne : a ≠ fibB (k' + 3) := fun h => haeq (beq_iff_eq.mpr h)
@@ -341,7 +348,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
         subst hxeq
         rw [tokRToBase_encSARAR_ge2 (.M2 k') A hA _ (by omega), tokRToBase_tailM1W_M2]
         rw [sysToBase_mkNonZ (sFamOf k') _
-            (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hA)) (ap1 (by omega)))) _ (by omega),
+            (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hA)) (ap1 (by omega)))) _
+              (by omega),
           tokRToBase_sFamOf_tailW]
         exact bounce_M2_eq k' A hA
       · rw [tokRToBase_encSARAR_ge2 (.M2 k') A hA x h2, tokRToBase_tailM1W_M2]
@@ -377,12 +385,14 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
           · have hae : a = fibB (k' + 4) - 1 := beq_iff_eq.mp haeq
             subst hae
             rw [sysToBase_mkNonZ (sFamOf k') _
-                (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hpre)) (apc (by omega) (ap1 (by omega)))))
+                (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hpre)) (apc (by
+                  omega) (ap1 (by omega)))))
                 _ (by omega),
               tokRToBase_sFamOf_tailW]
             exact bounce_M2_x1_eq k' A_pre hpre
           · rw [sysToBase_mkNonZ (sFamOf k') _
-                (apc (by omega) (allPos_append hpre (apc (by omega) (ap1 (by omega))))) _ (by omega),
+                (apc (by omega) (allPos_append hpre (apc (by omega) (ap1 (by omega))))) _ (by
+                  omega),
               tokRToBase_sFamOf_tailW]
             have hale : a ≤ fibB (k' + 4) - 2 := by
               have hne : a ≠ fibB (k' + 4) - 1 := fun h => haeq (beq_iff_eq.mpr h)
@@ -406,7 +416,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
         subst hxeq
         rw [tokRToBase_encSARAR_ge2 (.M3 k') A hA _ (by omega), tokRToBase_tailM1W_M3]
         rw [sysToBase_mkNonZ (sFamOf k') _
-            (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hA)) (apc (by omega) (ap1 (by omega)))))
+            (apc (by omega) (allPos_append (apc (by omega) (apc (by omega) hA)) (apc (by
+              omega) (ap1 (by omega)))))
             _ (by omega),
           tokRToBase_sFamOf_tailW]
         exact bounce_M3_eq k' A hA
@@ -425,7 +436,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
           have hAnil := splitLast_none hsl
           subst hAnil
           rw [tokRToBase_encSARAR_x1_nil, tokRToBase_tailM1W_M3]
-          rw [sysToBase_mkNonZ (sFamOf k') _ (apc (by omega) (apc (by omega) (ap1 (by omega)))) _ (by omega),
+          rw [sysToBase_mkNonZ (sFamOf k') _ (apc (by omega) (apc (by omega) (ap1 (by omega)))) _
+            (by omega),
             tokRToBase_sFamOf_tailW]
           exact bounce_M3_x1_nil k'
         · dsimp only
@@ -448,7 +460,8 @@ private theorem h_nonZ_bounce (f : NFam) (A : List ℕ) (x : ℕ)
               tokRToBase_sFamOf_tailW]
             exact bounce_M3_x1_eq k' A_pre hpre
           · rw [sysToBase_mkNonZ (sFamOf k') _
-                (apc (by omega) (allPos_append hpre (apc (by omega) (apc (by omega) (ap1 (by omega)))))) _ (by omega),
+                (apc (by omega) (allPos_append hpre (apc (by omega) (apc (by
+                  omega) (ap1 (by omega)))))) _ (by omega),
               tokRToBase_sFamOf_tailW]
             have hale : a ≤ fibB (k' + 4) - 2 := by
               have hne : a ≠ fibB (k' + 4) - 1 := fun h => haeq (beq_iff_eq.mpr h)
@@ -488,7 +501,8 @@ private theorem h_Z_bounce (f : ZFam) (A : List ℕ) (a : ℕ)
         | cons a0 A_rest =>
             have ⟨ha0, hrest⟩ := hA
             dsimp only
-            rw [sysToBase_mkNonZ (.S (k' + 1)) _ (apc (by omega) hrest) _ (by omega), tokRToBase_tailW_S]
+            rw [sysToBase_mkNonZ (.S (k' + 1)) _ (apc (by omega) hrest) _ (by omega),
+              tokRToBase_tailW_S]
             exact bounce_Z_gt_cons k' a0 A_rest hrest a hgt
       · have hae : a = fibB (k' + 2) := beq_iff_eq.mp heq
         subst hae
@@ -510,7 +524,8 @@ private theorem h_Z_bounce (f : ZFam) (A : List ℕ) (a : ℕ)
               have hrestEq := splitLast_some hsl
               rw [hrestEq] at hrest ⊢
               have ⟨hmid, haL, _⟩ := allPos_split_append hrest
-              rw [sysToBase_mkZ (zFamOf k') _ (apc (by omega) hmid) _ (by omega), tokRToBase_zFamOf_tailW]
+              rw [sysToBase_mkZ (zFamOf k') _ (apc (by omega) hmid) _ (by omega),
+                tokRToBase_zFamOf_tailW]
               exact bounce_Z_eq_cons k' a0 aLast haL A_mid hmid
       · have hale : a ≤ fibB (k' + 2) - 1 := by
           have hne : a ≠ fibB (k' + 2) := fun h => heq (beq_iff_eq.mpr h)
@@ -536,7 +551,8 @@ private theorem h_Z_bounce (f : ZFam) (A : List ℕ) (a : ℕ)
       | cons a0 A_rest =>
           have ⟨ha0, hrest⟩ := hA
           simp only [predictBounceZ]
-          rw [sysToBase_mkNonZ (.S k') _ (apc (by omega) (allPos_append hrest (ap1 ha))) _ (by omega),
+          rw [sysToBase_mkNonZ (.S k') _ (apc (by omega) (allPos_append hrest (ap1 ha))) _ (by
+            omega),
             tokRToBase_tailW_S]
           exact bounce_M1Z_cons k' a0 A_rest hrest a ha
   | M2Z k' =>
@@ -608,26 +624,46 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     (fun a b h => by cases a <;> cases b <;> first | rfl | nomatch h),
     (fun a b h => by cases a <;> cases b <;> first | rfl | nomatch h),
     (fun i => i.elim0), (fun i => i.elim0),
-    ⟨[.sARB, .sEL1, .sEL1_10, .sARA], by decide, by decide, by decide, fun m => by cases m <;> decide⟩,
+    ⟨[.sARB, .sEL1, .sEL1_10, .sARA], by decide, by decide, by decide, fun m => by
+      cases m <;> decide⟩,
     ⟨[.q, .l20, .l01], [.p, .r3, .r2, .r11, .r12, .r13],
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       (fun t => match t with
-        | .q => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .l20 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .l01 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩),
+        | .q =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .l20 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .l01 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩),
       (fun t => match t with
-        | .p => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .r3 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .r2 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .r11 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun _ => rfl, fun h => by contradiction⟩
-        | .r12 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
-        | .r13 => ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by contradiction, fun _ => ⟨1, by decide, by decide⟩⟩)⟩,
+        | .p =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .r3 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .r2 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .r11 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by
+              decide, fun _ => rfl, fun h => by contradiction⟩
+        | .r12 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩
+        | .r13 =>
+            ⟨by decide, by decide, by decide, by decide, by decide, by decide, fun h => by
+              contradiction, fun _ => ⟨1, by decide, by decide⟩⟩)⟩,
     (fun m => match m with
       | .sARB => ⟨4, .id [0], .id [], by decide, by decide, Or.inl fun _ _ _ _ => rfl⟩
       | .sEL1 => ⟨3, .id [], .id [1], by decide, by decide, Or.inr (Or.inl fun _ _ _ _ => rfl)⟩
       | .sEL1_10 => ⟨3, .id [1, 0], .id [1], by decide, by decide, Or.inl fun _ _ _ _ => rfl⟩
       | .sARA => ⟨4, .id [], .id [0, 1], by decide, by decide, Or.inr (Or.inl fun _ _ _ _ => rfl)⟩),
-    (fun s hv => let ⟨hL, hR⟩ := merged_of_valid s hv; ⟨hL, hR, anchoredL_all s.L, anchoredR_all s.R⟩),
+    (fun s hv => let ⟨hL, hR⟩ := merged_of_valid s hv; ⟨hL, hR, anchoredL_all s.L,
+      anchoredR_all s.R⟩),
     nd_L, nd_R,
     word_run_step_sound, stepMacro_none_halts,
     ⟨s_depth, valid_s_depth⟩,
@@ -637,7 +673,9 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     ⟨64, 82, s64, s82, by decide, by decide, by decide, reach_s64, reach_s82,
       by decide, by decide, by decide, by decide⟩,
     ⟨67, 73, 30, 60, s67, s68, s73, s74,
-      by decide, by decide, by decide, by decide, by decide, reach_s67, step_s67, reach_s73, step_s73,
+      by
+        decide, by decide, by decide, by decide, by decide, reach_s67, step_s67, reach_s73,
+          step_s73,
       Or.inl ⟨rfl, ⟨(.q, 5), rfl⟩, by decide⟩,
       Or.inl ⟨rfl, ⟨(.q, 11), rfl⟩, by decide⟩⟩,
     (fun _ => ⟨67, s67, s68, by decide, by decide, reach_s67, step_s67,
@@ -664,6 +702,7 @@ theorem is_word_run_cryptid : IsWordRunCryptid target := by
     Or.inr ⟨.p, s_fam, by decide,
       ⟨1, s1, 27, by decide, reach_s1, by decide, List.Mem.head _⟩,
       fun d => ⟨valid_s_fam d, ⟨d + 2, NFam.S1.tailW, by omega, rfl⟩,
-        ⟨mkSys .sARB [(.q, d + 2)] NFam.S1.tailW, step_s_fam d, ⟨(.p, d + 2), rfl⟩, bitlen_s_fam d⟩⟩⟩⟩⟩
+        ⟨mkSys .sARB [(.q, d + 2)] NFam.S1.tailW, step_s_fam d, ⟨(.p, d + 2), rfl⟩,
+          bitlen_s_fam d⟩⟩⟩⟩⟩
 
 end BusyBeaver.M_1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RCHHH

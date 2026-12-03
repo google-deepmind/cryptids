@@ -40,7 +40,6 @@ def tm : Machine (Fin 2) (Fin 6)
 
 open BusyBeaver.WordRunStack BusyBeaver.WordRunReduction
 
-set_option maxHeartbeats 400000
 
 inductive WordMode where
   | DL
@@ -272,10 +271,10 @@ private theorem lMeasure_pushZerosL_le (cnt : ℕ) (L : List (TokL × ℕ)) :
   dsimp [pushZerosL]
   rw [lMeasure_prependZ00]
   by_cases hodd : cnt % 2 = 1
-  · rw [if_pos hodd]
+  · rw [ite_eq_left hodd]
     have hb := lMeasure_bumpZeroL_le L
     omega
-  · rw [if_neg hodd]; omega
+  · rw [ite_eq_right hodd]; omega
 
 private theorem lMeasure_peelZeroL_lt :
     ∀ {L : List (TokL × ℕ)}, L ≠ [] → lMeasure (peelZeroL L).2 < lMeasure L
@@ -578,19 +577,22 @@ def okStepTriple (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) :
 def okDlFuel (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af dR c b : ℕ) (L : List (TokL × ℕ)) : Bool :=
   (okStepTriple fnBr af).1 dR c b L
 
-def okAl0EFuel (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af c_al b_al : ℕ) (L : List (TokL × ℕ)) : Bool :=
+def okAl0EFuel (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af c_al b_al : ℕ)
+    (L : List (TokL × ℕ)) : Bool :=
   (okStepTriple fnBr af).2.1 c_al b_al L
 
 def okAl0FuelFrom (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af dR : ℕ) (xs_empty : Bool)
     (c_xs b_xs : ℕ) (L : List (TokL × ℕ)) : Bool :=
   (okStepTriple fnBr af).2.2 dR xs_empty c_xs b_xs L
 
-private theorem okDlFuel_succ (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af dR c b : ℕ) (L : List (TokL × ℕ)) :
+private theorem okDlFuel_succ (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af dR c b : ℕ)
+    (L : List (TokL × ℕ)) :
     okDlFuel fnBr (af + 1) dR c b L =
       okDlC fnBr (okAl0FuelFrom fnBr af) (okAl0EFuel fnBr af)
         (fun c' b' L' => okDlFuel fnBr af 0 c' b' L') (c / 4 + 1) dR c b L := rfl
 
-private theorem okAl0EFuel_succ (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af c_al b_al : ℕ) (L : List (TokL × ℕ)) :
+private theorem okAl0EFuel_succ (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool) (af c_al b_al : ℕ)
+    (L : List (TokL × ℕ)) :
     okAl0EFuel fnBr (af + 1) c_al b_al L =
       if c_al < 1 || c_al % 2 ≠ 1 || b_al < 5 || b_al % 2 ≠ 1 then false
       else
@@ -748,19 +750,19 @@ private theorem okDlOnes_nil_indep
     | succ o2' =>
       dsimp only [okDlOnes]
       by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-      · rw [if_pos hbad, if_pos hbad]
-      · rw [if_neg hbad, if_neg hbad]
+      · rw [ite_eq_left hbad, ite_eq_left hbad]
+      · rw [ite_eq_right hbad, ite_eq_right hbad]
         by_cases hcore : okEmptyCore dR c b = true
-        · rw [if_pos hcore, if_pos hcore]
-        · rw [if_neg hcore, if_neg hcore]
+        · rw [ite_eq_left hcore, ite_eq_left hcore]
+        · rw [ite_eq_right hcore, ite_eq_right hcore]
           by_cases hc13 : ((c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-          · rw [if_pos hc13, if_pos hc13]
-          · rw [if_neg hc13, if_neg hc13]
+          · rw [ite_eq_left hc13, ite_eq_left hc13]
+          · rw [ite_eq_right hc13, ite_eq_right hc13]
             by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-            · rw [if_pos hc5, if_pos hc5]
+            · rw [ite_eq_left hc5, ite_eq_left hc5]
               simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
               exact hZ0 (c - 4) b _ (by omega)
-            · rw [if_neg hc5, if_neg hc5]
+            · rw [ite_eq_right hc5, ite_eq_right hc5]
 
 private theorem okDlOnes_congr_indep
     (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool)
@@ -787,22 +789,22 @@ private theorem okDlOnes_congr_indep
   | o1 + 1, o2 + 1, dR, c, b, L, ho1, ho2, hAl0, hAl0E, hDl0, hZ, hZ0 => by
       dsimp only [okDlOnes]
       by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-      · rw [if_pos hbad, if_pos hbad]
-      · rw [if_neg hbad, if_neg hbad]
+      · rw [ite_eq_left hbad, ite_eq_left hbad]
+      · rw [ite_eq_right hbad, ite_eq_right hbad]
         cases L with
         | nil =>
             dsimp only
             by_cases hcore : okEmptyCore dR c b = true
-            · rw [if_pos hcore, if_pos hcore]
-            · rw [if_neg hcore, if_neg hcore]
+            · rw [ite_eq_left hcore, ite_eq_left hcore]
+            · rw [ite_eq_right hcore, ite_eq_right hcore]
               by_cases hc13 : ((c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-              · rw [if_pos hc13, if_pos hc13]
-              · rw [if_neg hc13, if_neg hc13]
+              · rw [ite_eq_left hc13, ite_eq_left hc13]
+              · rw [ite_eq_right hc13, ite_eq_right hc13]
                 by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-                · rw [if_pos hc5, if_pos hc5]
+                · rw [ite_eq_left hc5, ite_eq_left hc5]
                   simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
                   exact hZ0 (c - 4) b _ (by omega)
-                · rw [if_neg hc5, if_neg hc5]
+                · rw [ite_eq_right hc5, ite_eq_right hc5]
         | cons f rest =>
             rcases f with ⟨t, d0⟩
             cases t with
@@ -826,24 +828,25 @@ private theorem okDlOnes_congr_indep
             | D011 =>
                 dsimp only
                 by_cases hodd : (dR + 4) % 2 = 1
-                · rw [if_pos hodd, if_pos hodd]
+                · rw [ite_eq_left hodd, ite_eq_left hodd]
                   exact hDl0 _ _ rest (by simp [lMeasure]; omega)
-                · rw [if_neg hodd, if_neg hodd]
+                · rw [ite_eq_right hodd, ite_eq_right hodd]
                   exact hAl0E _ _ rest (by simp [lMeasure]; omega)
             | W01 =>
                 dsimp only
                 by_cases hp1 : (peelZeroL rest).1 ≠ 0
-                · rw [if_pos hp1, if_pos hp1]
-                · rw [if_neg hp1, if_neg hp1]
+                · rw [ite_eq_left hp1, ite_eq_left hp1]
+                · rw [ite_eq_right hp1, ite_eq_right hp1]
                   have hp1_0 : (peelZeroL rest).1 = 0 := by omega
                   by_cases hp2 : (peelZeroL (peelZeroL rest).2).1 = 0
-                  · rw [if_pos hp2, if_pos hp2]
+                  · rw [ite_eq_left hp2, ite_eq_left hp2]
                     by_cases hp3 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 0
-                    · rw [if_pos hp3, if_pos hp3]
+                    · rw [ite_eq_left hp3, ite_eq_left hp3]
                       set L3 := (peelZeroL (peelZeroL (peelZeroL rest).2).2).2
                       have hones3 : onesL L3 = onesL rest := by
                         dsimp only [L3]
-                        rw [onesL_peelZeroL_eq0 hp3, onesL_peelZeroL_eq0 hp2, onesL_peelZeroL_eq0 hp1_0]
+                        rw [onesL_peelZeroL_eq0 hp3, onesL_peelZeroL_eq0 hp2,
+                          onesL_peelZeroL_eq0 hp1_0]
                       cases hL3 : L3 with
                       | nil =>
                           exact okDlOnes_nil_indep fnBr fnAl0_1 fnAl0_2 fnAl0E_1 fnAl0E_2
@@ -854,14 +857,16 @@ private theorem okDlOnes_congr_indep
                             hZ0
                       | cons g3 gs3 =>
                           have hne2 : (peelZeroL (peelZeroL rest).2).2 ≠ [] :=
-                            peelZeroL_ne_nil_of_snd_ne_nil (by rw [show (peelZeroL _).2 = L3 from rfl, hL3]; intro h; nomatch h)
+                            peelZeroL_ne_nil_of_snd_ne_nil (by
+                              rw [show (peelZeroL _).2 = L3 from rfl, hL3]; intro h; nomatch h)
                           have hne1 : (peelZeroL rest).2 ≠ [] :=
                             peelZeroL_ne_nil_of_snd_ne_nil hne2
                           have hne0 : rest ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne1
                           have hlt3 := lMeasure_peelZeroL_lt hne2
                           have hlt2 := lMeasure_peelZeroL_lt hne1
                           have hlt1 := lMeasure_peelZeroL_lt hne0
-                          have hl3 : (dR + 5) + lMeasure (g3 :: gs3) ≤ dR + lMeasure ((.W01, d0) :: rest) := by
+                          have hl3 : (dR + 5) + lMeasure (g3 :: gs3) ≤ dR
+                            + lMeasure ((.W01, d0) :: rest) := by
                             rw [← hL3]; dsimp only [L3]; simp [lMeasure]; omega
                           exact okDlOnes_congr_indep fnBr fnAl0_1 fnAl0_2 fnAl0E_1 fnAl0E_2
                             fnDl0_1 fnDl0_2 fnZ_1 fnZ_2 fnZ0_1 fnZ0_2
@@ -873,9 +878,9 @@ private theorem okDlOnes_congr_indep
                             (fun c' b' L' hlt => hDl0 c' b' L' (by omega))
                             (fun c' b' L' hc' hle => hZ c' b' L' hc' (by omega))
                             hZ0
-                    · rw [if_neg hp3, if_neg hp3]
+                    · rw [ite_eq_right hp3, ite_eq_right hp3]
                       by_cases hp31 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 1
-                      · rw [if_pos hp31, if_pos hp31]
+                      · rw [ite_eq_left hp31, ite_eq_left hp31]
                         have hne2 : (peelZeroL (peelZeroL rest).2).2 ≠ [] :=
                           peelZeroL_ne_nil_of_fst_ne_zero (by omega)
                         have hne1 : (peelZeroL rest).2 ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne2
@@ -884,11 +889,11 @@ private theorem okDlOnes_congr_indep
                         have hlt2 := lMeasure_peelZeroL_lt hne1
                         have hlt1 := lMeasure_peelZeroL_lt hne0
                         exact hAl0 (dR + 5) false c b _ (by simp [lMeasure]; omega)
-                      · rw [if_neg hp31, if_neg hp31]
-                  · rw [if_neg hp2, if_neg hp2]
+                      · rw [ite_eq_right hp31, ite_eq_right hp31]
+                  · rw [ite_eq_right hp2, ite_eq_right hp2]
                     by_cases hp212 : ((peelZeroL (peelZeroL rest).2).1 = 1 ||
                         (peelZeroL (peelZeroL rest).2).1 = 2) = true
-                    · rw [if_pos hp212, if_pos hp212]
+                    · rw [ite_eq_left hp212, ite_eq_left hp212]
                       have hne1 : (peelZeroL rest).2 ≠ [] :=
                         peelZeroL_ne_nil_of_fst_ne_zero hp2
                       have hne0 : rest ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne1
@@ -899,48 +904,50 @@ private theorem okDlOnes_congr_indep
                           dR + lMeasure ((.W01, d0) :: rest) := by
                         simp only [Bool.or_eq_true, decide_eq_true_eq] at hp212
                         rcases hp212 with h1 | h2
-                        · rw [if_pos h1]
+                        · rw [ite_eq_left h1]
                           have hbm := lMeasure_bumpZeroL_le (peelZeroL (peelZeroL rest).2).2
                           have heq1 := lMeasure_peelZeroL_eq1 h1
                           simp [lMeasure]; omega
-                        · rw [if_neg (by omega)]
+                        · rw [ite_eq_right (by omega)]
                           have heq2 := lMeasure_peelZeroL_eq2 h2
                           simp [lMeasure]; omega
                       by_cases hodd : (dR + 5) % 2 = 1
-                      · rw [if_pos hodd, if_pos hodd]
+                      · rw [ite_eq_left hodd, ite_eq_left hodd]
                         exact hDl0 _ _ _ hLnext
-                      · rw [if_neg hodd, if_neg hodd]
+                      · rw [ite_eq_right hodd, ite_eq_right hodd]
                         exact hAl0E _ _ _ hLnext
-                    · rw [if_neg hp212, if_neg hp212]
+                    · rw [ite_eq_right hp212, ite_eq_right hp212]
             | Z00 =>
                 cases rest with
                 | nil => rfl
                 | cons g gs =>
                     dsimp only
-                    by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b ((.Z00, d0) :: g :: gs)) = true
-                    · rw [if_pos hsh, if_pos hsh]
-                    · rw [if_neg hsh, if_neg hsh]
+                    by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b
+                      ((.Z00, d0) :: g :: gs)) = true
+                    · rw [ite_eq_left hsh, ite_eq_left hsh]
+                    · rw [ite_eq_right hsh, ite_eq_right hsh]
                       by_cases hc13 : (c = 1 || c = 3 : Bool) = true
-                      · rw [if_pos hc13, if_pos hc13]
-                      · rw [if_neg hc13, if_neg hc13]
+                      · rw [ite_eq_left hc13, ite_eq_left hc13]
+                      · rw [ite_eq_right hc13, ite_eq_right hc13]
                         by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-                        · rw [if_pos hc5, if_pos hc5]
+                        · rw [ite_eq_left hc5, ite_eq_left hc5]
                           simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
                           by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-                          · rw [if_pos hp0, if_pos hp0]
-                            have hp_lt := lMeasure_peelZeroL_lt (L := g :: gs) (fun hc => nomatch hc)
+                          · rw [ite_eq_left hp0, ite_eq_left hp0]
+                            have hp_lt := lMeasure_peelZeroL_lt (L := g :: gs) (fun hc =>
+                              nomatch hc)
                             have hpush := lMeasure_pushZerosL_le (dR + 1)
                               ((.W01, 0) :: (peelZeroL (g :: gs)).2)
                             exact hZ (c - 4) b _ (by omega) (by simp [lMeasure] at hpush ⊢; omega)
-                          · rw [if_neg hp0, if_neg hp0]
+                          · rw [ite_eq_right hp0, ite_eq_right hp0]
                             by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-                            · rw [if_pos hp1, if_pos hp1]
+                            · rw [ite_eq_left hp1, ite_eq_left hp1]
                               have hp_eq1 := lMeasure_peelZeroL_eq1 hp1
                               have hpush := lMeasure_pushZerosL_le (dR + 1)
                                 ((.D011, 0) :: (peelZeroL (g :: gs)).2)
                               exact hZ (c - 4) b _ (by omega) (by simp [lMeasure] at hpush ⊢; omega)
-                            · rw [if_neg hp1, if_neg hp1]
-                        · rw [if_neg hc5, if_neg hc5]
+                            · rw [ite_eq_right hp1, ite_eq_right hp1]
+                        · rw [ite_eq_right hc5, ite_eq_right hc5]
 
 private theorem okDlC_congr_indep
     (fnBr : ℕ → ℕ → List (TokL × ℕ) → Bool)
@@ -1020,8 +1027,8 @@ private theorem okStepFuel_indep
         intro c b L h1 h2
         rw [okAl0EFuel_succ, okAl0EFuel_succ]
         by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-        · rw [if_pos hbad, if_pos hbad]
-        · rw [if_neg hbad, if_neg hbad]
+        · rw [ite_eq_left hbad, ite_eq_left hbad]
+        · rw [ite_eq_right hbad, ite_eq_right hbad]
           have hE_cons : ∀ c' b' f r, L = f :: r →
               okAl0EFuel fnBr af1 c' b' (peelZeroL (f :: r)).2 =
               okAl0EFuel fnBr af2 c' b' (peelZeroL (f :: r)).2 := by
@@ -1041,44 +1048,44 @@ private theorem okStepFuel_indep
             have hlt := lMeasure_peelZeroL_lt hne
             exact ihE c' b' _ (by omega) (by omega)
           by_cases hc1 : c = 1
-          · rw [if_pos hc1, if_pos hc1]
+          · rw [ite_eq_left hc1, ite_eq_left hc1]
             by_cases hp0 : (peelZeroL L).1 = 0
-            · rw [if_pos hp0, if_pos hp0]
+            · rw [ite_eq_left hp0, ite_eq_left hp0]
               cases hL : L with
               | nil => rfl
               | cons f r => dsimp only; exact hE_cons _ _ f r hL
-            · rw [if_neg hp0, if_neg hp0]
+            · rw [ite_eq_right hp0, ite_eq_right hp0]
               have hne := peelZeroL_ne_nil_of_fst_ne_zero hp0
               by_cases hp1 : (peelZeroL L).1 = 1
-              · rw [if_pos hp1, if_pos hp1]; exact hD_lt _ _ hne
-              · rw [if_neg hp1, if_neg hp1]
+              · rw [ite_eq_left hp1, ite_eq_left hp1]; exact hD_lt _ _ hne
+              · rw [ite_eq_right hp1, ite_eq_right hp1]
                 by_cases hp2 : (peelZeroL L).1 = 2
-                · rw [if_pos hp2, if_pos hp2]
+                · rw [ite_eq_left hp2, ite_eq_left hp2]
                   cases hp2L : (peelZeroL L).2 with
                   | nil => rfl
                   | cons g gs =>
                       dsimp only; rw [← hp2L]; exact hE_lt _ _ hne
-                · rw [if_neg hp2, if_neg hp2]
-          · rw [if_neg hc1, if_neg hc1]
+                · rw [ite_eq_right hp2, ite_eq_right hp2]
+          · rw [ite_eq_right hc1, ite_eq_right hc1]
             by_cases hp0 : (peelZeroL L).1 = 0
-            · rw [if_pos hp0, if_pos hp0]
+            · rw [ite_eq_left hp0, ite_eq_left hp0]
               cases hL : L with
               | nil => rfl
               | cons f r =>
                   dsimp only; rw [← hL]
                   exact hD_lt _ _ (by rw [hL]; intro h; nomatch h)
-            · rw [if_neg hp0, if_neg hp0]
+            · rw [ite_eq_right hp0, ite_eq_right hp0]
               have hne := peelZeroL_ne_nil_of_fst_ne_zero hp0
               by_cases hp1 : (peelZeroL L).1 = 1
-              · rw [if_pos hp1, if_pos hp1]
+              · rw [ite_eq_left hp1, ite_eq_left hp1]
                 cases hp2L : (peelZeroL L).2 with
                 | nil => rfl
                 | cons g gs =>
                     dsimp only; rw [← hp2L]; exact hE_lt _ _ hne
-              · rw [if_neg hp1, if_neg hp1]
+              · rw [ite_eq_right hp1, ite_eq_right hp1]
                 by_cases hp2 : (peelZeroL L).1 = 2
-                · rw [if_pos hp2, if_pos hp2]; exact hD_lt _ _ hne
-                · rw [if_neg hp2, if_neg hp2]
+                · rw [ite_eq_left hp2, ite_eq_left hp2]; exact hD_lt _ _ hne
+                · rw [ite_eq_right hp2, ite_eq_right hp2]
       have hF : ∀ dR e c b L, dR + lMeasure L < af1 + 1 → dR + lMeasure L < af2 + 1 →
           okAl0FuelFrom fnBr (af1 + 1) dR e c b L = okAl0FuelFrom fnBr (af2 + 1) dR e c b L := by
         intro dR e c b L h1 h2
@@ -1087,25 +1094,25 @@ private theorem okStepFuel_indep
         | true =>
             simp only [ite_true]
             by_cases hb : (dR % 2 ≠ 1 || dR + 2 < 5) = true
-            · rw [if_pos hb, if_pos hb]
-            · rw [if_neg hb, if_neg hb]; exact hE _ _ L (by omega) (by omega)
+            · rw [ite_eq_left hb, ite_eq_left hb]
+            · rw [ite_eq_right hb, ite_eq_right hb]; exact hE _ _ L (by omega) (by omega)
         | false =>
             simp only [Bool.false_eq_true, ite_false]
             by_cases hev : dR % 2 = 0
-            · rw [if_pos hev, if_pos hev]
+            · rw [ite_eq_left hev, ite_eq_left hev]
               by_cases hb : (c < 1 || c % 2 ≠ 1 || b < 3 || b % 2 ≠ 1) = true
-              · rw [if_pos hb, if_pos hb]
-              · rw [if_neg hb, if_neg hb]; exact hE _ _ L (by omega) (by omega)
-            · rw [if_neg hev, if_neg hev]
+              · rw [ite_eq_left hb, ite_eq_left hb]
+              · rw [ite_eq_right hb, ite_eq_right hb]; exact hE _ _ L (by omega) (by omega)
+            · rw [ite_eq_right hev, ite_eq_right hev]
               by_cases hb : (c < 1 || c % 2 ≠ 1 || b < 3 || b % 2 ≠ 1) = true
-              · rw [if_pos hb, if_pos hb]
-              · rw [if_neg hb, if_neg hb]
+              · rw [ite_eq_left hb, ite_eq_left hb]
+              · rw [ite_eq_right hb, ite_eq_right hb]
                 have hdR1 : 1 ≤ dR := by omega
                 have hp_le := lMeasure_peelZeroL_le L
                 by_cases hodd : (dR + (peelZeroL L).1 + 3) % 2 = 1
-                · rw [if_pos hodd, if_pos hodd]
+                · rw [ite_eq_left hodd, ite_eq_left hodd]
                   exact ihD 0 _ _ _ (by omega) (by omega)
-                · rw [if_neg hodd, if_neg hodd]
+                · rw [ite_eq_right hodd, ite_eq_right hodd]
                   cases hp2L : (peelZeroL L).2 with
                   | nil => rfl
                   | cons g gs =>
@@ -1176,8 +1183,8 @@ private theorem okAl0E_eq (c_al b_al : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) 
           else false := by
   conv_lhs => unfold okAl0E okAl0EAr; rw [okAl0EFuel_succ]
   by_cases hbad : (c_al < 1 || c_al % 2 ≠ 1 || b_al < 5 || b_al % 2 ≠ 1) = true
-  · rw [if_pos hbad, if_pos hbad]
-  · rw [if_neg hbad, if_neg hbad]
+  · rw [ite_eq_left hbad, ite_eq_left hbad]
+  · rw [ite_eq_right hbad, ite_eq_right hbad]
     have hnil : ∀ c' b', okDlNil (fnBrOfAr ar) 0 c' b' = okDl 0 c' b' [] ar :=
       fun c' b' => okDlNil_eq_okDlFuel (fnBrOfAr ar) 1 0 c' b' (by omega)
     have hE_lt : ∀ c' b', L ≠ [] →
@@ -1193,44 +1200,44 @@ private theorem okAl0E_eq (c_al b_al : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) 
       have hlt := lMeasure_peelZeroL_lt hne
       exact okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega)
     by_cases hc1 : c_al = 1
-    · rw [if_pos hc1, if_pos hc1]
+    · rw [ite_eq_left hc1, ite_eq_left hc1]
       by_cases hp0 : (peelZeroL L).1 = 0
-      · rw [if_pos hp0, if_pos hp0]
+      · rw [ite_eq_left hp0, ite_eq_left hp0]
         cases hL : L with
         | nil => dsimp only; exact hnil _ _
         | cons f r =>
             dsimp only; rw [← hL]
             exact hE_lt _ _ (by rw [hL]; intro h; nomatch h)
-      · rw [if_neg hp0, if_neg hp0]
+      · rw [ite_eq_right hp0, ite_eq_right hp0]
         have hne := peelZeroL_ne_nil_of_fst_ne_zero hp0
         by_cases hp1 : (peelZeroL L).1 = 1
-        · rw [if_pos hp1, if_pos hp1]; exact hD_lt _ _ hne
-        · rw [if_neg hp1, if_neg hp1]
+        · rw [ite_eq_left hp1, ite_eq_left hp1]; exact hD_lt _ _ hne
+        · rw [ite_eq_right hp1, ite_eq_right hp1]
           by_cases hp2 : (peelZeroL L).1 = 2
-          · rw [if_pos hp2, if_pos hp2]
+          · rw [ite_eq_left hp2, ite_eq_left hp2]
             cases hp2L : (peelZeroL L).2 with
             | nil => dsimp only; exact hnil _ _
             | cons g gs => dsimp only; rw [← hp2L]; exact hE_lt _ _ hne
-          · rw [if_neg hp2, if_neg hp2]
-    · rw [if_neg hc1, if_neg hc1]
+          · rw [ite_eq_right hp2, ite_eq_right hp2]
+    · rw [ite_eq_right hc1, ite_eq_right hc1]
       by_cases hp0 : (peelZeroL L).1 = 0
-      · rw [if_pos hp0, if_pos hp0]
+      · rw [ite_eq_left hp0, ite_eq_left hp0]
         cases hL : L with
         | nil => dsimp only [peelZeroL]; exact hnil _ _
         | cons f r =>
             dsimp only; rw [← hL]
             exact hD_lt _ _ (by rw [hL]; intro h; nomatch h)
-      · rw [if_neg hp0, if_neg hp0]
+      · rw [ite_eq_right hp0, ite_eq_right hp0]
         have hne := peelZeroL_ne_nil_of_fst_ne_zero hp0
         by_cases hp1 : (peelZeroL L).1 = 1
-        · rw [if_pos hp1, if_pos hp1]
+        · rw [ite_eq_left hp1, ite_eq_left hp1]
           cases hp2L : (peelZeroL L).2 with
           | nil => dsimp only; exact hnil _ _
           | cons g gs => dsimp only; rw [← hp2L]; exact hE_lt _ _ hne
-        · rw [if_neg hp1, if_neg hp1]
+        · rw [ite_eq_right hp1, ite_eq_right hp1]
           by_cases hp2 : (peelZeroL L).1 = 2
-          · rw [if_pos hp2, if_pos hp2]; exact hD_lt _ _ hne
-          · rw [if_neg hp2, if_neg hp2]
+          · rw [ite_eq_left hp2, ite_eq_left hp2]; exact hD_lt _ _ hne
+          · rw [ite_eq_right hp2, ite_eq_right hp2]
 
 private theorem okAl0E_nil_of_gt1 {c_al b_al ar : ℕ}
     (hc3 : 3 ≤ c_al) (hcodd : c_al % 2 = 1) (hb5 : 5 ≤ b_al) (hbodd : b_al % 2 = 1) :
@@ -1238,7 +1245,7 @@ private theorem okAl0E_nil_of_gt1 {c_al b_al ar : ℕ}
   rw [okAl0E_eq]
   have hbad : (c_al < 1 || c_al % 2 ≠ 1 || b_al < 5 || b_al % 2 ≠ 1) = false := by
     simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
-  rw [if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+  rw [ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
   simp [peelZeroL]
 
 private theorem okAl0_eq (dR : ℕ) (xs_empty : Bool) (c_xs b_xs : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
@@ -1266,28 +1273,28 @@ private theorem okAl0_eq (dR : ℕ) (xs_empty : Bool) (c_xs b_xs : ℕ) (L : Lis
   | true =>
       simp only [ite_true]
       by_cases hb : (dR % 2 ≠ 1 || dR + 2 < 5) = true
-      · rw [if_pos hb, if_pos hb]
-      · rw [if_neg hb, if_neg hb]
+      · rw [ite_eq_left hb, ite_eq_left hb]
+      · rw [ite_eq_right hb, ite_eq_right hb]
         exact okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega)
   | false =>
       simp only [Bool.false_eq_true, ite_false]
       by_cases hev : dR % 2 = 0
-      · rw [if_pos hev, if_pos hev]
+      · rw [ite_eq_left hev, ite_eq_left hev]
         by_cases hb : (c_xs < 1 || c_xs % 2 ≠ 1 || b_xs < 3 || b_xs % 2 ≠ 1) = true
-        · rw [if_pos hb, if_pos hb]
-        · rw [if_neg hb, if_neg hb]
+        · rw [ite_eq_left hb, ite_eq_left hb]
+        · rw [ite_eq_right hb, ite_eq_right hb]
           exact okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega)
-      · rw [if_neg hev, if_neg hev]
+      · rw [ite_eq_right hev, ite_eq_right hev]
         by_cases hb : (c_xs < 1 || c_xs % 2 ≠ 1 || b_xs < 3 || b_xs % 2 ≠ 1) = true
-        · rw [if_pos hb, if_pos hb]
-        · rw [if_neg hb, if_neg hb]
+        · rw [ite_eq_left hb, ite_eq_left hb]
+        · rw [ite_eq_right hb, ite_eq_right hb]
           simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hb
           have hdR1 : 1 ≤ dR := by omega
           have hp_le := lMeasure_peelZeroL_le L
           by_cases hodd : (dR + (peelZeroL L).1 + 3) % 2 = 1
-          · rw [if_pos hodd, if_pos hodd]
+          · rw [ite_eq_left hodd, ite_eq_left hodd]
             exact okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega)
-          · rw [if_neg hodd, if_neg hodd]
+          · rw [ite_eq_right hodd, ite_eq_right hodd]
             cases hp2L : (peelZeroL L).2 with
             | nil =>
                 dsimp only
@@ -1382,32 +1389,34 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
                 else false := by
   conv_lhs => unfold okDl okDlAr; rw [okDlFuel_succ, okDlC, okDlOnes]
   by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-  · rw [if_pos hbad, if_pos hbad]
-  · rw [if_neg hbad, if_neg hbad]
+  · rw [ite_eq_left hbad, ite_eq_left hbad]
+  · rw [ite_eq_right hbad, ite_eq_right hbad]
     cases L with
     | nil =>
         dsimp only
         by_cases hcore : okEmptyCore dR c b = true
-        · rw [if_pos hcore, if_pos hcore]
-        · rw [if_neg hcore, if_neg hcore]
+        · rw [ite_eq_left hcore, ite_eq_left hcore]
+        · rw [ite_eq_right hcore, ite_eq_right hcore]
           by_cases hc13 : ((c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-          · rw [if_pos hc13]
+          · rw [ite_eq_left hc13]
             cases ar with
             | zero =>
                 simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hc13
                 have h5 : ¬(5 ≤ c) := by omega
                 simp [fnBrOfAr, h5]
             | succ ar' =>
-                have hcond : (decide (1 ≤ ar' + 1) && (c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true := by
+                have hcond : (decide (1 ≤ ar' + 1) && (c = 1 || c = 3)
+                  && decide (2 * (dR / 3) + 3 ≤ b)) = true := by
                   simp only [Bool.and_assoc, Bool.and_eq_true, decide_eq_true_eq] at hc13 ⊢
                   exact ⟨by omega, hc13⟩
-                rw [if_pos hcond]; rfl
-          · rw [if_neg hc13]
-            have hcond : (decide (1 ≤ ar) && (c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = false := by
+                rw [ite_eq_left hcond]; rfl
+          · rw [ite_eq_right hc13]
+            have hcond : (decide (1 ≤ ar) && (c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b))
+              = false := by
               rw [Bool.and_assoc, Bool.eq_false_iff.mpr hc13, Bool.and_false]
-            rw [if_neg (Bool.eq_false_iff.mp hcond)]
+            rw [ite_eq_right (Bool.eq_false_iff.mp hcond)]
             by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-            · rw [if_pos hc5, if_pos hc5]
+            · rw [ite_eq_left hc5, ite_eq_left hc5]
               simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
               exact okDlC_congr_indep (fnBrOfAr ar)
                 (fun _ _ _ _ _ => false) (fun _ _ _ _ _ => false)
@@ -1415,7 +1424,7 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
                 (fun _ _ _ => false) (fun _ _ _ => false)
                 (c / 4) ((c - 4) / 4 + 1) 0 (c - 4) b _ (by omega) (by omega)
                 (fun _ _ _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl)
-            · rw [if_neg hc5, if_neg hc5]
+            · rw [ite_eq_right hc5, ite_eq_right hc5]
     | cons f rest =>
         rcases f with ⟨t, d0⟩
         cases t with
@@ -1436,20 +1445,20 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
         | D011 =>
             dsimp only
             by_cases hodd : (dR + 4) % 2 = 1
-            · rw [if_pos hodd, if_pos hodd]
+            · rw [ite_eq_left hodd, ite_eq_left hodd]
               exact okDlFuel_indep (fnBrOfAr ar) (by simp [lMeasure]; omega) (by omega)
-            · rw [if_neg hodd, if_neg hodd]
+            · rw [ite_eq_right hodd, ite_eq_right hodd]
               exact okAl0EFuel_indep (fnBrOfAr ar) (by simp [lMeasure]; omega) (by omega)
         | W01 =>
             dsimp only
             by_cases hp1 : (peelZeroL rest).1 ≠ 0
-            · rw [if_pos hp1, if_pos hp1]
-            · rw [if_neg hp1, if_neg hp1]
+            · rw [ite_eq_left hp1, ite_eq_left hp1]
+            · rw [ite_eq_right hp1, ite_eq_right hp1]
               have hp1_0 : (peelZeroL rest).1 = 0 := by omega
               by_cases hp2 : (peelZeroL (peelZeroL rest).2).1 = 0
-              · rw [if_pos hp2, if_pos hp2]
+              · rw [ite_eq_left hp2, ite_eq_left hp2]
                 by_cases hp3 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 0
-                · rw [if_pos hp3, if_pos hp3]
+                · rw [ite_eq_left hp3, ite_eq_left hp3]
                   set L3 := (peelZeroL (peelZeroL (peelZeroL rest).2).2).2
                   have hones3 : onesL L3 = onesL rest := by
                     dsimp only [L3]
@@ -1463,30 +1472,37 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
                         (fun _ _ _ _ => rfl)
                   | cons g3 gs3 =>
                       have hne2 : (peelZeroL (peelZeroL rest).2).2 ≠ [] :=
-                        peelZeroL_ne_nil_of_snd_ne_nil (by rw [show (peelZeroL _).2 = L3 from rfl, hL3]; intro h; nomatch h)
+                        peelZeroL_ne_nil_of_snd_ne_nil (by
+                          rw [show (peelZeroL _).2 = L3 from rfl, hL3]; intro h; nomatch h)
                       have hne1 : (peelZeroL rest).2 ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne2
                       have hne0 : rest ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne1
                       have hlt3 := lMeasure_peelZeroL_lt hne2
                       have hlt2 := lMeasure_peelZeroL_lt hne1
                       have hlt1 := lMeasure_peelZeroL_lt hne0
-                      have hl3 : (dR + 5) + lMeasure (g3 :: gs3) ≤ dR + lMeasure ((.W01, d0) :: rest) := by
+                      have hl3 : (dR + 5) + lMeasure (g3 :: gs3) ≤ dR
+                        + lMeasure ((.W01, d0) :: rest) := by
                         rw [← hL3]; dsimp only [L3]; simp [lMeasure]; omega
                       exact okDlOnes_congr_indep (fnBrOfAr ar) _ _ _ _ _ _ _ _ _ _
-                        (onesL ((.W01, d0) :: rest)) (onesL (g3 :: gs3) + 1) (dR + 5) c b (g3 :: gs3)
+                        (onesL ((.W01, d0) :: rest)) (onesL (g3 :: gs3) + 1) (dR + 5) c b
+                          (g3 :: gs3)
                         (by rw [← hL3, hones3]; simp [onesL]) (by omega)
-                        (fun dR' e' c' b' L' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by omega) (by omega))
+                        (fun dR' e' c' b' L' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by omega) (by
+                          omega))
                         (fun c' b' L' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega))
                         (fun c' b' L' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega))
                         (fun c' b' L' hc' hle =>
                           okDlC_congr_indep (fnBrOfAr ar) _ _ _ _ _ _ (c / 4) (c / 4) 0 c' b' L'
                             (by omega) (by omega)
-                            (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by omega) (by omega))
-                            (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega))
-                            (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega)))
+                            (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by
+                              omega) (by omega))
+                            (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by
+                              omega))
+                            (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by
+                              omega)))
                         (fun _ _ _ _ => rfl)
-                · rw [if_neg hp3, if_neg hp3]
+                · rw [ite_eq_right hp3, ite_eq_right hp3]
                   by_cases hp31 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 1
-                  · rw [if_pos hp31, if_pos hp31]
+                  · rw [ite_eq_left hp31, ite_eq_left hp31]
                     have hne2 : (peelZeroL (peelZeroL rest).2).2 ≠ [] :=
                       peelZeroL_ne_nil_of_fst_ne_zero (by omega)
                     have hne1 : (peelZeroL rest).2 ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne2
@@ -1495,11 +1511,11 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
                     have hlt2 := lMeasure_peelZeroL_lt hne1
                     have hlt1 := lMeasure_peelZeroL_lt hne0
                     exact okAl0FuelFrom_indep (fnBrOfAr ar) (by simp [lMeasure]; omega) (by omega)
-                  · rw [if_neg hp31, if_neg hp31]
-              · rw [if_neg hp2, if_neg hp2]
+                  · rw [ite_eq_right hp31, ite_eq_right hp31]
+              · rw [ite_eq_right hp2, ite_eq_right hp2]
                 by_cases hp212 : ((peelZeroL (peelZeroL rest).2).1 = 1 ||
                     (peelZeroL (peelZeroL rest).2).1 = 2) = true
-                · rw [if_pos hp212, if_pos hp212]
+                · rw [ite_eq_left hp212, ite_eq_left hp212]
                   have hne1 : (peelZeroL rest).2 ≠ [] := peelZeroL_ne_nil_of_fst_ne_zero hp2
                   have hne0 : rest ≠ [] := peelZeroL_ne_nil_of_snd_ne_nil hne1
                   have hlt1 := lMeasure_peelZeroL_lt hne0
@@ -1509,65 +1525,74 @@ private theorem okDl_eq (dR c b : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) :
                       dR + lMeasure ((.W01, d0) :: rest) := by
                     simp only [Bool.or_eq_true, decide_eq_true_eq] at hp212
                     rcases hp212 with h1 | h2
-                    · rw [if_pos h1]
+                    · rw [ite_eq_left h1]
                       have hbm := lMeasure_bumpZeroL_le (peelZeroL (peelZeroL rest).2).2
                       have heq1 := lMeasure_peelZeroL_eq1 h1
                       simp [lMeasure]; omega
-                    · rw [if_neg (by omega)]
+                    · rw [ite_eq_right (by omega)]
                       have heq2 := lMeasure_peelZeroL_eq2 h2
                       simp [lMeasure]; omega
                   by_cases hodd : (dR + 5) % 2 = 1
-                  · rw [if_pos hodd, if_pos hodd]
+                  · rw [ite_eq_left hodd, ite_eq_left hodd]
                     exact okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega)
-                  · rw [if_neg hodd, if_neg hodd]
+                  · rw [ite_eq_right hodd, ite_eq_right hodd]
                     exact okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega)
-                · rw [if_neg hp212, if_neg hp212]
+                · rw [ite_eq_right hp212, ite_eq_right hp212]
         | Z00 =>
             cases rest with
             | nil => rfl
             | cons g gs =>
                 dsimp only
-                by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b ((.Z00, d0) :: g :: gs)) = true
-                · rw [if_pos hsh, if_pos hsh]
-                · rw [if_neg hsh, if_neg hsh]
+                by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b ((.Z00, d0) :: g :: gs))
+                  = true
+                · rw [ite_eq_left hsh, ite_eq_left hsh]
+                · rw [ite_eq_right hsh, ite_eq_right hsh]
                   by_cases hc13 : (c = 1 || c = 3 : Bool) = true
-                  · rw [if_pos hc13, if_pos hc13]
+                  · rw [ite_eq_left hc13, ite_eq_left hc13]
                     cases ar <;> simp [fnBrOfAr, okBr]
-                  · rw [if_neg hc13, if_neg hc13]
+                  · rw [ite_eq_right hc13, ite_eq_right hc13]
                     by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-                    · rw [if_pos hc5, if_pos hc5]
+                    · rw [ite_eq_left hc5, ite_eq_left hc5]
                       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
                       by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-                      · rw [if_pos hp0, if_pos hp0]
+                      · rw [ite_eq_left hp0, ite_eq_left hp0]
                         have hp_lt := lMeasure_peelZeroL_lt (L := g :: gs) (fun hc => nomatch hc)
                         have hpush := lMeasure_pushZerosL_le (dR + 1)
                           ((.W01, 0) :: (peelZeroL (g :: gs)).2)
-                        have hle : lMeasure (pushZerosL (dR + 1) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ≤
+                        have hle : lMeasure (pushZerosL (dR + 1) ((.W01, 0)
+                          :: (peelZeroL (g :: gs)).2)) ≤
                             dR + lMeasure ((.Z00, d0) :: g :: gs) := by
                           simp [lMeasure] at hpush ⊢; omega
                         conv_rhs => unfold okDl okDlAr; rw [okDlFuel_succ]
                         exact okDlC_congr_indep (fnBrOfAr ar) _ _ _ _ _ _
                           (c / 4) ((c - 4) / 4 + 1) 0 (c - 4) b _ (by omega) (by omega)
-                          (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by omega) (by omega))
-                          (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega))
-                          (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega))
-                      · rw [if_neg hp0, if_neg hp0]
+                          (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by
+                            omega) (by omega))
+                          (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by
+                            omega))
+                          (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by
+                            omega))
+                      · rw [ite_eq_right hp0, ite_eq_right hp0]
                         by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-                        · rw [if_pos hp1, if_pos hp1]
+                        · rw [ite_eq_left hp1, ite_eq_left hp1]
                           have hp_eq1 := lMeasure_peelZeroL_eq1 hp1
                           have hpush := lMeasure_pushZerosL_le (dR + 1)
                             ((.D011, 0) :: (peelZeroL (g :: gs)).2)
-                          have hle : lMeasure (pushZerosL (dR + 1) ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ≤
+                          have hle : lMeasure (pushZerosL (dR + 1)
+                            ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ≤
                               dR + lMeasure ((.Z00, d0) :: g :: gs) := by
                             simp [lMeasure] at hpush ⊢; omega
                           conv_rhs => unfold okDl okDlAr; rw [okDlFuel_succ]
                           exact okDlC_congr_indep (fnBrOfAr ar) _ _ _ _ _ _
                             (c / 4) ((c - 4) / 4 + 1) 0 (c - 4) b _ (by omega) (by omega)
-                            (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by omega) (by omega))
-                            (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by omega))
-                            (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by omega))
-                        · rw [if_neg hp1, if_neg hp1]
-                    · rw [if_neg hc5, if_neg hc5]
+                            (fun dR'' e'' c'' b'' L'' hlt => okAl0FuelFrom_indep (fnBrOfAr ar) (by
+                              omega) (by omega))
+                            (fun c'' b'' L'' hlt => okAl0EFuel_indep (fnBrOfAr ar) (by omega) (by
+                              omega))
+                            (fun c'' b'' L'' hlt => okDlFuel_indep (fnBrOfAr ar) (by omega) (by
+                              omega))
+                        · rw [ite_eq_right hp1, ite_eq_right hp1]
+                    · rw [ite_eq_right hc5, ite_eq_right hc5]
 
 private theorem okDlOnes_mono
     {fnBr1 fnBr2 : ℕ → ℕ → List (TokL × ℕ) → Bool}
@@ -1589,20 +1614,20 @@ private theorem okDlOnes_mono
   | o + 1, dR, c, b, L, h => by
       dsimp only [okDlOnes] at h ⊢
       by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-      · rw [if_pos hbad] at h; nomatch h
-      · rw [if_neg hbad] at h ⊢
+      · rw [ite_eq_left hbad] at h; nomatch h
+      · rw [ite_eq_right hbad] at h ⊢
         cases L with
         | nil =>
             dsimp only at h ⊢
             by_cases hcore : okEmptyCore dR c b = true
-            · rw [if_pos hcore]
-            · rw [if_neg hcore] at h ⊢
+            · rw [ite_eq_left hcore]
+            · rw [ite_eq_right hcore] at h ⊢
               by_cases hc13 : ((c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-              · rw [if_pos hc13] at h ⊢; exact hBr _ _ _ h
-              · rw [if_neg hc13] at h ⊢
+              · rw [ite_eq_left hc13] at h ⊢; exact hBr _ _ _ h
+              · rw [ite_eq_right hc13] at h ⊢
                 by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-                · rw [if_pos hc5] at h ⊢; exact hZ0 _ _ _ h
-                · rw [if_neg hc5] at h; nomatch h
+                · rw [ite_eq_left hc5] at h ⊢; exact hZ0 _ _ _ h
+                · rw [ite_eq_right hc5] at h; nomatch h
         | cons f rest =>
             rcases f with ⟨t, d0⟩
             cases t with
@@ -1611,59 +1636,60 @@ private theorem okDlOnes_mono
             | D011 =>
                 dsimp only at h ⊢
                 by_cases hodd : (dR + 4) % 2 = 1
-                · rw [if_pos hodd] at h ⊢; exact hDl0 _ _ _ h
-                · rw [if_neg hodd] at h ⊢; exact hAl0E _ _ _ h
+                · rw [ite_eq_left hodd] at h ⊢; exact hDl0 _ _ _ h
+                · rw [ite_eq_right hodd] at h ⊢; exact hAl0E _ _ _ h
             | W01 =>
                 dsimp only at h ⊢
                 by_cases hp1 : (peelZeroL rest).1 ≠ 0
-                · rw [if_pos hp1]
-                · rw [if_neg hp1] at h ⊢
+                · rw [ite_eq_left hp1]
+                · rw [ite_eq_right hp1] at h ⊢
                   by_cases hp2 : (peelZeroL (peelZeroL rest).2).1 = 0
-                  · rw [if_pos hp2] at h ⊢
+                  · rw [ite_eq_left hp2] at h ⊢
                     by_cases hp3 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 0
-                    · rw [if_pos hp3] at h ⊢
+                    · rw [ite_eq_left hp3] at h ⊢
                       exact okDlOnes_mono hBr hAl0 hAl0E hDl0 hZ hZ0 o _ c b _ h
-                    · rw [if_neg hp3] at h ⊢
+                    · rw [ite_eq_right hp3] at h ⊢
                       by_cases hp31 : (peelZeroL (peelZeroL (peelZeroL rest).2).2).1 = 1
-                      · rw [if_pos hp31] at h ⊢; exact hAl0 _ _ _ _ _ h
-                      · rw [if_neg hp31] at h; nomatch h
-                  · rw [if_neg hp2] at h ⊢
+                      · rw [ite_eq_left hp31] at h ⊢; exact hAl0 _ _ _ _ _ h
+                      · rw [ite_eq_right hp31] at h; nomatch h
+                  · rw [ite_eq_right hp2] at h ⊢
                     by_cases hp212 : ((peelZeroL (peelZeroL rest).2).1 = 1 ||
                         (peelZeroL (peelZeroL rest).2).1 = 2) = true
-                    · rw [if_pos hp212] at h ⊢
+                    · rw [ite_eq_left hp212] at h ⊢
                       by_cases hodd : (dR + 5) % 2 = 1
-                      · rw [if_pos hodd] at h ⊢; exact hDl0 _ _ _ h
-                      · rw [if_neg hodd] at h ⊢; exact hAl0E _ _ _ h
-                    · rw [if_neg hp212] at h; nomatch h
+                      · rw [ite_eq_left hodd] at h ⊢; exact hDl0 _ _ _ h
+                      · rw [ite_eq_right hodd] at h ⊢; exact hAl0E _ _ _ h
+                    · rw [ite_eq_right hp212] at h; nomatch h
             | Z00 =>
                 cases rest with
                 | nil => exact h
                 | cons g gs =>
                     dsimp only at h ⊢
-                    by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b ((.Z00, d0) :: g :: gs)) = true
-                    · rw [if_pos hsh]
-                    · rw [if_neg hsh] at h ⊢
+                    by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b
+                      ((.Z00, d0) :: g :: gs)) = true
+                    · rw [ite_eq_left hsh]
+                    · rw [ite_eq_right hsh] at h ⊢
                       by_cases hc13 : (c = 1 || c = 3 : Bool) = true
-                      · rw [if_pos hc13] at h ⊢
+                      · rw [ite_eq_left hc13] at h ⊢
                         by_cases hb : decide (2 * (dR / 3) + 3 ≤ b) = true
-                        · rw [if_pos hb] at h ⊢
+                        · rw [ite_eq_left hb] at h ⊢
                           by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-                          · rw [if_pos hp0] at h ⊢; exact hBr _ _ _ h
-                          · rw [if_neg hp0] at h ⊢
+                          · rw [ite_eq_left hp0] at h ⊢; exact hBr _ _ _ h
+                          · rw [ite_eq_right hp0] at h ⊢
                             by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-                            · rw [if_pos hp1] at h ⊢; exact hBr _ _ _ h
-                            · rw [if_neg hp1] at h; nomatch h
-                        · rw [if_neg hb] at h; nomatch h
-                      · rw [if_neg hc13] at h ⊢
+                            · rw [ite_eq_left hp1] at h ⊢; exact hBr _ _ _ h
+                            · rw [ite_eq_right hp1] at h; nomatch h
+                        · rw [ite_eq_right hb] at h; nomatch h
+                      · rw [ite_eq_right hc13] at h ⊢
                         by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-                        · rw [if_pos hc5] at h ⊢
+                        · rw [ite_eq_left hc5] at h ⊢
                           by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-                          · rw [if_pos hp0] at h ⊢; exact hZ _ _ _ h
-                          · rw [if_neg hp0] at h ⊢
+                          · rw [ite_eq_left hp0] at h ⊢; exact hZ _ _ _ h
+                          · rw [ite_eq_right hp0] at h ⊢
                             by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-                            · rw [if_pos hp1] at h ⊢; exact hZ _ _ _ h
-                            · rw [if_neg hp1] at h; nomatch h
-                        · rw [if_neg hc5] at h; nomatch h
+                            · rw [ite_eq_left hp1] at h ⊢; exact hZ _ _ _ h
+                            · rw [ite_eq_right hp1] at h; nomatch h
+                        · rw [ite_eq_right hc5] at h; nomatch h
 
 private theorem okDlC_mono
     {fnBr1 fnBr2 : ℕ → ℕ → List (TokL × ℕ) → Bool}
@@ -1719,41 +1745,41 @@ private theorem okStepFuel_mono_fnBr
         intro c b L h
         rw [okAl0EFuel_succ] at h ⊢
         by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-        · rw [if_pos hbad] at h; nomatch h
-        · rw [if_neg hbad] at h ⊢
+        · rw [ite_eq_left hbad] at h; nomatch h
+        · rw [ite_eq_right hbad] at h ⊢
           by_cases hc1 : c = 1
-          · rw [if_pos hc1] at h ⊢
+          · rw [ite_eq_left hc1] at h ⊢
             by_cases hp0 : (peelZeroL L).1 = 0
-            · rw [if_pos hp0] at h ⊢
+            · rw [ite_eq_left hp0] at h ⊢
               cases L with
               | nil => exact hNil _ _ _ h
               | cons f r => exact ihE _ _ _ h
-            · rw [if_neg hp0] at h ⊢
+            · rw [ite_eq_right hp0] at h ⊢
               by_cases hp1 : (peelZeroL L).1 = 1
-              · rw [if_pos hp1] at h ⊢; exact ihD _ _ _ _ h
-              · rw [if_neg hp1] at h ⊢
+              · rw [ite_eq_left hp1] at h ⊢; exact ihD _ _ _ _ h
+              · rw [ite_eq_right hp1] at h ⊢
                 by_cases hp2 : (peelZeroL L).1 = 2
-                · rw [if_pos hp2] at h ⊢
+                · rw [ite_eq_left hp2] at h ⊢
                   cases hp2L : (peelZeroL L).2 with
                   | nil => rw [hp2L] at h; exact hNil _ _ _ h
                   | cons g gs => rw [hp2L] at h; exact ihE _ _ _ h
-                · rw [if_neg hp2] at h; nomatch h
-          · rw [if_neg hc1] at h ⊢
+                · rw [ite_eq_right hp2] at h; nomatch h
+          · rw [ite_eq_right hc1] at h ⊢
             by_cases hp0 : (peelZeroL L).1 = 0
-            · rw [if_pos hp0] at h ⊢
+            · rw [ite_eq_left hp0] at h ⊢
               cases L with
               | nil => exact hNil _ _ _ h
               | cons f r => exact ihD _ _ _ _ h
-            · rw [if_neg hp0] at h ⊢
+            · rw [ite_eq_right hp0] at h ⊢
               by_cases hp1 : (peelZeroL L).1 = 1
-              · rw [if_pos hp1] at h ⊢
+              · rw [ite_eq_left hp1] at h ⊢
                 cases hp2L : (peelZeroL L).2 with
                 | nil => rw [hp2L] at h; exact hNil _ _ _ h
                 | cons g gs => rw [hp2L] at h; exact ihE _ _ _ h
-              · rw [if_neg hp1] at h ⊢
+              · rw [ite_eq_right hp1] at h ⊢
                 by_cases hp2 : (peelZeroL L).1 = 2
-                · rw [if_pos hp2] at h ⊢; exact ihD _ _ _ _ h
-                · rw [if_neg hp2] at h; nomatch h
+                · rw [ite_eq_left hp2] at h ⊢; exact ihD _ _ _ _ h
+                · rw [ite_eq_right hp2] at h; nomatch h
       have hF : ∀ dR e c b L, okAl0FuelFrom fnBr1 (af + 1) dR e c b L = true →
           okAl0FuelFrom fnBr2 (af + 1) dR e c b L = true := by
         intro dR e c b L h
@@ -1762,22 +1788,22 @@ private theorem okStepFuel_mono_fnBr
         | true =>
             simp only [ite_true] at h ⊢
             by_cases hb : (dR % 2 ≠ 1 || dR + 2 < 5) = true
-            · rw [if_pos hb] at h; nomatch h
-            · rw [if_neg hb] at h ⊢; exact hE _ _ _ h
+            · rw [ite_eq_left hb] at h; nomatch h
+            · rw [ite_eq_right hb] at h ⊢; exact hE _ _ _ h
         | false =>
             simp only [Bool.false_eq_true, ite_false] at h ⊢
             by_cases hev : dR % 2 = 0
-            · rw [if_pos hev] at h ⊢
+            · rw [ite_eq_left hev] at h ⊢
               by_cases hb : (c < 1 || c % 2 ≠ 1 || b < 3 || b % 2 ≠ 1) = true
-              · rw [if_pos hb] at h; nomatch h
-              · rw [if_neg hb] at h ⊢; exact hE _ _ _ h
-            · rw [if_neg hev] at h ⊢
+              · rw [ite_eq_left hb] at h; nomatch h
+              · rw [ite_eq_right hb] at h ⊢; exact hE _ _ _ h
+            · rw [ite_eq_right hev] at h ⊢
               by_cases hb : (c < 1 || c % 2 ≠ 1 || b < 3 || b % 2 ≠ 1) = true
-              · rw [if_pos hb] at h; nomatch h
-              · rw [if_neg hb] at h ⊢
+              · rw [ite_eq_left hb] at h; nomatch h
+              · rw [ite_eq_right hb] at h ⊢
                 by_cases hodd : (dR + (peelZeroL L).1 + 3) % 2 = 1
-                · rw [if_pos hodd] at h ⊢; exact ihD _ _ _ _ h
-                · rw [if_neg hodd] at h ⊢
+                · rw [ite_eq_left hodd] at h ⊢; exact ihD _ _ _ _ h
+                · rw [ite_eq_right hodd] at h ⊢
                   cases hp2L : (peelZeroL L).2 with
                   | nil => rw [hp2L] at h; exact hNil _ _ _ h
                   | cons g gs => rw [hp2L] at h; exact ihE _ _ _ h
@@ -1790,12 +1816,12 @@ private theorem okBrAr_mono {fnBr1 fnBr2 : ℕ → ℕ → List (TokL × ℕ) �
   intro h
   dsimp only [okBrAr, okDlAr, okAl0EAr] at h ⊢
   by_cases hbad : (c < 1 || c % 2 ≠ 1 || b < 5 || b % 2 ≠ 1) = true
-  · rw [if_pos hbad] at h; nomatch h
-  · rw [if_neg hbad] at h ⊢
+  · rw [ite_eq_left hbad] at h; nomatch h
+  · rw [ite_eq_right hbad] at h ⊢
     by_cases hc1 : c = 1
-    · rw [if_pos hc1] at h ⊢
+    · rw [ite_eq_left hc1] at h ⊢
       exact (okStepFuel_mono_fnBr hBr _).1 _ _ _ _ h
-    · rw [if_neg hc1] at h ⊢
+    · rw [ite_eq_right hc1] at h ⊢
       exact (okStepFuel_mono_fnBr hBr _).2.1 _ _ _ h
 
 private theorem fnBrOfAr_step :
@@ -1850,7 +1876,8 @@ private theorem chkLR {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6)
     (h₂ : c₂ = (ls' +> default) {{q'}}> (rs' +> default))
     (hc : checkHeadRight true true tm n q ls rs q' ls' rs' = true) :
     c₁ [tm]⊢^{n} c₂ :=
-  h₁ ▸ h₂ ▸ checkHeadRight_sound n q ls rs q' ls' rs' default default (fun _ => rfl) (fun _ => rfl) hc
+  h₁ ▸ h₂ ▸ checkHeadRight_sound n q ls rs q' ls' rs' default default (fun _ => rfl) (fun _ =>
+    rfl) hc
 
 private theorem chk {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6)
     (ls rs ls' rs' : List (Fin 2)) (l r : ListBlank (Fin 2))
@@ -1934,7 +1961,8 @@ private theorem eL_W001 (d : ℕ) (L : List (TokL × ℕ)) :
     eL ((.W001, d) :: L) = (([0, 0, 1] : List (Fin 2)) ^ (d + 1)) +> eL L := by
   simp [eL, specL]
 
-private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by decide) :
+private theorem eL_f {t : TokL} (d : ℕ) (L : List (TokL × ℕ)) (ht : specL.stride t = 0 := by
+    decide) :
     eL ((t, d) :: L) = specL.word t +> eL L := by
   rw [eL, encHalf_cons, ht, Nat.zero_mul]
   cases t <;> first | contradiction | rfl
@@ -1969,9 +1997,9 @@ private theorem eL_pushZerosL (cnt : ℕ) (L : List (TokL × ℕ)) :
   dsimp only [pushZerosL]
   rw [eL_prependZ00]
   by_cases hodd : cnt % 2 = 1
-  · rw [if_pos hodd, eL_bumpZeroL, ← append_assoc_blank, list_pow_append_one,
+  · rw [ite_eq_left hodd, eL_bumpZeroL, ← append_assoc_blank, list_pow_append_one,
       show 2 * (cnt / 2) + 1 = cnt by omega]
-  · rw [if_neg hodd, show 2 * (cnt / 2) = cnt by omega]
+  · rw [ite_eq_right hodd, show 2 * (cnt / 2) = cnt by omega]
 
 private theorem eL_peelZeroL :
     ∀ L : List (TokL × ℕ),
@@ -2074,7 +2102,7 @@ private theorem finishA_raw (m_ones : ℕ) (Lb : List (TokL × ℕ)) (R : List (
   dsimp only [finishA]
   set q := m_ones / 2
   by_cases hodd : m_ones % 2 = 1
-  · rw [if_pos hodd, evalCfg_mk_dl]
+  · rw [ite_eq_left hodd, evalCfg_mk_dl]
     have hm_eq : m_ones = 2 * q + 1 := by omega
     have hsplit : (([1] : List (Fin 2)) ^ m_ones) +> eL Lb =
         (([1] : List (Fin 2)) ^ (2 * q)) +> ([1] +> eL Lb) := by
@@ -2089,10 +2117,10 @@ private theorem finishA_raw (m_ones : ℕ) (Lb : List (TokL × ℕ)) (R : List (
     have hR2 : eR (if q = 0 then pushO1 0 R else pushO1 0 (pushO01 (q - 1) R)) =
         [1] +> (([0, 1] : List (Fin 2)) ^ q +> eR R) := by
       by_cases hq0 : q = 0
-      · rw [if_pos hq0, hq0, eR_pushO1 0]; rfl
-      · rw [if_neg hq0, eR_pushO1 0, eR_pushO01 (q - 1), show q - 1 + 1 = q by omega]; rfl
+      · rw [ite_eq_left hq0, hq0, eR_pushO1 0]; rfl
+      · rw [ite_eq_right hq0, eR_pushO1 0, eR_pushO01 (q - 1), show q - 1 + 1 = q by omega]; rfl
     rw [hR2]; rwa [← hm_eq] at h12
-  · rw [if_neg hodd, evalCfg_mk_al0]
+  · rw [ite_eq_right hodd, evalCfg_mk_al0]
     have hq1 : 1 ≤ q := by omega
     have hm_eq : m_ones = 2 * (q - 1) + 2 := by omega
     have hsplit : (([1] : List (Fin 2)) ^ m_ones) +> eL Lb =
@@ -2114,8 +2142,9 @@ private theorem finishA_raw (m_ones : ℕ) (Lb : List (TokL × ℕ)) (R : List (
       dsimp only [r1]
       by_cases hqle : q ≤ 1
       · have hq_eq : q = 1 := by omega
-        rw [if_pos hqle, hq_eq, eR_pushO1 0]; rfl
-      · rw [if_neg hqle, eR_pushO1 0, eR_pushO01 (q - 2), show q - 2 + 1 = q - 1 by omega]; rfl
+        rw [ite_eq_left hqle, hq_eq, eR_pushO1 0]; rfl
+      · rw [ite_eq_right hqle, eR_pushO1 0, eR_pushO01 (q - 2), show q - 2 + 1 = q - 1 by
+          omega]; rfl
     rw [hR2]; rwa [← hm_eq] at h12
 
 private theorem stepFromC_raw (m_ones : ℕ) (Lb : List (TokL × ℕ)) (R : List (TokR × ℕ))
@@ -2290,7 +2319,7 @@ private theorem stepDl_W01_halts (d0 : ℕ) (rest : List (TokL × ℕ)) (dR : �
   set l_sub := (([1] : List (Fin 2)) ^ k) +> eL (peelZeroL rest).2
   set r0 := eR ((.O1, dR) :: xs)
   refine ⟨3, ([1] +> l_sub) <{{5}} ([1, 1, 1] +> r0), by omega, by omega, ?_,
-    by simp [Cfg.headLeft, step, tm]⟩
+    by simp [step, tm]⟩
   rw [evalCfg_mk_dl, eL_f (t := .W01), eL_peelZeroL rest, hk,
     ← pow_add_blank [1] 1 k (eL (peelZeroL rest).2)]
   exact stepDl_W01_prefix3 ([1] +> l_sub) r0
@@ -2345,7 +2374,8 @@ private theorem stepDl_W01_ex2_1_raw (d0 : ℕ) (rest : List (TokL × ℕ))
     (hp1 : (peelZeroL rest).1 = 0)
     (hp2 : (peelZeroL (peelZeroL rest).2).1 = 1)
     {s' : Sys}
-    (hs : stepFromC 1 (bumpZeroL (peelZeroL (peelZeroL rest).2).2) ((.O1, dR + 3) :: xs) = some s') :
+    (hs : stepFromC 1 (bumpZeroL (peelZeroL (peelZeroL rest).2).2) ((.O1, dR + 3) :: xs)
+      = some s') :
     ∃ n, 8 ≤ n ∧ (evalCfg (mkSys .DL ((.W01, d0) :: rest) ((.O1, dR) :: xs)))
       [tm]⊢^{n} evalCfg s' := by
   rw [evalCfg_mk_dl, eL_f (t := .W01), eL_peelZeroL rest, hp1,
@@ -2369,7 +2399,8 @@ private theorem stepDl_W01_ex2_2_raw (d0 : ℕ) (rest : List (TokL × ℕ))
     (hp1 : (peelZeroL rest).1 = 0)
     (hp2 : (peelZeroL (peelZeroL rest).2).1 = 2)
     {s' : Sys}
-    (hs : stepFromC 1 ((.W01, 0) :: (peelZeroL (peelZeroL rest).2).2) ((.O1, dR + 3) :: xs) = some s') :
+    (hs : stepFromC 1 ((.W01, 0) :: (peelZeroL (peelZeroL rest).2).2) ((.O1, dR + 3) :: xs)
+      = some s') :
     ∃ n, 8 ≤ n ∧ (evalCfg (mkSys .DL ((.W01, d0) :: rest) ((.O1, dR) :: xs)))
       [tm]⊢^{n} evalCfg s' := by
   rw [evalCfg_mk_dl, eL_f (t := .W01), eL_peelZeroL rest, hp1,
@@ -2570,11 +2601,11 @@ private theorem ancL_pushZerosL (cnt : ℕ) {L : List (TokL × ℕ)} (hne : L �
 private theorem mrgL_peelZeroL :
     ∀ {L : List (TokL × ℕ)}, MergedRunFrames specL L → MergedRunFrames specL (peelZeroL L).2
   | [], _ => trivial
-  | (.Z00, _) :: r, h => mrgL_bumpZeroL (mergedRunFrames_tail h)
-  | (.W001, d) :: r, h => mergedRunFrames_cons_fixed rfl (mrgL_peelW001 d h)
-  | (.D0011, _) :: r, h => mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail h)
-  | (.W01, _) :: r, h => mergedRunFrames_tail h
-  | (.D011, _) :: r, h => mergedRunFrames_tail h
+  | (.Z00, _) :: _r, h => mrgL_bumpZeroL (mergedRunFrames_tail h)
+  | (.W001, d) :: _r, h => mergedRunFrames_cons_fixed rfl (mrgL_peelW001 d h)
+  | (.D0011, _) :: _r, h => mergedRunFrames_cons_fixed rfl (mergedRunFrames_tail h)
+  | (.W01, _) :: _r, h => mergedRunFrames_tail h
+  | (.D011, _) :: _r, h => mergedRunFrames_tail h
 
 private theorem ancL_peelZeroL :
     ∀ {L : List (TokL × ℕ)}, AnchoredFrames specL L → AnchoredFrames specL (peelZeroL L).2
@@ -2656,8 +2687,8 @@ private theorem bitLenL_pushZerosL_eq (cnt : ℕ) {L : List (TokL × ℕ)}
   dsimp only [pushZerosL]
   rw [bitLenL_prependZ00]
   by_cases hodd : cnt % 2 = 1
-  · rw [if_pos hodd, bitLenL_bumpZeroL_eq hm ha hne]; omega
-  · rw [if_neg hodd]; omega
+  · rw [ite_eq_left hodd, bitLenL_bumpZeroL_eq hm ha hne]; omega
+  · rw [ite_eq_right hodd]; omega
 
 private theorem bitLenL_peelZeroL_eq0 :
     ∀ {L : List (TokL × ℕ)}, MergedRunFrames specL L → AnchoredFrames specL L →
@@ -2733,13 +2764,13 @@ private theorem guard_al0_false {c b : ℕ}
   simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
 
 private theorem validSlTail_o1_arith {d c2 b2 : ℕ}
-    (hd : d % 2 = 1) (hb2 : b2 % 2 = 1) (hb2_pos : 1 ≤ b2)
+    (hd : d % 2 = 1) (hb2 : b2 % 2 = 1) (_hb2_pos : 1 ≤ b2)
     (hc2_le : c2 + 1 ≤ 2 ^ ((b2 - 1) / 2)) :
     (d + 1 + b2) % 2 = 1 ∧
     1 ≤ d + 1 + b2 ∧
     ((2 ^ ((d + 1) / 2)) * c2) % 2 = 0 ∧
     (2 ^ ((d + 1) / 2)) * c2 + 1 ≤ 2 ^ ((d + 1 + b2 - 1) / 2) := by
-  have hk_ex : ∃ k, (d + 1) / 2 = k + 1 := ⟨(d + 1) / 2 - 1, by clear hb2 hb2_pos hc2_le; omega⟩
+  have hk_ex : ∃ k, (d + 1) / 2 = k + 1 := ⟨(d + 1) / 2 - 1, by clear hb2 hc2_le; omega⟩
   rcases hk_ex with ⟨k, hk⟩
   have hexp : (d + 1 + b2 - 1) / 2 = (k + 1) + (b2 - 1) / 2 := by
     clear hc2_le; omega
@@ -2753,11 +2784,11 @@ private theorem validSlTail_o1_arith {d c2 b2 : ℕ}
     Nat.mul_le_mul_left (2 ^ k * 2) hc2_le
   rw [Nat.mul_add, Nat.mul_one] at hmul
   have hle : (2 ^ k * 2) * c2 + 1 ≤ (2 ^ k * 2) * (2 ^ ((b2 - 1) / 2)) := by
-    clear hd hb2 hb2_pos hk hexp h1 hev hc2_le; omega
+    clear hd hb2 hk hexp h1 hev hc2_le; omega
   exact ⟨h1.1, h1.2, hev, hle⟩
 
 private theorem validSlTail_o01_arith {d c2 b2 : ℕ}
-    (hb2 : b2 % 2 = 1) (hb2_pos : 1 ≤ b2)
+    (hb2 : b2 % 2 = 1) (_hb2_pos : 1 ≤ b2)
     (hc2_le : c2 + 1 ≤ 2 ^ ((b2 - 1) / 2)) :
     (2 * d + 2 + b2) % 2 = 1 ∧
     1 ≤ 2 * d + 2 + b2 ∧
@@ -2781,14 +2812,15 @@ private theorem validSlTail_o01_arith {d c2 b2 : ℕ}
       1 ≤ 2 * ((2 ^ d) * (c2 + 1)) - 1 ∧
       2 * ((2 ^ d) * (c2 + 1)) - 1 < (2 ^ d * 2) * (2 ^ ((b2 - 1) / 2)) := by
     generalize (2 ^ d) * (c2 + 1) = u, (2 ^ d * 2) * (2 ^ ((b2 - 1) / 2)) = W at hu_pos hmul ⊢
-    clear hb2 hb2_pos hc2_le h1 hexp hA h2u d c2 b2; omega
+    clear _hb2_pos hb2 hc2_le h1 hexp hA h2u d c2 b2; omega
   exact ⟨h1.1, h1.2, hrest.1, hrest.2.1, hrest.2.2⟩
 
 private theorem validSlTail_props :
     ∀ {xs : List (TokR × ℕ)}, MergedRunFrames specR xs → validSlTail xs = true →
       stackBitLen specR xs % 2 = 1 ∧
       1 ≤ stackBitLen specR xs ∧
-      (∀ d r, xs = (.O1, d) :: r → compSl xs % 2 = 0 ∧ compSl xs + 1 ≤ 2 ^ ((stackBitLen specR xs - 1) / 2)) ∧
+      (∀ d r, xs = (.O1, d) :: r → compSl xs % 2 = 0 ∧ compSl xs + 1
+        ≤ 2 ^ ((stackBitLen specR xs - 1) / 2)) ∧
       (∀ d r, xs = (.O01, d) :: r → compSl xs % 2 = 1 ∧ 1 ≤ compSl xs ∧
         compSl xs < 2 ^ ((stackBitLen specR xs - 1) / 2))
   | [], _, hv => nomatch hv
@@ -2995,10 +3027,10 @@ private theorem finishA_afterC_props {cur_m : ℕ} (hm3 : 3 ≤ cur_m) (Lb : Lis
   rw [hp_eq]
   set q := cur_m / 2
   by_cases hodd : cur_m % 2 = 1
-  · rw [if_pos hodd, if_pos hodd]
+  · rw [ite_eq_left hodd, ite_eq_left hodd]
     have hq1 : 1 ≤ q := by omega
     have hq_ne0 : q ≠ 0 := by omega
-    rw [if_neg hq_ne0]
+    rw [ite_eq_right hq_ne0]
     have hp_o01 : pushO01 (q - 1) ((.O1, d_p) :: r_p) = (.O01, q - 1) :: (.O1, d_p) :: r_p := rfl
     have hp_o1 : pushO1 0 ((.O01, q - 1) :: (.O1, d_p) :: r_p) =
         (.O1, 0) :: (.O01, q - 1) :: (.O1, d_p) :: r_p := rfl
@@ -3014,12 +3046,15 @@ private theorem finishA_afterC_props {cur_m : ℕ} (hm3 : 3 ≤ cur_m) (Lb : Lis
     have hv1_o : validSl1 xs_o = true := by
       dsimp only [xs_o, validSl1]
       simp only [Bool.and_eq_true, decide_eq_true_eq]
-      exact ⟨hvt_p, by rw [show stackBitLen specR ((.O01, q - 1) :: (.O1, d_p) :: r_p) = stackBitLen specR xs_o from rfl, hbl_o]; omega⟩
+      exact ⟨hvt_p, by
+        rw [show stackBitLen specR ((.O01, q - 1) :: (.O1, d_p) :: r_p)
+          = stackBitLen specR xs_o from rfl, hbl_o];
+        omega⟩
     exact ⟨xs_o, rfl, hm_full, hm_xs, fun _ => ⟨hv1_o, hcs_o, hbl_o⟩, fun h => by omega⟩
-  · rw [if_neg hodd, if_neg hodd]
+  · rw [ite_eq_right hodd, ite_eq_right hodd]
     have hq2 : 2 ≤ q := by omega
     have hq_not_le : ¬ (q ≤ 1) := by omega
-    rw [if_neg hq_not_le]
+    rw [ite_eq_right hq_not_le]
     have hp_o01 : pushO01 (q - 2) ((.O1, d_p) :: r_p) = (.O01, q - 2) :: (.O1, d_p) :: r_p := rfl
     have hp_o1 : pushO1 0 ((.O01, q - 2) :: (.O1, d_p) :: r_p) =
         (.O1, 0) :: (.O01, q - 2) :: (.O1, d_p) :: r_p := rfl
@@ -3043,7 +3078,10 @@ private theorem finishA_afterC_props {cur_m : ℕ} (hm3 : 3 ≤ cur_m) (Lb : Lis
     have hv0_o : validSl0 xs_o = true := by
       dsimp only [xs_o, validSl0]
       simp only [Bool.and_eq_true, decide_eq_true_eq]
-      exact ⟨hvt_p, by rw [show stackBitLen specR ((.O01, q - 2) :: (.O1, d_p) :: r_p) = stackBitLen specR xs_o from rfl]; omega⟩
+      exact ⟨hvt_p, by
+        rw [show stackBitLen specR ((.O01, q - 2) :: (.O1, d_p) :: r_p)
+          = stackBitLen specR xs_o from rfl];
+        omega⟩
     exact ⟨xs_o, rfl, hm_full, hm_xs, fun h => by omega, fun _ => ⟨hv0_o, hcs_o, hbl_o⟩⟩
 
 private theorem okAl0_zero_eq_okAl0E {c_xs b_xs ar : ℕ} {L : List (TokL × ℕ)}
@@ -3051,7 +3089,7 @@ private theorem okAl0_zero_eq_okAl0E {c_xs b_xs ar : ℕ} {L : List (TokL × ℕ
     okAl0 0 false c_xs b_xs L ar = okAl0E (2 * c_xs + 1) (b_xs + 2) L ar := by
   rw [okAl0_eq]
   simp only [Bool.false_eq_true, ite_false, Nat.zero_mod, ite_true]
-  rw [if_neg (Bool.eq_false_iff.mp (guard_al0_false hc1 hco hb3 hbo))]
+  rw [ite_eq_right (Bool.eq_false_iff.mp (guard_al0_false hc1 hco hb3 hbo))]
   simp only [Nat.zero_div, Nat.zero_add, Nat.pow_one, Nat.add_zero]
 
 private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
@@ -3063,7 +3101,7 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
       validStateBool md_o L R_o = true ∧
       ¬ PopsTop R R_o := by
   rcases validSl1_props hmR hvR with ⟨hb_odd, hb5, hc_odd, hc1, _⟩
-  rw [okBr_eq, if_neg (Bool.eq_false_iff.mp (guard_dl_false hc1 hc_odd hb5 hb_odd))] at hok
+  rw [okBr_eq, ite_eq_right (Bool.eq_false_iff.mp (guard_dl_false hc1 hc_odd hb5 hb_odd))] at hok
   cases hR : R with
   | nil => rw [hR] at hvR; nomatch hvR
   | cons f0 r1 =>
@@ -3093,7 +3131,7 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                       have hc_eq1 : compSl [(.O01, 0), (.O1, d1)] = 1 := rfl
                       have hb_eq : stackBitLen specR [(.O01, 0), (.O1, d1)] = d1 + 3 := by
                         rw [bitLenR_O01, bitLenR_O1]; simp [stackBitLen]; omega
-                      rw [hc_eq1, if_pos rfl] at hok
+                      rw [hc_eq1, ite_eq_left rfl] at hok
                       set q := (d1 + 3) / 2
                       have hq_eq : q = (stackBitLen specR [(.O01, 0), (.O1, d1)] - 1) / 2 := by
                         rw [hb_eq]; omega
@@ -3104,24 +3142,29 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                         dsimp only [stepMacro1, peelO01, pushO1, pushRun]
                         simp only [ite_true]
                         dsimp only [stepFromC, finishA]
-                        rw [show 1 + (d1 + 0 + 1) + 1 = d1 + 3 by omega, if_pos hodd,
-                          if_neg (by omega : q ≠ 0)]
+                        rw [show 1 + (d1 + 0 + 1) + 1 = d1 + 3 by omega, ite_eq_left hodd,
+                          ite_eq_right (by omega : q ≠ 0)]
                         rfl
                       set xs_o : List (TokR × ℕ) := [(.O01, q - 1), (.O1, 0)]
                       have hm_xs : MergedRunFrames specR xs_o :=
                         mrgR_pushO01 (q - 1) (mrgR_pushO1 0 mrgR_nil)
                       have hm_full : MergedRunFrames specR ((.O1, 0) :: xs_o) :=
                         mrgR_pushO1 0 hm_xs
-                      have hbl_xs : stackBitLen specR xs_o = stackBitLen specR [(.O01, 0), (.O1, d1)] := by
+                      have hbl_xs : stackBitLen specR xs_o = stackBitLen specR [(.O01, 0),
+                        (.O1, d1)] := by
                         dsimp only [xs_o]; rw [bitLenR_O01, bitLenR_O1, hb_eq]
                         simp [stackBitLen]; omega
-                      have hcs_xs : compSl xs_o = (2 ^ ((stackBitLen specR [(.O01, 0), (.O1, d1)] - 1) / 2)) - 1 := by
+                      have hcs_xs : compSl xs_o = (2 ^ ((stackBitLen specR [(.O01, 0),
+                        (.O1, d1)] - 1) / 2)) - 1 := by
                         dsimp only [xs_o, compSl]
                         rw [show q - 1 + 1 = q by omega, ← hq_eq, Nat.zero_add, Nat.mul_one]
                       have hv1_xs : validSl1 xs_o = true := by
                         dsimp only [xs_o, validSl1, validSlTail]
                         simp only [Bool.and_eq_true, decide_eq_true_eq]
-                        exact ⟨trivial, by rw [show stackBitLen specR [(.O01, q - 1), (.O1, 0)] = stackBitLen specR xs_o from rfl, hbl_xs]; exact hb5⟩
+                        exact ⟨trivial, by
+                          rw [show stackBitLen specR [(.O01, q - 1), (.O1, 0)]
+                            = stackBitLen specR xs_o from rfl, hbl_xs];
+                          exact hb5⟩
                       refine ⟨.DL, (.O1, 0) :: xs_o, hsm, hm_full, ?_, ?_⟩
                       · dsimp only [validStateBool]
                         rw [hv1_xs, Bool.true_and, hcs_xs, hbl_xs]; exact hok
@@ -3151,17 +3194,19 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                       have hev_m : (d1 + 3) % 2 = 0 := by omega
                       rcases finishA_afterC_props hm3 L hm2 hv0_2 with
                         ⟨xs_o, hfin, hm_full, hm_xs, _, hev_props⟩
-                      rw [if_neg (by omega : ¬ (d1 + 3) % 2 = 1)] at hfin
+                      rw [ite_eq_right (by omega : ¬ (d1 + 3) % 2 = 1)] at hfin
                       rcases hev_props hev_m with ⟨hv0_o, hcs_o, hbl_o⟩
                       rcases validSl0_props hm_xs hv0_o with ⟨hbo_odd, hbo_3, hco_odd, hco_1, _⟩
-                      have hsm : stepMacro1 (mkSys .BR L ((.O01, 0) :: (.O1, d1) :: (.O01, d2) :: r3)) =
+                      have hsm : stepMacro1 (mkSys .BR L ((.O01, 0) :: (.O1, d1) :: (.O01, d2)
+                        :: r3)) =
                           some (mkSys .AL0 L ((.O1, 0) :: xs_o)) := by
                         change stepFromC 1 L ((.O1, d1 + 1) :: (.O01, d2) :: r3) = _
                         dsimp only [stepFromC]
                         rw [show 1 + (d1 + 1) + 1 = d1 + 3 by omega, hfin]
                       have hc_eq : compSl ((.O01, 0) :: (.O1, d1) :: (.O01, d2) :: r3) =
                           2 ^ ((d1 + 3) / 2) * compSl ((.O01, d2) :: r3) + 1 := by
-                        change 2 ^ (0 + 1) * (2 ^ ((d1 + 1) / 2) * compSl ((.O01, d2) :: r3) + 1) - 1 = _
+                        change 2 ^ (0 + 1) * (2 ^ ((d1 + 1) / 2) * compSl ((.O01, d2) :: r3)
+                          + 1) - 1 = _
                         have hexp : (d1 + 3) / 2 = 1 + (d1 + 1) / 2 := by omega
                         rw [hexp, Nat.pow_add 2 1 ((d1 + 1) / 2)]
                         have h2 : (2 ^ 1 * 2 ^ ((d1 + 1) / 2)) * compSl ((.O01, d2) :: r3) =
@@ -3172,7 +3217,7 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                         have hpow : 1 ≤ 2 ^ ((d1 + 3) / 2) * compSl ((.O01, d2) :: r3) :=
                           Nat.mul_le_mul (pow2_pos_le _) hc2_pos
                         omega
-                      rw [if_neg hc_ne1] at hok
+                      rw [ite_eq_right hc_ne1] at hok
                       have hc_sub2 : compSl ((.O01, 0) :: (.O1, d1) :: (.O01, d2) :: r3) - 2 =
                           2 * compSl xs_o + 1 := by omega
                       have hb_eq : stackBitLen specR ((.O01, 0) :: (.O1, d1) :: (.O01, d2) :: r3) =
@@ -3206,21 +3251,24 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                         simp [peelO01, pushO1, pushRun]
                       rw [hpush_eq] at hsm0
                       have hm_out : MergedRunFrames specR ((.O1, d1 + 3) :: r2) := by
-                        rw [← hpush_eq]; exact mrgR_pushO1 0 (mrgR_pushO1 1 (mrgR_peelO01 0 hm_peel))
+                        rw [← hpush_eq];
+                        exact mrgR_pushO1 0 (mrgR_pushO1 1 (mrgR_peelO01 0 hm_peel))
                       cases r2 with
                       | nil =>
                           simp only [validSlTail, decide_eq_true_eq] at hvt
                           have hc_eq3 : compSl [(.O01, 1), (.O1, d1)] = 3 := rfl
                           have hb_eq : stackBitLen specR [(.O01, 1), (.O1, d1)] = d1 + 5 := by
                             rw [bitLenR_O01, bitLenR_O1]; simp [stackBitLen]; omega
-                          rw [hc_eq3, if_neg (by decide : (3 : ℕ) ≠ 1), hb_eq] at hok
+                          rw [hc_eq3, ite_eq_right (by decide : (3 : ℕ) ≠ 1), hb_eq] at hok
                           refine ⟨.AL0, [(.O1, d1 + 3)], hsm0, hm_out, ?_, ?_⟩
                           · dsimp only [validStateBool]
                             rw [okAl0_eq]
                             simp only [ite_true]
-                            have hbad_d : (decide ((d1 + 3) % 2 ≠ 1) || decide (d1 + 3 + 2 < 5)) = false := by
+                            have hbad_d : (decide ((d1 + 3) % 2 ≠ 1) || decide (d1 + 3 + 2 < 5))
+                              = false := by
                               simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
-                            rw [if_neg (Bool.eq_false_iff.mp hbad_d), show d1 + 3 + 2 = d1 + 5 by omega]
+                            rw [ite_eq_right (Bool.eq_false_iff.mp hbad_d),
+                              show d1 + 3 + 2 = d1 + 5 by omega]
                             exact hok
                           · rintro ⟨_, heq⟩
                             injection heq with _ htail
@@ -3233,7 +3281,8 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                           have hf2 : ∃ d2, f2 = (.O01, d2) := by
                             rcases f2 with ⟨t2, d2⟩
                             cases t2 with
-                            | O1 => exact False.elim ((mergedRunFrames_tail hmR).2.1 (by decide) rfl)
+                            | O1 =>
+                                exact False.elim ((mergedRunFrames_tail hmR).2.1 (by decide) rfl)
                             | O01 => exact ⟨d2, rfl⟩
                           rcases hf2 with ⟨d2, rfl⟩
                           have hv0_2 : validSl0 ((.O01, d2) :: r3) = true := by
@@ -3247,24 +3296,28 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                           rcases validSl0_props hm2 hv0_2 with ⟨hb2_odd, hb2_3, hc2_odd, hc2_1, _⟩
                           have hc_eq : compSl ((.O01, 1) :: (.O1, d1) :: (.O01, d2) :: r3) =
                               2 ^ ((d1 + 3) / 2 + 1) * compSl ((.O01, d2) :: r3) + 3 := by
-                            change 2 ^ (1 + 1) * (2 ^ ((d1 + 1) / 2) * compSl ((.O01, d2) :: r3) + 1) - 1 = _
+                            change 2 ^ (1 + 1) * (2 ^ ((d1 + 1) / 2) * compSl ((.O01, d2) :: r3)
+                              + 1) - 1 = _
                             have hexp : (d1 + 3) / 2 + 1 = 2 + (d1 + 1) / 2 := by omega
                             rw [hexp, Nat.pow_add 2 2 ((d1 + 1) / 2)]
                             have h4 : (2 ^ 2 * 2 ^ ((d1 + 1) / 2)) * compSl ((.O01, d2) :: r3) =
                                 4 * ((2 ^ ((d1 + 1) / 2)) * compSl ((.O01, d2) :: r3)) := by
                               simp only [show (2 : ℕ) ^ 2 = 4 from rfl]; ac_rfl
                             rw [h4]; change 4 * _ - 1 = _; omega
-                          have hc_ne1 : compSl ((.O01, 1) :: (.O1, d1) :: (.O01, d2) :: r3) ≠ 1 := by omega
-                          rw [if_neg hc_ne1] at hok
-                          have hb_eq : stackBitLen specR ((.O01, 1) :: (.O1, d1) :: (.O01, d2) :: r3) =
+                          have hc_ne1 : compSl ((.O01, 1) :: (.O1, d1) :: (.O01, d2) :: r3)
+                            ≠ 1 := by omega
+                          rw [ite_eq_right hc_ne1] at hok
+                          have hb_eq : stackBitLen specR ((.O01, 1) :: (.O1, d1) :: (.O01, d2)
+                            :: r3) =
                               stackBitLen specR ((.O01, d2) :: r3) + (d1 + 3) + 2 := by
                             rw [bitLenR_O01, bitLenR_O1]; omega
                           refine ⟨.AL0, (.O1, d1 + 3) :: (.O01, d2) :: r3, hsm0, hm_out, ?_, ?_⟩
                           · dsimp only [validStateBool]
                             rw [hv0_2, Bool.true_and, okAl0_eq]
                             simp only [Bool.false_eq_true, ite_false]
-                            rw [if_pos (by omega : (d1 + 3) % 2 = 0),
-                              if_neg (Bool.eq_false_iff.mp (guard_al0_false hc2_1 hc2_odd hb2_3 hb2_odd)),
+                            rw [ite_eq_left (by omega : (d1 + 3) % 2 = 0),
+                              ite_eq_right (Bool.eq_false_iff.mp (guard_al0_false hc2_1 hc2_odd
+                                hb2_3 hb2_odd)),
                               ← hb_eq, show 2 ^ ((d1 + 3) / 2 + 1) * compSl ((.O01, d2) :: r3) + 1 =
                                 compSl ((.O01, 1) :: (.O1, d1) :: (.O01, d2) :: r3) - 2 by omega]
                             exact hok
@@ -3285,7 +3338,8 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                         have hb_r : 1 ≤ stackBitLen specR ((.O1, d1) :: r2) :=
                           (validSlTail_props (mergedRunFrames_tail hmR) hvt).2.1
                         exact ⟨hvt, by rw [bitLenR_O01]; omega⟩
-                      rcases validSl0_props hm_xs hv0_xs with ⟨hb_xs_odd, hb_xs_3, hc_xs_odd, hc_xs_1, _⟩
+                      rcases validSl0_props hm_xs hv0_xs with ⟨hb_xs_odd, hb_xs_3, hc_xs_odd,
+                        hc_xs_1, _⟩
                       have hc_eq : compSl ((.O01, k' + 2) :: (.O1, d1) :: r2) =
                           4 * compSl xs_o + 3 := by
                         dsimp only [xs_o, compSl]
@@ -3299,15 +3353,17 @@ private theorem stepBr_alg {L : List (TokL × ℕ)} {R : List (TokR × ℕ)}
                         generalize 2 ^ (k' + 1) * (compSl ((.O1, d1) :: r2) + 1) = P at hp1 ⊢
                         omega
                       have hc_ne1 : compSl ((.O01, k' + 2) :: (.O1, d1) :: r2) ≠ 1 := by omega
-                      rw [if_neg hc_ne1] at hok
+                      rw [ite_eq_right hc_ne1] at hok
                       have hb_eq : stackBitLen specR ((.O01, k' + 2) :: (.O1, d1) :: r2) =
                           stackBitLen specR xs_o + 2 + 2 := by
                         dsimp only [xs_o]; simp only [bitLenR_O01]; omega
                       refine ⟨.AL0, (.O1, 2) :: xs_o, hsm0, hm_out, ?_, ?_⟩
-                      · change (validSl0 xs_o && okAl0 2 false (compSl xs_o) (stackBitLen specR xs_o) L 3) = true
+                      · change (validSl0 xs_o && okAl0 2 false (compSl xs_o)
+                          (stackBitLen specR xs_o) L 3) = true
                         rw [hv0_xs, Bool.true_and, okAl0_eq]
                         simp only [Bool.false_eq_true, ite_false, ite_true]
-                        rw [if_neg (Bool.eq_false_iff.mp (guard_al0_false hc_xs_1 hc_xs_odd hb_xs_3 hb_xs_odd)),
+                        rw [ite_eq_right (Bool.eq_false_iff.mp (guard_al0_false hc_xs_1 hc_xs_odd
+                          hb_xs_3 hb_xs_odd)),
                           ← hb_eq, show 2 ^ (2 / 2 + 1) * compSl xs_o + 1 =
                             compSl ((.O01, k' + 2) :: (.O1, d1) :: r2) - 2 by
                               change 4 * compSl xs_o + 1 = _; omega]
@@ -3336,13 +3392,14 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
       rw [okAl0_eq] at hvb
       simp only [ite_true] at hvb
       by_cases hbad : (dR % 2 ≠ 1 || dR + 2 < 5) = true
-      · rw [if_pos hbad] at hvb; nomatch hvb
-      · rw [if_neg hbad] at hvb
+      · rw [ite_eq_left hbad] at hvb; nomatch hvb
+      · rw [ite_eq_right hbad] at hvb
         simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hbad
         have hdR_odd : dR % 2 = 1 := by omega
         have hdR3 : 3 ≤ dR := by omega
-        rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp (guard_dl_false (by decide) rfl (by omega) (by omega))),
-          if_pos rfl] at hvb
+        rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp (guard_dl_false (by decide) rfl (by
+          omega) (by omega))),
+          ite_eq_left rfl] at hvb
         set M := (dR + 2 - 1) / 2
         have hM2 : 2 ≤ M := by omega
         have hdR_eq : dR = 2 * M - 1 := by omega
@@ -3351,13 +3408,13 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
           dsimp only [stepMacro1, stepFromC]
           rw [show ex + 2 + dR + 1 = ex + dR + 3 by omega]
         rcases hex_le2 with h0 | h1 | h2
-        · rw [if_pos h0] at hvb
+        · rw [ite_eq_left h0] at hvb
           have hm_eq : ex + dR + 3 = 2 * (M + 1) := by omega
           have hfin : finishA (ex + dR + 3) Ls [(.O1, 0)] =
               mkSys .AL0 Ls [(.O1, 0), (.O01, M - 1), (.O1, 0)] := by
             dsimp only [finishA]
-            rw [hm_eq, if_neg (by omega), show 2 * (M + 1) / 2 = M + 1 by omega,
-              if_neg (by omega), show M + 1 - 2 = M - 1 by omega]; rfl
+            rw [hm_eq, ite_eq_right (by omega), show 2 * (M + 1) / 2 = M + 1 by omega,
+              ite_eq_right (by omega), show M + 1 - 2 = M - 1 by omega]; rfl
           rw [hfin] at hsm0
           set xs_o : List (TokR × ℕ) := [(.O01, M - 1), (.O1, 0)]
           have hm_xs : MergedRunFrames specR xs_o := mrgR_pushO01 (M - 1) (mrgR_pushO1 0 mrgR_nil)
@@ -3375,10 +3432,14 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
           have hv0_xs : validSl0 xs_o = true := by
             dsimp only [xs_o, validSl0, validSlTail]
             simp only [Bool.and_eq_true, decide_eq_true_eq]
-            exact ⟨trivial, by rw [show stackBitLen specR [(.O01, M - 1), (.O1, 0)] = stackBitLen specR xs_o from rfl, hbl_xs]; omega⟩
+            exact ⟨trivial, by
+              rw [show stackBitLen specR [(.O01, M - 1), (.O1, 0)]
+                = stackBitLen specR xs_o from rfl, hbl_xs];
+              omega⟩
           have h2c : 2 * compSl xs_o + 1 = 2 ^ (M + 1) - 1 := by
             rw [hcs_xs, Nat.pow_succ' (n := M)]; omega
-          refine ⟨.AL0, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
+          refine ⟨.AL0, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
           change (validSl0 xs_o && okAl0 0 false (compSl xs_o) (stackBitLen specR xs_o) Ls 3) = true
           rw [hv0_xs, Bool.true_and, okAl0_zero_eq_okAl0E hco_1 hco_odd (by omega) (by omega),
             h2c, hbl_xs, show dR + 2 + 2 = dR + 4 by omega]
@@ -3396,13 +3457,13 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
               rw [hL] at hvb
               dsimp only [Ls]; rw [hL]
               rwa [show dR + 2 + 2 = dR + 4 by omega] at hvb
-        · rw [if_neg (by omega), if_pos h1] at hvb
+        · rw [ite_eq_right (by omega), ite_eq_left h1] at hvb
           have hm_eq : ex + dR + 3 = 2 * (M + 1) + 1 := by omega
           have hfin : finishA (ex + dR + 3) Ls [(.O1, 0)] =
               mkSys .DL Ls [(.O1, 0), (.O01, M), (.O1, 0)] := by
             dsimp only [finishA]
-            rw [hm_eq, if_pos (by omega), show (2 * (M + 1) + 1) / 2 = M + 1 by omega,
-              if_neg (by omega), show M + 1 - 1 = M by omega]; rfl
+            rw [hm_eq, ite_eq_left (by omega), show (2 * (M + 1) + 1) / 2 = M + 1 by omega,
+              ite_eq_right (by omega), show M + 1 - 1 = M by omega]; rfl
           rw [hfin] at hsm0
           set xs_o : List (TokR × ℕ) := [(.O01, M), (.O1, 0)]
           have hm_xs : MergedRunFrames specR xs_o := mrgR_pushO01 M (mrgR_pushO1 0 mrgR_nil)
@@ -3414,17 +3475,21 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
           have hv1_xs : validSl1 xs_o = true := by
             dsimp only [xs_o, validSl1, validSlTail]
             simp only [Bool.and_eq_true, decide_eq_true_eq]
-            exact ⟨trivial, by rw [show stackBitLen specR [(.O01, M), (.O1, 0)] = stackBitLen specR xs_o from rfl, hbl_xs]; omega⟩
-          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
+            exact ⟨trivial, by
+              rw [show stackBitLen specR [(.O01, M), (.O1, 0)] = stackBitLen specR xs_o from rfl,
+                hbl_xs];
+              omega⟩
+          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
           dsimp only [validStateBool]
           rw [hv1_xs, Bool.true_and, hcs_xs, hbl_xs]; exact hvb
-        · rw [if_neg (by omega), if_neg (by omega), if_pos h2] at hvb
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2] at hvb
           have hm_eq : ex + dR + 3 = 2 * (M + 2) := by omega
           have hfin : finishA (ex + dR + 3) Ls [(.O1, 0)] =
               mkSys .AL0 Ls [(.O1, 0), (.O01, M), (.O1, 0)] := by
             dsimp only [finishA]
-            rw [hm_eq, if_neg (by omega), show 2 * (M + 2) / 2 = M + 2 by omega,
-              if_neg (by omega), show M + 2 - 2 = M by omega]; rfl
+            rw [hm_eq, ite_eq_right (by omega), show 2 * (M + 2) / 2 = M + 2 by omega,
+              ite_eq_right (by omega), show M + 2 - 2 = M by omega]; rfl
           rw [hfin] at hsm0
           set xs_o : List (TokR × ℕ) := [(.O01, M), (.O1, 0)]
           have hm_xs : MergedRunFrames specR xs_o := mrgR_pushO01 M (mrgR_pushO1 0 mrgR_nil)
@@ -3441,10 +3506,14 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
           have hv0_xs : validSl0 xs_o = true := by
             dsimp only [xs_o, validSl0, validSlTail]
             simp only [Bool.and_eq_true, decide_eq_true_eq]
-            exact ⟨trivial, by rw [show stackBitLen specR [(.O01, M), (.O1, 0)] = stackBitLen specR xs_o from rfl, hbl_xs]; omega⟩
+            exact ⟨trivial, by
+              rw [show stackBitLen specR [(.O01, M), (.O1, 0)] = stackBitLen specR xs_o from rfl,
+                hbl_xs];
+              omega⟩
           have h2c : 2 * compSl xs_o + 1 = 2 ^ (M + 2) - 1 := by
             rw [hcs_xs, Nat.pow_succ' (n := M + 1)]; omega
-          refine ⟨.AL0, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
+          refine ⟨.AL0, (.O1, 0) :: xs_o, hsm0, hm_out, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_xs]; simp [stackBitLen]; omega⟩
           change (validSl0 xs_o && okAl0 0 false (compSl xs_o) (stackBitLen specR xs_o) Ls 3) = true
           rw [hv0_xs, Bool.true_and, okAl0_zero_eq_okAl0E hco_1 hco_odd (by omega) (by omega),
             h2c, hbl_xs, show dR + 4 + 2 = dR + 6 by omega]
@@ -3481,7 +3550,8 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
       rw [okAl0_eq] at hok
       simp only [Bool.false_eq_true, ite_false] at hok
       by_cases hev_dR : dR % 2 = 0
-      · rw [if_pos hev_dR, if_neg (Bool.eq_false_iff.mp (guard_al0_false hc_xs_1 hc_xs_odd hb_xs_3 hb_xs_odd))] at hok
+      · rw [ite_eq_left hev_dR, ite_eq_right (Bool.eq_false_iff.mp
+          (guard_al0_false hc_xs_1 hc_xs_odd hb_xs_3 hb_xs_odd))] at hok
         set c_al := 2 ^ (dR / 2 + 1) * compSl ((.O01, d2) :: r1) + 1
         set b_al := stackBitLen specR ((.O01, d2) :: r1) + dR + 2
         have hp2 : 2 ≤ 2 ^ (dR / 2 + 1) := by
@@ -3490,24 +3560,26 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
           have := Nat.mul_le_mul hp2 hc_xs_1; omega
         have hcal_odd : c_al % 2 = 1 := by
           dsimp only [c_al]; rw [Nat.pow_succ', Nat.mul_assoc]; omega
-        rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp (guard_dl_false (by omega) hcal_odd (by omega) (by omega))),
-          if_neg (by omega : c_al ≠ 1)] at hok
+        rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp (guard_dl_false (by omega) hcal_odd (by
+          omega) (by omega))),
+          ite_eq_right (by omega : c_al ≠ 1)] at hok
         rcases hex_le2 with h0 | h1 | h2
-        · rw [if_pos h0] at hok
+        · rw [ite_eq_left h0] at hok
           have hodd_m : cur_m % 2 = 1 := by omega
-          rw [if_pos hodd_m] at hsm0
+          rw [ite_eq_left hodd_m] at hsm0
           rcases hodd_p hodd_m with ⟨hv1_o, hcs_o, hbl_o⟩
           have hq_eq : cur_m / 2 = dR / 2 + 1 := by omega
           rw [hq_eq] at hcs_o hbl_o
-          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_o]; omega⟩
+          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_o]; omega⟩
           dsimp only [validStateBool]
           rw [hv1_o, Bool.true_and, hcs_o, hbl_o,
             show 2 ^ (dR / 2 + 1) * compSl ((.O01, d2) :: r1) - 1 = c_al - 2 by omega,
             show stackBitLen specR ((.O01, d2) :: r1) + 2 * (dR / 2 + 1) = b_al by omega]
           exact hok
-        · rw [if_neg (by omega), if_pos h1] at hok
+        · rw [ite_eq_right (by omega), ite_eq_left h1] at hok
           have hev_m : cur_m % 2 = 0 := by omega
-          rw [if_neg (by omega : ¬ cur_m % 2 = 1)] at hsm0
+          rw [ite_eq_right (by omega : ¬ cur_m % 2 = 1)] at hsm0
           rcases hev_p hev_m with ⟨hv0_o, hcs_o, hbl_o⟩
           rcases validSl0_props hm_xso hv0_o with ⟨hbo_odd, hbo_3, hco_odd, hco_1, _⟩
           have hq_eq : cur_m / 2 = dR / 2 + 2 := by omega
@@ -3528,28 +3600,31 @@ private theorem stepAl0_alg {L : List (TokL × ℕ)} {dR : ℕ} {xs : List (TokR
                   rw [okAl0E_nil_of_gt1 (by omega) (by omega) (by omega) (by omega)]
                   exact hok
               | cons g gs => dsimp only [Ls] at hLs; rw [hLs] at hok; exact hok
-        · rw [if_neg (by omega), if_neg (by omega), if_pos h2] at hok
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2] at hok
           have hodd_m : cur_m % 2 = 1 := by omega
-          rw [if_pos hodd_m] at hsm0
+          rw [ite_eq_left hodd_m] at hsm0
           rcases hodd_p hodd_m with ⟨hv1_o, hcs_o, hbl_o⟩
           have hq_eq : cur_m / 2 = dR / 2 + 2 := by omega
           rw [hq_eq] at hcs_o hbl_o
           have hcs_2 : compSl xs_o = 2 * c_al - 3 := by
             rw [hcs_o, Nat.pow_succ', Nat.mul_assoc]; omega
           have hbl_2 : stackBitLen specR xs_o = b_al + 2 := by omega
-          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_2]; omega⟩
+          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_2]; omega⟩
           dsimp only [validStateBool]
           rw [hv1_o, Bool.true_and, hcs_2, hbl_2]; exact hok
-      · rw [if_neg hev_dR, if_neg (Bool.eq_false_iff.mp (guard_al0_false hc_xs_1 hc_xs_odd hb_xs_3 hb_xs_odd))] at hok
+      · rw [ite_eq_right hev_dR, ite_eq_right (Bool.eq_false_iff.mp
+          (guard_al0_false hc_xs_1 hc_xs_odd hb_xs_3 hb_xs_odd))] at hok
         have hcur_eq : dR + ex + 3 = cur_m := by omega
         rw [hcur_eq] at hok
         by_cases hodd_m : cur_m % 2 = 1
-        · rw [if_pos hodd_m] at hok hsm0
+        · rw [ite_eq_left hodd_m] at hok hsm0
           rcases hodd_p hodd_m with ⟨hv1_o, hcs_o, hbl_o⟩
-          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by rw [bitLenR_O1, bitLenR_O1, hbl_o]; omega⟩
+          refine ⟨.DL, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by
+            rw [bitLenR_O1, bitLenR_O1, hbl_o]; omega⟩
           dsimp only [validStateBool]
           rw [hv1_o, Bool.true_and, hcs_o, hbl_o]; exact hok
-        · rw [if_neg hodd_m] at hok hsm0
+        · rw [ite_eq_right hodd_m] at hok hsm0
           rcases hev_p (by omega) with ⟨hv0_o, hcs_o, hbl_o⟩
           rcases validSl0_props hm_xso hv0_o with ⟨hbo_odd, hbo_3, hco_odd, hco_1, _⟩
           refine ⟨.AL0, (.O1, 0) :: xs_o, hsm0, hm_full, ?_, by rw [bitLenR_O1, bitLenR_O1]; omega⟩
@@ -3586,15 +3661,16 @@ private theorem stepDl_fromC_alg {m0 dR_1 : ℕ} (hm3 : 3 ≤ m0 + dR_1 + 1)
           rcases finishA_afterC_props hm3 Lnext hm_xs hv0_xs with
             ⟨xs_o, hfin, hm_full, hm_xso, hodd_p, hev_p⟩
           have hsc : stepFromC m0 Lnext ((.O1, dR_1) :: (.O01, d2) :: r1) =
-              some (mkSys (if (m0 + dR_1 + 1) % 2 = 1 then .DL else .AL0) Lnext ((.O1, 0) :: xs_o)) := by
+              some (mkSys (if (m0 + dR_1 + 1) % 2 = 1 then .DL else .AL0) Lnext
+                ((.O1, 0) :: xs_o)) := by
             dsimp only [stepFromC]; rw [hfin]
           by_cases hodd : (m0 + dR_1 + 1) % 2 = 1
-          · rw [if_pos hodd] at hok hsc
+          · rw [ite_eq_left hodd] at hok hsc
             rcases hodd_p hodd with ⟨hv1_o, hcs_o, hbl_o⟩
             refine ⟨.DL, xs_o, hsc, hm_full, ?_, by rw [bitLenR_O1, hbl_o]; omega⟩
             dsimp only [validStateBool]
             rw [hv1_o, Bool.true_and, hcs_o, hbl_o]; exact hok
-          · rw [if_neg hodd] at hok hsc
+          · rw [ite_eq_right hodd] at hok hsc
             rcases hev_p (by omega) with ⟨hv0_o, hcs_o, hbl_o⟩
             rcases validSl0_props hm_xso hv0_o with ⟨hbo_odd, hbo_3, hco_odd, hco_1, _⟩
             refine ⟨.AL0, xs_o, hsc, hm_full, ?_, by rw [bitLenR_O1]; omega⟩
@@ -3621,8 +3697,8 @@ private theorem pushZerosL_ne_nil (cnt : ℕ) {L : List (TokL × ℕ)} (hne : L 
     pushZerosL cnt L ≠ [] := by
   dsimp [pushZerosL]
   by_cases hodd : cnt % 2 = 1
-  · rw [if_pos hodd]; exact prependZ00_ne_nil _ (bumpZeroL_ne_nil hne)
-  · rw [if_neg hodd]; exact prependZ00_ne_nil _ hne
+  · rw [ite_eq_left hodd]; exact prependZ00_ne_nil _ (bumpZeroL_ne_nil hne)
+  · rw [ite_eq_right hodd]; exact prependZ00_ne_nil _ hne
 
 private theorem pushZerosL_zero (L : List (TokL × ℕ)) : pushZerosL 0 L = L := rfl
 
@@ -3673,7 +3749,8 @@ private theorem bumpZeroL_bumpZeroL : ∀ {L : List (TokL × ℕ)},
       | nil => exact False.elim (z00_not_last ha)
       | cons g gs =>
           dsimp [bumpZeroL]
-          rw [bumpZeroL_bumpZeroL (mergedRunFrames_tail hm) (anchoredFrames_tail ha) (fun hc => nomatch hc)]
+          rw [bumpZeroL_bumpZeroL (mergedRunFrames_tail hm) (anchoredFrames_tail ha) (fun hc =>
+            nomatch hc)]
 
 private theorem pushZerosL_succ (n : ℕ) {L : List (TokL × ℕ)}
     (hm : MergedRunFrames specL L) (ha : AnchoredFrames specL L) (hne : L ≠ []) :
@@ -3682,10 +3759,11 @@ private theorem pushZerosL_succ (n : ℕ) {L : List (TokL × ℕ)}
   by_cases hodd : n % 2 = 1
   · have hev : ¬ ((n + 1) % 2 = 1) := by omega
     have hq : (n + 1) / 2 = n / 2 + 1 := by omega
-    rw [if_neg hev, if_pos hodd, hq, bumpZeroL_bumpZeroL hm ha hne, prependZ00_snoc, prependZ00]
+    rw [ite_eq_right hev, ite_eq_left hodd, hq, bumpZeroL_bumpZeroL hm ha hne, prependZ00_snoc,
+      prependZ00]
   · have hod : (n + 1) % 2 = 1 := by omega
     have hq : (n + 1) / 2 = n / 2 := by omega
-    rw [if_pos hod, if_neg hodd, hq]
+    rw [ite_eq_left hod, ite_eq_right hodd, hq]
 
 private theorem pushZerosL_add : ∀ (a b : ℕ) {L : List (TokL × ℕ)},
     MergedRunFrames specL L → AnchoredFrames specL L → L ≠ [] →
@@ -3780,15 +3858,15 @@ private theorem push3m1_w01_rew (m : ℕ) (sub : List (TokL × ℕ)) :
     by_cases hodd : (3 * m) % 2 = 1
     · have hev2 : ¬ ((3 * m + 1) % 2 = 1) := by omega
       have hq2 : (3 * m + 1) / 2 = (3 * m) / 2 + 1 := by omega
-      rw [if_pos hodd, if_neg hev2, hq2, prependZ00_snoc]; rfl
+      rw [ite_eq_left hodd, ite_eq_right hev2, hq2, prependZ00_snoc]; rfl
     · have hod2 : (3 * m + 1) % 2 = 1 := by omega
       have hq2 : (3 * m + 1) / 2 = (3 * m) / 2 := by omega
-      rw [if_neg hodd, if_pos hod2, hq2]
+      rw [ite_eq_right hodd, ite_eq_left hod2, hq2]
   · dsimp [pushZerosL]
     by_cases hodd : (3 * m) % 2 = 1
     · have hev2 : ¬ ((3 * m + 1) % 2 = 1) := by omega
       have hq2 : (3 * m + 1) / 2 = (3 * m) / 2 + 1 := by omega
-      rw [if_pos hodd, if_neg hev2, hq2]
+      rw [ite_eq_left hodd, ite_eq_right hev2, hq2]
       cases sub with
       | nil => exact absurd rfl hsub
       | cons g gs =>
@@ -3801,12 +3879,13 @@ private theorem push3m1_w01_rew (m : ℕ) (sub : List (TokL × ℕ)) :
               dsimp [pushW001, pushRun, bumpZeroL]; rw [prependZ00_snoc]; rfl
     · have hod2 : (3 * m + 1) % 2 = 1 := by omega
       have hq2 : (3 * m + 1) / 2 = (3 * m) / 2 := by omega
-      rw [if_neg hodd, if_pos hod2, hq2]; rfl
+      rw [ite_eq_right hodd, ite_eq_left hod2, hq2]; rfl
 
 private theorem okBr_one_eq_okDl (M : ℕ) (L : List (TokL × ℕ)) (ar : ℕ) (hM2 : 2 ≤ M) :
     okBr 1 (2 * M + 1) L ar = okDl 0 (2 ^ M - 1) (2 * M + 1) L ar := by
-  have hbad := guard_dl_false (c := 1) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by omega)
-  rw [okBr_eq, if_neg (Bool.eq_false_iff.mp hbad), if_pos rfl]
+  have hbad := guard_dl_false (c := 1) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by
+    omega)
+  rw [okBr_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_left rfl]
   dsimp only
   rw [show (2 * M + 1 - 1) / 2 = M by omega]
 
@@ -3816,27 +3895,30 @@ private theorem okBr_ge5_eq_okDl {c b ar : ℕ} {L : List (TokL × ℕ)}
     okBr c b L ar = okDl 0 (c - 4) b (peelZeroL L).2 ar := by
   have hbad1 := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
   have hbad2 := guard_dl_false (c := c - 2) (by omega) (by omega) hb5 hbodd
-  rw [okBr_eq, if_neg (Bool.eq_false_iff.mp hbad1), if_neg (by omega),
-    okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad2), if_neg (by omega)]
+  rw [okBr_eq, ite_eq_right (Bool.eq_false_iff.mp hbad1), ite_eq_right (by omega),
+    okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad2), ite_eq_right (by omega)]
   dsimp only
-  rw [if_pos hp0, show c - 2 - 2 = c - 4 by omega]
+  rw [ite_eq_left hp0, show c - 2 - 2 = c - 4 by omega]
 
 private theorem okBr_three_to_okDl {L0 : List (TokL × ℕ)} (k M ar : ℕ)
     (hm0 : MergedRunFrames specL L0) (ha0 : AnchoredFrames specL L0) (hne0 : L0 ≠ [])
     (hM2 : 2 ≤ M) :
     okBr 3 (2 * M + 1) (pushZerosL (3 * k + 2) L0) ar =
       okDl 0 (2 ^ (M + 1) - 3) (2 * (M + 1) + 1) (pushZerosL (3 * k) L0) ar := by
-  have hbad3 := guard_dl_false (c := 3) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by omega)
-  have hbad1 := guard_dl_false (c := 1) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by omega)
+  have hbad3 := guard_dl_false (c := 3) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by
+    omega)
+  have hbad1 := guard_dl_false (c := 1) (b := 2 * M + 1) (by decide) (by decide) (by omega) (by
+    omega)
   have hp1 : peelZeroL (pushZerosL (3 * k + 2) L0) = (0, pushZerosL (3 * k + 1) L0) := by
     rw [show 3 * k + 2 = (3 * k + 1) + 1 by omega]
     exact peelZeroL_pushZerosL_succ (3 * k + 1) hm0 ha0 hne0
   have hp2 : peelZeroL (pushZerosL (3 * k + 1) L0) = (0, pushZerosL (3 * k) L0) :=
     peelZeroL_pushZerosL_succ (3 * k) hm0 ha0 hne0
-  rw [okBr_eq, if_neg (Bool.eq_false_iff.mp hbad3), if_neg (by decide)]
-  rw [show (3 : ℕ) - 2 = 1 by decide, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad1), if_pos rfl]
+  rw [okBr_eq, ite_eq_right (Bool.eq_false_iff.mp hbad3), ite_eq_right (by decide)]
+  rw [show (3 : ℕ) - 2 = 1 by decide, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad1),
+    ite_eq_left rfl]
   dsimp only
-  rw [hp1, if_pos rfl]
+  rw [hp1, ite_eq_left rfl]
   cases hL2 : pushZerosL (3 * k + 2) L0 with
   | nil => exact False.elim (pushZerosL_ne_nil _ hne0 hL2)
   | cons f2 r2 =>
@@ -3849,9 +3931,9 @@ private theorem okBr_three_to_okDl {L0 : List (TokL × ℕ)} (k M ar : ℕ)
         rw [Nat.pow_succ']; have := pow2_pos_le M; omega
       have hbad_c1 := guard_dl_false (c := 2 ^ (M + 1) - 1) (b := 2 * M + 1 + 2)
         (by omega) h2M1_odd (by omega) (by omega)
-      rw [hdiv, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad_c1), if_neg (by omega)]
+      rw [hdiv, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad_c1), ite_eq_right (by omega)]
       dsimp only
-      rw [hp2, if_pos rfl, show 2 ^ (M + 1) - 1 - 2 = 2 ^ (M + 1) - 3 by omega,
+      rw [hp2, ite_eq_left rfl, show 2 ^ (M + 1) - 1 - 2 = 2 ^ (M + 1) - 3 by omega,
         show 2 * M + 1 + 2 = 2 * (M + 1) + 1 by omega]
 
 private theorem okDl_empty_core {dR c b ar : ℕ}
@@ -3859,50 +3941,53 @@ private theorem okDl_empty_core {dR c b ar : ℕ}
     (hcore : okEmptyCore dR c b = true) :
     okDl dR c b [] ar = true := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
-  dsimp only; rw [if_pos hcore]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
+  dsimp only; rw [ite_eq_left hcore]
 
 private theorem okDl_z00_drain0 {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
     (hc5 : 5 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hkb : 2 * k + 3 ≤ b) (hp0 : (peelZeroL (g :: gs)).1 = 0)
-    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * k + 1) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ar = true) :
+    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * k + 1) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ar
+      = true) :
     okDl (3 * k) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
   by_cases hsh : (3 * k % 3 = 0 && okAll2Shortcut (3 * k / 3) c b ((.Z00, d0) :: g :: gs)) = true
-  · rw [if_pos hsh]
-  · rw [if_neg hsh]
+  · rw [ite_eq_left hsh]
+  · rw [ite_eq_right hsh]
     have h13 : (c = 1 || c = 3 : Bool) = false := by
       simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
     have hc5b : (decide (5 ≤ c) && decide (2 * (3 * k / 3) + 3 ≤ b)) = true := by
       simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-    rw [if_neg (Bool.eq_false_iff.mp h13), if_pos hc5b, if_pos hp0]
+    rw [ite_eq_right (Bool.eq_false_iff.mp h13), ite_eq_left hc5b, ite_eq_left hp0]
     exact hnext
 
 private theorem okDl_z00_drain1 {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
     (hc5 : 5 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hkb : 2 * k + 3 ≤ b) (hp1 : (peelZeroL (g :: gs)).1 = 1)
-    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * k + 1) ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ar = true) :
+    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * k + 1) ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ar
+      = true) :
     okDl (3 * k) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
   by_cases hsh : (3 * k % 3 = 0 && okAll2Shortcut (3 * k / 3) c b ((.Z00, d0) :: g :: gs)) = true
-  · rw [if_pos hsh]
-  · rw [if_neg hsh]
+  · rw [ite_eq_left hsh]
+  · rw [ite_eq_right hsh]
     have h13 : (c = 1 || c = 3 : Bool) = false := by
       simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
     have hc5b : (decide (5 ≤ c) && decide (2 * (3 * k / 3) + 3 ≤ b)) = true := by
       simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-    rw [if_neg (Bool.eq_false_iff.mp h13), if_pos hc5b, if_neg (by omega), if_pos hp1]
+    rw [ite_eq_right (Bool.eq_false_iff.mp h13), ite_eq_left hc5b, ite_eq_right (by omega),
+      ite_eq_left hp1]
     exact hnext
 
 private theorem okDl_w001_step {dR d0 c b ar : ℕ} {rest : List (TokL × ℕ)}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
     okDl dR c b ((.W001, d0) :: rest) ar = okDl (dR + 3 * d0 + 3) c b rest ar := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
 
 private theorem okDl_pushW001_zero {dR c b ar : ℕ} {rest : List (TokL × ℕ)}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
@@ -3948,7 +4033,7 @@ private theorem okDl_drain_3k :
           apply okDl_z00_drain0 hc5 hcodd hb5 hbodd (by omega) (congrArg Prod.fst hp0_bm)
           rw [congrArg Prod.snd hp0_bm, push3m1_w01_rew k0 L0]
           have hsub : c - 4 - 4 * (2 ^ 0) * (2 ^ k0 - 1) = c - 4 * (2 ^ k0) * (2 ^ 1 - 1) := by
-            simp only [Nat.pow_zero, Nat.one_mul, Nat.pow_one]; omega
+            simp only [Nat.pow_zero, Nat.pow_one]; omega
           have hm_w : MergedRunFrames specL (pushW001 0 L0) := mrgL_pushW001 0 hm0
           have ha_w : AnchoredFrames specL (pushW001 0 L0) := ancL_pushW001 0 ha0
           have hne_w : pushW001 0 L0 ≠ [] := by
@@ -3956,7 +4041,7 @@ private theorem okDl_drain_3k :
             | nil => exact absurd rfl hne0
             | cons f r => rcases f with ⟨tf, df⟩; cases tf <;> simp [pushW001, pushRun]
           apply okDl_drain_3k k0 0 (c - 4) b (pushW001 0 L0) ar hm_w ha_w hne_w
-            (by simp only [Nat.pow_zero, Nat.one_mul]; simp only [Nat.pow_one] at hc_lo; omega)
+            (by simp only [Nat.pow_zero]; simp only [Nat.pow_one] at hc_lo; omega)
             (by omega) (by omega) hb5 hbodd
           rw [Nat.zero_add, hsub, okDl_pushW001_zero (by omega) (by omega) hb5 hbodd]
           simpa [show 3 * k0 + 3 = 3 * (k0 + 1) by omega] using hnext
@@ -3989,7 +4074,8 @@ private theorem okDl_drain_3k :
           have : 2 * 2 ^ (m' + 1) - 1 = 1 + 2 * (2 ^ (m' + 1) - 1) := by omega
           rw [this]; ring
         omega
-      have hc_lo2 : 4 * (2 ^ (k0 + 1)) * (2 ^ (m' + 1) - 1) + 1 ≤ c - 4 * (2 ^ k0) * (2 ^ 1 - 1) := by
+      have hc_lo2 : 4 * (2 ^ (k0 + 1)) * (2 ^ (m' + 1) - 1) + 1 ≤ c - 4 * (2 ^ k0)
+        * (2 ^ 1 - 1) := by
         rw [hpow_m2] at hc_lo; rw [hpow_k1]; simp only [Nat.pow_one]
         have : 4 * (2 ^ k0) * (2 * 2 ^ (m' + 1) - 1) =
             4 * (2 ^ k0) + 4 * (2 * 2 ^ k0) * (2 ^ (m' + 1) - 1) := by
@@ -4055,7 +4141,8 @@ private theorem splitAll2Aux_shift : ∀ (L : List (TokL × ℕ)) (k d dr : ℕ)
   | (.Z00, d0) :: (.Z00, d1) :: (.D011, _) :: _, k, d, dr => by simp [splitAll2Aux]
   | (.Z00, d0) :: (.Z00, d1) :: (.D0011, _) :: _, k, d, dr => by simp [splitAll2Aux]
   | [(.Z00, d0), (.Z00, d1), (.Z00, d2)], k, d, dr => by simp [splitAll2Aux]
-  | (.Z00, d0) :: (.Z00, d1) :: (.Z00, d2) :: (.W01, _) :: _ :: _, k, d, dr => by simp [splitAll2Aux]
+  | (.Z00, d0) :: (.Z00, d1) :: (.Z00, d2) :: (.W01, _) :: _ :: _, k, d, dr => by
+      simp [splitAll2Aux]
   | (.Z00, d0) :: (.Z00, d1) :: (.Z00, d2) :: (.D011, _) :: _, k, d, dr => by simp [splitAll2Aux]
   | (.Z00, d0) :: (.Z00, d1) :: (.Z00, d2) :: (.D0011, _) :: _, k, d, dr => by simp [splitAll2Aux]
   | (.W01, _) :: _, k, d, dr => by simp [splitAll2Aux]
@@ -4104,7 +4191,8 @@ private theorem inPool_mrg_anc {pk : PoolKind} (hba : poolBaseMrgAnc pk) :
       ⟨mrgL_pushZerosL _ (mergedRunFrames_cons_fixed rfl
           (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))),
        ancL_pushZerosL _ (fun hc => nomatch hc)
-         (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
+         (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+           nomatch hc)
            (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
              (ancL_nz (t := TokL.W001) (by decide) 0 trivial)))⟩
   | _, _, _, .haltBase _ _ => hba
@@ -4183,7 +4271,8 @@ private theorem inPool_prepend3 {pk : PoolKind} {kf dr d4 : ℕ} {r4 : List (Tok
       rw [hdr, heq]
       exact InPool.zwBase (kf + 2)
   | zzw0Base =>
-      have heq : (.Z00, 0) :: (.Z00, 0) :: (.Z00, 0) :: pushZerosL (3 * kf) [(.Z00, 0), (.Z00, 0), (.W001, 0)] =
+      have heq : (.Z00, 0) :: (.Z00, 0) :: (.Z00, 0) :: pushZerosL (3 * kf) [(.Z00, 0), (.Z00, 0),
+        (.W001, 0)] =
           pushZerosL (3 * (kf + 2)) [(.Z00, 0), (.Z00, 0), (.W001, 0)] := by
         rw [show 3 * (kf + 2) = 3 * kf + 6 by omega, pushZerosL_add6]
       have hp : 1 ≤ 2 ^ kf := pow2_pos_le _
@@ -4243,7 +4332,8 @@ private theorem inPool_cons_w001 {pk : PoolKind} :
 private theorem splitAll2Aux_to_InPool_aux :
     ∀ (N : ℕ) (L : List (TokL × ℕ)),
       L.length ≤ N → MergedRunFrames specL L → AnchoredFrames specL L →
-      ((splitAll2Aux 0 0 L).2.2 = [] → InPool .nil (splitAll2Aux 0 0 L).1 (splitAll2Aux 0 0 L).2.1 L) ∧
+      ((splitAll2Aux 0 0 L).2.2 = [] → InPool .nil (splitAll2Aux 0 0 L).1
+        (splitAll2Aux 0 0 L).2.1 L) ∧
       (∀ dw, (splitAll2Aux 0 0 L).2.2 = [(.W01, dw)] →
         InPool .w01 (splitAll2Aux 0 0 L).1 (splitAll2Aux 0 0 L).2.1 L) ∧
       (∀ dw g gs, (splitAll2Aux 0 0 L).2.2 = (.W01, dw) :: g :: gs →
@@ -4321,7 +4411,8 @@ private theorem splitAll2Aux_to_InPool_aux :
                 rw [← heq]
                 simpa [Nat.add_comm] using InPool.step 2 kf dr hrest
             | succ d3' =>
-                have hm3' : MergedRunFrames specL ((.W001, d3') :: rest) := mrgL_peelW001 (d3' + 1) hm3
+                have hm3' : MergedRunFrames specL ((.W001, d3') :: rest) :=
+                  mrgL_peelW001 (d3' + 1) hm3
                 have hw := inPool_cons_w001 d3' kf dr hm3' hrest
                 have heq : pushZerosL (3 * 2 + 1) ((.W01, 0) :: (.W001, d3') :: rest) =
                     (.Z00, 0) :: (.Z00, 0) :: (.Z00, 0) :: (.W001, d3' + 1) :: rest := by
@@ -4349,7 +4440,8 @@ private theorem splitAll2Aux_to_InPool_aux :
           dsimp only
           have hm3 := mergedRunFrames_tail (mergedRunFrames_tail (mergedRunFrames_tail hm))
           have ha3 := anchoredFrames_tail (anchoredFrames_tail (anchoredFrames_tail ha))
-          have ih := splitAll2Aux_to_InPool_aux N ((.Z00, d4) :: rest) (by simp at hN ⊢; omega) hm3 ha3
+          have ih := splitAll2Aux_to_InPool_aux N ((.Z00, d4) :: rest) (by
+            simp at hN ⊢; omega) hm3 ha3
           exact ⟨fun h => by simpa using inPool_prepend3 (ih.1 h),
             fun dw h => by simpa using inPool_prepend3 (ih.2.1 dw h),
             fun dw g gs h => ⟨by simpa using inPool_prepend3 (ih.2.2 dw g gs h).1,
@@ -4362,12 +4454,14 @@ private theorem splitAll2Aux_to_InPool_aux :
           have hd0 : d0 = 0 := hm.1 rfl
           have hd1 : d1 = 0 := (mergedRunFrames_tail hm).1 rfl
           have hd2 : d2 = 0 := (mergedRunFrames_tail (mergedRunFrames_tail hm)).1 rfl
-          have hd3 : d3 = 0 := (mergedRunFrames_tail (mergedRunFrames_tail (mergedRunFrames_tail hm))) rfl
+          have hd3 : d3 = 0 := (mergedRunFrames_tail (mergedRunFrames_tail
+            (mergedRunFrames_tail hm))) rfl
           subst hd0 hd1 hd2 hd3
           refine ⟨fun h => (nomatch h), fun dw _ => ?_, fun _ _ _ h => (nomatch h)⟩
           exact InPool.w01Base 2
       | (.W01, dw) :: rest =>
-          have hdw0 : dw = 0 := by cases rest with | nil => exact hm rfl | cons _ _ => exact hm.1 rfl
+          have hdw0 : dw = 0 := by cases rest with
+            | nil => exact hm rfl | cons _ _ => exact hm.1 rfl
           subst hdw0
           cases rest with
           | nil =>
@@ -4381,7 +4475,8 @@ private theorem splitAll2Aux_to_InPool_aux :
       | (.Z00, _) :: (.W01, _) :: _ | (.Z00, _) :: (.D011, _) :: _ | (.Z00, _) :: (.D0011, _) :: _
       | [(.Z00, _), (.Z00, _)] | (.Z00, _) :: (.Z00, _) :: (.W001, _) :: _
       | (.Z00, _) :: (.Z00, _) :: (.D011, _) :: _ | (.Z00, _) :: (.Z00, _) :: (.D0011, _) :: _
-      | [(.Z00, _), (.Z00, _), (.Z00, _)] | (.Z00, _) :: (.Z00, _) :: (.Z00, _) :: (.W01, _) :: _ :: _
+      | [(.Z00, _), (.Z00, _), (.Z00, _)] | (.Z00, _) :: (.Z00, _) :: (.Z00, _) :: (.W01, _) :: _
+          :: _
       | (.Z00, _) :: (.Z00, _) :: (.Z00, _) :: (.D011, _) :: _
       | (.Z00, _) :: (.Z00, _) :: (.Z00, _) :: (.D0011, _) :: _
       | (.D011, _) :: _ | (.D0011, _) :: _ =>
@@ -4394,7 +4489,8 @@ private theorem splitAll2Aux_to_InPool {L : List (TokL × ℕ)} (k : ℕ)
     (hm : MergedRunFrames specL L) (ha : AnchoredFrames specL L) :
     let r := splitAll2Aux k 0 L
     (r.2.2 = [] → ∃ dr0, InPool .nil (r.1 - k) dr0 L ∧ k ≤ r.1 ∧ r.2.1 = (2 ^ k) * dr0) ∧
-    (∀ dw, r.2.2 = [(.W01, dw)] → ∃ dr0, InPool .w01 (r.1 - k) dr0 L ∧ k ≤ r.1 ∧ r.2.1 = (2 ^ k) * dr0) ∧
+    (∀ dw, r.2.2 = [(.W01, dw)] → ∃ dr0, InPool .w01 (r.1 - k) dr0 L ∧ k ≤ r.1 ∧ r.2.1
+      = (2 ^ k) * dr0) ∧
     (∀ dw g gs, r.2.2 = (.W01, dw) :: g :: gs →
       ∃ dr0, InPool (.halt g gs) (r.1 - k) dr0 L ∧ poolBaseMrgAnc (.halt g gs) ∧
         k ≤ r.1 ∧ r.2.1 = (2 ^ k) * dr0) := by
@@ -4431,7 +4527,8 @@ private theorem inPool_z00_peel {pk : PoolKind} (hba : poolBaseMrgAnc pk)
           have hp_r : 1 ≤ 2 ^ r' := pow2_pos_le r'
           have hpow : 2 ^ (r' + 1) = 2 * 2 ^ r' := Nat.pow_succ'
           have hdiv : (4 * (2 ^ (r' + 1) - 1) - 4) / 2 = 4 * (2 ^ r' - 1) := by rw [hpow]; omega
-          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by rw [hpow]; omega⟩
+          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by
+            rw [hpow]; omega⟩
           rw [congrArg Prod.snd hp, show r' + 1 - 1 = r' by omega, hdiv]
           exact InPool.w01Base r'
   | zwBase =>
@@ -4451,7 +4548,8 @@ private theorem inPool_z00_peel {pk : PoolKind} (hba : poolBaseMrgAnc pk)
           have hp_r : 1 ≤ 2 ^ r' := pow2_pos_le r'
           have hpow : 2 ^ (r' + 1) = 2 * 2 ^ r' := Nat.pow_succ'
           have hdiv : (4 * (2 ^ (r' + 1) - 1) - 4) / 2 = 4 * (2 ^ r' - 1) := by rw [hpow]; omega
-          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by rw [hpow]; omega⟩
+          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by
+            rw [hpow]; omega⟩
           rw [congrArg Prod.snd hp, show r' + 1 - 1 = r' by omega, hdiv]
           exact InPool.zwBase r'
   | zzw0Base =>
@@ -4463,16 +4561,20 @@ private theorem inPool_z00_peel {pk : PoolKind} (hba : poolBaseMrgAnc pk)
             rw [show 3 * (r' + 1) = (3 * r' + 1) + 2 by omega, pushZerosL_add2]
           rw [hrew] at hL; injection hL with _ hrest; subst hrest
           have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-            mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+            mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+              (mrgL_pushW001 0 mrgL_nil))
           have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-            anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
-              (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+            anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+              nomatch hc)
+              (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                nomatch hc)
                 (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
           have hp := peelZeroL_pushZerosL_succ (3 * r') hm0 ha0 (fun hc => nomatch hc)
           have hp_r : 1 ≤ 2 ^ r' := pow2_pos_le r'
           have hpow : 2 ^ (r' + 1) = 2 * 2 ^ r' := Nat.pow_succ'
           have hdiv : (4 * (2 ^ (r' + 1) - 1) - 4) / 2 = 4 * (2 ^ r' - 1) := by rw [hpow]; omega
-          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by rw [hpow]; omega⟩
+          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, by
+            rw [hpow]; omega⟩
           rw [congrArg Prod.snd hp, show r' + 1 - 1 = r' by omega, hdiv]
           exact InPool.zzw0Base r'
   | @step _ m kf' dr' sub hsub =>
@@ -4503,7 +4605,8 @@ private theorem inPool_z00_peel {pk : PoolKind} (hba : poolBaseMrgAnc pk)
           have hdiv : (4 * (2 ^ (m' + 1) - 1) + 2 ^ (m' + 1 + 1) * dr' - 4) / 2 =
               4 * (2 ^ m' - 1) + 2 ^ (m' + 1) * dr' := by
             rw [hmul, hpow1]; omega
-          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by omega, ?_, ?_⟩
+          refine ⟨pushZerosL_ne_nil _ (fun hc => nomatch hc), congrArg Prod.fst hp, by
+            omega, ?_, ?_⟩
           · rw [congrArg Prod.snd hp, show m' + 1 + 1 + kf' - 1 = m' + 1 + kf' by omega, hdiv]
             exact InPool.step m' kf' dr' hsub
           · rw [hdiv, hmul, hpow1]; omega
@@ -4516,7 +4619,7 @@ private theorem okDl_nil_core0 {k c M ar : ℕ}
     okDl (3 * k) c (2 * M + 1) [] ar = true := by
   apply okDl_empty_core hc1 hcodd (by omega) (by omega)
   dsimp only [okEmptyCore]
-  rw [if_pos (by omega : (3 * k) % 3 = 0), show (3 * k) / 3 = k by omega]
+  rw [ite_eq_left (by omega : (3 * k) % 3 = 0), show (3 * k) / 3 = k by omega]
   simp only [okAll2Core, Bool.and_eq_true, decide_eq_true_eq, show (2 * M + 1 - 1) / 2 = M by omega]
   exact ⟨⟨by omega, by omega⟩, hsum⟩
 
@@ -4526,7 +4629,7 @@ private theorem okDl_nil_core1_a {k c M ar : ℕ}
   have hp := pow2_pos_le k
   apply okDl_empty_core (by omega) hcodd (by omega) (by omega)
   dsimp only [okEmptyCore]
-  rw [if_neg (by omega : ¬ (3 * k + 1) % 3 = 0), if_pos (by omega : (3 * k + 1) % 3 = 1),
+  rw [ite_eq_right (by omega : ¬ (3 * k + 1) % 3 = 0), ite_eq_left (by omega : (3 * k + 1) % 3 = 1),
     show (3 * k + 1) / 3 = k by omega]
   simp only [okCoreMod1, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
   exact ⟨by omega, Or.inl hbig⟩
@@ -4537,7 +4640,7 @@ private theorem okDl_nil_core1_b {k c M ar : ℕ}
     okDl (3 * k + 1) c (2 * M + 1) [] ar = true := by
   apply okDl_empty_core (by omega) (by omega) (by omega) (by omega)
   dsimp only [okEmptyCore]
-  rw [if_neg (by omega : ¬ (3 * k + 1) % 3 = 0), if_pos (by omega : (3 * k + 1) % 3 = 1),
+  rw [ite_eq_right (by omega : ¬ (3 * k + 1) % 3 = 0), ite_eq_left (by omega : (3 * k + 1) % 3 = 1),
     show (3 * k + 1) / 3 = k by omega]
   simp only [okCoreMod1, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     show (2 * M + 1 - 1) / 2 = M by omega]
@@ -4549,7 +4652,8 @@ private theorem okDl_nil_core2_big {k c M ar : ℕ}
     okDl (3 * k + 2) c (2 * M + 1) [] ar = true := by
   apply okDl_empty_core hc1 hcodd (by omega) (by omega)
   dsimp only [okEmptyCore]
-  rw [if_neg (by omega : ¬ (3 * k + 2) % 3 = 0), if_neg (by omega : ¬ (3 * k + 2) % 3 = 1),
+  rw [ite_eq_right (by omega : ¬ (3 * k + 2) % 3 = 0), ite_eq_right (by
+    omega : ¬ (3 * k + 2) % 3 = 1),
     show (3 * k + 2) / 3 = k by omega]
   simp only [okCoreMod2, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     show (2 * M + 1 - 1) / 2 = M by omega]
@@ -4560,39 +4664,40 @@ private theorem okDl_all2Shortcut {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : Li
     (hsh : okAll2Shortcut k c b ((.Z00, d0) :: g :: gs) = true) :
     okDl (3 * k) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
-  have hc : ((3 * k) % 3 = 0 && okAll2Shortcut ((3 * k) / 3) c b ((.Z00, d0) :: g :: gs)) = true := by
+  have hc : ((3 * k) % 3 = 0 && okAll2Shortcut ((3 * k) / 3) c b ((.Z00, d0) :: g :: gs))
+    = true := by
     simp only [Bool.and_eq_true, decide_eq_true_eq, show (3 * k) / 3 = k by omega]
     exact ⟨by omega, hsh⟩
-  rw [if_pos hc]
+  rw [ite_eq_left hc]
 
 private theorem okDl_d0011_step {dR c b d0 ar : ℕ} {rest : List (TokL × ℕ)}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
     okDl dR c b ((.D0011, d0) :: rest) ar = okAl0 (dR + 3) false c b rest ar := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
 
 private theorem okDl_w01_halt {dR c b d0 ar : ℕ} {rest : List (TokL × ℕ)}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hp1 : (peelZeroL rest).1 ≠ 0) :
     okDl dR c b ((.W01, d0) :: rest) ar = true := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
-  dsimp only; rw [if_pos hp1]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
+  dsimp only; rw [ite_eq_left hp1]
 
 private theorem okDl_w01_nil_eq {dR c b d0 ar : ℕ}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
     okDl dR c b [(.W01, d0)] ar = okDl (dR + 5) c b [] ar := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   simp [peelZeroL]
 
 private theorem okDl_d011_nil_core {dR c M ar : ℕ}
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hM2 : 2 ≤ M) (hclt : c < 2 ^ M) :
     okDl dR c (2 * M + 1) [(.D011, 0)] ar = true := by
   have hbad := guard_dl_false hc1 hcodd (by omega : 5 ≤ 2 * M + 1) (by omega)
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
   set q := (dR + 4) / 2
   have hq2 : 2 ≤ q := by omega
@@ -4613,9 +4718,9 @@ private theorem okDl_d011_nil_core {dR c M ar : ℕ}
     _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
   rw [show 2 * M + 1 + 2 * q = 2 * (M + q) + 1 by omega]
   by_cases hodd : (dR + 4) % 2 = 1
-  · rw [if_pos hodd]
+  · rw [ite_eq_left hodd]
     exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by omega)
-  · rw [if_neg hodd, okAl0E_nil_of_gt1 hcn_ge3 hcn_odd (by omega) (by omega)]
+  · rw [ite_eq_right hodd, okAl0E_nil_of_gt1 hcn_ge3 hcn_odd (by omega) (by omega)]
     exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 private theorem okAl0_nil_core {dR c M ar : ℕ}
@@ -4625,7 +4730,7 @@ private theorem okAl0_nil_core {dR c M ar : ℕ}
   rw [okAl0_eq]
   simp only [Bool.false_eq_true, ite_false]
   by_cases hev : dR % 2 = 0
-  · rw [if_pos hev, if_neg (Bool.eq_false_iff.mp hbad)]
+  · rw [ite_eq_left hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     set q := dR / 2 + 1
     have hq1 : 1 ≤ q := by omega
     have h2q2 : 2 ≤ 2 ^ q := calc 2 = 2 ^ 1 := rfl
@@ -4634,7 +4739,8 @@ private theorem okAl0_nil_core {dR c M ar : ℕ}
       rw [show q = (q - 1) + 1 by omega, Nat.pow_succ']; exact ⟨2 ^ (q - 1), rfl⟩
     have hpowM : 2 ^ (M + q) = 2 ^ q * 2 ^ M := by rw [Nat.add_comm, Nat.pow_add]
     have hc_ge3 : 3 ≤ 2 ^ q * c + 1 := by have := Nat.mul_le_mul h2q2 hc1; omega
-    have hc_odd : (2 ^ q * c + 1) % 2 = 1 := by rcases h2q_ev with ⟨t, ht⟩; rw [ht, Nat.mul_assoc]; omega
+    have hc_odd : (2 ^ q * c + 1) % 2 = 1 := by
+      rcases h2q_ev with ⟨t, ht⟩; rw [ht, Nat.mul_assoc]; omega
     have hclt' : 2 ^ q * c < 2 ^ (M + q) := by
       rw [hpowM]; exact Nat.mul_lt_mul_of_pos_left hclt (by omega)
     have hP8 : 8 ≤ 2 ^ (M + q) := calc 8 = 2 ^ 3 := rfl
@@ -4642,9 +4748,9 @@ private theorem okAl0_nil_core {dR c M ar : ℕ}
     rw [show 2 * M + 1 + dR + 2 = 2 * (M + q) + 1 by omega,
       okAl0E_nil_of_gt1 hc_ge3 hc_odd (by omega) (by omega)]
     exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by omega)
-  · rw [if_neg hev, if_neg (Bool.eq_false_iff.mp hbad)]
+  · rw [ite_eq_right hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     have hne_odd : ¬ (dR + (peelZeroL []).1 + 3) % 2 = 1 := by simp only [peelZeroL]; omega
-    rw [if_neg hne_odd]
+    rw [ite_eq_right hne_odd]
     simp only [peelZeroL]
     set q := (dR + 0 + 3) / 2
     have hq2 : 2 ≤ q := by omega
@@ -4669,37 +4775,43 @@ private theorem okAl0_nil_core {dR c M ar : ℕ}
 private theorem okDl_z00_mod2_drain0 {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
     (hc5 : 5 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hkb : 2 * k + 3 ≤ b) (hp0 : (peelZeroL (g :: gs)).1 = 0)
-    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * (k + 1)) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ar = true) :
+    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * (k + 1)) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ar
+      = true) :
     okDl (3 * k + 2) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
-  have hsh : ((3 * k + 2) % 3 = 0 && okAll2Shortcut ((3 * k + 2) / 3) c b ((.Z00, d0) :: g :: gs)) = false := by
+  have hsh : ((3 * k + 2) % 3 = 0 && okAll2Shortcut ((3 * k + 2) / 3) c b ((.Z00, d0) :: g :: gs))
+    = false := by
     simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; left; omega
   have h13 : (c = 1 || c = 3 : Bool) = false := by
     simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
   have hc5b : (decide (5 ≤ c) && decide (2 * ((3 * k + 2) / 3) + 3 ≤ b)) = true := by
     simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-  rw [if_neg (Bool.eq_false_iff.mp hsh), if_neg (Bool.eq_false_iff.mp h13), if_pos hc5b, if_pos hp0,
+  rw [ite_eq_right (Bool.eq_false_iff.mp hsh), ite_eq_right (Bool.eq_false_iff.mp h13),
+    ite_eq_left hc5b, ite_eq_left hp0,
     show 3 * k + 2 + 1 = 3 * (k + 1) by omega]
   exact hnext
 
 private theorem okDl_z00_mod2_drain1 {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
     (hc5 : 5 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hkb : 2 * k + 3 ≤ b) (hp1 : (peelZeroL (g :: gs)).1 = 1)
-    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * (k + 1)) ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ar = true) :
+    (hnext : okDl 0 (c - 4) b (pushZerosL (3 * (k + 1)) ((.D011, 0) :: (peelZeroL (g :: gs)).2)) ar
+      = true) :
     okDl (3 * k + 2) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
-  have hsh : ((3 * k + 2) % 3 = 0 && okAll2Shortcut ((3 * k + 2) / 3) c b ((.Z00, d0) :: g :: gs)) = false := by
+  have hsh : ((3 * k + 2) % 3 = 0 && okAll2Shortcut ((3 * k + 2) / 3) c b ((.Z00, d0) :: g :: gs))
+    = false := by
     simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; left; omega
   have h13 : (c = 1 || c = 3 : Bool) = false := by
     simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
   have hc5b : (decide (5 ≤ c) && decide (2 * ((3 * k + 2) / 3) + 3 ≤ b)) = true := by
     simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-  rw [if_neg (Bool.eq_false_iff.mp hsh), if_neg (Bool.eq_false_iff.mp h13), if_pos hc5b,
-    if_neg (by omega), if_pos hp1, show 3 * k + 2 + 1 = 3 * (k + 1) by omega]
+  rw [ite_eq_right (Bool.eq_false_iff.mp hsh), ite_eq_right (Bool.eq_false_iff.mp h13),
+    ite_eq_left hc5b,
+    ite_eq_right (by omega), ite_eq_left hp1, show 3 * k + 2 + 1 = 3 * (k + 1) by omega]
   exact hnext
 
 private theorem okDl_z00_mod2_step {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
@@ -4707,7 +4819,8 @@ private theorem okDl_z00_mod2_step {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : L
     (hc_lo : 4 * (2 ^ (k + 1)) + 1 ≤ c) (hcodd : c % 2 = 1)
     (hkb : 2 * (k + 1) + 3 ≤ b) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1)
     (hp0 : (peelZeroL (g :: gs)).1 = 0)
-    (hnext : okDl (3 * (k + 1)) (c - 4 * (2 ^ (k + 1))) b ((.W01, 0) :: (peelZeroL (g :: gs)).2) ar = true) :
+    (hnext : okDl (3 * (k + 1)) (c - 4 * (2 ^ (k + 1))) b ((.W01, 0) :: (peelZeroL (g :: gs)).2) ar
+      = true) :
     okDl (3 * k + 2) c b ((.Z00, d0) :: g :: gs) ar = true := by
   have hp_k1 : 2 ≤ 2 ^ (k + 1) := by rw [Nat.pow_succ']; have := pow2_pos_le k; omega
   apply okDl_z00_mod2_drain0 (by omega) hcodd hb5 hbodd (by omega) hp0
@@ -4765,7 +4878,8 @@ private theorem okDl_zzw0_base {k c M ar : ℕ}
   have hm0 : MergedRunFrames specL (pushW001 0 [(.Z00, 0), (.W01, 0)]) :=
     mrgL_pushW001 0 (mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl mrgL_nil))
   have ha0 : AnchoredFrames specL (pushW001 0 [(.Z00, 0), (.W01, 0)]) :=
-    ancL_pushW001 0 (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc => nomatch hc)
+    ancL_pushW001 0 (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc =>
+      nomatch hc)
       (ancL_nz (t := TokL.W01) (by decide) 0 trivial))
   apply okDl_drain_3k k 0 (c - 4) (2 * M + 1) _ ar hm0 ha0 (fun hc => nomatch hc)
     (by simp only [Nat.pow_zero, Nat.mul_one]; omega) (by omega) (by omega) (by omega) (by omega)
@@ -4789,7 +4903,8 @@ private theorem peelZeroL_pushW001_zero (sub : List (TokL × ℕ)) :
 private theorem okDl_w01_peel3_push {dR c b d0 ar n : ℕ} {L0 : List (TokL × ℕ)}
     (hm0 : MergedRunFrames specL L0) (ha0 : AnchoredFrames specL L0) (hne0 : L0 ≠ [])
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
-    okDl dR c b ((.W01, d0) :: pushZerosL (n + 3) L0) ar = okDl (dR + 5) c b (pushZerosL n L0) ar := by
+    okDl dR c b ((.W01, d0) :: pushZerosL (n + 3) L0) ar = okDl (dR + 5) c b
+      (pushZerosL n L0) ar := by
   have hbad := guard_dl_false hc1 hcodd hb5 hbodd
   have hp1 : peelZeroL (pushZerosL (n + 3) L0) = (0, pushZerosL (n + 2) L0) :=
     peelZeroL_pushZerosL_succ (n + 2) hm0 ha0 hne0
@@ -4797,9 +4912,9 @@ private theorem okDl_w01_peel3_push {dR c b d0 ar n : ℕ} {L0 : List (TokL × �
     peelZeroL_pushZerosL_succ (n + 1) hm0 ha0 hne0
   have hp3 : peelZeroL (pushZerosL (n + 1) L0) = (0, pushZerosL n L0) :=
     peelZeroL_pushZerosL_succ n hm0 ha0 hne0
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
-  rw [hp1, if_neg (fun h => h rfl), hp2, if_pos rfl, hp3, if_pos rfl]
+  rw [hp1, ite_eq_right (fun h => h rfl), hp2, ite_eq_left rfl, hp3, ite_eq_left rfl]
 
 private def poolBase : PoolKind → List (TokL × ℕ)
   | .nil => []
@@ -4840,14 +4955,17 @@ private theorem okDl_drain_inPool {pk : PoolKind} (hba : poolBaseMrgAnc pk) :
       have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
         mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
       have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-        anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
+        anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+          nomatch hc)
           (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
             (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
       have hmul : 4 * 2 ^ k0 * (2 ^ r - 1) = 2 ^ k0 * (4 * (2 ^ r - 1)) := by ring
-      apply okDl_drain_3k r k0 c b [(.Z00, 0), (.Z00, 0), (.W001, 0)] ar hm0 ha0 (fun hc => nomatch hc)
+      apply okDl_drain_3k r k0 c b [(.Z00, 0), (.Z00, 0), (.W001, 0)] ar hm0 ha0 (fun hc =>
+        nomatch hc)
         (by rw [hmul]; exact hclo) hcodd hkb hb5 hbodd
       simpa [poolBase, hmul] using hnext
-  | _, _, _, k0, c, b, ar, @InPool.step _ m kf' dr' sub hsub, hclo, hcodd, hkb, hb5, hbodd, hnext => by
+  | _, _, _, k0, c, b, ar, @InPool.step _ m kf' dr' sub hsub, hclo, hcodd, hkb, hb5, hbodd, hnext =>
+      by
       rcases inPool_mrg_anc hba hsub with ⟨hm_s, ha_s⟩
       have hm_w : MergedRunFrames specL (pushW001 0 sub) := mrgL_pushW001 0 hm_s
       have ha_w : AnchoredFrames specL (pushW001 0 sub) := ancL_pushW001 0 ha_s
@@ -4926,9 +5044,9 @@ private theorem okAl0E_bump_inPool_big {pk : PoolKind} {kf dr c M : ℕ} {L : Li
   have hdr_lt := inPool_dr_lt_bound h
   have hdr4 := inPool_dr_mod4 h
   have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by omega) (by omega)
-  rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+  rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
   dsimp only
-  rw [peelZeroL_bumpZeroL hmL haL hne, if_pos rfl]
+  rw [peelZeroL_bumpZeroL hmL haL hne, ite_eq_left rfl]
   apply okDl_drain_inPool hba 0 (c - 2) (2 * M + 1) 0 h
     (by simp only [Nat.pow_zero, Nat.one_mul]; omega) (by omega) (by omega) (by omega) (by omega)
   simp only [Nat.zero_add, Nat.pow_zero, Nat.one_mul]
@@ -5051,10 +5169,13 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 | nil => exact absurd hrest (pushZerosL_ne_nil _ (fun hc => nomatch hc))
                 | cons g gs =>
                     have hm_r : MergedRunFrames specL (g :: gs) := hrest ▸ mrgL_pushZerosL _ hm0
-                    have ha_r : AnchoredFrames specL (g :: gs) := hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
-                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.W01, 0)]) := hrest ▸ hp
+                    have ha_r : AnchoredFrames specL (g :: gs) :=
+                      hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
+                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.W01, 0)]) :=
+                      hrest ▸ hp
                     apply okDl_z00_mod2_step hm_r ha_r
-                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by omega) (congrArg Prod.fst hp_r)
+                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by
+                        omega) (congrArg Prod.fst hp_r)
                     rw [congrArg Prod.snd hp_r]
                     have hsub_m4 : (c - 4 * 2 ^ (k + 1)) % 4 = c % 4 := by
                       have h4 : 4 ∣ 4 * 2 ^ (k + 1) := ⟨2 ^ (k + 1), rfl⟩; omega
@@ -5073,7 +5194,8 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                       · left; omega
                       · right; rw [show k + 1 + r' = k + (r' + 1) by omega, hpow_k1]; omega
                     exact (ih r' (by omega)).2.2.1 le_rfl (Or.inr (Or.inl rfl))
-                      (InPool.w01Base r') (by omega) (by omega) hWalk' hbig' hcm' (fun h => nomatch h)
+                      (InPool.w01Base r') (by omega) (by omega) hWalk' hbig' hcm' (fun h =>
+                        nomatch h)
         | zwBase =>
             have hMge6 : k + kf + 6 ≤ M := by
               rcases hMOk with h1 | ⟨hEq, _⟩ | ⟨hEq, _⟩
@@ -5088,7 +5210,8 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-                apply okDl_z00_mod2_step1 (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by omega)
+                apply okDl_z00_mod2_step1 (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by
+                  omega)
                 exact okDl_d011_nil_core (by rw [hpow_k1]; omega) (by omega) (by omega) (by omega)
             | succ r' =>
                 have hrew : pushZerosL (3 * (r' + 1)) [(.Z00, 0), (.W01, 0)] =
@@ -5098,17 +5221,21 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 have hm0 : MergedRunFrames specL [(.Z00, 0), (.W01, 0)] :=
                   mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl mrgL_nil)
                 have ha0 : AnchoredFrames specL [(.Z00, 0), (.W01, 0)] :=
-                  anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc => nomatch hc)
+                  anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc =>
+                    nomatch hc)
                     (ancL_nz (t := TokL.W01) (by decide) 0 trivial)
                 have hp := peelZeroL_pushZerosL_succ (3 * r') hm0 ha0 (fun hc => nomatch hc)
                 cases hrest : pushZerosL (3 * r' + 1) [(.Z00, 0), (.W01, 0)] with
                 | nil => exact absurd hrest (pushZerosL_ne_nil _ (fun hc => nomatch hc))
                 | cons g gs =>
                     have hm_r : MergedRunFrames specL (g :: gs) := hrest ▸ mrgL_pushZerosL _ hm0
-                    have ha_r : AnchoredFrames specL (g :: gs) := hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
-                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.Z00, 0), (.W01, 0)]) := hrest ▸ hp
+                    have ha_r : AnchoredFrames specL (g :: gs) :=
+                      hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
+                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.Z00, 0),
+                      (.W01, 0)]) := hrest ▸ hp
                     apply okDl_z00_mod2_step hm_r ha_r
-                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by omega) (congrArg Prod.fst hp_r)
+                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by
+                        omega) (congrArg Prod.fst hp_r)
                     rw [congrArg Prod.snd hp_r]
                     have hsub_m4 : (c - 4 * 2 ^ (k + 1)) % 4 = c % 4 := by
                       have h4 : 4 ∣ 4 * 2 ^ (k + 1) := ⟨2 ^ (k + 1), rfl⟩; omega
@@ -5131,10 +5258,13 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             have hpk_le : 2 ^ k ≤ 2 ^ (k + kf) := Nat.pow_le_pow_right (by decide) (by omega)
             have hpow_k1 : 2 ^ (k + 1) = 2 * 2 ^ k := Nat.pow_succ'
             have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+                (mrgL_pushW001 0 mrgL_nil))
             have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
-                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+                nomatch hc)
+                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                  nomatch hc)
                   (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
             cases kf with
             | zero =>
@@ -5144,7 +5274,7 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 dsimp only [peelZeroL, bumpZeroL, peelW001]
                 have hbad := guard_dl_false (c := c - 4 * 2 ^ (k + 1)) (b := 2 * M + 1)
                   (by rw [hpow_k1]; omega) (by omega) (by omega) (by omega)
-                rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                 simp only [peelZeroL, bumpZeroL, pushW001, pushRun, peelW001, ne_eq,
                   not_true_eq_false, ite_false, ite_true, one_ne_zero]
                 exact okAl0_nil_core (by rw [hpow_k1]; omega) (by omega) (by omega) (by omega)
@@ -5158,10 +5288,13 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 | nil => exact absurd hrest (pushZerosL_ne_nil _ (fun hc => nomatch hc))
                 | cons g gs =>
                     have hm_r : MergedRunFrames specL (g :: gs) := hrest ▸ mrgL_pushZerosL _ hm0
-                    have ha_r : AnchoredFrames specL (g :: gs) := hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
-                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.Z00, 0), (.Z00, 0), (.W001, 0)]) := hrest ▸ hp
+                    have ha_r : AnchoredFrames specL (g :: gs) :=
+                      hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
+                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * r') [(.Z00, 0), (.Z00, 0),
+                      (.W001, 0)]) := hrest ▸ hp
                     apply okDl_z00_mod2_step hm_r ha_r
-                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by omega) (congrArg Prod.fst hp_r)
+                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by
+                        omega) (congrArg Prod.fst hp_r)
                     rw [congrArg Prod.snd hp_r]
                     have hsub_m4 : (c - 4 * 2 ^ (k + 1)) % 4 = c % 4 := by
                       have h4 : 4 ∣ 4 * 2 ^ (k + 1) := ⟨2 ^ (k + 1), rfl⟩; omega
@@ -5197,7 +5330,8 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   rw [show 3 * (m' + 1) + 1 = (3 * m' + 2) + 2 by omega, pushZerosL_add2]
                 rw [hrew]
                 rcases inPool_mrg_anc (nonHaltPk_mrgAnc hpk) hsub with ⟨hm_s, ha_s⟩
-                have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+                have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) :=
+                  mergedRunFrames_cons_fixed rfl hm_s
                 have ha0 : AnchoredFrames specL ((.W01, 0) :: sub) := ancL_nz (by decide) 0 ha_s
                 have hp : peelZeroL (pushZerosL (3 * m' + 2) ((.W01, 0) :: sub)) =
                     (0, pushZerosL (3 * m' + 1) ((.W01, 0) :: sub)) := by
@@ -5205,17 +5339,21 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   exact peelZeroL_pushZerosL_succ (3 * m' + 1) hm0 ha0 (fun hc => nomatch hc)
                 have hpow_kkf2 : 2 * 2 ^ k ≤ 2 ^ (k + (m' + 1 + 1 + kf')) := by
                   rw [Nat.pow_add 2 k _]
-                  have := Nat.pow_le_pow_right (n := 2) (by decide) (show 1 ≤ m' + 1 + 1 + kf' by omega)
+                  have := Nat.pow_le_pow_right (n := 2) (by decide) (show 1 ≤ m' + 1 + 1 + kf' by
+                    omega)
                   have := Nat.mul_le_mul_left (2 ^ k) this
                   omega
                 cases hrest : pushZerosL (3 * m' + 2) ((.W01, 0) :: sub) with
                 | nil => exact absurd hrest (pushZerosL_ne_nil _ (fun hc => nomatch hc))
                 | cons g gs =>
                     have hm_r : MergedRunFrames specL (g :: gs) := hrest ▸ mrgL_pushZerosL _ hm0
-                    have ha_r : AnchoredFrames specL (g :: gs) := hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
-                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * m' + 1) ((.W01, 0) :: sub)) := hrest ▸ hp
+                    have ha_r : AnchoredFrames specL (g :: gs) :=
+                      hrest ▸ ancL_pushZerosL _ (fun hc => nomatch hc) ha0
+                    have hp_r : peelZeroL (g :: gs) = (0, pushZerosL (3 * m' + 1)
+                      ((.W01, 0) :: sub)) := hrest ▸ hp
                     apply okDl_z00_mod2_step hm_r ha_r
-                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by omega) (congrArg Prod.fst hp_r)
+                      (by rw [hpow_k1]; omega) hcodd (by omega) (by omega) (by
+                        omega) (congrArg Prod.fst hp_r)
                     rw [congrArg Prod.snd hp_r]
                     have hsub_m4 : (c - 4 * 2 ^ (k + 1)) % 4 = c % 4 := by
                       have h4 : 4 ∣ 4 * 2 ^ (k + 1) := ⟨2 ^ (k + 1), rfl⟩; omega
@@ -5227,10 +5365,13 @@ private theorem inPool_big_F4_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                       · right; right; exact ⟨hEq, by omega, by omega⟩
                     exact (ih (m' + 1 + kf') (by omega)).2.2.1 le_rfl hpk
                       (InPool.step m' kf' dr' hsub) (by omega) (by omega) hWalk'
-                      (by rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by omega, hpow_k1]; omega)
+                      (by
+                        rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by
+                          omega, hpow_k1]; omega)
                       (by rcases hcm with h1 | h2
                           · left; omega
-                          · right; rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by omega, hpow_k1]; omega)
+                          · right; rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by
+                              omega, hpow_k1]; omega)
                       (fun _ h0 _ => by omega)
 private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
     {pk kf dr k c M L} (hkfN : kf ≤ N) (hpk : NonHaltPk pk) (hIn : InPool pk kf dr L)
@@ -5271,7 +5412,8 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 have hm0 : MergedRunFrames specL [(.W01, 0)] := fun _ => rfl
                 have ha0 : AnchoredFrames specL [(.W01, 0)] := ancL_nz (by decide) 0 trivial
                 rw [show 3 * (r' + 1) = 3 * r' + 3 by omega,
-                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by omega),
+                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by
+                    omega),
                   show 3 * k + 5 = 3 * (k + 1) + 2 by omega]
                 have hWalk' : WalkMOk .w01 (k + 1) r' c M := by
                   rcases hMOk with h1 | ⟨hEq, _⟩ | ⟨_, hcm4, hM34⟩
@@ -5298,14 +5440,16 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by omega) (by omega)
-                rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by
+                  omega) (by omega)
+                rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                 simp only [peelZeroL, bumpZeroL, pushW001, pushRun, peelW001, ne_eq,
                   not_true_eq_false, ite_false, ite_true, one_ne_zero]
                 exact okAl0_nil_core (by omega) hcodd (by omega) hclt
             | succ r' =>
                 rw [show 3 * (r' + 1) = 3 * r' + 3 by omega,
-                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by omega),
+                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by
+                    omega),
                   show 3 * k + 5 = 3 * (k + 1) + 2 by omega]
                 exact (ih r' (by omega)).2.2.2 le_rfl (Or.inr (Or.inr (Or.inl rfl)))
                   (InPool.zwBase r') hcodd hclt (Or.inl (by omega))
@@ -5320,16 +5464,20 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
               · nomatch hEq
               · nomatch hEq
             have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+                (mrgL_pushW001 0 mrgL_nil))
             have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
-                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+                nomatch hc)
+                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                  nomatch hc)
                   (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by omega) (by omega)
-                rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by
+                  omega) (by omega)
+                rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                 simp only [peelZeroL, bumpZeroL, pushW001, pushRun, peelW001, ne_eq,
                   not_true_eq_false, ite_false, ite_true]
                 rw [show 3 * k + 5 = 3 * (k + 1) + 2 by omega]
@@ -5338,11 +5486,13 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   rw [show k + 6 = 6 + k by omega, Nat.pow_add 2 6 k] at this; exact this
                 have hpow_k2 : 2 ^ (k + 2) = 4 * 2 ^ k := by
                   rw [show k + 2 = 2 + k by omega, Nat.pow_add 2 2 k]
-                apply okDl_z00_mod2_step1 (by rw [hpow_k2]; omega) hcodd (by omega) (by omega) (by omega)
+                apply okDl_z00_mod2_step1 (by rw [hpow_k2]; omega) hcodd (by omega) (by omega) (by
+                  omega)
                 exact okDl_d011_nil_core (by rw [hpow_k2]; omega) (by omega) (by omega) (by omega)
             | succ r' =>
                 rw [show 3 * (r' + 1) = 3 * r' + 3 by omega,
-                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by omega),
+                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by
+                    omega),
                   show 3 * k + 5 = 3 * (k + 1) + 2 by omega]
                 exact (ih r' (by omega)).2.2.2 le_rfl (Or.inr (Or.inr (Or.inr rfl)))
                   (InPool.zzw0Base r') hcodd hclt (Or.inl (by omega))
@@ -5355,13 +5505,15 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             | zero =>
                 rw [show 3 * 0 + 1 = 1 by decide, pushZerosL_one]
                 dsimp only [bumpZeroL]
-                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by omega) (by omega)
-                rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                have hbad := guard_dl_false (c := c) (b := 2 * M + 1) (by omega) hcodd (by
+                  omega) (by omega)
+                rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                 dsimp only
-                rw [peelZeroL_pushW001_zero, if_neg (fun h => h rfl)]
+                rw [peelZeroL_pushW001_zero, ite_eq_right (fun h => h rfl)]
                 have hp2_1 : (peelZeroL (0, (.W01, 0) :: sub).2).1 = 1 := rfl
                 have hp2_2 : (peelZeroL (0, (.W01, 0) :: sub).2).2 = sub := rfl
-                rw [hp2_1, hp2_2, if_neg (by decide), if_pos (by decide), if_pos rfl]
+                rw [hp2_1, hp2_2, ite_eq_right (by decide), ite_eq_left (by decide),
+                  ite_eq_left rfl]
                 set q := (3 * k + 5) / 2
                 have hq2 : 2 ≤ q := by omega
                 have h2q4 : 4 ≤ 2 ^ q := calc 4 = 2 ^ 2 := rfl
@@ -5369,7 +5521,8 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 have h2q_ev : 2 ∣ 2 ^ q := by
                   rw [show q = (q - 1) + 1 by omega, Nat.pow_succ']; exact ⟨2 ^ (q - 1), rfl⟩
                 have hpowMq : 2 ^ (M + q) = 2 ^ q * 2 ^ M := by rw [Nat.add_comm, Nat.pow_add]
-                have hcn_ge3 : 3 ≤ 2 ^ q * c - 1 := by have := Nat.mul_le_mul h2q4 (show 1 ≤ c by omega); omega
+                have hcn_ge3 : 3 ≤ 2 ^ q * c - 1 := by
+                  have := Nat.mul_le_mul h2q4 (show 1 ≤ c by omega); omega
                 have hcn_odd : (2 ^ q * c - 1) % 2 = 1 := by
                   rcases h2q_ev with ⟨t, ht⟩
                   have ht1 : 1 ≤ t * c := by nlinarith
@@ -5385,11 +5538,13 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                     have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
                       _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
                     by_cases hodd : (3 * k + 5) % 2 = 1
-                    · rw [if_pos hodd]; clear hodd hcodd
-                      exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by clear hcn_odd; omega)
-                    · rw [if_neg hodd]; clear hodd hcodd
+                    · rw [ite_eq_left hodd]; clear hodd hcodd
+                      exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by
+                        clear hcn_odd; omega)
+                    · rw [ite_eq_right hodd]; clear hodd hcodd
                       rw [okAl0E_nil_of_gt1 hcn_ge3 hcn_odd (by omega) (mod2_2n1 _)]
-                      exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega) (by clear hcn_odd; omega)
+                      exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by
+                        omega) (by omega) (by clear hcn_odd; omega)
                 | cons gs gss =>
                     rw [← hsub_eq]
                     have hne_s : sub ≠ [] := by rw [hsub_eq]; intro hc; nomatch hc
@@ -5404,7 +5559,8 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                         simp only [Nat.pow_zero, Nat.mul_one] at hbig ⊢
                         rcases hcm with hcm4 | hbig12
                         · exact three_c_sub_two_pow_ge7 hcm4 (by omega) (by omega)
-                        · rw [hpow_kf'] at hbig12; simp only [Nat.pow_zero, Nat.mul_one] at hbig12; omega
+                        · rw [hpow_kf'] at hbig12; simp only [Nat.pow_zero, Nat.mul_one] at hbig12;
+                          omega
                       · have h2kf : 2 ≤ 2 ^ kf' := calc 2 = 2 ^ 1 := rfl
                           _ ≤ 2 ^ kf' := Nat.pow_le_pow_right (by decide) (by omega)
                         have h1 : 2 ^ kf' ≤ 2 * 2 ^ kf' - 2 := by omega
@@ -5422,7 +5578,8 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                     have hbig_n : 2 * 2 ^ (M + q) + 12 * 2 ^ kf' < 3 * (2 ^ q * c - 1) := by
                       have hmul := Nat.mul_le_mul h2q4 hdiff
                       rw [hpowMq]
-                      have h1 : 2 ^ q * (3 * c - 2 * 2 ^ M) = 2 ^ q * (3 * c) - 2 ^ q * (2 * 2 ^ M) :=
+                      have h1 : 2 ^ q * (3 * c - 2 * 2 ^ M) = 2 ^ q * (3 * c) - 2 ^ q
+                        * (2 * 2 ^ M) :=
                         Nat.mul_sub_left_distrib _ _ _
                       have h2 : 2 * 2 ^ M ≤ 3 * c := by clear hcn_odd hcodd hMOk hcm hmul h1; omega
                       have h5 : 2 ^ q * (3 * c) = 3 * (2 ^ q * c) := by ring
@@ -5430,17 +5587,20 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                       clear hcn_odd hcn_lt hbad hcodd hMOk hcm hpowMq hdiff hbig hclt
                       omega
                     by_cases hodd : (3 * k + 5) % 2 = 1
-                    · rw [if_pos hodd]; clear hodd hcodd
+                    · rw [ite_eq_left hodd]; clear hodd hcodd
                       exact (ih kf' (by omega)).2.1 le_rfl hpk hsub hne_s
                         hcn_odd hcn_lt (by omega) hbig_n
-                    · rw [if_neg hodd]; clear hodd hcodd
-                      exact okAl0E_bump_inPool_big hpk hsub hne_s hcn_odd hcn_lt (by omega) (by omega)
+                    · rw [ite_eq_right hodd]; clear hodd hcodd
+                      exact okAl0E_bump_inPool_big hpk hsub hne_s hcn_odd hcn_lt (by omega) (by
+                        omega)
             | succ m' =>
                 rcases inPool_mrg_anc (nonHaltPk_mrgAnc hpk) hsub with ⟨hm_s, ha_s⟩
-                have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+                have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) :=
+                  mergedRunFrames_cons_fixed rfl hm_s
                 have ha0 : AnchoredFrames specL ((.W01, 0) :: sub) := ancL_nz (by decide) 0 ha_s
                 rw [show 3 * (m' + 1) + 1 = (3 * m' + 1) + 3 by omega,
-                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by omega),
+                  okDl_w01_peel3_push hm0 ha0 (fun hc => nomatch hc) (by omega) hcodd (by omega) (by
+                    omega),
                   show 3 * k + 5 = 3 * (k + 1) + 2 by omega]
                 have hWalk' : WalkMOk pk (k + 1) (m' + 1 + kf') c M := by
                   rcases hMOk with h1 | ⟨hEq, h2 | ⟨h2, hcm4⟩⟩ | ⟨hEq, hcm4, hM34⟩
@@ -5450,10 +5610,13 @@ private theorem inPool_big_F3_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   · right; right; exact ⟨hEq, hcm4, by omega⟩
                 exact (ih (m' + 1 + kf') (by omega)).2.2.2 le_rfl hpk
                   (InPool.step m' kf' dr' hsub) hcodd hclt hWalk'
-                  (by rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by omega, hpow_k1]; omega)
+                  (by
+                    rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by
+                      omega, hpow_k1]; omega)
                   (by rcases hcm with h1 | h2
                       · left; exact h1
-                      · right; rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by omega, hpow_k1]; omega)
+                      · right; rw [show k + 1 + (m' + 1 + kf') = k + (m' + 1 + 1 + kf') by
+                          omega, hpow_k1]; omega)
 private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
     {pk kf dr c M L} (hkfN : kf ≤ N) (hpk : NonHaltPk pk) (hIn : InPool pk kf dr L)
     (hcodd : c % 2 = 1) (hclt : c < 2 ^ M) (hM5 : kf + 5 ≤ M)
@@ -5474,18 +5637,19 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero,
-                  okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
-                simp only [peelZeroL, ite_true, ite_false]
+                  okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
+                simp only [peelZeroL, ite_true]
                 rw [show 2 * M + 1 + 2 = 2 * (M + 1) + 1 by omega]
                 have hpow : 2 ^ (M + 1) = 2 * 2 ^ M := Nat.pow_succ'
-                exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by rw [hpow]; omega)
+                exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by
+                  rw [hpow]; omega)
             | succ r' =>
                 have hm0 : MergedRunFrames specL [(.W01, 0)] := fun _ => rfl
                 have ha0 : AnchoredFrames specL [(.W01, 0)] := ancL_nz (by decide) 0 trivial
                 have hp := peelZeroL_pushZerosL_succ (3 * r' + 2) hm0 ha0 (fun hc => nomatch hc)
-                rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+                rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
                 dsimp only
-                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, if_pos rfl]
+                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, ite_eq_left rfl]
                 have hrew : pushZerosL (3 * r' + 2) [(.W01, 0)] =
                     pushZerosL (3 * r') [(.Z00, 0), (.W01, 0)] := by
                   rw [pushZerosL_add (3 * r') 2 hm0 ha0 (fun hc => nomatch hc)]; rfl
@@ -5493,7 +5657,8 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 have hmZ : MergedRunFrames specL [(.Z00, 0), (.W01, 0)] :=
                   mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl mrgL_nil)
                 have haZ : AnchoredFrames specL [(.Z00, 0), (.W01, 0)] :=
-                  anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc => nomatch hc)
+                  anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc =>
+                    nomatch hc)
                     (ancL_nz (t := TokL.W01) (by decide) 0 trivial)
                 have hpow : 2 ^ (r' + 1) = 2 * 2 ^ r' := Nat.pow_succ'
                 have hpr' : 1 ≤ 2 ^ r' := pow2_pos_le r'
@@ -5502,7 +5667,8 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   (by simp only [Nat.pow_zero, Nat.mul_one]; rw [hpow] at hc_ge; omega)
                   (by omega) (by omega) (by omega) (by omega)
                 simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
-                exact okDl_zw_base (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by omega) (by omega)
+                exact okDl_zw_base (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by
+                  omega) (by omega)
         | zwBase =>
             have hm0 : MergedRunFrames specL [(.Z00, 0), (.W01, 0)] :=
               mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl mrgL_nil)
@@ -5512,15 +5678,15 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero,
-                  okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
-                simp only [peelZeroL, bumpZeroL, pushW001, pushRun, ite_true, ite_false]
+                  okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
+                simp only [peelZeroL, bumpZeroL, pushW001, pushRun, ite_true]
                 rw [okDl_w001_step (by omega) (by omega) (by omega) (by omega)]
                 exact okDl_nil_core0 (k := 1) (by omega) (by omega) (by omega) (by omega) (by omega)
             | succ r' =>
                 have hp := peelZeroL_pushZerosL_succ (3 * r' + 2) hm0 ha0 (fun hc => nomatch hc)
-                rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+                rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
                 dsimp only
-                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, if_pos rfl]
+                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, ite_eq_left rfl]
                 have hrew : pushZerosL (3 * r' + 2) [(.Z00, 0), (.W01, 0)] =
                     pushZerosL (3 * r') [(.Z00, 0), (.Z00, 0), (.W01, 0)] := by
                   rw [pushZerosL_add (3 * r') 2 hm0 ha0 (fun hc => nomatch hc)]; rfl
@@ -5538,7 +5704,8 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   (by simp only [Nat.pow_zero, Nat.mul_one]; rw [hpow] at hc_ge; omega)
                   (by omega) (by omega) (by omega) (by omega)
                 simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
-                apply okDl_all2Shortcut (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by omega)
+                apply okDl_all2Shortcut (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by
+                  omega)
                 simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
                 have hlt_sh : 4 * 2 ^ r' < c - 2 - 4 * (2 ^ r' - 1) := by rw [hpow] at hc_ge; omega
                 simp only [hlt_sh, decide_true, Bool.not_true, Bool.false_eq_true, ite_false,
@@ -5548,16 +5715,19 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 exact ⟨⟨by omega, by omega⟩, by omega⟩
         | zzw0Base =>
             have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+                (mrgL_pushW001 0 mrgL_nil))
             have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
-                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+                nomatch hc)
+                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                  nomatch hc)
                   (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
             cases kf with
             | zero =>
                 rw [show 3 * 0 = 0 by decide, pushZerosL_zero,
-                  okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
-                simp only [peelZeroL, bumpZeroL, peelW001, ite_true, ite_false]
+                  okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
+                simp only [peelZeroL, bumpZeroL, peelW001, ite_true]
                 apply okDl_all2Shortcut (k := 0) (by omega) (by omega) (by omega) (by omega)
                 simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
                 have hlt_sh : 0 + 4 * 2 ^ 0 < c - 2 := by omega
@@ -5567,9 +5737,9 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 exact ⟨⟨by omega, by omega⟩, by omega⟩
             | succ r' =>
                 have hp := peelZeroL_pushZerosL_succ (3 * r' + 2) hm0 ha0 (fun hc => nomatch hc)
-                rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+                rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
                 dsimp only
-                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, if_pos rfl]
+                rw [show 3 * (r' + 1) = (3 * r' + 2) + 1 by omega, hp, ite_eq_left rfl]
                 have hrew : pushZerosL (3 * r' + 2) [(.Z00, 0), (.Z00, 0), (.W001, 0)] =
                     pushZerosL (3 * r') [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W001, 0)] := by
                   rw [pushZerosL_add (3 * r') 2 hm0 ha0 (fun hc => nomatch hc)]; rfl
@@ -5587,7 +5757,8 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                   (by simp only [Nat.pow_zero, Nat.mul_one]; rw [hpow] at hc_ge; omega)
                   (by omega) (by omega) (by omega) (by omega)
                 simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
-                apply okDl_all2Shortcut (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by omega)
+                apply okDl_all2Shortcut (by rw [hpow] at hc_ge; omega) (by omega) (by omega) (by
+                  omega)
                 simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
                 have hlt_sh : 12 * 2 ^ r' < c - 2 - 4 * (2 ^ r' - 1) := by rw [hpow] at hc_ge; omega
                 simp only [hlt_sh, decide_true, Bool.not_true, Bool.false_eq_true, ite_false,
@@ -5597,15 +5768,17 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                 exact ⟨⟨by omega, by omega⟩, by omega⟩
         | @step _ m kf' dr' sub hsub =>
             rcases inPool_mrg_anc (nonHaltPk_mrgAnc hpk) hsub with ⟨hm_s, ha_s⟩
-            have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+            have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) :=
+              mergedRunFrames_cons_fixed rfl hm_s
             have ha0 : AnchoredFrames specL ((.W01, 0) :: sub) := ancL_nz (by decide) 0 ha_s
             have hp := peelZeroL_pushZerosL_succ (3 * m) hm0 ha0 (fun hc => nomatch hc)
-            rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+            rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
             dsimp only
-            rw [hp, if_pos rfl]
+            rw [hp, ite_eq_left rfl]
             have hpm : 1 ≤ 2 ^ m := pow2_pos_le m
             have hpm_le : 2 * 2 ^ m ≤ 2 ^ (m + 1 + kf') := by
-              rw [show m + 1 + kf' = (m + 1) + kf' by omega, Nat.pow_add 2 (m + 1) kf', Nat.pow_succ']
+              rw [show m + 1 + kf' = (m + 1) + kf' by omega, Nat.pow_add 2 (m + 1) kf',
+                Nat.pow_succ']
               have := pow2_pos_le kf'
               have := Nat.mul_le_mul_left (2 * 2 ^ m) this
               omega
@@ -5614,7 +5787,8 @@ private theorem inPool_big_F1_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
               (by simp only [Nat.pow_zero, Nat.mul_one]; omega)
               (by omega) (by omega) (by omega) (by omega)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
-            have hpow_le : 2 ^ (m + kf') ≤ 2 ^ (m + 1 + kf') := Nat.pow_le_pow_right (by decide) (by omega)
+            have hpow_le : 2 ^ (m + kf') ≤ 2 ^ (m + 1 + kf') := Nat.pow_le_pow_right (by decide) (by
+              omega)
             exact (ih kf' (by omega)).2.2.1 le_rfl hpk hsub (by omega) (by omega)
               (Or.inl (by omega)) (by omega) (Or.inr (by omega)) (fun _ _ _ => by omega)
 private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
@@ -5622,13 +5796,14 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
     (hkfN : kf ≤ N) (hpk : NonHaltPk pk) (h : InPool pk kf dr L) (hdR3 : 3 ≤ dR)
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hclt : c < 2 ^ M) (hM2 : 2 ≤ M)
     (hMq : kf + 5 ≤ M + (dR + 3) / 2)
-    (hbig : 12 * (2 ^ kf) + 3 < (2 ^ ((dR + 3) / 2)) * (3 * c - 2 * (2 ^ M)) ∧ 2 * (2 ^ M) < 3 * c) :
+    (hbig : 12 * (2 ^ kf) + 3 < (2 ^ ((dR + 3) / 2)) * (3 * c - 2 * (2 ^ M)) ∧ 2 * (2 ^ M)
+      < 3 * c) :
     okAl0 dR false c (2 * M + 1) L 0 = true := by
   have hbad := guard_al0_false hc1 hcodd (by omega : 3 ≤ 2 * M + 1) (by omega)
   rw [okAl0_eq]; simp only [Bool.false_eq_true, ite_false]
   rcases hbig with ⟨hgap, hgt⟩
   by_cases hev : dR % 2 = 0
-  · rw [if_pos hev, if_neg (Bool.eq_false_iff.mp hbad)]
+  · rw [ite_eq_left hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     set q := dR / 2 + 1
     have hq_eq3 : q = (dR + 3) / 2 := by omega
     rw [← hq_eq3] at hMq hgap
@@ -5653,7 +5828,7 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
       have h6 : 2 ^ q * (2 * 2 ^ M) = 2 * (2 ^ q * 2 ^ M) := by ring
       omega
     exact hN.1 hkfN hpk h hcn_odd hcn_lt hMq hbig_n
-  · rw [if_neg hev, if_neg (Bool.eq_false_iff.mp hbad)]
+  · rw [ite_eq_right hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     set q := (dR + 3) / 2
     have hq3 : 3 ≤ q := by omega
     have h2q8 : 8 ≤ 2 ^ q := calc 8 = 2 ^ 3 := rfl
@@ -5686,40 +5861,46 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
     clear hev hcodd hclt hgap hgt h2q_ev hpowMq h2q8 hdR3 hc1 hbad
     cases h with
     | nil =>
-        rw [if_neg (by simpa only [peelZeroL] using hne_dR)]
+        rw [ite_eq_right (by simpa only [peelZeroL] using hne_dR)]
         simp only [peelZeroL]
         rw [hq_0, hb_eq, okAl0E_nil_of_gt1 hcn_ge3 hcn_odd (by omega) (mod2_2n1 _)]
         have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
           _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
-        exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega) (by clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
+        exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+          omega) (by clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
     | haltBase _ _ => rcases hpk with h | h | h | h <;> nomatch h
     | w01Base =>
         cases kf with
         | zero =>
             rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-            rw [if_pos (by simpa only [peelZeroL] using hpos_dR)]
+            rw [ite_eq_left (by simpa only [peelZeroL] using hpos_dR)]
             simp only [peelZeroL]
             rw [hq_1, hb_eq]
             have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
               _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
-            exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
+            exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by
+              clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
         | succ r1' =>
             have hmw : MergedRunFrames specL [(.W01, 0)] := fun _ => rfl
             have haw : AnchoredFrames specL [(.W01, 0)] := ancL_nz (by decide) 0 trivial
             have hp1 := peelZeroL_pushZerosL_succ (3 * r1' + 2) hmw haw (fun hc => nomatch hc)
             have hp2 := peelZeroL_pushZerosL_succ (3 * r1' + 1) hmw haw (fun hc => nomatch hc)
-            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, if_neg (by dsimp only; exact hne_dR)]
+            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, ite_eq_right (by
+              dsimp only; exact hne_dR)]
             dsimp only
-            rw [hq_0, hb_eq, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
+            rw [hq_0, hb_eq, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by
+              omega)]
             dsimp only
-            rw [hp2, if_pos rfl,
-              show pushZerosL (3 * r1' + 1) [(.W01, 0)] = bumpZeroL (pushZerosL (3 * r1') [(.W01, 0)]) by
+            rw [hp2, ite_eq_left rfl,
+              show pushZerosL (3 * r1' + 1) [(.W01, 0)] = bumpZeroL
+                (pushZerosL (3 * r1') [(.W01, 0)]) by
                 rw [← pushZerosL_one, ← pushZerosL_add 1 (3 * r1') hmw haw (fun hc => nomatch hc),
                   show 1 + 3 * r1' = 3 * r1' + 1 by omega]]
             have hpowr : 2 ^ (r1' + 1) = 2 * 2 ^ r1' := Nat.pow_succ'
             have hpr1' : 1 ≤ 2 ^ r1' := pow2_pos_le r1'
             exact hN.2.1 (by omega) (Or.inr (Or.inl rfl)) (InPool.w01Base r1')
-              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega)
+              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+                omega)
               (by rw [hpowr] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
     | zwBase =>
         have hmz : MergedRunFrames specL [(.Z00, 0), (.W01, 0)] :=
@@ -5730,23 +5911,27 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
         cases kf with
         | zero =>
             rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-            rw [if_neg (by simpa only [peelZeroL] using hne_dR)]
+            rw [ite_eq_right (by simpa only [peelZeroL] using hne_dR)]
             simp only [peelZeroL, bumpZeroL, pushW001, pushRun]
-            rw [hq_0, hb_eq, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
-            simp only [peelZeroL, peelW001, ite_true, ite_false]
+            rw [hq_0, hb_eq, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by
+              omega)]
+            simp only [peelZeroL, peelW001, ite_true]
             rw [okDl_w01_nil_eq (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (mod2_2n1 _)]
             have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
               _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
-            exact okDl_nil_core2_big (k := 1) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega)
+            exact okDl_nil_core2_big (k := 1) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+              omega)
               (by omega) (by clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
         | succ r1' =>
             have hp1 := peelZeroL_pushZerosL_succ (3 * r1' + 2) hmz haz (fun hc => nomatch hc)
             have hp2 := peelZeroL_pushZerosL_succ (3 * r1' + 1) hmz haz (fun hc => nomatch hc)
-            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, if_neg (by dsimp only; exact hne_dR)]
+            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, ite_eq_right (by
+              dsimp only; exact hne_dR)]
             dsimp only
-            rw [hq_0, hb_eq, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
+            rw [hq_0, hb_eq, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by
+              omega)]
             dsimp only
-            rw [hp2, if_pos rfl,
+            rw [hp2, ite_eq_left rfl,
               show pushZerosL (3 * r1' + 1) [(.Z00, 0), (.W01, 0)] =
                 bumpZeroL (pushZerosL (3 * r1') [(.Z00, 0), (.W01, 0)]) by
                 rw [← pushZerosL_one, ← pushZerosL_add 1 (3 * r1') hmz haz (fun hc => nomatch hc),
@@ -5754,23 +5939,27 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
             have hpowr : 2 ^ (r1' + 1) = 2 * 2 ^ r1' := Nat.pow_succ'
             have hpr1' : 1 ≤ 2 ^ r1' := pow2_pos_le r1'
             exact hN.2.1 (by omega) (Or.inr (Or.inr (Or.inl rfl))) (InPool.zwBase r1')
-              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega)
+              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+                omega)
               (by rw [hpowr] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
     | zzw0Base =>
         have hmz : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
           mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
         have haz : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-          anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
+          anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+            nomatch hc)
             (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
               (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
         cases kf with
         | zero =>
             rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-            rw [if_neg (by simpa only [peelZeroL] using hne_dR)]
+            rw [ite_eq_right (by simpa only [peelZeroL] using hne_dR)]
             simp only [peelZeroL, bumpZeroL, peelW001]
-            rw [hq_0, hb_eq, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
-            simp only [peelZeroL, bumpZeroL, pushW001, pushRun, ite_true, ite_false]
-            apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (mod2_2n1 _)
+            rw [hq_0, hb_eq, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by
+              omega)]
+            simp only [peelZeroL, bumpZeroL, pushW001, pushRun, ite_true]
+            apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by
+              omega) (mod2_2n1 _)
             simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
             have hP32 : 32 ≤ 2 ^ (M + q) := calc 32 = 2 ^ 5 := rfl
               _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
@@ -5783,11 +5972,13 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
         | succ r1' =>
             have hp1 := peelZeroL_pushZerosL_succ (3 * r1' + 2) hmz haz (fun hc => nomatch hc)
             have hp2 := peelZeroL_pushZerosL_succ (3 * r1' + 1) hmz haz (fun hc => nomatch hc)
-            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, if_neg (by dsimp only; exact hne_dR)]
+            rw [show 3 * (r1' + 1) = (3 * r1' + 2) + 1 by omega, hp1, ite_eq_right (by
+              dsimp only; exact hne_dR)]
             dsimp only
-            rw [hq_0, hb_eq, okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
+            rw [hq_0, hb_eq, okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by
+              omega)]
             dsimp only
-            rw [hp2, if_pos rfl,
+            rw [hp2, ite_eq_left rfl,
               show pushZerosL (3 * r1' + 1) [(.Z00, 0), (.Z00, 0), (.W001, 0)] =
                 bumpZeroL (pushZerosL (3 * r1') [(.Z00, 0), (.Z00, 0), (.W001, 0)]) by
                 rw [← pushZerosL_one, ← pushZerosL_add 1 (3 * r1') hmz haz (fun hc => nomatch hc),
@@ -5795,21 +5986,22 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
             have hpowr : 2 ^ (r1' + 1) = 2 * 2 ^ r1' := Nat.pow_succ'
             have hpr1' : 1 ≤ 2 ^ r1' := pow2_pos_le r1'
             exact hN.2.1 (by omega) (Or.inr (Or.inr (Or.inr rfl))) (InPool.zzw0Base r1')
-              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega)
+              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+                omega)
               (by rw [hpowr] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
     | @step _ m1 kf1 dr1 s1 hs1 =>
         rcases inPool_mrg_anc (nonHaltPk_mrgAnc hpk) hs1 with ⟨hm1, ha1⟩
         have hm01 : MergedRunFrames specL ((.W01, 0) :: s1) := mergedRunFrames_cons_fixed rfl hm1
         have ha01 : AnchoredFrames specL ((.W01, 0) :: s1) := ancL_nz (by decide) 0 ha1
         have hp1 := peelZeroL_pushZerosL_succ (3 * m1) hm01 ha01 (fun hc => nomatch hc)
-        rw [hp1, if_neg (by dsimp only; exact hne_dR)]
+        rw [hp1, ite_eq_right (by dsimp only; exact hne_dR)]
         dsimp only
         rw [hq_0, hb_eq]
         cases m1 with
         | zero =>
             rw [show 3 * 0 = 0 by decide, pushZerosL_zero,
-              okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
-            simp only [peelZeroL, ite_true, ite_false]
+              okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by omega)]
+            simp only [peelZeroL, ite_true]
             rw [show 2 * (M + q) + 1 + 2 = 2 * (M + q + 1) + 1 by omega]
             have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
             have hpowkf1 : 2 ^ (0 + 1 + kf1) = 2 * 2 ^ kf1 := by
@@ -5827,21 +6019,25 @@ private theorem okAl0_inPool_big_of_ih {N : ℕ} (hN : InPoolBigN N)
                 dsimp only; rw [← hs1_eq]
                 exact hN.1 (by omega) hpk hs1 (by clear hne_dR hpos_dR hq_0 hq_1; omega)
                   (by rw [hpow1]; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega) (by omega)
-                  (by rw [hpow1]; rw [hpowkf1] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
+                  (by
+                    rw [hpow1]; rw [hpowkf1] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1;
+                    omega)
         | succ m1' =>
             have hp2 := peelZeroL_pushZerosL_succ (3 * m1' + 2) hm01 ha01 (fun hc => nomatch hc)
-            rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbadE), if_neg (by omega)]
+            rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbadE), ite_eq_right (by omega)]
             dsimp only
-            rw [show 3 * (m1' + 1) = (3 * m1' + 2) + 1 by omega, hp2, if_pos rfl,
+            rw [show 3 * (m1' + 1) = (3 * m1' + 2) + 1 by omega, hp2, ite_eq_left rfl,
               show pushZerosL (3 * m1' + 2) ((.W01, 0) :: s1) =
                 bumpZeroL (pushZerosL (3 * m1' + 1) ((.W01, 0) :: s1)) by
-                rw [← pushZerosL_one, ← pushZerosL_add 1 (3 * m1' + 1) hm01 ha01 (fun hc => nomatch hc),
+                rw [← pushZerosL_one, ← pushZerosL_add 1 (3 * m1' + 1) hm01 ha01 (fun hc =>
+                  nomatch hc),
                   show 1 + (3 * m1' + 1) = 3 * m1' + 2 by omega]]
             have hpowm1 : 2 ^ (m1' + 1 + 1 + kf1) = 2 * 2 ^ (m1' + 1 + kf1) := by
               rw [show m1' + 1 + 1 + kf1 = (m1' + 1 + kf1) + 1 by omega, Nat.pow_succ']
             have hpm1 : 1 ≤ 2 ^ (m1' + 1 + kf1) := pow2_pos_le _
             exact hN.2.1 (by omega) hpk (InPool.step m1' kf1 dr1 hs1)
-              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega)
+              (pushZerosL_ne_nil _ (fun hc => nomatch hc)) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+                omega)
               (by rw [hpowm1] at hbig_n; clear hcn_odd hne_dR hpos_dR hq_0 hq_1; omega)
 
 private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
@@ -5865,7 +6061,8 @@ private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             dsimp only [pushW001, pushRun]
             apply okDl_drain_3k kf 0 c (2 * M + 1) [(.W001, 0)] 0
               (mrgL_pushW001 0 mrgL_nil) (ancL_pushW001 0 (L := []) trivial) (fun hc => nomatch hc)
-              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by omega)
+              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by
+                omega)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
             rw [okDl_w001_step (by omega) (by omega) (by omega) (by omega),
               show 3 * kf + 3 * 0 + 3 = 3 * (kf + 1) by omega]
@@ -5886,11 +6083,13 @@ private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             have hmZ : MergedRunFrames specL [(.Z00, 0), (.W001, 0)] :=
               mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil)
             have haZ : AnchoredFrames specL [(.Z00, 0), (.W001, 0)] :=
-              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                nomatch hc)
                 (ancL_nz (t := TokL.W001) (by decide) 0 trivial)
             apply okDl_drain_3k kf 0 c (2 * M + 1) [(.Z00, 0), (.W001, 0)] 0
               hmZ haZ (fun hc => nomatch hc)
-              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by omega)
+              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by
+                omega)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
             apply okDl_all2Shortcut (by omega) (by omega) (by omega) (by omega)
             simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
@@ -5904,10 +6103,13 @@ private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             exact ⟨⟨⟨by omega, by omega⟩, by omega⟩, Or.inl (Or.inl (Or.inl (by omega)))⟩
         | zzw0Base =>
             have hm0 : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+              mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+                (mrgL_pushW001 0 mrgL_nil))
             have ha0 : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W001, 0)] :=
-              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc => nomatch hc)
-                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc => nomatch hc)
+              anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W001, 0)]) (fun hc =>
+                nomatch hc)
+                (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W001, 0)]) (fun hc =>
+                  nomatch hc)
                   (ancL_nz (t := TokL.W001) (by decide) 0 trivial))
             have hbm : bumpZeroL (pushZerosL (3 * kf) [(.Z00, 0), (.Z00, 0), (.W001, 0)]) =
                 pushZerosL (3 * kf) [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] := by
@@ -5927,20 +6129,24 @@ private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
                     (xs := [(.W01, 0)]) (fun hc => nomatch hc)
                     (ancL_nz (t := TokL.W01) (by decide) 0 trivial)))
             apply okDl_drain_3k kf 0 c (2 * M + 1) _ 0 hmZ haZ (fun hc => nomatch hc)
-              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by omega)
+              (by simp only [Nat.pow_zero, Nat.mul_one]; omega) hcodd (by omega) (by omega) (by
+                omega)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
             apply okDl_all2Shortcut (by omega) (by omega) (by omega) (by omega)
             simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
             have hlt_sh : 12 * 2 ^ kf < c - 4 * (2 ^ kf - 1) := by omega
             simp only [hlt_sh, decide_true, Bool.not_true, Bool.false_eq_true, ite_false,
-              okCoreMod2, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, div2_2n1, Nat.zero_add]
+              okCoreMod2, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, div2_2n1,
+                Nat.zero_add]
             have hpow3 : 2 ^ (kf + 2 + 1) = 8 * 2 ^ kf := by
               rw [show kf + 2 + 1 = 3 + kf by omega, Nat.pow_add 2 3 kf]
             rw [hpow3]
-            exact ⟨⟨⟨by omega, by omega⟩, by clear hcodd; omega⟩, Or.inl (Or.inl (Or.inl (by clear hcodd; omega)))⟩
+            exact ⟨⟨⟨by omega, by omega⟩, by clear hcodd; omega⟩,
+              Or.inl (Or.inl (Or.inl (by clear hcodd; omega)))⟩
         | @step _ m kf' dr' sub hsub =>
             rcases inPool_mrg_anc (nonHaltPk_mrgAnc hpk) hsub with ⟨hm_s, ha_s⟩
-            have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+            have hm0 : MergedRunFrames specL ((.W01, 0) :: sub) :=
+              mergedRunFrames_cons_fixed rfl hm_s
             have ha0 : AnchoredFrames specL ((.W01, 0) :: sub) := ancL_nz (by decide) 0 ha_s
             have hbm : bumpZeroL (pushZerosL (3 * m + 1) ((.W01, 0) :: sub)) =
                 pushZerosL (3 * m) ((.Z00, 0) :: (.W01, 0) :: sub) := by
@@ -5960,24 +6166,30 @@ private theorem inPool_big_F2_step {N : ℕ} (ih : ∀ n < N, InPoolBigN n)
             have hpm_le : 2 * 2 ^ m ≤ 2 ^ (m + 1 + kf') := by
               rw [hpow_kf]; have := Nat.mul_le_mul_left (2 * 2 ^ m) hpkf'; omega
             apply okDl_drain_3k m 0 c (2 * M + 1) _ 0 hmZ haZ (fun hc => nomatch hc)
-              (by simp only [Nat.pow_zero, Nat.mul_one]; clear hcodd; omega) hcodd (by omega) (by omega) (mod2_2n1 _)
+              (by simp only [Nat.pow_zero, Nat.mul_one]; clear hcodd; omega) hcodd (by omega) (by
+                omega) (mod2_2n1 _)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
-            apply okDl_z00_drain1 (by clear hcodd; omega) (by omega) (by omega) (mod2_2n1 _) (by omega) rfl
+            apply okDl_z00_drain1 (by clear hcodd; omega) (by omega) (by omega) (mod2_2n1 _) (by
+              omega) rfl
             dsimp only [peelZeroL]
-            have hmD : MergedRunFrames specL ((.D011, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+            have hmD : MergedRunFrames specL ((.D011, 0) :: sub) :=
+              mergedRunFrames_cons_fixed rfl hm_s
             have haD : AnchoredFrames specL ((.D011, 0) :: sub) := ancL_nz (by decide) 0 ha_s
             rw [pushZerosL_succ (3 * m) hmD haD (fun hc => nomatch hc)]
             dsimp only [bumpZeroL]
-            have hmD0 : MergedRunFrames specL ((.D0011, 0) :: sub) := mergedRunFrames_cons_fixed rfl hm_s
+            have hmD0 : MergedRunFrames specL ((.D0011, 0) :: sub) :=
+              mergedRunFrames_cons_fixed rfl hm_s
             have haD0 : AnchoredFrames specL ((.D0011, 0) :: sub) := ancL_nz (by decide) 0 ha_s
             apply okDl_drain_3k m 0 (c - 4 * (2 ^ m - 1) - 4) (2 * M + 1) _ 0
               hmD0 haD0 (fun hc => nomatch hc)
-              (by simp only [Nat.pow_zero, Nat.mul_one]; clear hcodd; omega) (by omega) (by omega) (by omega) (mod2_2n1 _)
+              (by simp only [Nat.pow_zero, Nat.mul_one]; clear hcodd; omega) (by omega) (by
+                omega) (by omega) (mod2_2n1 _)
             simp only [Nat.zero_add, Nat.pow_zero, Nat.mul_one]
             set c2 := c - 4 * (2 ^ m - 1) - 4 - 4 * (2 ^ m - 1)
             have hc2_eq : c2 = c - 8 * 2 ^ m + 4 := by clear hcodd; omega
             have hc2_odd : c2 % 2 = 1 := by rw [hc2_eq]; omega
-            rw [okDl_d0011_step (by rw [hc2_eq]; clear hcodd hc2_odd; omega) hc2_odd (by omega) (mod2_2n1 _)]
+            rw [okDl_d0011_step (by rw [hc2_eq]; clear hcodd hc2_odd; omega) hc2_odd (by
+              omega) (mod2_2n1 _)]
             have hdiff : 4 * 2 ^ kf' + 4 ≤ 3 * c2 - 2 * 2 ^ M := by
               rw [hc2_eq]
               clear hcodd hc2_odd hc2_eq
@@ -6033,7 +6245,8 @@ private theorem okAl0_inPool_big {pk : PoolKind} {kf dr dR c M : ℕ} {L : List 
     (hpk : NonHaltPk pk) (h : InPool pk kf dr L) (hdR3 : 3 ≤ dR)
     (hc1 : 1 ≤ c) (hcodd : c % 2 = 1) (hclt : c < 2 ^ M) (hM2 : 2 ≤ M)
     (hMq : kf + 5 ≤ M + (dR + 3) / 2)
-    (hbig : 12 * (2 ^ kf) + 3 < (2 ^ ((dR + 3) / 2)) * (3 * c - 2 * (2 ^ M)) ∧ 2 * (2 ^ M) < 3 * c) :
+    (hbig : 12 * (2 ^ kf) + 3 < (2 ^ ((dR + 3) / 2)) * (3 * c - 2 * (2 ^ M)) ∧ 2 * (2 ^ M)
+      < 3 * c) :
     okAl0 dR false c (2 * M + 1) L 0 = true :=
   okAl0_inPool_big_of_ih (inPool_big_ind kf) le_rfl hpk h hdR3 hc1 hcodd hclt hM2 hMq hbig
 
@@ -6048,7 +6261,8 @@ private theorem grow_al0_of_br1 {pk : PoolKind} {kf dr k M : ℕ} {sub : List (T
     rw [show k + 5 = 5 + k by omega, Nat.pow_add 2 5 k] at this; exact this
   have h2Mkkf : 4 * (2 ^ k * 2 ^ kf) ≤ 2 ^ M := by
     have := Nat.pow_le_pow_right (n := 2) (by decide) hMkkf
-    rw [show k + kf + 2 = 2 + (k + kf) by omega, Nat.pow_add 2 2 (k + kf), Nat.pow_add 2 k kf] at this
+    rw [show k + kf + 2 = 2 + (k + kf) by omega, Nat.pow_add 2 2 (k + kf),
+      Nat.pow_add 2 k kf] at this
     exact this
   have h2M_ev : 2 ∣ 2 ^ M := by
     rw [show M = (M - 1) + 1 by omega, Nat.pow_succ']; exact ⟨2 ^ (M - 1), rfl⟩
@@ -6096,7 +6310,8 @@ private theorem inPool_w01_ne_nil {kf dr : ℕ} {L : List (TokL × ℕ)} (h : In
 private theorem inPool_w01_dr_mod8 {kf dr : ℕ} {L : List (TokL × ℕ)}
     (h : InPool .w01 kf dr L) (h8 : dr % 8 = 0) :
     (kf = 0 ∧ dr = 0 ∧ L = [(.W01, 0)]) ∨
-    (∃ kf' dr' sub, InPool .w01 kf' dr' sub ∧ kf = kf' + 1 ∧ dr = 2 * dr' ∧ L = pushW001 0 sub) := by
+    (∃ kf' dr' sub, InPool .w01 kf' dr' sub ∧ kf = kf' + 1 ∧ dr = 2 * dr' ∧ L
+      = pushW001 0 sub) := by
   cases h with
   | w01Base =>
       cases kf with
@@ -6185,16 +6400,17 @@ private theorem okBr_three_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ
   have hcn_m4 : c_new % 4 = 1 := by
     rcases h2M1_ev with ⟨t, ht⟩; rw [hcn_eq, ht]; omega
   by_cases hM4 : M = k + kf + 4
-  · rcases inPool_w01_dr_mod8 h (hmod8 hM4) with ⟨_, _, rfl⟩ | ⟨kf', dr', sub', hsub', hkf_eq, _, rfl⟩
+  · rcases inPool_w01_dr_mod8 h (hmod8 hM4) with ⟨_, _, rfl⟩ | ⟨kf', dr', sub', hsub', hkf_eq, _,
+      rfl⟩
     · exact okDl_w01_halt (by omega) (by omega) (by omega) (by omega) (by decide)
     · have hbad := guard_dl_false (c := c_new) (b := 2 * (M + 1) + 1)
         (by omega) (by omega) (by omega) (by omega)
-      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
       dsimp only
-      rw [peelZeroL_pushW001_zero, if_neg (fun h => h rfl)]
+      rw [peelZeroL_pushW001_zero, ite_eq_right (fun h => h rfl)]
       have hp2_1 : (peelZeroL (0, (.W01, 0) :: sub').2).1 = 1 := rfl
       have hp2_2 : (peelZeroL (0, (.W01, 0) :: sub').2).2 = sub' := rfl
-      rw [hp2_1, hp2_2, if_neg (by decide), if_pos (by decide), if_pos rfl]
+      rw [hp2_1, hp2_2, ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left rfl]
       set q := (3 * k + 5) / 2
       have hq2 : 2 ≤ q := by omega
       have h2q4 : 4 ≤ 2 ^ q := calc 4 = 2 ^ 2 := rfl
@@ -6207,7 +6423,8 @@ private theorem okBr_three_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ
         have : 1 ≤ t * c_new := by nlinarith
         rw [ht, Nat.mul_assoc]; omega
       have hcn2_lt : 2 ^ q * c_new - 1 < 2 ^ (M + 1 + q) := by
-        have := Nat.mul_lt_mul_of_pos_left (show c_new < 2 ^ (M + 1) by omega) (by omega : 0 < 2 ^ q)
+        have := Nat.mul_lt_mul_of_pos_left (show c_new < 2 ^ (M + 1) by omega) (by
+          omega : 0 < 2 ^ q)
         rw [← hpowMq] at this; omega
       have h2M64 : 2 ^ (M + 1) = 64 * 2 ^ k * 2 ^ kf' := by
         rw [show M + 1 = 6 + k + kf' by omega, Nat.pow_add, Nat.pow_add]
@@ -6217,7 +6434,8 @@ private theorem okBr_three_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ
         have h1 : 12 * 2 ^ k ≤ 12 * 2 ^ k * 2 ^ kf' := by
           have := Nat.mul_le_mul_left (12 * 2 ^ k) hpkf'; simpa using this
         have h2 : 52 * 2 ^ kf' ≤ 52 * 2 ^ k * 2 ^ kf' := by
-          have := Nat.mul_le_mul_right (2 ^ kf') (show 52 ≤ 52 * 2 ^ k by omega); simpa [Nat.mul_assoc] using this
+          have := Nat.mul_le_mul_right (2 ^ kf') (show 52 ≤ 52 * 2 ^ k by
+            omega); simpa [Nat.mul_assoc] using this
         have h64 : 64 * 2 ^ k * 2 ^ kf' = 12 * 2 ^ k * 2 ^ kf' + 52 * 2 ^ k * 2 ^ kf' := by ring
         rw [hcn_eq, h2M64]
         clear hcn_eq h2M64
@@ -6236,10 +6454,10 @@ private theorem okBr_three_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ
       rw [show 2 * (M + 1) + 1 + 2 * q = 2 * (M + 1 + q) + 1 by omega]
       clear hc0_odd hcn_m4 h2M1_ev h2q_ev hbad hpowMq hdiff
       by_cases hodd : (3 * k + 5) % 2 = 1
-      · rw [if_pos hodd]; clear hodd
+      · rw [ite_eq_left hodd]; clear hodd
         exact okDl_bump_inPool_big (Or.inr (Or.inl rfl)) hsub' (inPool_w01_ne_nil hsub')
           hcn2_odd hcn2_lt (by omega) hbig_n
-      · rw [if_neg hodd]; clear hodd
+      · rw [ite_eq_right hodd]; clear hodd
         exact okAl0E_bump_inPool_big (Or.inr (Or.inl rfl)) hsub' (inPool_w01_ne_nil hsub')
           hcn2_odd hcn2_lt (by omega) (by clear hcn2_odd; omega)
   · have hWalk : WalkMOk .w01 k kf c_new (M + 1) := by
@@ -6296,21 +6514,21 @@ private theorem okAl0E_step0 {c b ar : ℕ} {L : List (TokL × ℕ)}
     (hp0 : (peelZeroL L).1 = 0) :
     okAl0E c b L ar = okDl 0 (c - 2) b (peelZeroL L).2 ar := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
-  dsimp only; rw [if_pos hp0]
+  rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
+  dsimp only; rw [ite_eq_left hp0]
 
 private theorem okAl0E_step1_nil {c b ar : ℕ}
     (hc3 : 3 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
     okAl0E c b [(.W01, 0)] ar = okDl 0 (2 * c - 5) (b + 2) [] ar := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+  rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
   simp only [peelZeroL, one_ne_zero, ite_false, ite_true, show 2 * c - 3 - 2 = 2 * c - 5 by omega]
 
 private theorem okAl0E_step1_cons {c b ar : ℕ} {g : TokL × ℕ} {gs : List (TokL × ℕ)}
     (hc3 : 3 ≤ c) (hcodd : c % 2 = 1) (hb5 : 5 ≤ b) (hbodd : b % 2 = 1) :
     okAl0E c b ((.W01, 0) :: g :: gs) ar = okAl0E (2 * c - 3) (b + 2) (g :: gs) ar := by
   have hbad := guard_dl_false (by omega : 1 ≤ c) hcodd hb5 hbodd
-  rw [okAl0E_eq, if_neg (Bool.eq_false_iff.mp hbad), if_neg (by omega)]
+  rw [okAl0E_eq, ite_eq_right (Bool.eq_false_iff.mp hbad), ite_eq_right (by omega)]
   simp only [peelZeroL, one_ne_zero, ite_false, ite_true]
 
 private theorem okAl0_br1_step {k M c0 : ℕ} {L : List (TokL × ℕ)}
@@ -6326,7 +6544,7 @@ private theorem okAl0_br1_step {k M c0 : ℕ} {L : List (TokL × ℕ)}
   have hbad := guard_al0_false hc1 hcodd (by omega : 3 ≤ 2 * M + 1) (by omega)
   rw [okAl0_eq]; simp only [Bool.false_eq_true, ite_false]
   by_cases hev : (3 * k + 3) % 2 = 0
-  · rw [if_pos hev, if_neg (Bool.eq_false_iff.mp hbad)]
+  · rw [ite_eq_left hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     set q := (3 * k + 3) / 2 + 1
     have hq4 : 4 ≤ q := by omega
     have h2q16 : 16 ≤ 2 ^ q := calc 16 = 2 ^ 4 := rfl
@@ -6342,8 +6560,8 @@ private theorem okAl0_br1_step {k M c0 : ℕ} {L : List (TokL × ℕ)}
       rw [Nat.mul_add, Nat.mul_one] at hle; omega
     rw [show 2 * M + 1 + (3 * k + 3) + 2 = 2 * (M + q) + 1 by omega]
     exact hodd q (by omega) rfl hq4 h2q16 h16div hcn_odd hcn_lt
-  · rw [if_neg hev, if_neg (Bool.eq_false_iff.mp hbad)]
-    rw [hp0, if_neg (by omega)]
+  · rw [ite_eq_right hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
+    rw [hp0, ite_eq_right (by omega)]
     set q := (3 * k + 3 + 0 + 3) / 2
     have hq3 : 3 ≤ q := by omega
     have h2q8 : 8 ≤ 2 ^ q := calc 8 = 2 ^ 3 := rfl
@@ -6389,7 +6607,8 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
           have hmZ : MergedRunFrames specL [(.Z00, 0), (.W01, 0)] :=
             mergedRunFrames_cons_fixed rfl hm0
           have haZ : AnchoredFrames specL [(.Z00, 0), (.W01, 0)] :=
-            anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc => nomatch hc) ha0
+            anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc =>
+              nomatch hc) ha0
           apply okDl_drain_3k k 0 (2 ^ (k + 2) - 1) (2 * (k + 2) + 1) _ 1 hmZ haZ
             (fun hc => nomatch hc) (by simp only [Nat.pow_zero, Nat.mul_one]; rw [h2M4]; omega)
             hodd0 (by omega) (by omega) (by omega)
@@ -6397,12 +6616,13 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
             show 2 ^ (k + 2) - 1 - 4 * (2 ^ k - 1) = 3 by rw [h2M4]; omega]
           have hbad := guard_dl_false (c := 3) (b := 2 * (k + 2) + 1)
             (by decide) (by decide) (by omega) (by omega)
-          rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+          rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
           dsimp only
-          have hsh_f : okAll2Shortcut (3 * k / 3) 3 (2 * (k + 2) + 1) [(.Z00, 0), (.W01, 0)] = false := by
-            simp [okAll2Shortcut, splitAll2, splitAll2Aux, peelZeroL]
-          rw [hsh_f, Bool.and_false, if_neg Bool.false_ne_true, if_pos (by decide),
-            if_pos (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
+          have hsh_f : okAll2Shortcut (3 * k / 3) 3 (2 * (k + 2) + 1) [(.Z00, 0), (.W01, 0)]
+            = false := by
+            simp [okAll2Shortcut, splitAll2, splitAll2Aux]
+          rw [hsh_f, Bool.and_false, ite_eq_right Bool.false_ne_true, ite_eq_left (by decide),
+            ite_eq_left (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
           simp only [peelZeroL, one_ne_zero, ite_false, ite_true]
           have hmD : MergedRunFrames specL [(.D011, 0)] := fun _ => rfl
           have haD : AnchoredFrames specL [(.D011, 0)] := ancL_nz (by decide) 0 trivial
@@ -6445,7 +6665,8 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   · intro q hkp hqe hq3 h2q8 h8d hc1_odd hc1_lt
                     clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                     dsimp only [peelZeroL, peelW001]
-                    have hc1_ge3 : 3 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                    have hc1_ge3 : 3 ≤ 2 ^ q * c0 - 1 := by
+                      have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                     rw [okAl0E_step1_nil hc1_ge3 hc1_odd (by omega) (mod2_2n1 _),
                       show 2 * (M + q) + 1 + 2 = 2 * (M + q + 1) + 1 by omega]
                     have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
@@ -6455,13 +6676,16 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                       (by rw [hpow1]; clear hc1_odd; omega)
                   · intro q hkp hqe hq4 h2q16 h16div hc1_odd hc1_lt
                     clear hkp hqe h2M_ev hc0_odd h2M8 hpk hc0_lt
-                    have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                    have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by
+                      have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                     rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                     dsimp only [peelZeroL, peelW001]
-                    rw [okDl_w01_nil_eq (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)]
-                    apply okDl_empty_core (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
+                    rw [okDl_w01_nil_eq (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                      omega) (mod2_2n1 _)]
+                    apply okDl_empty_core (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                      omega) (mod2_2n1 _)
                     dsimp only [okEmptyCore]
-                    rw [if_neg (by decide), if_neg (by decide)]
+                    rw [ite_eq_right (by decide), ite_eq_right (by decide)]
                     simp only [okCoreMod2, Bool.and_eq_true, Bool.or_eq_true,
                       decide_eq_true_eq, div2_2n1]
                     have hP64 : 64 ≤ 2 ^ (M + q) := calc 64 = 2 ^ 6 := rfl
@@ -6487,7 +6711,8 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                       · intro q hkp hqe hq3 h2q8 h8div hc1_odd hc1_lt
                         clear hkp hqe h2M_ev hc0_odd h2M8 hpk hc0_lt
                         dsimp only [peelZeroL, peelW001]
-                        have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                        have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by
+                          have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                         rw [okAl0E_step1_cons (by omega) hc1_odd (by omega) (mod2_2n1 _),
                           okAl0E_step0 (by omega) (by omega) (by omega) (by omega) rfl]
                         dsimp only [peelZeroL, peelW001]
@@ -6495,7 +6720,7 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                           show 2 * (M + q) + 1 + 2 = 2 * (M + q + 1) + 1 by omega]
                         apply okDl_empty_core (by omega) (by omega) (by omega) (mod2_2n1 _)
                         dsimp only [okEmptyCore]
-                        rw [if_neg (by decide), if_neg (by decide)]
+                        rw [ite_eq_right (by decide), ite_eq_right (by decide)]
                         simp only [okCoreMod2, Bool.and_eq_true, Bool.or_eq_true,
                           decide_eq_true_eq, div2_2n1]
                         have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
@@ -6505,16 +6730,18 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                           rcases h8div with ⟨t, ht⟩
                           have : 1 ≤ t * c0 := by nlinarith
                           rw [ht, Nat.mul_assoc]; clear hc1_odd hc1_lt hP64 hpow1; omega
-                        exact ⟨⟨⟨by omega, by clear hm16; omega⟩, by rw [hpow1]; clear hc1_odd hm16; omega⟩,
+                        exact ⟨⟨⟨by omega, by clear hm16; omega⟩, by
+                          rw [hpow1]; clear hc1_odd hm16; omega⟩,
                           Or.inl (Or.inr ⟨by decide, Or.inl hm16⟩)⟩
                       · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                         clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                        have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                        have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by
+                          have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                         rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                         dsimp only [peelZeroL, peelW001]
                         have hbad := guard_dl_false (c := 2 ^ q * c0 + 1 - 2) (b := 2 * (M + q) + 1)
                           (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
-                        rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                        rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                         simp only [peelZeroL, peelW001, bumpZeroL, one_ne_zero, ite_true, ite_false]
                         rw [show 2 * (M + q) + 1 + 2 * 2 = 2 * (M + q + 2) + 1 by omega]
                         have hpow2 : 2 ^ (M + q + 2) = 4 * 2 ^ (M + q) := by
@@ -6538,17 +6765,21 @@ private theorem okBr_one_inPool_nil {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   · intro q hkp hqe hq3 h2q8 h8d hc1_odd hc1_lt
                     clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                     dsimp only [peelZeroL, bumpZeroL, pushW001, pushRun]
-                    have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                    have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by
+                      have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                     rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                     dsimp only [peelZeroL, bumpZeroL, peelW001]
-                    exact okDl_zw_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by clear hc1_odd; omega) (by omega) (by omega)
+                    exact okDl_zw_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                      clear hc1_odd; omega) (by omega) (by omega)
                   · intro q hk_odd hq_eq hq4 h2q16 h16d hc1_odd hc1_lt
                     have hq_case : (k = 1 ∧ q = 4) ∨ 7 ≤ q := by omega
                     clear hk_odd hq_eq h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                    have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                    have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by
+                      have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                     rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                     dsimp only [peelZeroL, bumpZeroL, pushW001, pushRun]
-                    apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
+                    apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                      omega) (mod2_2n1 _)
                     simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
                     have hlt_sh : 0 + 4 * 2 ^ 0 < 2 ^ q * c0 + 1 - 2 := by omega
                     simp only [hlt_sh, decide_true, Bool.not_true, Bool.false_eq_true, ite_false,
@@ -6592,10 +6823,11 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
         | zero =>
             -- w01_0: sub = [(.W01, 0)]
             rw [show 3 * 0 = 0 by decide, pushZerosL_zero]
-            have hbad := guard_al0_false (by omega : 1 ≤ c0) hc0_odd (by omega : 3 ≤ 2 * M + 1) (by omega)
+            have hbad := guard_al0_false (by omega : 1 ≤ c0) hc0_odd (by omega : 3 ≤ 2 * M + 1) (by
+              omega)
             rw [okAl0_eq]; simp only [Bool.false_eq_true, ite_false]
             by_cases hev : (3 * k + 3) % 2 = 0
-            · rw [if_pos hev, if_neg (Bool.eq_false_iff.mp hbad)]
+            · rw [ite_eq_left hev, ite_eq_right (Bool.eq_false_iff.mp hbad)]
               set q := (3 * k + 3) / 2 + 1
               have hq4 : 4 ≤ q := by omega
               have h2q16 : 16 ≤ 2 ^ q := calc 16 = 2 ^ 4 := rfl
@@ -6604,9 +6836,11 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                 rw [show q = (q - 1) + 1 by omega, Nat.pow_succ']; exact ⟨2 ^ (q - 1), rfl⟩
               have hpowMq : 2 ^ (M + q) = 2 ^ q * 2 ^ M := by rw [Nat.add_comm, Nat.pow_add]
               have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
-              have hc1_odd : (2 ^ q * c0 + 1) % 2 = 1 := by rcases h2div with ⟨t, ht⟩; rw [ht, Nat.mul_assoc]; omega
+              have hc1_odd : (2 ^ q * c0 + 1) % 2 = 1 := by
+                rcases h2div with ⟨t, ht⟩; rw [ht, Nat.mul_assoc]; omega
               have hc1_lt : 2 ^ q * c0 + 1 < 2 ^ (M + q) := by
-                have hle : 2 ^ q * (c0 + 1) ≤ 2 ^ (M + q) := by rw [hpowMq]; exact Nat.mul_le_mul_left _ (by omega)
+                have hle : 2 ^ q * (c0 + 1) ≤ 2 ^ (M + q) := by
+                  rw [hpowMq]; exact Nat.mul_le_mul_left _ (by omega)
                 rw [Nat.mul_add, Nat.mul_one] at hle; omega
               rw [show 2 * M + 1 + (3 * k + 3) + 2 = 2 * (M + q) + 1 by omega]
               clear hev h2div h2M_ev hc0_odd h2M8 hpk hc0_lt hpowMq hbad
@@ -6615,9 +6849,10 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
               have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
               have hP16 : 16 ≤ 2 ^ (M + q + 1) := calc 16 = 2 ^ 4 := rfl
                 _ ≤ 2 ^ (M + q + 1) := Nat.pow_le_pow_right (by decide) (by omega)
-              exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by rw [hpow1]; clear hc1_odd; omega)
-            · rw [if_neg hev, if_neg (Bool.eq_false_iff.mp hbad),
-                if_pos (by dsimp only [peelZeroL]; omega)]
+              exact okDl_nil_core0 (k := 0) (by omega) (by omega) (by omega) (by omega) (by
+                rw [hpow1]; clear hc1_odd; omega)
+            · rw [ite_eq_right hev, ite_eq_right (Bool.eq_false_iff.mp hbad),
+                ite_eq_left (by dsimp only [peelZeroL]; omega)]
               dsimp only [peelZeroL]
               set q := (3 * k + 3 + 1 + 3) / 2
               have hq3 : 3 ≤ q := by omega
@@ -6632,12 +6867,14 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                 have : 1 ≤ t * c0 := by nlinarith
                 rw [ht, Nat.mul_assoc]; omega
               have hc1_lt : 2 ^ q * c0 - 1 < 2 ^ (M + q) := by
-                have := Nat.mul_lt_mul_of_pos_left hc0_lt (by omega : 0 < 2 ^ q); rw [← hpowMq] at this; omega
+                have := Nat.mul_lt_mul_of_pos_left hc0_lt (by omega : 0 < 2 ^ q); rw
+                  [← hpowMq] at this; omega
               have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
                 _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
               rw [show 2 * M + 1 + 2 * q = 2 * (M + q) + 1 by omega]
               clear hev h2div h2M_ev hc0_odd h2M8 hpk hc0_lt hpowMq hbad
-              exact okDl_nil_core0 (k := 0) (by omega) hc1_odd (by omega) (by omega) (by clear hc1_odd; omega)
+              exact okDl_nil_core0 (k := 0) (by omega) hc1_odd (by omega) (by omega) (by
+                clear hc1_odd; omega)
         | succ r1 =>
             cases r1 with
             | zero =>
@@ -6650,16 +6887,20 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.W01, 0)]).2 = [(.W001, 0)] by rfl]
-                  rw [okDl_w001_step (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)]
+                  rw [okDl_w001_step (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    omega) (mod2_2n1 _)]
                   have hP16 : 16 ≤ 2 ^ (M + q) := calc 16 = 2 ^ 4 := rfl
                     _ ≤ 2 ^ (M + q) := Nat.pow_le_pow_right (by decide) (by omega)
-                  exact okDl_nil_core0 (k := 1) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (by omega) (by clear hc1_odd; omega)
+                  exact okDl_nil_core0 (k := 1) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    omega) (by omega) (by clear hc1_odd; omega)
                 · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                   clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by
+                    have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.W001, 0)]).2 = [(.Z00, 0), (.W01, 0)] by rfl]
-                  exact okDl_zw_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by clear hc1_odd; omega) (by omega) (by omega)
+                  exact okDl_zw_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    clear hc1_odd; omega) (by omega) (by omega)
             | succ r2 =>
                 have hr2_0 : r2 = 0 := by omega
                 subst hr2_0
@@ -6671,11 +6912,13 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                   rw [show (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)]).2 =
                     [(.Z00, 0), (.Z00, 0), (.W001, 0)] by rfl]
-                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by
+                    have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.Z00, 0), (.W001, 0)]).2 =
                     [(.Z00, 0), (.Z00, 0), (.W01, 0)] by rfl]
-                  apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
+                  apply okDl_all2Shortcut (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    omega) (mod2_2n1 _)
                   simp only [okAll2Shortcut, splitAll2, splitAll2Aux]
                   have hlt_sh : 0 + 4 * 2 ^ 0 < 2 ^ q * c0 - 1 - 2 := by omega
                   simp only [hlt_sh, decide_true, Bool.not_true, Bool.false_eq_true, ite_false,
@@ -6685,11 +6928,13 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   exact ⟨⟨by omega, by clear hc1_odd; omega⟩, by clear hc1_odd; omega⟩
                 · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                   clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                  have hc1_ge25 : 25 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                  have hc1_ge25 : 25 ≤ 2 ^ q * c0 + 1 := by
+                    have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)]).2 =
                     [(.Z00, 0), (.Z00, 0), (.W001, 0)] by rfl]
-                  exact okDl_zzw0_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by clear hc1_odd; omega) (by omega) (by omega)
+                  exact okDl_zzw0_base (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    clear hc1_odd; omega) (by omega) (by omega)
     | @step _ m kf1 dr1 s1 hs1 =>
         cases m with
         | zero =>
@@ -6703,8 +6948,10 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                     apply okAl0_br1_step (by omega) hc0_odd hc0_lt (by omega) rfl
                     · intro q hkp hqe hq3 h2q8 h8d hc1_odd hc1_lt
                       clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by rfl]
-                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by
+                        rfl]
+                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by
+                        have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                       rw [okAl0E_step1_cons (by omega) hc1_odd (by omega) (mod2_2n1 _),
                         okAl0E_step1_nil (by omega) (by omega) (by omega) (by omega),
                         show 2 * (M + q) + 1 + 2 + 2 = 2 * (M + q + 2) + 1 by omega]
@@ -6716,10 +6963,13 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                         (by rw [hpow2]; clear hc1_odd; omega)
                     · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                       clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by
+                        have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                       rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
-                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by rfl]
-                      exact okDl_w01_halt (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _) (by decide)
+                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by
+                        rfl]
+                      exact okDl_w01_halt (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                        omega) (mod2_2n1 _) (by decide)
                 | succ r2 =>
                     have hr2_0 : r2 = 0 := by omega
                     subst hr2_0
@@ -6732,13 +6982,16 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                       clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                       rw [show (peelZeroL [(.W001, 0), (.Z00, 0), (.W001, 0)]).2 =
                         [(.W01, 0), (.Z00, 0), (.W001, 0)] by rfl]
-                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by
+                        have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                       rw [okAl0E_step1_cons (by omega) hc1_odd (by omega) (mod2_2n1 _),
                         okAl0E_step0 (by omega) (by omega) (by omega) (by omega) rfl]
-                      rw [show (peelZeroL [(.Z00, 0), (.W001, 0)]).2 = [(.Z00, 0), (.W01, 0)] by rfl]
+                      rw [show (peelZeroL [(.Z00, 0), (.W001, 0)]).2 = [(.Z00, 0), (.W01, 0)] by
+                        rfl]
                       rw [show 2 * (M + q) + 1 + 2 = 2 * (M + q + 1) + 1 by omega]
                       have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
-                      exact okDl_zw_base (k := 0) (by omega) (by omega) (by rw [hpow1]; clear hc1_odd; omega)
+                      exact okDl_zw_base (k := 0) (by omega) (by omega) (by
+                        rw [hpow1]; clear hc1_odd; omega)
                         (by omega) (by omega)
                     · intro q hk_odd hqe hq4 h2q16 h16d hc1_odd hc1_lt
                       have hk1 : 1 ≤ k := by omega
@@ -6755,9 +7008,10 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                         [(.W01, 0), (.Z00, 0), (.W001, 0)] by rfl]
                       have hbad := guard_dl_false (c := 2 ^ q * c0 + 1 - 2) (b := 2 * (M + q) + 1)
                         (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
-                      simp only [peelZeroL, bumpZeroL, peelW001, pushW001, pushRun, ite_true, ite_false]
-                      rw [okDl_w01_nil_eq (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)]
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
+                      simp only [peelZeroL, bumpZeroL, peelW001, pushW001, pushRun, ite_true]
+                      rw [okDl_w01_nil_eq (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                        omega) (mod2_2n1 _)]
                       exact okDl_nil_core1_a (k := 3) (odd_sub2 (by omega) hc1_odd) (by omega)
                         (by omega) (by clear hc1_odd; omega)
             | @step _ m2 kf2 dr2 s2 hs2 =>
@@ -6769,27 +7023,31 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                 | w01Base =>
                     subst hkf2_0
                     -- w01_2c: sub = [(.W001, 1), (.W01, 0)]
-                    rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0) [(.W01, 0)])) =
+                    rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0 + 1)
+                      ((.W01, 0) :: pushZerosL (3 * 0) [(.W01, 0)])) =
                       [(.W001, 1), (.W01, 0)] by rfl]
                     apply okAl0_br1_step (by omega) hc0_odd hc0_lt (by omega) rfl
                     · intro q hkp hqe hq3 h2q8 h8d hc1_odd hc1_lt
                       clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                       rw [show (peelZeroL [(.W001, 1), (.W01, 0)]).2 =
                         [(.W01, 0), (.W001, 0), (.W01, 0)] by rfl]
-                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 - 1 := by
+                        have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                       rw [okAl0E_step1_cons (by omega) hc1_odd (by omega) (mod2_2n1 _),
                         okAl0E_step0 (by omega) (by omega) (by omega) (by omega) rfl]
-                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by rfl]
+                      rw [show (peelZeroL [(.W001, 0), (.W01, 0)]).2 = [(.W01, 0), (.W01, 0)] by
+                        rfl]
                       exact okDl_w01_halt (by omega) (by omega) (by omega) (by omega) (by decide)
                     · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                       clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                      have hc1_ge5 : 5 ≤ 2 ^ q * c0 + 1 := by
+                        have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                       rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                       rw [show (peelZeroL [(.W001, 1), (.W01, 0)]).2 =
                         [(.W01, 0), (.W001, 0), (.W01, 0)] by rfl]
                       have hbad := guard_dl_false (c := 2 ^ q * c0 + 1 - 2) (b := 2 * (M + q) + 1)
                         (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
                       simp only [peelZeroL, peelW001, bumpZeroL, pushW001, pushRun, one_ne_zero,
                         ite_true, ite_false]
                       rw [okDl_w001_step (by omega) (by omega) (by omega) (by omega),
@@ -6816,18 +7074,24 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                   clear hkp hqe h8d h2M_ev hc0_odd h2M8 hpk hc0_lt
                   rw [show (peelZeroL [(.Z00, 0), (.Z00, 0), (.W01, 0), (.W01, 0)]).2 =
                     [(.Z00, 0), (.W001, 0), (.W01, 0)] by rfl]
-                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by have := Nat.mul_le_mul h2q8 hc0_ge3; omega
+                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 - 1 := by
+                    have := Nat.mul_le_mul h2q8 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.W001, 0), (.W01, 0)]).2 =
                     [(.Z00, 0), (.W01, 0), (.W01, 0)] by rfl]
-                  apply okDl_z00_drain1 (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _) (by omega) rfl
-                  rw [show pushZerosL (3 * 0 + 1) ((.D011, 0) :: (peelZeroL [(.W01, 0), (.W01, 0)]).2) =
+                  apply okDl_z00_drain1 (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    omega) (mod2_2n1 _) (by omega) rfl
+                  rw [show pushZerosL (3 * 0 + 1) ((.D011, 0) :: (peelZeroL [(.W01, 0),
+                    (.W01, 0)]).2) =
                     [(.D0011, 0), (.W01, 0)] by rfl]
-                  rw [okDl_d0011_step (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd)) (by omega) (mod2_2n1 _)]
+                  rw [okDl_d0011_step (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd))
+                    (by omega) (mod2_2n1 _)]
                   have hbad := guard_al0_false (c := 2 ^ q * c0 - 1 - 2 - 4) (b := 2 * (M + q) + 1)
-                    (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd)) (by omega) (mod2_2n1 _)
+                    (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd)) (by
+                      omega) (mod2_2n1 _)
                   rw [okAl0_eq]; simp only [Bool.false_eq_true, ite_false]
-                  rw [if_neg (by decide), if_neg (Bool.eq_false_iff.mp hbad), if_pos (by decide)]
+                  rw [ite_eq_right (by decide), ite_eq_right (Bool.eq_false_iff.mp hbad),
+                    ite_eq_left (by decide)]
                   dsimp only [peelZeroL]
                   rw [show 2 * (M + q) + 1 + 2 * 3 = 2 * (M + q + 3) + 1 by omega]
                   have hpow3 : 2 ^ (M + q + 3) = 8 * 2 ^ (M + q) := by
@@ -6838,15 +7102,20 @@ private theorem okBr_one_inPool_w01 {kf dr k M : ℕ} {sub : List (TokL × ℕ)}
                     (by rw [hpow3]; clear hc1_odd; omega)
                 · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
                   clear hkp hqe h16d h2M_ev hc0_odd h2M8 hpk hc0_lt
-                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge3; omega
+                  have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by
+                    have := Nat.mul_le_mul h2q16 hc0_ge3; omega
                   rw [okAl0E_step0 (by omega) hc1_odd (by omega) (mod2_2n1 _) rfl]
                   rw [show (peelZeroL [(.Z00, 0), (.Z00, 0), (.W01, 0), (.W01, 0)]).2 =
                     [(.Z00, 0), (.W001, 0), (.W01, 0)] by rfl]
-                  apply okDl_z00_drain0 (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _) (by omega) rfl
-                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: (peelZeroL [(.W001, 0), (.W01, 0)]).2) =
+                  apply okDl_z00_drain0 (k := 0) (by omega) (odd_sub2 (by omega) hc1_odd) (by
+                    omega) (mod2_2n1 _) (by omega) rfl
+                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: (peelZeroL [(.W001, 0),
+                    (.W01, 0)]).2) =
                     [(.W001, 0), (.W01, 0), (.W01, 0)] by rfl]
-                  rw [okDl_w001_step (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd)) (by omega) (mod2_2n1 _)]
-                  exact okDl_w01_halt (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd)) (by omega) (mod2_2n1 _) (by decide)
+                  rw [okDl_w001_step (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd))
+                    (by omega) (mod2_2n1 _)]
+                  exact okDl_w01_halt (by omega) (odd_sub4 (by omega) (odd_sub2 (by omega) hc1_odd))
+                    (by omega) (mod2_2n1 _) (by decide)
 
 private theorem okBr_one_zw_1b {k M : ℕ} (hM4 : M = k + 4) :
     okBr 1 (2 * M + 1)
@@ -6879,7 +7148,8 @@ private theorem okBr_one_zw_1b {k M : ℕ} (hM4 : M = k + 4) :
     have hpow1 : 2 ^ (M + q + 1) = 2 * 2 ^ (M + q) := Nat.pow_succ'
     have hP32 : 32 ≤ 2 ^ (M + q + 1) := calc 32 = 2 ^ 5 := rfl
       _ ≤ 2 ^ (M + q + 1) := Nat.pow_le_pow_right (by decide) (by omega)
-    exact okDl_nil_core0 (k := 1) (by omega) (by omega) (by omega) (by omega) (by rw [hpow1]; clear hc1_odd; omega)
+    exact okDl_nil_core0 (k := 1) (by omega) (by omega) (by omega) (by omega) (by
+      rw [hpow1]; clear hc1_odd; omega)
   · intro q hkp hqe hq4 h2q16 h16d hc1_odd hc1_lt
     clear hkp hqe h16d hpk h2M16 hc0_odd hc0_lt
     have hc1_ge15 : 15 ≤ 2 ^ q * c0 + 1 := by have := Nat.mul_le_mul h2q16 hc0_ge11; omega
@@ -6887,13 +7157,15 @@ private theorem okBr_one_zw_1b {k M : ℕ} (hM4 : M = k + 4) :
     dsimp only [peelZeroL, peelW001]
     have hbad := guard_dl_false (c := 2 ^ q * c0 + 1 - 2) (b := 2 * (M + q) + 1)
       (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
-    rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+    rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
     simp only [peelZeroL, bumpZeroL, pushW001, pushRun, peelW001, one_ne_zero, ite_true, ite_false]
-    exact okAl0_nil_core (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (by clear hc1_odd; omega)
+    exact okAl0_nil_core (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (by
+      clear hc1_odd; omega)
 
 private theorem okBr_one_zzw0_1b {k M : ℕ} (hM4 : M = k + 4) :
     okBr 1 (2 * M + 1)
-      (pushZerosL (3 * k + 2) ((.W01, 0) :: [(.W001, 0), (.Z00, 0), (.Z00, 0), (.W001, 0)])) 0 = true := by
+      (pushZerosL (3 * k + 2) ((.W01, 0) :: [(.W001, 0), (.Z00, 0), (.Z00, 0), (.W001, 0)])) 0
+        = true := by
   have hm_s : MergedRunFrames specL [(.W001, 0), (.Z00, 0), (.Z00, 0), (.W001, 0)] := by
     simpa [pushW001, pushRun] using
       mrgL_pushW001 0 (mergedRunFrames_cons_fixed (t := .Z00) rfl
@@ -6936,9 +7208,11 @@ private theorem okBr_one_zzw0_1b {k M : ℕ} (hM4 : M = k + 4) :
     dsimp only [peelZeroL, peelW001]
     have hbad := guard_dl_false (c := 2 ^ q * c0 + 1 - 2) (b := 2 * (M + q) + 1)
       (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (mod2_2n1 _)
-    rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
-    simp only [peelZeroL, bumpZeroL, peelW001, pushW001, pushRun, ne_eq, not_true_eq_false, ite_true, ite_false]
-    apply okDl_z00_mod2_step1 (k := 1) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (by omega) (mod2_2n1 _)
+    rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
+    simp only [peelZeroL, bumpZeroL, peelW001, pushW001, pushRun, ne_eq, not_true_eq_false,
+      ite_true, ite_false]
+    apply okDl_z00_mod2_step1 (k := 1) (by omega) (odd_sub2 (by omega) hc1_odd) (by omega) (by
+      omega) (mod2_2n1 _)
     exact okDl_d011_nil_core (by omega) (by omega) (by omega) (by clear hc1_odd; omega)
 
 -- 6D. Descent, Empty-Core Closure (`okCoreMod1`, `okAll2Core`, `okCoreMod2`), & Section 7 Exports
@@ -6949,13 +7223,14 @@ private theorem okDl_z00_hit0 {k c b d0 ar : ℕ} {g : TokL × ℕ} {gs : List (
     (hnext : okBr c b (pushZerosL (3 * k + 2) ((.W01, 0) :: (peelZeroL (g :: gs)).2)) ar = true) :
     okDl (3 * k) c b ((.Z00, d0) :: g :: gs) (ar + 1) = true := by
   have hbad := guard_dl_false (c := c) (b := b) (by omega) (by omega) hb5 hbodd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
   dsimp only
-  by_cases hsh : ((3 * k) % 3 = 0 && okAll2Shortcut ((3 * k) / 3) c b ((.Z00, d0) :: g :: gs)) = true
-  · rw [if_pos hsh]
-  · rw [if_neg hsh, if_pos (by rcases hc13 with rfl | rfl <;> decide),
-      if_pos (by simp only [Bool.and_eq_true, decide_eq_true_eq]; exact ⟨by omega, by omega⟩),
-      if_pos hp0, show ar + 1 - 1 = ar by omega]
+  by_cases hsh : ((3 * k) % 3 = 0 && okAll2Shortcut ((3 * k) / 3) c b ((.Z00, d0) :: g :: gs))
+    = true
+  · rw [ite_eq_left hsh]
+  · rw [ite_eq_right hsh, ite_eq_left (by rcases hc13 with rfl | rfl <;> decide),
+      ite_eq_left (by simp only [Bool.and_eq_true, decide_eq_true_eq]; exact ⟨by omega, by omega⟩),
+      ite_eq_left hp0, show ar + 1 - 1 = ar by omega]
     exact hnext
 
 private theorem inPool_descent_z00_case {pk : PoolKind} (hba : poolBaseMrgAnc pk)
@@ -7000,7 +7275,8 @@ private theorem inPool_descent_z00_case {pk : PoolKind} (hba : poolBaseMrgAnc pk
           simp only [Nat.pow_zero, Nat.one_mul]; rw [hdr_new]
           exact Nat.sub_le_sub_right hle 4
         apply ih (C_cur - 4) (by clear hcodd hc13 hdr_eq hdr_new hmul hle; omega)
-          (k0 := 0) hstep hc_ge1 (odd_sub4 hc_ge5 hcodd) hle' (by clear hcodd hc13 hdr_eq hdr_new hmul hle; omega)
+          (k0 := 0) hstep hc_ge1 (odd_sub4 hc_ge5 hcodd) hle' (by
+            clear hcodd hc13 hdr_eq hdr_new hmul hle; omega)
         intro kc kf' dr' sub' c_hit hs' hc' hsum heq
         simp only [Nat.pow_zero, Nat.one_mul] at heq
         rw [hdr_new] at heq
@@ -7011,7 +7287,8 @@ private theorem inPool_descent_z00_case {pk : PoolKind} (hba : poolBaseMrgAnc pk
           exact sub4_add_eq (by omega) h4le heq
         exact hhit kc kf' dr' sub' c_hit hs' hc' hsum' heq'
 
-private theorem inPool_descent_step {pk : PoolKind} (hba : poolBaseMrgAnc pk) {M ar C_cur : ℕ} (hM2 : 2 ≤ M)
+private theorem inPool_descent_step {pk : PoolKind} (hba : poolBaseMrgAnc pk) {M ar C_cur : ℕ}
+    (hM2 : 2 ≤ M)
     (ih : ∀ c_lt, c_lt < C_cur → ∀ {k0 kf dr : ℕ} {L : List (TokL × ℕ)},
       InPool pk kf dr L → 1 ≤ c_lt → c_lt % 2 = 1 → c_lt ≤ (2 ^ k0) * dr → k0 + kf + 1 ≤ M →
       (∀ kc kf' dr' sub c_hit,
@@ -7056,7 +7333,8 @@ private theorem inPool_descent_step {pk : PoolKind} (hba : poolBaseMrgAnc pk) {M
               (.Z00, 0) :: pushZerosL (3 * r' + 1) [(.Z00, 0), (.W01, 0)] := by
             rw [show 3 * (r' + 1) = (3 * r' + 1) + 2 by omega, pushZerosL_add2]
           have hInZ : InPool .zw (r' + 1) (4 * (2 ^ (r' + 1) - 1))
-              ((.Z00, 0) :: pushZerosL (3 * r' + 1) [(.Z00, 0), (.W01, 0)]) := hrew ▸ InPool.zwBase (r' + 1)
+              ((.Z00, 0) :: pushZerosL (3 * r' + 1) [(.Z00, 0), (.W01, 0)]) :=
+                hrew ▸ InPool.zwBase (r' + 1)
           have hdr_pos : 0 < 4 * (2 ^ (r' + 1) - 1) := by
             have := pow2_pos_le r'; rw [Nat.pow_succ']; omega
           rw [hrew]
@@ -7098,7 +7376,8 @@ private theorem inPool_descent_step {pk : PoolKind} (hba : poolBaseMrgAnc pk) {M
               ((.Z00, 0) :: pushZerosL (3 * m' + 2) ((.W01, 0) :: s1)) :=
             hrew ▸ InPool.step (m' + 1) kf1 dr1 hs1
           have hdr_pos : 0 < dr_tot := by
-            have := pow2_pos_le m'; rw [show dr_tot = 4 * (2 ^ (m' + 1) - 1) + 2 ^ (m' + 1 + 1) * dr1 from rfl,
+            have := pow2_pos_le m';
+            rw [show dr_tot = 4 * (2 ^ (m' + 1) - 1) + 2 ^ (m' + 1 + 1) * dr1 from rfl,
               Nat.pow_succ']; omega
           rw [hrew]
           exact inPool_descent_z00_case hba hM2 ih hInZ hdr_pos hc1 hcodd hle hMle hhit
@@ -7207,7 +7486,8 @@ private theorem okCoreMod1_step {k c M : ℕ}
               | step _ _ _ _ => omega
               | zwBase =>
                   subst hkf2_0
-                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0) [(.Z00, 0), (.W01, 0)]) =
+                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0) [(.Z00, 0),
+                    (.W01, 0)]) =
                     [(.W001, 0), (.Z00, 0), (.W01, 0)] by rfl]
                   exact okBr_one_zw_1b (by omega)
         · rcases inPool_mrg_anc (pk := .zw) trivial hs' with ⟨hm_s, ha_s⟩
@@ -7274,7 +7554,8 @@ private theorem okCoreMod1_step {k c M : ℕ}
               | step _ _ _ _ => omega
               | zzw0Base =>
                   subst hkf2_0
-                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0) [(.Z00, 0), (.Z00, 0), (.W001, 0)]) =
+                  rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: pushZerosL (3 * 0) [(.Z00, 0),
+                    (.Z00, 0), (.W001, 0)]) =
                     [(.W001, 0), (.Z00, 0), (.Z00, 0), (.W001, 0)] by rfl]
                   exact okBr_one_zzw0_1b (by omega)
         · rcases inPool_mrg_anc (pk := .zzw0) trivial hs' with ⟨hm_s, ha_s⟩
@@ -7310,7 +7591,8 @@ private theorem okAll2Core_step {k c M : ℕ}
         simpa [Nat.add_zero] using InPool.step k 0 0 InPool.nil
       by_cases hgt : 4 * (2 ^ k - 1) < c - 4
       · apply okDl_drain_inPool (pk := .nil) trivial 0 (c - 4) (2 * M + 1) 2 hStep
-          (by simp only [Nat.pow_zero, Nat.one_mul]; omega) (by omega) (by omega) (by omega) (by omega)
+          (by simp only [Nat.pow_zero, Nat.one_mul]; omega) (by omega) (by omega) (by omega) (by
+            omega)
         simp only [Nat.zero_add, Nat.pow_zero, Nat.one_mul, poolBase]
         have hpow1 : 2 ^ (k + 1) = 2 * 2 ^ k := Nat.pow_succ'
         exact okDl_nil_core0 (by omega) (by omega) hM2 (by omega) (by rw [hpow1]; omega)
@@ -7366,8 +7648,10 @@ private theorem okCoreMod2_step {k c M : ℕ}
       have hmZ : MergedRunFrames specL [(.Z00, 0), (.Z00, 0), (.W01, 0)] :=
         mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl hm0)
       have haZ : AnchoredFrames specL [(.Z00, 0), (.Z00, 0), (.W01, 0)] :=
-        anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W01, 0)]) (fun hc => nomatch hc)
-          (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc => nomatch hc) ha0)
+        anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.Z00, 0), (.W01, 0)]) (fun hc =>
+          nomatch hc)
+          (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0) (xs := [(.W01, 0)]) (fun hc =>
+            nomatch hc) ha0)
       apply okDl_drain_3k k 0 (2 ^ (k + 2) - 1) (2 * (k + 2) + 1) _ 2 hmZ haZ
         (fun hc => nomatch hc) (by simp only [Nat.pow_zero, Nat.mul_one]; rw [h2M4eq]; omega)
         (by rw [h2M4eq]; omega) (by omega) (by omega) (by omega)
@@ -7390,7 +7674,7 @@ private theorem okCoreMod2_step {k c M : ℕ}
       have hcw_eq : c_w = 4 * 2 ^ k + 1 := by dsimp only [c_w]; rw [h2M8eq]; omega
       have hbad := guard_dl_false (c := c_w) (b := 2 * (k + 2 + 1) + 1)
         (by omega) (by omega) (by omega) (by omega)
-      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)]
+      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)]
       simp only [peelZeroL, peelW001, bumpZeroL, one_ne_zero, ite_true, ite_false]
       set q := (3 * k + 5) / 2
       have hq2 : 2 ≤ q := by omega
@@ -7399,13 +7683,15 @@ private theorem okCoreMod2_step {k c M : ℕ}
       have h2q_ev : 2 ∣ 2 ^ q := by
         rw [show q = (q - 1) + 1 by omega, Nat.pow_succ']; exact ⟨2 ^ (q - 1), rfl⟩
       have hpowMq : 2 ^ (k + 3 + q) = 2 ^ q * 2 ^ (k + 3) := by rw [Nat.add_comm, Nat.pow_add]
-      have hcn_ge3 : 3 ≤ 2 ^ q * c_w - 1 := by have := Nat.mul_le_mul h2q4 (show 1 ≤ c_w by omega); omega
+      have hcn_ge3 : 3 ≤ 2 ^ q * c_w - 1 := by
+        have := Nat.mul_le_mul h2q4 (show 1 ≤ c_w by omega); omega
       have hcn_odd : (2 ^ q * c_w - 1) % 2 = 1 := by
         rcases h2q_ev with ⟨t, ht⟩
         have : 1 ≤ t * c_w := by nlinarith
         rw [ht, Nat.mul_assoc]; omega
       have hcn_lt : 2 ^ q * c_w - 1 < 2 ^ (k + 3 + q) := by
-        have := Nat.mul_lt_mul_of_pos_left (show c_w < 2 ^ (k + 3) by rw [show k + 3 = k + 2 + 1 by omega, h2M8eq]; omega)
+        have := Nat.mul_lt_mul_of_pos_left (show c_w < 2 ^ (k + 3) by
+          rw [show k + 3 = k + 2 + 1 by omega, h2M8eq]; omega)
           (by omega : 0 < 2 ^ q)
         rw [← hpowMq] at this; omega
       have hP32 : 32 ≤ 2 ^ (k + 3 + q) := calc 32 = 2 ^ 5 := rfl
@@ -7413,11 +7699,13 @@ private theorem okCoreMod2_step {k c M : ℕ}
       rw [show 2 * (k + 2 + 1) + 1 + 2 * q = 2 * (k + 3 + q) + 1 by omega]
       clear h2q_ev hpowMq hbad hcw_eq h2M8eq
       by_cases hodd : (3 * k + 5) % 2 = 1
-      · rw [if_pos hodd]; clear hodd
-        exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by clear hcn_odd; omega)
-      · rw [if_neg hodd]; clear hodd
+      · rw [ite_eq_left hodd]; clear hodd
+        exact okDl_nil_core0 (k := 0) (by omega) hcn_odd (by omega) (by omega) (by
+          clear hcn_odd; omega)
+      · rw [ite_eq_right hodd]; clear hodd
         rw [okAl0E_nil_of_gt1 hcn_ge3 hcn_odd (by omega) (mod2_2n1 _)]
-        exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by omega) (by clear hcn_odd; omega)
+        exact okDl_nil_core0 (k := 0) (by omega) (odd_sub2 hcn_ge3 hcn_odd) (by omega) (by
+          omega) (by clear hcn_odd; omega)
     · have h2M32 : 32 * 2 ^ k ≤ 2 ^ M := by
         have := Nat.pow_le_pow_right (n := 2) (by decide) hMk5
         rw [show k + 5 = 5 + k by omega, Nat.pow_add 2 5 k] at this; exact this
@@ -7457,7 +7745,8 @@ private theorem okCoreMod2_step {k c M : ℕ}
         (by rw [h2M1]; omega) (by omega) (by omega)
     · have hc5 : 5 ≤ c := by omega
       -- Handle the 3 concrete b = 19 ground cases first
-      by_cases hgr : (2 * M + 1 = 19 ∧ (((k = 2 ∧ c = 299) ∨ (k = 4 ∧ c = 267)) ∨ (k = 6 ∧ c = 139)))
+      by_cases hgr : (2 * M + 1 = 19 ∧ (((k = 2 ∧ c = 299) ∨ (k = 4 ∧ c = 267))
+        ∨ (k = 6 ∧ c = 139)))
       · rcases hgr with ⟨hM9, (⟨hk, hc⟩ | ⟨hk, hc⟩) | ⟨hk, hc⟩⟩
         · subst hk; subst hc
           have hM : M = 9 := by omega
@@ -7497,78 +7786,103 @@ private theorem okCoreMod2_step {k c M : ℕ}
           rw [show 3 * (0 + 5) = 3 * 5 by decide,
             show 139 - 4 - 4 * 2 ^ 0 * (2 ^ 5 - 1) = 11 by decide,
             show pushZerosL 6 [(.W01, 0)] = [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] by rfl]
-          apply okDl_z00_drain0 (k := 5) (by decide) (by decide) (by decide) (by decide) (by decide) rfl
-          rw [show pushZerosL (3 * 5 + 1) ((.W01, 0) :: (peelZeroL [(.Z00, 0), (.Z00, 0), (.W01, 0)]).2) =
-            [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0), (.Z00, 0), (.W001, 0)] by rfl]
-          apply okDl_z00_drain0 (k := 0) (by decide) (by decide) (by decide) (by decide) (by decide) rfl
-          rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0), (.Z00, 0), (.W001, 0)]).2) =
-            [(.W001, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W001, 0), (.Z00, 0), (.W001, 0)] by rfl]
+          apply okDl_z00_drain0 (k := 5) (by decide) (by decide) (by decide) (by decide) (by
+            decide) rfl
+          rw [show pushZerosL (3 * 5 + 1) ((.W01, 0) :: (peelZeroL [(.Z00, 0), (.Z00, 0),
+            (.W01, 0)]).2) =
+            [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+              (.W01, 0), (.Z00, 0), (.W001, 0)] by rfl]
+          apply okDl_z00_drain0 (k := 0) (by decide) (by decide) (by decide) (by decide) (by
+            decide) rfl
+          rw [show pushZerosL (3 * 0 + 1) ((.W01, 0) :: (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0),
+            (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0), (.Z00, 0), (.W001, 0)]).2) =
+            [(.W001, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+              (.W001, 0), (.Z00, 0), (.W001, 0)] by rfl]
           rw [okDl_w001_step (by decide) (by decide) (by decide) (by decide),
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_neg (by decide), if_pos (by decide), if_pos (by decide), if_pos (by decide)]
+          rw [ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left (by decide),
+            ite_eq_left (by decide)]
           have hm_b : MergedRunFrames specL [(.W01, 0), (.Z00, 0), (.W001, 0)] :=
-            mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl (mrgL_pushW001 0 mrgL_nil))
+            mergedRunFrames_cons_fixed rfl (mergedRunFrames_cons_fixed rfl
+              (mrgL_pushW001 0 mrgL_nil))
           have ha_b : AnchoredFrames specL [(.W01, 0), (.Z00, 0), (.W001, 0)] :=
             ancL_nz (t := .W01) (by decide) 0 (anchoredFrames_cons_of_ne_nil (TokL.Z00, 0)
-              (xs := [(.W001, 0)]) (fun hc => nomatch hc) (ancL_nz (t := .W001) (by decide) 0 trivial))
+              (xs := [(.W001, 0)]) (fun hc => nomatch hc) (ancL_nz (t := .W001) (by
+                decide) 0 trivial))
           have hm_sub : MergedRunFrames specL (pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
             mrgL_pushZerosL 10 hm_b
           have ha_sub : AnchoredFrames specL (pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
             ancL_pushZerosL 10 (fun hc => nomatch hc) ha_b
-          have hm_sub2 : MergedRunFrames specL ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
+          have hm_sub2 : MergedRunFrames specL ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) :=
             mergedRunFrames_cons_fixed rfl hm_sub
-          have ha_sub2 : AnchoredFrames specL ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
+          have ha_sub2 : AnchoredFrames specL ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) :=
             ancL_nz (t := .W01) (by decide) 0 ha_sub
           rw [show 11 - 4 - 4 = 3 by decide, show 2 - 1 = 1 by decide,
             show 0 + 3 * 0 + 3 + 2 = 3 * 1 + 2 by decide, show (19 : ℕ) = 2 * 9 + 1 by decide,
-            show (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W001, 0), (.Z00, 0), (.W001, 0)]).2 =
+            show (peelZeroL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W001, 0),
+              (.Z00, 0), (.W001, 0)]).2 =
               pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)] by rfl,
             okBr_three_to_okDl 1 9 1 hm_sub2 ha_sub2 (fun hc => nomatch hc) (by decide),
             show 2 ^ (9 + 1) - 3 = 1021 by decide, show 2 * (9 + 1) + 1 = 21 by decide]
-          apply okDl_drain_3k 1 0 1021 21 ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)]) 1
-            hm_sub2 ha_sub2 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by decide) (by decide)
+          apply okDl_drain_3k 1 0 1021 21 ((.W01, 0) :: pushZerosL 10 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) 1
+            hm_sub2 ha_sub2 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by
+              decide) (by decide)
           rw [show 3 * (0 + 1) = 3 by decide, show 1021 - 4 * 2 ^ 0 * (2 ^ 1 - 1) = 1017 by decide,
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_neg (by decide), if_pos (by decide), if_pos (by decide),
+          rw [ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left (by decide),
             show 3 + 5 = 8 by decide,
-            show (peelZeroL (peelZeroL (peelZeroL (pushZerosL 10 [(.W01, 0), (.Z00, 0), (.W001, 0)])).2).2).2 =
+            show (peelZeroL (peelZeroL (peelZeroL (pushZerosL 10 [(.W01, 0), (.Z00, 0),
+              (.W001, 0)])).2).2).2 =
               [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W001, 0), (.Z00, 0), (.W001, 0)] by rfl,
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_neg (by decide), if_neg (by decide), if_pos (by decide), if_pos (by decide)]
-          have hm_sub3 : MergedRunFrames specL ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
+          rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left (by decide),
+            ite_eq_left (by decide)]
+          have hm_sub3 : MergedRunFrames specL ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) :=
             mergedRunFrames_cons_fixed rfl (mrgL_pushZerosL 4 hm_b)
-          have ha_sub3 : AnchoredFrames specL ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0), (.W001, 0)]) :=
+          have ha_sub3 : AnchoredFrames specL ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) :=
             ancL_nz (t := .W01) (by decide) 0 (ancL_pushZerosL 4 (fun hc => nomatch hc) ha_b)
           rw [show 1017 - 4 = 1013 by decide, show 8 + 1 = 3 * 3 by decide,
             show (peelZeroL [(.Z00, 0), (.Z00, 0), (.W001, 0), (.Z00, 0), (.W001, 0)]).2 =
               pushZerosL 4 [(.W01, 0), (.Z00, 0), (.W001, 0)] by rfl]
-          apply okDl_drain_3k 3 0 1013 21 ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0), (.W001, 0)]) 1
-            hm_sub3 ha_sub3 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by decide) (by decide)
+          apply okDl_drain_3k 3 0 1013 21 ((.W01, 0) :: pushZerosL 4 [(.W01, 0), (.Z00, 0),
+            (.W001, 0)]) 1
+            hm_sub3 ha_sub3 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by
+              decide) (by decide)
           rw [show 3 * (0 + 3) = 9 by decide, show 1013 - 4 * 2 ^ 0 * (2 ^ 3 - 1) = 985 by decide,
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_neg (by decide), if_pos (by decide), if_pos (by decide),
+          rw [ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left (by decide),
             show 9 + 5 = 14 by decide,
-            show (peelZeroL (peelZeroL (peelZeroL (pushZerosL 4 [(.W01, 0), (.Z00, 0), (.W001, 0)])).2).2).2 =
+            show (peelZeroL (peelZeroL (peelZeroL (pushZerosL 4 [(.W01, 0), (.Z00, 0),
+              (.W001, 0)])).2).2).2 =
               [(.W001, 0), (.Z00, 0), (.W001, 0)] by rfl,
             okDl_w001_step (by decide) (by decide) (by decide) (by decide),
             show 14 + 3 * 0 + 3 = 17 by decide,
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_neg (by decide), if_neg (by decide), if_pos (by decide), if_pos (by decide)]
-          have hm_sub4 : MergedRunFrames specL [(.W01, 0), (.W01, 0)] := mergedRunFrames_cons_fixed rfl hm0
-          have ha_sub4 : AnchoredFrames specL [(.W01, 0), (.W01, 0)] := ancL_nz (t := .W01) (by decide) 0 ha0
+          rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left (by decide),
+            ite_eq_left (by decide)]
+          have hm_sub4 : MergedRunFrames specL [(.W01, 0), (.W01, 0)] :=
+            mergedRunFrames_cons_fixed rfl hm0
+          have ha_sub4 : AnchoredFrames specL [(.W01, 0), (.W01, 0)] := ancL_nz (t := .W01) (by
+            decide) 0 ha0
           rw [show 985 - 4 = 981 by decide, show 17 + 1 = 3 * 6 by decide,
             show ((.W01, 0) :: (peelZeroL [(.W001, 0)]).2) = [(.W01, 0), (.W01, 0)] by rfl]
           apply okDl_drain_3k 6 0 981 21 [(.W01, 0), (.W01, 0)] 1
-            hm_sub4 ha_sub4 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by decide) (by decide)
+            hm_sub4 ha_sub4 (fun hc => nomatch hc) (by decide) (by decide) (by decide) (by
+              decide) (by decide)
           rw [show 3 * (0 + 6) = 18 by decide, show 981 - 4 * 2 ^ 0 * (2 ^ 6 - 1) = 729 by decide,
-            okDl_eq, if_neg (by decide)]
+            okDl_eq, ite_eq_right (by decide)]
           dsimp only
-          rw [if_pos (by decide)]
+          rw [ite_eq_left (by decide)]
       · have hdisj' : (2 * 2 ^ M < 3 * c + 8 * 2 ^ k ∨ 2 * (3 * c + 8 * 2 ^ k) < 2 ^ M) ∨
             (1 ≤ k ∧ (c % 16 = 9 ∨ c % 16 = 15)) ∨ (2 ≤ k ∧ c % 32 = 27) := by
           rcases hdisj with ((h1 | h2) | h3) | ⟨hk2, hm32 | ⟨hM19, hg⟩⟩
@@ -7598,8 +7912,8 @@ private theorem okCoreMod2_step {k c M : ℕ}
             show 3 * (k + 1) + 5 = 3 * (k + 2) + 2 by omega]
           apply okDl_empty_core (by omega) (by omega) (by omega) (by omega)
           dsimp only [okEmptyCore]
-          rw [if_neg (by omega : ¬ (3 * (k + 2) + 2) % 3 = 0),
-            if_neg (by omega : ¬ (3 * (k + 2) + 2) % 3 = 1),
+          rw [ite_eq_right (by omega : ¬ (3 * (k + 2) + 2) % 3 = 0),
+            ite_eq_right (by omega : ¬ (3 * (k + 2) + 2) % 3 = 1),
             show (3 * (k + 2) + 2) / 3 = k + 2 by omega]
           simp only [okCoreMod2, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
             show (2 * M + 1 - 1) / 2 = M by omega]
@@ -7655,11 +7969,12 @@ private theorem okCoreMod2_step {k c M : ℕ}
                 rw [show k = 1 + (k - 1) by omega, Nat.pow_add 2 1 _]; exact ⟨2 ^ (k - 1), by ring⟩
               rcases h16k with ⟨tk, htk⟩
               rcases kc with _ | _ | kc2
-              · simp only [Nat.pow_zero, Nat.pow_one] at heq2; rw [hq, htk] at heq2; omega
-              · simp only [Nat.pow_one, show (2 : ℕ) ^ 2 = 4 by decide] at heq2
+              · simp only [Nat.pow_zero] at heq2; rw [hq, htk] at heq2; omega
+              · simp only [show (2 : ℕ) ^ 2 = 4 by decide] at heq2
                 rw [hq, htk] at heq2; omega
               · have h16_1 : 16 ∣ 4 * 2 ^ (kc2 + 2) := by
-                  rw [show kc2 + 2 = 2 + kc2 by omega, Nat.pow_add 2 2 kc2]; exact ⟨2 ^ kc2, by ring⟩
+                  rw [show kc2 + 2 = 2 + kc2 by omega, Nat.pow_add 2 2 kc2]; exact ⟨2 ^ kc2, by
+                    ring⟩
                 have h16_2 : 16 ∣ 2 ^ (kc2 + 2 + 1) * dr' := by
                   rw [show kc2 + 2 + 1 = 3 + kc2 by omega, Nat.pow_add 2 3 kc2, hq]
                   exact ⟨2 * 2 ^ kc2 * q, by ring⟩
@@ -7669,11 +7984,12 @@ private theorem okCoreMod2_step {k c M : ℕ}
                 rw [show k = 2 + (k - 2) by omega, Nat.pow_add 2 2 _]; exact ⟨2 ^ (k - 2), by ring⟩
               rcases h32k with ⟨tk, htk⟩
               rcases kc with _ | _ | kc2
-              · simp only [Nat.pow_zero, Nat.pow_one] at heq2; rw [hq, htk] at heq2; omega
-              · simp only [Nat.pow_one, show (2 : ℕ) ^ 2 = 4 by decide] at heq2
+              · simp only [Nat.pow_zero] at heq2; rw [hq, htk] at heq2; omega
+              · simp only [show (2 : ℕ) ^ 2 = 4 by decide] at heq2
                 rw [hq, htk] at heq2; omega
               · have h16_1 : 16 ∣ 4 * 2 ^ (kc2 + 2) := by
-                  rw [show kc2 + 2 = 2 + kc2 by omega, Nat.pow_add 2 2 kc2]; exact ⟨2 ^ kc2, by ring⟩
+                  rw [show kc2 + 2 = 2 + kc2 by omega, Nat.pow_add 2 2 kc2]; exact ⟨2 ^ kc2, by
+                    ring⟩
                 have h16_2 : 16 ∣ 2 ^ (kc2 + 2 + 1) * dr' := by
                   rw [show kc2 + 2 + 1 = 3 + kc2 by omega, Nat.pow_add 2 3 kc2, hq]
                   exact ⟨2 * 2 ^ kc2 * q, by ring⟩
@@ -7686,7 +8002,7 @@ private theorem empty_L_bounce {dR c b : ℕ}
     (hok : okDl dR c b [] 3 = true) :
     okBr c b (pushZerosL (dR + 2) [(.W01, 0)]) 3 = true := by
   have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
   dsimp only at hok
   set M := (b - 1) / 2
   have hb_eq : b = 2 * M + 1 := by omega
@@ -7694,27 +8010,27 @@ private theorem empty_L_bounce {dR c b : ℕ}
   by_cases hcore : okEmptyCore dR c b = true
   · dsimp only [okEmptyCore] at hcore
     by_cases hm0 : dR % 3 = 0
-    · rw [if_pos hm0] at hcore
+    · rw [ite_eq_left hm0] at hcore
       rw [show dR + 2 = 3 * (dR / 3) + 2 by omega, hb_eq]
       rw [hb_eq] at hcore
       exact okBr_mono (by decide : 2 ≤ 3) (okAll2Core_step hc1 hc_odd hM2 hcore)
-    · rw [if_neg hm0] at hcore
+    · rw [ite_eq_right hm0] at hcore
       by_cases hm1 : dR % 3 = 1
-      · rw [if_pos hm1] at hcore
+      · rw [ite_eq_left hm1] at hcore
         rw [show dR + 2 = 3 * (dR / 3) + 3 by omega, hb_eq]
         rw [hb_eq] at hcore
         exact okBr_mono (by decide : 1 ≤ 3) (okCoreMod1_step hc1 hc_odd hc_lt hM2 hcore)
-      · rw [if_neg hm1] at hcore
+      · rw [ite_eq_right hm1] at hcore
         rw [show dR + 2 = 3 * (dR / 3) + 4 by omega, hb_eq]
         rw [hb_eq] at hcore
         exact okBr_mono (by decide : 2 ≤ 3) (okCoreMod2_step hc1 hc_odd hcore)
-  · rw [if_neg hcore] at hok
+  · rw [ite_eq_right hcore] at hok
     by_cases hc13 : (1 ≤ 3 && (c = 1 || c = 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-    · rw [if_pos hc13] at hok
+    · rw [ite_eq_left hc13] at hok
       exact okBr_mono (by decide : 2 ≤ 3) hok
-    · rw [if_neg hc13] at hok
+    · rw [ite_eq_right hc13] at hok
       by_cases hc5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-      · rw [if_pos hc5] at hok
+      · rw [ite_eq_left hc5] at hok
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hc5
         have hdl := okDlC_false_le_okDl hok
         have hm0 : MergedRunFrames specL [(.W01, 0)] := fun _ => rfl
@@ -7724,7 +8040,7 @@ private theorem empty_L_bounce {dR c b : ℕ}
           okBr_ge5_eq_okDl hc5.1 hc_odd hb5 hb_odd (congrArg Prod.fst hp),
           congrArg Prod.snd hp]
         exact hdl
-      · rw [if_neg hc5] at hok; nomatch hok
+      · rw [ite_eq_right hc5] at hok; nomatch hok
 
 private theorem inPool_z00_dr_pos {pk : PoolKind} {kf dr d0 : ℕ} {rest : List (TokL × ℕ)}
     (hpk : pk = .nil ∨ pk = .w01 ∨ ∃ g gs, pk = .halt g gs)
@@ -7764,11 +8080,11 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
   have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
   cases rest with
   | nil =>
-      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
       nomatch hok
   | cons g gs =>
       refine ⟨(fun hc => nomatch hc), ?_⟩
-      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
       dsimp only at hok
       by_cases hsh : (dR % 3 = 0 && okAll2Shortcut (dR / 3) c b ((.Z00, d0) :: g :: gs)) = true
       · simp only [Bool.and_eq_true, decide_eq_true_eq] at hsh
@@ -7777,7 +8093,7 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
         have hdR_eq : dR = 3 * k := by omega
         dsimp only [okAll2Shortcut] at hshort
         by_cases hlt : (splitAll2 k ((.Z00, d0) :: g :: gs)).2.1 < c
-        · rw [if_neg (by simp [hlt])] at hshort
+        · rw [ite_eq_right (by simp [hlt])] at hshort
           dsimp only [splitAll2] at hshort hlt
           rcases splitAll2Aux_to_InPool k hm ha with ⟨h_nil, h_w01, h_halt⟩
           set r := splitAll2Aux k 0 ((.Z00, d0) :: g :: gs)
@@ -7788,10 +8104,12 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
               rw [hr2] at hshort
               rcases h_nil hr2 with ⟨dr0, hIn, hk_le, hdr_eq⟩
               have hdr_pos := inPool_z00_dr_pos (Or.inl rfl) hIn
-              rcases inPool_z00_peel (pk := .nil) trivial hIn hdr_pos with ⟨_, hp0, hkf1, hsub, hdr_split⟩
+              rcases inPool_z00_peel (pk := .nil) trivial hIn hdr_pos with ⟨_, hp0, hkf1, hsub,
+                hdr_split⟩
               refine Or.inl ⟨hp0, ?_⟩
               have hpk := pow2_pos_le k
-              have h4dr : 4 ≤ 2 ^ k * dr0 := by have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
+              have h4dr : 4 ≤ 2 ^ k * dr0 := by
+                have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
               have hc5 : 5 ≤ c := by rw [hdr_eq] at hlt; omega
               have hm0 : MergedRunFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                 mergedRunFrames_cons_fixed rfl hm_Ls
@@ -7823,7 +8141,7 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                 rw [hdr_eq, hq]; exact ⟨2 ^ k * 2 * q, by ring⟩
               apply okDl_empty_core (by omega) (by omega) hb5 hb_odd
               dsimp only [okEmptyCore]
-              rw [if_pos (by omega : (3 * r.1) % 3 = 0), show (3 * r.1) / 3 = r.1 by omega]
+              rw [ite_eq_left (by omega : (3 * r.1) % 3 = 0), show (3 * r.1) / 3 = r.1 by omega]
               exact hshort
           | cons t1 ts1 =>
               rcases t1 with ⟨tok1, d1⟩
@@ -7835,21 +8153,25 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                       rw [hr2] at hshort
                       rcases h_w01 d1 hr2 with ⟨dr0, hIn, hk_le, hdr_eq⟩
                       have hdr_pos := inPool_z00_dr_pos (Or.inr (Or.inl rfl)) hIn
-                      rcases inPool_z00_peel (pk := .w01) trivial hIn hdr_pos with ⟨_, hp0, hkf1, hsub, hdr_split⟩
+                      rcases inPool_z00_peel (pk := .w01) trivial hIn hdr_pos with ⟨_, hp0, hkf1,
+                        hsub, hdr_split⟩
                       refine Or.inl ⟨hp0, ?_⟩
                       have hpk := pow2_pos_le k
-                      have h4dr : 4 ≤ 2 ^ k * dr0 := by have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
+                      have h4dr : 4 ≤ 2 ^ k * dr0 := by
+                        have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
                       have hc5 : 5 ≤ c := by rw [hdr_eq] at hlt; omega
                       have hm0 : MergedRunFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                         mergedRunFrames_cons_fixed rfl hm_Ls
                       have ha0 : AnchoredFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                         ancL_nz (by decide) 0 ha_Ls
-                      have hp_br := peelZeroL_pushZerosL_succ (dR + 1) hm0 ha0 (fun hc => nomatch hc)
+                      have hp_br := peelZeroL_pushZerosL_succ (dR + 1) hm0 ha0 (fun hc =>
+                        nomatch hc)
                       rw [show dR + 2 = (dR + 1) + 1 by omega,
                         okBr_ge5_eq_okDl hc5 hc_odd hb5 hb_odd (congrArg Prod.fst hp_br),
                         congrArg Prod.snd hp_br, hdR_eq]
                       have hstep := InPool.step k (r.1 - k - 1) ((dr0 - 4) / 2) hsub
-                      have hdr_new : 4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2) = r.2.1 - 4 := by
+                      have hdr_new : 4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2)
+                        = r.2.1 - 4 := by
                         rw [hdr_eq, Nat.pow_succ']; conv_rhs => rw [hdr_split]
                         have : 2 ^ k * (4 + 2 * ((dr0 - 4) / 2)) =
                             4 * 2 ^ k + 2 * 2 ^ k * ((dr0 - 4) / 2) := by ring
@@ -7862,7 +8184,8 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                         (by omega) (by omega) hb5 hb_odd
                       simp only [Nat.zero_add, Nat.pow_zero, Nat.one_mul, poolBase]
                       rw [show k + 1 + (r.1 - k - 1) = r.1 by omega,
-                        show c - 4 - (4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2)) = c - r.2.1 by
+                        show c - 4 - (4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2))
+                          = c - r.2.1 by
                           rw [hdr_new]; omega]
                       have hdr0_4 := inPool_dr_mod4 hIn
                       have hdiv2 : 2 ∣ r.2.1 := by
@@ -7872,8 +8195,8 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                         show 3 * r.1 + 5 = 3 * (r.1 + 1) + 2 by omega]
                       apply okDl_empty_core (by omega) (by omega) hb5 hb_odd
                       dsimp only [okEmptyCore]
-                      rw [if_neg (by omega : ¬ (3 * (r.1 + 1) + 2) % 3 = 0),
-                        if_neg (by omega : ¬ (3 * (r.1 + 1) + 2) % 3 = 1),
+                      rw [ite_eq_right (by omega : ¬ (3 * (r.1 + 1) + 2) % 3 = 0),
+                        ite_eq_right (by omega : ¬ (3 * (r.1 + 1) + 2) % 3 = 1),
                         show (3 * (r.1 + 1) + 2) / 3 = r.1 + 1 by omega]
                       exact hshort
                   | cons g2 gs2 =>
@@ -7884,18 +8207,21 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                       rcases inPool_z00_peel hba_h hIn hdr_pos with ⟨_, hp0, hkf1, hsub, hdr_split⟩
                       refine Or.inl ⟨hp0, ?_⟩
                       have hpk := pow2_pos_le k
-                      have h4dr : 4 ≤ 2 ^ k * dr0 := by have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
+                      have h4dr : 4 ≤ 2 ^ k * dr0 := by
+                        have := Nat.mul_le_mul hpk (by omega : 4 ≤ dr0); omega
                       have hc5 : 5 ≤ c := by rw [hdr_eq] at hlt; omega
                       have hm0 : MergedRunFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                         mergedRunFrames_cons_fixed rfl hm_Ls
                       have ha0 : AnchoredFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                         ancL_nz (by decide) 0 ha_Ls
-                      have hp_br := peelZeroL_pushZerosL_succ (dR + 1) hm0 ha0 (fun hc => nomatch hc)
+                      have hp_br := peelZeroL_pushZerosL_succ (dR + 1) hm0 ha0 (fun hc =>
+                        nomatch hc)
                       rw [show dR + 2 = (dR + 1) + 1 by omega,
                         okBr_ge5_eq_okDl hc5 hc_odd hb5 hb_odd (congrArg Prod.fst hp_br),
                         congrArg Prod.snd hp_br, hdR_eq]
                       have hstep := InPool.step k (r.1 - k - 1) ((dr0 - 4) / 2) hsub
-                      have hdr_new : 4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2) = r.2.1 - 4 := by
+                      have hdr_new : 4 * (2 ^ k - 1) + 2 ^ (k + 1) * ((dr0 - 4) / 2)
+                        = r.2.1 - 4 := by
                         rw [hdr_eq, Nat.pow_succ']; conv_rhs => rw [hdr_split]
                         have : 2 ^ k * (4 + 2 * ((dr0 - 4) / 2)) =
                             4 * 2 ^ k + 2 * 2 ^ k * ((dr0 - 4) / 2) := by ring
@@ -7904,29 +8230,29 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                       exact okDl_halt_pool (k0 := 0) hba_h hshort.1 hstep
                         (by simp only [Nat.pow_zero, Nat.one_mul]; rw [hdr_new]; omega)
                         (by omega) (by omega) hb5 hb_odd
-        · rw [if_pos (by simp [hlt])] at hshort; nomatch hshort
-      · rw [if_neg hsh] at hok
+        · rw [ite_eq_left (by simp [hlt])] at hshort; nomatch hshort
+      · rw [ite_eq_right hsh] at hok
         by_cases hc13 : (c = 1 || c = 3) = true
-        · rw [if_pos hc13] at hok
+        · rw [ite_eq_left hc13] at hok
           by_cases hcond : (decide (1 ≤ 3) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-          · rw [if_pos hcond] at hok
+          · rw [ite_eq_left hcond] at hok
             by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-            · rw [if_pos hp0] at hok
+            · rw [ite_eq_left hp0] at hok
               exact Or.inl ⟨hp0, okBr_mono (by decide : 2 ≤ 3) hok⟩
-            · rw [if_neg hp0] at hok
+            · rw [ite_eq_right hp0] at hok
               by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-              · rw [if_pos hp1] at hok
+              · rw [ite_eq_left hp1] at hok
                 exact Or.inr ⟨hp1, okBr_mono (by decide : 2 ≤ 3) hok⟩
-              · rw [if_neg hp1] at hok; nomatch hok
-          · rw [if_neg hcond] at hok; nomatch hok
-        · rw [if_neg hc13] at hok
+              · rw [ite_eq_right hp1] at hok; nomatch hok
+          · rw [ite_eq_right hcond] at hok; nomatch hok
+        · rw [ite_eq_right hc13] at hok
           by_cases hcond5 : (decide (5 ≤ c) && decide (2 * (dR / 3) + 3 ≤ b)) = true
-          · rw [if_pos hcond5] at hok
+          · rw [ite_eq_left hcond5] at hok
             simp only [Bool.and_eq_true, decide_eq_true_eq] at hcond5
             have hm_Ls := mrgL_peelZeroL (mergedRunFrames_tail hm)
             have ha_Ls := ancL_peelZeroL (anchoredFrames_tail ha)
             by_cases hp0 : (peelZeroL (g :: gs)).1 = 0
-            · rw [if_pos hp0] at hok
+            · rw [ite_eq_left hp0] at hok
               refine Or.inl ⟨hp0, ?_⟩
               have hm0 : MergedRunFrames specL ((.W01, 0) :: (peelZeroL (g :: gs)).2) :=
                 mergedRunFrames_cons_fixed rfl hm_Ls
@@ -7937,9 +8263,9 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                 okBr_ge5_eq_okDl hcond5.1 hc_odd hb5 hb_odd (congrArg Prod.fst hp_br),
                 congrArg Prod.snd hp_br]
               exact hok
-            · rw [if_neg hp0] at hok
+            · rw [ite_eq_right hp0] at hok
               by_cases hp1 : (peelZeroL (g :: gs)).1 = 1
-              · rw [if_pos hp1] at hok
+              · rw [ite_eq_left hp1] at hok
                 refine Or.inr ⟨hp1, ?_⟩
                 have hm0 : MergedRunFrames specL ((.D011, 0) :: (peelZeroL (g :: gs)).2) :=
                   mergedRunFrames_cons_fixed rfl hm_Ls
@@ -7950,8 +8276,8 @@ private theorem z00_step_ok {dR c b d0 : ℕ} {rest : List (TokL × ℕ)}
                   okBr_ge5_eq_okDl hcond5.1 hc_odd hb5 hb_odd (congrArg Prod.fst hp_br),
                   congrArg Prod.snd hp_br]
                 exact hok
-              · rw [if_neg hp1] at hok; nomatch hok
-          · rw [if_neg hcond5] at hok; nomatch hok
+              · rw [ite_eq_right hp1] at hok; nomatch hok
+          · rw [ite_eq_right hcond5] at hok; nomatch hok
 
 
 -- ============================================================================
@@ -7983,7 +8309,7 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
       StrictFrameProgress specL specR (mkSys .DL ((.W01, d0) :: restL) ((.O1, dR) :: xs)) s' n ∧
       ((evalCfg (mkSys .DL ((.W01, d0) :: restL) ((.O1, dR) :: xs))) [tm]⊢^{n} evalCfg s') := by
   have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-  rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+  rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
   dsimp only at hok
   dsimp only [stepMacro1] at hsm
   have hd0_0 : d0 = 0 := by
@@ -7992,8 +8318,8 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
     subst hd0_0; rfl
   set p1 := peelZeroL restL
   by_cases hp1 : p1.1 ≠ 0
-  · rw [if_pos hp1] at hsm; nomatch hsm
-  · rw [if_neg hp1] at hsm hok
+  · rw [ite_eq_left hp1] at hsm; nomatch hsm
+  · rw [ite_eq_right hp1] at hsm hok
     have hp1_0 : p1.1 = 0 := by omega
     have hm1 := mrgL_peelZeroL (mergedRunFrames_tail hmL)
     have ha1 := ancL_peelZeroL (anchoredFrames_tail haL)
@@ -8001,21 +8327,21 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
     have hm2 := mrgL_peelZeroL hm1
     have ha2 := ancL_peelZeroL ha1
     by_cases hp2_0 : p2.1 = 0
-    · rw [if_pos hp2_0] at hsm hok
+    · rw [ite_eq_left hp2_0] at hsm hok
       set p3 := peelZeroL p2.2
       have hm3 := mrgL_peelZeroL hm2
       have ha3 := ancL_peelZeroL ha2
       by_cases hp3_0 : p3.1 = 0
-      · rw [if_pos hp3_0] at hsm hok
+      · rw [ite_eq_left hp3_0] at hsm hok
         injection hsm with heq; subst heq
         refine ⟨⟨hm3, mrgR_cons_O1_of_validSl1 (dR + 5) hm_xs hv1, ha3, ?_⟩, 7, by omega, ?_,
           stepDl_W01_ex2_0_ex3_0_raw d0 restL dR xs hp1_0 hp2_0 hp3_0⟩
         · dsimp only [validStateBool]; rw [hv1, Bool.true_and]; exact hok
         · exact progR (by omega) (by rw [bitLenR_O1, bitLenR_O1]; omega)
             (fun _ => by rw [htop2]; omega)
-      · rw [if_neg hp3_0] at hsm hok
+      · rw [ite_eq_right hp3_0] at hsm hok
         by_cases hp3_1 : p3.1 = 1
-        · rw [if_pos hp3_1] at hsm hok
+        · rw [ite_eq_left hp3_1] at hsm hok
           injection hsm with heq; subst heq
           refine ⟨⟨hm3, mrgR_cons_O1_of_validSl1 (dR + 5) hm_xs hv1, ha3, ?_⟩, 8, by omega, ?_,
             stepDl_W01_ex2_0_ex3_1_raw d0 restL dR xs hp1_0 hp2_0 hp3_1⟩
@@ -8026,12 +8352,12 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
                 rw [validSl1_to_validSl0 hv1, Bool.true_and]; exact hok
           · exact progR (by omega) (by rw [bitLenR_O1, bitLenR_O1]; omega)
               (fun _ => by rw [htop2]; omega)
-        · rw [if_neg hp3_1] at hsm; nomatch hsm
-    · rw [if_neg hp2_0] at hsm hok
+        · rw [ite_eq_right hp3_1] at hsm; nomatch hsm
+    · rw [ite_eq_right hp2_0] at hsm hok
       by_cases hp2_1 : p2.1 = 1
-      · rw [if_pos hp2_1] at hsm
+      · rw [ite_eq_left hp2_1] at hsm
         have hor : (p2.1 = 1 || p2.1 = 2) = true := by simp [hp2_1]
-        rw [if_pos hor, if_pos hp2_1] at hok
+        rw [ite_eq_left hor, ite_eq_left hp2_1] at hok
         have h5 : 1 + (dR + 3) + 1 = dR + 5 := by omega
         rcases stepDl_fromC_alg (m0 := 1) (dR_1 := dR + 3) (by omega) (bumpZeroL p2.2) hm_xs hv1
           (by simpa only [h5] using hok) with ⟨md_o, xs_o, hsc, hmR', hvb', hgrow⟩
@@ -8040,13 +8366,14 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
         refine ⟨⟨mrgL_bumpZeroL hm2, hmR', ancL_bumpZeroL ha2, hvb'⟩, n, by omega, ?_, hraw⟩
         exact progR (by omega) (by dsimp only [mkSys]; rw [bitLenR_O1]; omega)
           (fun _ => by rw [htop2]; omega)
-      · rw [if_neg hp2_1] at hsm
+      · rw [ite_eq_right hp2_1] at hsm
         by_cases hp2_2 : p2.1 = 2
-        · rw [if_pos hp2_2] at hsm
+        · rw [ite_eq_left hp2_2] at hsm
           have hor : (p2.1 = 1 || p2.1 = 2) = true := by simp [hp2_2]
-          rw [if_pos hor, if_neg hp2_1] at hok
+          rw [ite_eq_left hor, ite_eq_right hp2_1] at hok
           have h5 : 1 + (dR + 3) + 1 = dR + 5 := by omega
-          rcases stepDl_fromC_alg (m0 := 1) (dR_1 := dR + 3) (by omega) ((.W01, 0) :: p2.2) hm_xs hv1
+          rcases stepDl_fromC_alg (m0 := 1) (dR_1 := dR + 3) (by omega)
+            ((.W01, 0) :: p2.2) hm_xs hv1
             (by simpa only [h5] using hok) with ⟨md_o, xs_o, hsc, hmR', hvb', hgrow⟩
           rw [hsc] at hsm; injection hsm with heq; subst heq
           rcases stepDl_W01_ex2_2_raw d0 restL dR xs hp1_0 hp2_2 hsc with ⟨n, hn8, hraw⟩
@@ -8054,7 +8381,7 @@ private theorem stepMacro1_dl_w01_sound (d0 : ℕ) (restL : List (TokL × ℕ))
             n, by omega, ?_, hraw⟩
           exact progR (by omega) (by dsimp only [mkSys]; rw [bitLenR_O1]; omega)
             (fun _ => by rw [htop2]; omega)
-        · rw [if_neg hp2_2] at hsm; nomatch hsm
+        · rw [ite_eq_right hp2_2] at hsm; nomatch hsm
 
 private theorem stepMacro1_dl_z00_sound (d0 : ℕ) (restL : List (TokL × ℕ))
     (dR : ℕ) (xs : List (TokR × ℕ)) (s' : Sys)
@@ -8072,11 +8399,13 @@ private theorem stepMacro1_dl_z00_sound (d0 : ℕ) (restL : List (TokL × ℕ))
   rcases z00_step_ok hmL haL hb_odd hb5 hc_odd hc1 hok with
     ⟨hne, ⟨hp0, hbr⟩ | ⟨hp1, hbr⟩⟩
   · dsimp only [stepMacro1] at hsm
-    rw [if_pos hp0] at hsm
+    rw [ite_eq_left hp0] at hsm
     injection hsm with heq; subst heq
-    have hm1 := mergedRunFrames_cons_fixed (t := .W01) rfl (mrgL_peelZeroL (mergedRunFrames_tail hmL))
+    have hm1 := mergedRunFrames_cons_fixed (t := .W01) rfl (mrgL_peelZeroL
+      (mergedRunFrames_tail hmL))
     have ha1 := ancL_nz (t := .W01) (by decide) 0 (ancL_peelZeroL (anchoredFrames_tail haL))
-    refine ⟨⟨mrgL_pushZerosL (dR + 2) hm1, hm_xs, ancL_pushZerosL (dR + 2) (fun hc => nomatch hc) ha1,
+    refine ⟨⟨mrgL_pushZerosL (dR + 2) hm1, hm_xs, ancL_pushZerosL (dR + 2) (fun hc =>
+      nomatch hc) ha1,
       by dsimp only [validStateBool]; rw [hv1, Bool.true_and]; exact hbr⟩,
       dR + 6, by omega, ?_, stepDl_Z00_ex0_raw d0 restL dR xs hp0⟩
     apply progL (by omega)
@@ -8087,11 +8416,13 @@ private theorem stepMacro1_dl_z00_sound (d0 : ℕ) (restL : List (TokL × ℕ))
     · intro _; simp only [topFrameBitLen, frameBitLen, specR, List.length]; omega
   · have hp0_ne : (peelZeroL restL).1 ≠ 0 := by omega
     dsimp only [stepMacro1] at hsm
-    rw [if_neg hp0_ne, if_pos hp1] at hsm
+    rw [ite_eq_right hp0_ne, ite_eq_left hp1] at hsm
     injection hsm with heq; subst heq
-    have hm1 := mergedRunFrames_cons_fixed (t := .D011) rfl (mrgL_peelZeroL (mergedRunFrames_tail hmL))
+    have hm1 := mergedRunFrames_cons_fixed (t := .D011) rfl (mrgL_peelZeroL
+      (mergedRunFrames_tail hmL))
     have ha1 := ancL_nz (t := .D011) (by decide) 0 (ancL_peelZeroL (anchoredFrames_tail haL))
-    refine ⟨⟨mrgL_pushZerosL (dR + 2) hm1, hm_xs, ancL_pushZerosL (dR + 2) (fun hc => nomatch hc) ha1,
+    refine ⟨⟨mrgL_pushZerosL (dR + 2) hm1, hm_xs, ancL_pushZerosL (dR + 2) (fun hc =>
+      nomatch hc) ha1,
       by dsimp only [validStateBool]; rw [hv1, Bool.true_and]; exact hbr⟩,
       dR + 6, by omega, ?_, stepDl_Z00_ex1_raw d0 restL dR xs hp1⟩
     apply progL (by omega)
@@ -8178,19 +8509,20 @@ private theorem stepMacro1_sound_ge3 :
                       dsimp only [stepMacro1] at hsm
                       injection hsm with heq; subst heq
                       have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
                       refine ⟨⟨mergedRunFrames_tail hmL,
                         mrgR_cons_O1_of_validSl1 (dR + 3 * dL + 3) hm_xs hv1,
                         anchoredFrames_tail haL,
                         by dsimp only [validStateBool]; rw [hv1, Bool.true_and]; exact hok⟩,
                         3 * (dL + 1), by omega, ?_, stepDl_W001_raw dL restL dR xs⟩
                       exact progR (by omega) (by rw [bitLenR_O1, bitLenR_O1]; omega)
-                        (fun _ => by simp only [topFrameBitLen, frameBitLen, specL, List.length]; omega)
+                        (fun _ => by
+                          simp only [topFrameBitLen, frameBitLen, specL, List.length]; omega)
                   | D0011 =>
                       dsimp only [stepMacro1] at hsm
                       injection hsm with heq; subst heq
                       have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
                       have hdL_0 : dL = 0 := by
                         cases restL with | nil => exact hmL rfl | cons _ _ => exact hmL.1 rfl
                       refine ⟨⟨mergedRunFrames_tail hmL,
@@ -8207,7 +8539,7 @@ private theorem stepMacro1_sound_ge3 :
                   | D011 =>
                       dsimp only [stepMacro1] at hsm
                       have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
                       dsimp only at hok
                       have h4 : 2 + (dR + 1) + 1 = dR + 4 := by omega
                       rcases stepDl_fromC_alg (m0 := 2) (dR_1 := dR + 1) (by omega) restL hm_xs hv1
@@ -8242,9 +8574,9 @@ private theorem iterFastStep1_sound :
           rcases stepMacro1_sound_ge3 s s1 hv hs1 with ⟨hv1, n1, hn3, _, hr1⟩
           by_cases hstop : (decide (18 ≤ topFrameBitLen specL s1.L) ||
               decide (18 ≤ topFrameBitLen specR s1.R)) = true
-          · rw [if_pos hstop] at hit; injection hit with heq; subst heq
+          · rw [ite_eq_left hstop] at hit; injection hit with heq; subst heq
             exact ⟨hv1, n1, hn3, hr1⟩
-          · rw [if_neg hstop] at hit
+          · rw [ite_eq_right hstop] at hit
             injection hit with heq; subst heq
             exact ⟨hv1, n1, hn3, hr1⟩
   | k + 2, s, s', _, hv, hit => by
@@ -8257,9 +8589,9 @@ private theorem iterFastStep1_sound :
           rcases stepMacro1_sound_ge3 s s1 hv hs1 with ⟨hv1, n1, hn3, _, hr1⟩
           by_cases hstop : (decide (18 ≤ topFrameBitLen specL s1.L) ||
               decide (18 ≤ topFrameBitLen specR s1.R)) = true
-          · rw [if_pos hstop] at hit; injection hit with heq; subst heq
+          · rw [ite_eq_left hstop] at hit; injection hit with heq; subst heq
             exact ⟨hv1, n1, hn3, hr1⟩
-          · rw [if_neg hstop] at hit
+          · rw [ite_eq_right hstop] at hit
             rcases iterFastStep1_sound (k + 1) (by omega) hv1 hit with ⟨hv', n2, hn2, hr2⟩
             exact ⟨hv', n1 + n2, by omega, multiStep_trans hr1 hr2⟩
 
@@ -8271,7 +8603,7 @@ theorem stepMacro_tm_sound :
   unfold stepMacro at hsm
   by_cases hfast : (decide (4 ≤ s.L.length) && decide (13 ≤ s.L.length + s.R.length) &&
       decide (topFrameBitLen specL s.L ≤ 3) && decide (topFrameBitLen specR s.R ≤ 3)) = true
-  · rw [if_pos hfast] at hsm
+  · rw [ite_eq_left hfast] at hsm
     cases hs16 : iterFastStep1 16 s with
     | some s16 =>
         rw [hs16] at hsm; injection hsm with heq; subst heq
@@ -8285,7 +8617,7 @@ theorem stepMacro_tm_sound :
         rw [hs16] at hsm
         rcases stepMacro1_sound_ge3 s s' hv hsm with ⟨hv', n, _, hp, hraw⟩
         exact ⟨hv', n, hp, hraw⟩
-  · rw [if_neg hfast] at hsm
+  · rw [ite_eq_right hfast] at hsm
     rcases stepMacro1_sound_ge3 s s' hv hsm with ⟨hv', n, _, hp, hraw⟩
     exact ⟨hv', n, hp, hraw⟩
 
@@ -8332,7 +8664,7 @@ private theorem stepMacro1_none_halts :
                   | W001 | D0011 => dsimp only [stepMacro1] at hsm; nomatch hsm
                   | D011 =>
                       have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-                      rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+                      rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
                       dsimp only at hok
                       have h4 : 2 + (dR + 1) + 1 = dR + 4 := by omega
                       rcases stepDl_fromC_alg (m0 := 2) (dR_1 := dR + 1) (by omega) restL hm_xs hv1
@@ -8341,45 +8673,48 @@ private theorem stepMacro1_none_halts :
                   | Z00 =>
                       rcases z00_step_ok hmL haL hb_odd hb5 hc_odd hc1 hok with
                         ⟨_, ⟨hp0, _⟩ | ⟨hp1, _⟩⟩
-                      · dsimp only [stepMacro1] at hsm; rw [if_pos hp0] at hsm; nomatch hsm
+                      · dsimp only [stepMacro1] at hsm; rw [ite_eq_left hp0] at hsm; nomatch hsm
                       · have hp0_ne : (peelZeroL restL).1 ≠ 0 := by omega
-                        dsimp only [stepMacro1] at hsm; rw [if_neg hp0_ne, if_pos hp1] at hsm; nomatch hsm
+                        dsimp only [stepMacro1] at hsm;
+                        rw [ite_eq_right hp0_ne, ite_eq_left hp1] at hsm; nomatch hsm
                   | W01 =>
                       by_cases hp1 : (peelZeroL restL).1 ≠ 0
                       · exact stepDl_W01_halts dL restL dR xs hp1
                       · have hbad := guard_dl_false hc1 hc_odd hb5 hb_odd
-                        rw [okDl_eq, if_neg (Bool.eq_false_iff.mp hbad)] at hok
+                        rw [okDl_eq, ite_eq_right (Bool.eq_false_iff.mp hbad)] at hok
                         dsimp only at hok
                         dsimp only [stepMacro1] at hsm
-                        rw [if_neg hp1] at hsm hok
+                        rw [ite_eq_right hp1] at hsm hok
                         set p2 := peelZeroL (peelZeroL restL).2
                         by_cases hp2_0 : p2.1 = 0
-                        · rw [if_pos hp2_0] at hsm hok
+                        · rw [ite_eq_left hp2_0] at hsm hok
                           set p3 := peelZeroL p2.2
                           by_cases hp3_0 : p3.1 = 0
-                          · rw [if_pos hp3_0] at hsm; nomatch hsm
-                          · rw [if_neg hp3_0] at hsm hok
+                          · rw [ite_eq_left hp3_0] at hsm; nomatch hsm
+                          · rw [ite_eq_right hp3_0] at hsm hok
                             by_cases hp3_1 : p3.1 = 1
-                            · rw [if_pos hp3_1] at hsm; nomatch hsm
-                            · rw [if_neg hp3_1] at hok; nomatch hok
-                        · rw [if_neg hp2_0] at hsm hok
+                            · rw [ite_eq_left hp3_1] at hsm; nomatch hsm
+                            · rw [ite_eq_right hp3_1] at hok; nomatch hok
+                        · rw [ite_eq_right hp2_0] at hsm hok
                           by_cases hp2_1 : p2.1 = 1
-                          · rw [if_pos hp2_1] at hsm
-                            rw [if_pos (by simp [hp2_1]), if_pos hp2_1] at hok
+                          · rw [ite_eq_left hp2_1] at hsm
+                            rw [ite_eq_left (by simp [hp2_1]), ite_eq_left hp2_1] at hok
                             have h5 : 1 + (dR + 3) + 1 = dR + 5 := by omega
                             rcases stepDl_fromC_alg (m0 := 1) (dR_1 := dR + 3) (by omega)
-                              (bumpZeroL p2.2) hm_xs hv1 (by simpa only [h5] using hok) with ⟨_, _, hsc, _⟩
+                              (bumpZeroL p2.2) hm_xs hv1 (by simpa only [h5] using hok) with ⟨_, _,
+                                hsc, _⟩
                             rw [hsc] at hsm; nomatch hsm
-                          · rw [if_neg hp2_1] at hsm
+                          · rw [ite_eq_right hp2_1] at hsm
                             by_cases hp2_2 : p2.1 = 2
-                            · rw [if_pos hp2_2] at hsm
-                              rw [if_pos (by simp [hp2_2]), if_neg hp2_1] at hok
+                            · rw [ite_eq_left hp2_2] at hsm
+                              rw [ite_eq_left (by simp [hp2_2]), ite_eq_right hp2_1] at hok
                               have h5 : 1 + (dR + 3) + 1 = dR + 5 := by omega
                               rcases stepDl_fromC_alg (m0 := 1) (dR_1 := dR + 3) (by omega)
-                                ((.W01, 0) :: p2.2) hm_xs hv1 (by simpa only [h5] using hok) with ⟨_, _, hsc, _⟩
+                                ((.W01, 0) :: p2.2) hm_xs hv1 (by
+                                  simpa only [h5] using hok) with ⟨_, _, hsc, _⟩
                               rw [hsc] at hsm; nomatch hsm
                             · have hnor : (p2.1 = 1 || p2.1 = 2) = false := by simp [hp2_1, hp2_2]
-                              rw [if_neg (Bool.eq_false_iff.mp hnor)] at hok; nomatch hok
+                              rw [ite_eq_right (Bool.eq_false_iff.mp hnor)] at hok; nomatch hok
 
 theorem stepMacro_tm_none_halts :
     ∀ s, ValidState s → stepMacro s = none →
@@ -8389,11 +8724,11 @@ theorem stepMacro_tm_none_halts :
   unfold stepMacro at hsm
   by_cases hfast : (decide (4 ≤ s.L.length) && decide (13 ≤ s.L.length + s.R.length) &&
       decide (topFrameBitLen specL s.L ≤ 3) && decide (topFrameBitLen specR s.R ≤ 3)) = true
-  · rw [if_pos hfast] at hsm
+  · rw [ite_eq_left hfast] at hsm
     cases hs16 : iterFastStep1 16 s with
     | some _ => rw [hs16] at hsm; nomatch hsm
     | none => rw [hs16] at hsm; exact stepMacro1_none_halts s hv hsm
-  · rw [if_neg hfast] at hsm
+  · rw [ite_eq_right hfast] at hsm
     exact stepMacro1_none_halts s hv hsm
 
 -- ============================================================================
@@ -8599,34 +8934,57 @@ theorem reach_s11 : iterWordMacro stepMacro 11 s0 = some s11 :=
 def s18 : Sys := mkSys .DL [(.W001, 1)] [(.O1, 0), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 4)]
 theorem reach_s18 : iterWordMacro stepMacro 18 s0 = some s18 :=
   reach_hop (m := 11) (n := 7) reach_s11 (by decide +kernel)
-def s64 : Sys := mkSys .AL0 [(.Z00, 0), (.W01, 0), (.W001, 2), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O1, 0), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 3), (.O01, 2), (.O1, 1), (.O01, 0), (.O1, 0)]
+def s64 : Sys := mkSys .AL0 [(.Z00, 0), (.W01, 0), (.W001, 2), (.Z00, 0), (.Z00, 0),
+    (.W01, 0)] [(.O1, 0), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 3), (.O01, 2), (.O1, 1), (.O01, 0),
+      (.O1, 0)]
 theorem reach_s64 : iterWordMacro stepMacro 64 s0 = some s64 :=
   reach_hop (m := 18) (n := 46) reach_s18 (by decide +kernel)
-def s69 : Sys := mkSys .DL [(.W001, 5)] [(.O1, 0), (.O01, 0), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 1), (.O1, 1), (.O01, 0), (.O1, 0)]
+def s69 : Sys := mkSys .DL [(.W001, 5)] [(.O1, 0), (.O01, 0), (.O1, 3), (.O01, 0), (.O1, 5),
+    (.O01, 1), (.O1, 1), (.O01, 0), (.O1, 0)]
 theorem reach_s69 : iterWordMacro stepMacro 69 s0 = some s69 :=
   reach_hop (m := 64) (n := 5) reach_s64 (by decide +kernel)
-def s70 : Sys := mkSys .DL [] [(.O1, 18), (.O01, 0), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 1), (.O1, 1), (.O01, 0), (.O1, 0)]
+def s70 : Sys := mkSys .DL [] [(.O1, 18), (.O01, 0), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 1),
+    (.O1, 1), (.O01, 0), (.O1, 0)]
 theorem reach_s70 : iterWordMacro stepMacro 70 s0 = some s70 :=
   reach_hop (m := 69) (n := 1) reach_s69 (by decide +kernel)
-def s71 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 0), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 1), (.O1, 1), (.O01, 0), (.O1, 0)]
-def s263 : Sys := mkSys .DL [] [(.O1, 26), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 4), (.O1, 0)]
+def s71 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+    (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 0), (.O1, 3), (.O01, 0),
+      (.O1, 5), (.O01, 1), (.O1, 1), (.O01, 0), (.O1, 0)]
+def s263 : Sys := mkSys .DL [] [(.O1, 26), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0),
+    (.O1, 1), (.O01, 4), (.O1, 0)]
 theorem reach_s263 : iterWordMacro stepMacro 263 s0 = some s263 :=
   reach_hop (m := 70) (n := 193) reach_s70 (by decide +kernel)
-def s264 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 4), (.O1, 0)]
-def s552 : Sys := mkSys .DL [] [(.O1, 32), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 0)]
+def s264 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+    (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+      (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 4),
+        (.O1, 0)]
+def s552 : Sys := mkSys .DL [] [(.O1, 32), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0),
+    (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 0)]
 theorem reach_s552 : iterWordMacro stepMacro 552 s0 = some s552 :=
   reach_hop (m := 263) (n := 289) reach_s263 (by decide +kernel)
-def s553 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 0)]
-private def s840 : Sys := mkSys .DL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O1, 27), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 1), (.O1, 1), (.O01, 1), (.O1, 0)]
+def s553 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+    (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+      (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5),
+        (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 0)]
+private def s840 : Sys := mkSys .DL [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O1, 27),
+    (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 1), (.O1, 1), (.O01, 1),
+      (.O1, 0)]
 private theorem reach_s840 : iterWordMacro stepMacro 840 s0 = some s840 :=
   reach_hop (m := 552) (n := 288) reach_s552 (by decide +kernel)
-private def s1128 : Sys := mkSys .DL [(.Z00, 0), (.W001, 0)] [(.O1, 30), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 3), (.O01, 1), (.O1, 0)]
+private def s1128 : Sys := mkSys .DL [(.Z00, 0), (.W001, 0)] [(.O1, 30), (.O01, 1), (.O1, 3),
+    (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 3), (.O01, 1), (.O1, 0)]
 private theorem reach_s1128 : iterWordMacro stepMacro 1128 s0 = some s1128 :=
   reach_hop (m := 840) (n := 288) reach_s840 (by decide +kernel)
-private def s1416 : Sys := mkSys .DL [(.Z00, 0), (.Z00, 0), (.W01, 0), (.W01, 0)] [(.O1, 27), (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 1), (.O01, 0), (.O1, 0)]
+private def s1416 : Sys := mkSys .DL [(.Z00, 0), (.Z00, 0), (.W01, 0), (.W01, 0)] [(.O1, 27),
+    (.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 2), (.O1, 1), (.O01, 0),
+      (.O1, 0)]
 private theorem reach_s1416 : iterWordMacro stepMacro 1416 s0 = some s1416 :=
   reach_hop (m := 1128) (n := 288) reach_s1128 (by decide +kernel)
-def s1706 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 0)]
+def s1706 : Sys := mkSys .BR [(.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+    (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+      (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0), (.Z00, 0),
+        (.W01, 0)] [(.O01, 1), (.O1, 3), (.O01, 0), (.O1, 5), (.O01, 0), (.O1, 1), (.O01, 0),
+          (.O1, 1), (.O01, 0), (.O1, 1), (.O01, 0), (.O1, 0)]
 theorem reach_s1706 : iterWordMacro stepMacro 1706 s0 = some s1706 :=
   reach_hop (m := 1416) (n := 290) reach_s1416 (by decide +kernel)
 
@@ -8664,7 +9022,7 @@ theorem valid_s_fam (d : ℕ) : ValidState (s_fam d) := by
   rw [okDl_w001_step (by rw [h2d3]; omega) (by rw [h2d3]; omega) (by omega) (by omega)]
   apply okDl_empty_core (by rw [h2d3]; omega) (by rw [h2d3]; omega) (by omega) (by omega)
   dsimp only [okEmptyCore]
-  rw [if_pos (by omega : (0 + 3 * d + 3) % 3 = 0),
+  rw [ite_eq_left (by omega : (0 + 3 * d + 3) % 3 = 0),
     show (0 + 3 * d + 3) / 3 = d + 1 by omega]
   simp only [okAll2Core, Bool.and_eq_true, decide_eq_true_eq,
     show (2 * d + 7 - 1) / 2 = d + 3 by omega, h2d3, h2d1]
@@ -8676,8 +9034,10 @@ theorem step_s_fam (d : ℕ) :
 
 theorem bitlen_s_fam (d : ℕ) :
     topFrameBitLen specL (s_fam d).L ≤
-      totalSystemBitLen specL specR (mkSys .DL [] [(.O1, 3 * d + 3), (.O01, d + 2), (.O1, 0)]) + 8 := by
-  simp [s_fam, mkSys, topFrameBitLen, totalSystemBitLen, stackBitLen, frameBitLen, regsBitLenAux, specL, specR]
+      totalSystemBitLen specL specR (mkSys .DL [] [(.O1, 3 * d + 3), (.O01, d + 2), (.O1, 0)])
+        + 8 := by
+  simp [s_fam, mkSys, topFrameBitLen, totalSystemBitLen, stackBitLen, frameBitLen, regsBitLenAux,
+    specL, specR]
   omega
 
 theorem nd_L : IsNowhereDenseFamily ValidState (fun s => encHalf specL s.regsL s.L) :=
