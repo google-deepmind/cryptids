@@ -7,7 +7,7 @@
     "BusyBeaver/Defs/Stack.lean": "c72377cfde8df4bf3634467bbfa5ead837f818beff11a78540fc19b3c5f16b2b",
     "BusyBeaver/Defs/Odometer.lean": "447c59d8748a6913f6c345e238fac56975092075c0c4bcd8ee8aea6cab36f4e4",
     "BusyBeaver/Defs/Transducer.lean": "12cd7052d69b41417bad77228111411b98c3dd6ec513ae7b6440eb7c23831e9f",
-    "BusyBeaver/Defs/WordRun.lean": "4eb9a109d509ed5af3311806ac9807e3cb3bded4462d10de2ade20272c91d5b9",
+    "BusyBeaver/Defs/WordRun.lean": "a8e451e0b809b4ac7af8c16c63b6918414484df1a435f9e073ec3a5b941bf86a",
     "BusyBeaver/Defs/Segmented.lean": "40f9ba866be37c7b373f4d06ebdf5cab03638181ddb8b2de52801f4a8034be84",
     "BusyBeaver/Basic.lean": "35cf96b7db7ce0dbd629af00540121d4f64eb18755774356a4309eee9a6a0c4e",
     "BusyBeaver/WordRLE.lean": "59f994eda8bf3e68e9717e5ce67a97a2002688edd57e69ab5a02917facff3df9",
