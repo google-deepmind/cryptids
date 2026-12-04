@@ -133,17 +133,17 @@ Machines from this reduction class with resolved halting or non-halting proofs (
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
-| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE0RA` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE1RA` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0RA---` | `IsHalt` | Standalone | [`busycoq` #39](https://github.com/ccz181078/busycoq/pull/39) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_1RA---` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---` | `IsHalt` | Direct (reduction) | [`busycoq` #59](https://github.com/ccz181078/busycoq/pull/59) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` | `IsHalt` | Direct (reduction) | [`busycoq` #59](https://github.com/ccz181078/busycoq/pull/59) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` | `IsHalt` | Direct (reduction) | [`busycoq` #59](https://github.com/ccz181078/busycoq/pull/59) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | `IsHalt` | Direct (reduction) | [`busycoq` #72](https://github.com/ccz181078/busycoq/pull/72) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | `IsHalt` | Direct (reduction) | [`busycoq` #73](https://github.com/ccz181078/busycoq/pull/73) | Omitted (multi-shard) |
-| `1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA` | `IsNotHalt` | Direct (reduction) | [`busycoq` #44](https://github.com/ccz181078/busycoq/pull/44) | Omitted (multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---` | `IsNotHalt` | Direct (reduction) | [`busycoq` #55](https://github.com/ccz181078/busycoq/pull/55) | Omitted (multi-shard) |
+| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE0RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE1RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0RA---` | `IsHalt` | Standalone | [`busycoq`&nbsp;#39](https://github.com/ccz181078/busycoq/pull/39) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_1RA---` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#72](https://github.com/ccz181078/busycoq/pull/72) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#73](https://github.com/ccz181078/busycoq/pull/73) | Omitted&nbsp;(multi-shard) |
+| `1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#55](https://github.com/ccz181078/busycoq/pull/55) | Omitted&nbsp;(multi-shard) |
 
 ## Odometer Reduction Equations (7 Examples)
 

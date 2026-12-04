@@ -21,9 +21,9 @@ Machines from this reduction class with resolved halting or non-halting proofs (
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
-| `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA` | `IsNotHalt` | Direct (reduction) | [`busycoq` #54](https://github.com/ccz181078/busycoq/pull/54) | Omitted (multi-shard) |
-| `1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF` | `IsNotHalt` | Direct (reduction) | [`busycoq` #54](https://github.com/ccz181078/busycoq/pull/54) | Omitted (multi-shard) |
-| `1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA` | `IsNotHalt` | Standalone | [`busycoq` #43](https://github.com/ccz181078/busycoq/pull/43) | Omitted (multi-shard) |
+| `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#54](https://github.com/ccz181078/busycoq/pull/54) | Omitted&nbsp;(multi-shard) |
+| `1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#54](https://github.com/ccz181078/busycoq/pull/54) | Omitted&nbsp;(multi-shard) |
+| `1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA` | `IsNotHalt` | Standalone | [`busycoq`&nbsp;#43](https://github.com/ccz181078/busycoq/pull/43) | Omitted&nbsp;(multi-shard) |
 
 ## Transducer Reduction Equations (4 Examples)
 

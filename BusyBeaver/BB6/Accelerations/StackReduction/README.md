@@ -249,45 +249,45 @@ Machines from this reduction class with resolved halting or non-halting proofs (
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
-| `1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF` | `IsHalt` | Direct (acceleration) | [`busycoq` #45](https://github.com/ccz181078/busycoq/pull/45) | [`M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_0LF1LD_1LC1RF.lean`](../../Halt/M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_0LF1LD_1LC1RF.lean) |
-| `1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA` | `IsHalt` | Direct (acceleration) | [`busycoq` #64](https://github.com/ccz181078/busycoq/pull/64) | [`M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.lean`](../../Halt/M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.lean) |
+| `1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#45](https://github.com/ccz181078/busycoq/pull/45) | [`M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_0LF1LD_1LC1RF.lean`](../../Halt/M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_0LF1LD_1LC1RF.lean) |
+| `1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#64](https://github.com/ccz181078/busycoq/pull/64) | [`M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.lean`](../../Halt/M_1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_HHH0LA.lean) |
 | `1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA` | `IsHalt` | Standalone | — | [`M_1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_HHH0RA.lean`](../../Halt/M_1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_HHH0RA.lean) |
-| `1RB0RC_1RC0LD_1LD1RA_1LF0LE_---0RD_1LB0LA` | `IsHalt` | Standalone | [`busycoq` #35](https://github.com/ccz181078/busycoq/pull/35) | [`M_1RB0RC_1RC0LD_1LD1RA_1LF0LE_HHH0RD_1LB0LA.lean`](../../Halt/M_1RB0RC_1RC0LD_1LD1RA_1LF0LE_HHH0RD_1LB0LA.lean) |
+| `1RB0RC_1RC0LD_1LD1RA_1LF0LE_---0RD_1LB0LA` | `IsHalt` | Standalone | [`busycoq`&nbsp;#35](https://github.com/ccz181078/busycoq/pull/35) | [`M_1RB0RC_1RC0LD_1LD1RA_1LF0LE_HHH0RD_1LB0LA.lean`](../../Halt/M_1RB0RC_1RC0LD_1LD1RA_1LF0LE_HHH0RD_1LB0LA.lean) |
 | `1RB0RD_1LC0RA_---1RD_1RA1LE_1RC0LF_1LE0LB` | `IsHalt` | Standalone | — | [`M_1RB0RD_1LC0RA_HHH1RD_1RA1LE_1RC0LF_1LE0LB.lean`](../../Halt/M_1RB0RD_1LC0RA_HHH1RD_1RA1LE_1RC0LF_1LE0LB.lean) |
-| `1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---` | `IsHalt` | Direct (reduction) | [`busycoq` #49](https://github.com/ccz181078/busycoq/pull/49) | [`M_1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LAHHH.lean`](../../Halt/M_1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LAHHH.lean) |
-| `1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB` | `IsHalt` | Direct (acceleration) | [`busycoq` #75](https://github.com/ccz181078/busycoq/pull/75) | [`M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.lean`](../../Halt/M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.lean) |
-| `1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA` | `IsHalt` | Direct (acceleration) | [`busycoq` #105](https://github.com/ccz181078/busycoq/pull/105) | [`M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.lean`](../../Halt/M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.lean) |
-| `1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---` | `IsHalt` | Direct (acceleration) | [`busycoq` #49](https://github.com/ccz181078/busycoq/pull/49) | [`M_1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RDHHH.lean`](../../Halt/M_1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RDHHH.lean) |
-| `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LC_1LA1RB_0LD1LC_1RE1LF_0RE0RB_---0LE` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---` | `IsHalt` | Direct (reduction) | [`busycoq` #108](https://github.com/ccz181078/busycoq/pull/108) | Omitted (multi-shard) |
-| `1RB0LE_0RC---_1RD0LA_1RE0RF_1LC1RD_1RE1RA` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---` | `IsHalt` | Direct (reduction) | [`busycoq` #102](https://github.com/ccz181078/busycoq/pull/102) | Omitted (multi-shard) |
-| `1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC` | `IsHalt` | Direct (reduction) | — | Omitted (multi-shard) |
-| `1RB0RE_1LC0RA_1LA1LD_0LC1LF_0LB1RB_1RA---` | `IsHalt` | Standalone | [`busycoq` #33](https://github.com/ccz181078/busycoq/pull/33) | Omitted (multi-shard) |
-| `1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD` | `IsHalt` | Standalone | — | Omitted (multi-shard) |
-| `1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC` | `IsHalt` | Direct (acceleration) | [`busycoq` #66](https://github.com/ccz181078/busycoq/pull/66) | Omitted (multi-shard) |
-| `1RB1LE_0RC1RF_1LD1RD_1LA0LB_1RC0LD_0RC---` | `IsHalt` | Standalone | [`busycoq` #66](https://github.com/ccz181078/busycoq/pull/66) | Omitted (multi-shard) |
-| `1RB1LF_1LC1RE_1LD1RD_1LA0LB_0RC---_1RC0LD` | `IsHalt` | Standalone | [`busycoq` #66](https://github.com/ccz181078/busycoq/pull/66) | Omitted (multi-shard) |
-| `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE` | `IsHalt` | Direct (reduction) | [`busycoq` #109](https://github.com/ccz181078/busycoq/pull/109) | Omitted (multi-shard) |
-| `1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LC---` | `IsHalt` | Direct (reduction) | [`busycoq` #100](https://github.com/ccz181078/busycoq/pull/100) | Omitted (multi-shard) |
-| `1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_---1RD` | `IsNotHalt` | Standalone | [`busycoq` #30](https://github.com/ccz181078/busycoq/pull/30) | [`M_1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_HHH1RD.lean`](../../NonHalt/M_1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_HHH1RD.lean) |
+| `1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#49](https://github.com/ccz181078/busycoq/pull/49) | [`M_1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LAHHH.lean`](../../Halt/M_1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LAHHH.lean) |
+| `1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#75](https://github.com/ccz181078/busycoq/pull/75) | [`M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.lean`](../../Halt/M_1RB1LE_0LC1RE_HHH1LD_0RD1LA_0RF1RF_1RA0LB.lean) |
+| `1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#105](https://github.com/ccz181078/busycoq/pull/105) | [`M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.lean`](../../Halt/M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.lean) |
+| `1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#49](https://github.com/ccz181078/busycoq/pull/49) | [`M_1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RDHHH.lean`](../../Halt/M_1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RDHHH.lean) |
+| `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LD_1RD1RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LC_1LA1RB_0LD1LC_1RE1LF_0RE0RB_---0LE` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#108](https://github.com/ccz181078/busycoq/pull/108) | Omitted&nbsp;(multi-shard) |
+| `1RB0LE_0RC---_1RD0LA_1RE0RF_1LC1RD_1RE1RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB---` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#102](https://github.com/ccz181078/busycoq/pull/102) | Omitted&nbsp;(multi-shard) |
+| `1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC` | `IsHalt` | Direct&nbsp;(reduction) | — | Omitted&nbsp;(multi-shard) |
+| `1RB0RE_1LC0RA_1LA1LD_0LC1LF_0LB1RB_1RA---` | `IsHalt` | Standalone | [`busycoq`&nbsp;#33](https://github.com/ccz181078/busycoq/pull/33) | Omitted&nbsp;(multi-shard) |
+| `1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC` | `IsHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#66](https://github.com/ccz181078/busycoq/pull/66) | Omitted&nbsp;(multi-shard) |
+| `1RB1LE_0RC1RF_1LD1RD_1LA0LB_1RC0LD_0RC---` | `IsHalt` | Standalone | [`busycoq`&nbsp;#66](https://github.com/ccz181078/busycoq/pull/66) | Omitted&nbsp;(multi-shard) |
+| `1RB1LF_1LC1RE_1LD1RD_1LA0LB_0RC---_1RC0LD` | `IsHalt` | Standalone | [`busycoq`&nbsp;#66](https://github.com/ccz181078/busycoq/pull/66) | Omitted&nbsp;(multi-shard) |
+| `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#109](https://github.com/ccz181078/busycoq/pull/109) | Omitted&nbsp;(multi-shard) |
+| `1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#100](https://github.com/ccz181078/busycoq/pull/100) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_---1RD` | `IsNotHalt` | Standalone | [`busycoq`&nbsp;#30](https://github.com/ccz181078/busycoq/pull/30) | [`M_1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_HHH1RD.lean`](../../NonHalt/M_1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_HHH1RD.lean) |
 | `1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF` | `IsNotHalt` | Standalone | — | [`M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.lean`](../../NonHalt/M_1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LFHHH_1LB1RF.lean) |
 | `1RB0LC_1LC0RE_1LA1LD_1LA1LF_0RB1RA_1LC---` | `IsNotHalt` | Standalone | — | [`M_1RB0LC_1LC0RE_1LA1LD_1LA1LF_0RB1RA_1LCHHH.lean`](../../NonHalt/M_1RB0LC_1LC0RE_1LA1LD_1LA1LF_0RB1RA_1LCHHH.lean) |
-| `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.lean`](../../NonHalt/M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.lean) |
-| `1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.lean`](../../NonHalt/M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.lean) |
+| `1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA` | `IsNotHalt` | Direct&nbsp;(shared&nbsp;bridge) | — | [`M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.lean`](../../NonHalt/M_1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_HHH0LA.lean) |
+| `1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC` | `IsNotHalt` | Direct&nbsp;(shared&nbsp;bridge) | — | [`M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.lean`](../../NonHalt/M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC.lean) |
 | `1RB0LE_1RC---_0RD0RB_1RE0LA_1RF0LF_1LD1RF` | `IsNotHalt` | Standalone | — | [`M_1RB0LE_1RCHHH_0RD0RB_1RE0LA_1RF0LF_1LD1RF.lean`](../../NonHalt/M_1RB0LE_1RCHHH_0RD0RB_1RE0LA_1RF0LF_1LD1RF.lean) |
-| `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.lean`](../../NonHalt/M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.lean) |
+| `1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE` | `IsNotHalt` | Direct&nbsp;(shared&nbsp;bridge) | — | [`M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.lean`](../../NonHalt/M_1RB0LF_1LC0LA_HHH1RD_1RF1RE_1LF1RD_1LB0RE.lean) |
 | `1RB0RC_1LC1RB_0RE1LD_0LC1LA_1RF1RA_---0RB` | `IsNotHalt` | Standalone | — | [`M_1RB0RC_1LC1RB_0RE1LD_0LC1LA_1RF1RA_HHH0RB.lean`](../../NonHalt/M_1RB0RC_1LC1RB_0RE1LD_0LC1LA_1RF1RA_HHH0RB.lean) |
-| `1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.lean`](../../NonHalt/M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.lean) |
-| `1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #103](https://github.com/ccz181078/busycoq/pull/103) | [`M_1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LBHHH.lean`](../../NonHalt/M_1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LBHHH.lean) |
-| `1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_---1LC` | `IsNotHalt` | Standalone | [`busycoq` #31](https://github.com/ccz181078/busycoq/pull/31) | [`M_1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_HHH1LC.lean`](../../NonHalt/M_1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_HHH1LC.lean) |
+| `1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB` | `IsNotHalt` | Direct&nbsp;(shared&nbsp;bridge) | — | [`M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.lean`](../../NonHalt/M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB.lean) |
+| `1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---` | `IsNotHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#103](https://github.com/ccz181078/busycoq/pull/103) | [`M_1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LBHHH.lean`](../../NonHalt/M_1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LBHHH.lean) |
+| `1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_---1LC` | `IsNotHalt` | Standalone | [`busycoq`&nbsp;#31](https://github.com/ccz181078/busycoq/pull/31) | [`M_1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_HHH1LC.lean`](../../NonHalt/M_1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_HHH1LC.lean) |
 | `1RB1RA_1RC1LB_1LD0RA_1LA0LE_---0LF_0RC0LB` | `IsNotHalt` | Standalone | — | [`M_1RB1RA_1RC1LB_1LD0RA_1LA0LE_HHH0LF_0RC0LB.lean`](../../NonHalt/M_1RB1RA_1RC1LB_1LD0RA_1LA0LE_HHH0LF_0RC0LB.lean) |
-| `1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.lean`](../../NonHalt/M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.lean) |
-| `1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA` | `IsNotHalt` | Direct (acceleration) | — | Omitted (multi-shard) |
-| `1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---` | `IsNotHalt` | Direct (reduction) | [`busycoq` #56](https://github.com/ccz181078/busycoq/pull/56) | Omitted (multi-shard) |
-| `1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA` | `IsNotHalt` | Direct (reduction) | — | Omitted (multi-shard) |
+| `1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA` | `IsNotHalt` | Direct&nbsp;(shared&nbsp;bridge) | — | [`M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.lean`](../../NonHalt/M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA.lean) |
+| `1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA` | `IsNotHalt` | Direct&nbsp;(acceleration) | — | Omitted&nbsp;(multi-shard) |
+| `1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#56](https://github.com/ccz181078/busycoq/pull/56) | Omitted&nbsp;(multi-shard) |
+| `1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA` | `IsNotHalt` | Direct&nbsp;(reduction) | — | Omitted&nbsp;(multi-shard) |
 
 ## Cross-Directory and Retired Stack Machines
 

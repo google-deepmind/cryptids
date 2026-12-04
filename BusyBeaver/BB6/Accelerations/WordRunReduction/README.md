@@ -38,4 +38,4 @@ Machine from this reduction class with a resolved non-halting proof (`1` direct 
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
-| `1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #44](https://github.com/ccz181078/busycoq/pull/44) | [`M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean`](../../NonHalt/M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean) |
+| `1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB` | `IsNotHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | [`M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean`](../../NonHalt/M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean) |

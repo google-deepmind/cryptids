@@ -132,8 +132,8 @@ Machines from this reduction class with resolved halting or non-halting proofs (
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
-| `1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE` | `IsNotHalt` | Direct (reduction) | [`busycoq` #67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) |
-| `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` | `IsNotHalt` | Direct (reduction) | [`busycoq` #67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean) |
+| `1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) |
+| `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean) |
 | `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` | `IsNotHalt` | Standalone | *Pomme* | [`M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean`](../../NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean) |
 
 ## Resolved, Lifted, and Excluded Fixed-Arity Machines
