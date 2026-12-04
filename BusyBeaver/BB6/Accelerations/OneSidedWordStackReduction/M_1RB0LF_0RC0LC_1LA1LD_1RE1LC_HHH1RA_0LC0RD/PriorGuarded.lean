@@ -45,7 +45,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 2500000
 set_option maxRecDepth 20000
 
 -- ============================================================================
@@ -4084,6 +4083,8 @@ private theorem step_sound_mAR (L : List (TokL × ℕ)) (R : List (TokR × ℕ))
               rw [hk, show 3 + (d' + 1) = d' + 1 + 2 + 1 by omega] at this; exact this, append_assoc_lb]
             exact step_A_000 (encCounterHalf specL L) ((([0] : List (Fin 2)) ^ (d' + 1)) +> encCounterHalf specR rest)
 
+set_option maxHeartbeats 1600000 in
+-- Large multi-branch case split over left-stack token prefixes.
 private theorem step_sound_mCL (L : List (TokL × ℕ)) (R : List (TokR × ℕ))
     (s' : GLCState ListCounterMode TokL TokR)
     (hv : validState ⟨.mCL, L, R⟩ = true)

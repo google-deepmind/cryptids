@@ -45,7 +45,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- END TRUSTED DEFINITIONS
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 1600000
 set_option maxRecDepth 20000
 
 -- ============================================================================

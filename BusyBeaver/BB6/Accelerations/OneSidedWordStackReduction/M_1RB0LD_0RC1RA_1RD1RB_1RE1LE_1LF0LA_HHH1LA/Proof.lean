@@ -44,7 +44,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 set_option maxRecDepth 200000
-set_option maxHeartbeats 800000
 
 /-! ### 1. Finite Enums, Structural Guard (`guardSpec`), and Pure Computable `stepStack` -/
 

@@ -45,7 +45,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 2000000
 set_option maxRecDepth 10000
 
 -- Section 1: Pure Finite-Data One-Sided Word-Stack System (`P18` / this machine)

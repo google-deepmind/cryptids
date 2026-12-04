@@ -45,7 +45,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 2400000
 set_option maxRecDepth 10000
 
 inductive StackMode

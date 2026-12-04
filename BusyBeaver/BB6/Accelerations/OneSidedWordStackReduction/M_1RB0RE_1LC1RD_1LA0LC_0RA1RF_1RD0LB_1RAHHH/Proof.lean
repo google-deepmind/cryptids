@@ -45,7 +45,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 1600000
 set_option maxRecDepth 10000
 
 -- Section 1: Explicit Data-Driven `OneSidedWordStack` System

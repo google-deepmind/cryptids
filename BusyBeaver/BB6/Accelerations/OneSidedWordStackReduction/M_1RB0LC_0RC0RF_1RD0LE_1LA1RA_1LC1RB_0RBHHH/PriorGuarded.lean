@@ -46,7 +46,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 1200000
 
 /-! ### 1. Pure Machine-Independent Guarded List-Counter System (`sys`) -/
 

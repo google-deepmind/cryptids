@@ -46,7 +46,6 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-set_option maxHeartbeats 1200000
 set_option maxRecDepth 10000
 
 private def Local_HalfUpdate {Γ Tok : Type*} (spec : CounterRecordSpec Γ Tok) (xs xs' : List (Tok × ℕ))
