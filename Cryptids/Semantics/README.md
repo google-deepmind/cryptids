@@ -53,6 +53,13 @@ theorem halts_candidate_iff_not_goldbach :
      [`Cryptids/Goldbach21.lean`](../Goldbach21.lean) (no code copied from external repositories),
      proving `Halts reference ↔ ¬ GoldbachConjecture` and combining it with `candidate_equivalent`
      to obtain `Halts candidate ↔ ¬ GoldbachConjecture`.
+5. **19-state reduction and semantics ([`Cryptids/Goldbach19.lean`](../Goldbach19.lean), [`Cryptids/Semantics/Goldbach19.lean`](./Goldbach19.lean), 2026)**
+   - **Author**: `Teruhashisama`, assisted by **Gemini-neon**.
+   - Compresses `goldbach_21` to 19 states (`21 → 19`; `25 → 21 → 19` overall) via a 14-state
+     single-zero-safe primality kernel and a 5-state unified outer controller (`50`-step blank
+     boot), proving `candidate_fewer_states` with zero axioms (`[]`), `candidate_equivalent`
+     constructively (`["propext", "Quot.sound"]`, zero `Classical.choice`), and
+     `Halts candidate ↔ ¬ GoldbachConjecture`.
 
 ### Proof Architecture
 
@@ -335,7 +342,7 @@ Verifies the 1,540-instruction register program compiled from `riemann.nql` (`ri
 In [`Cryptids/Semantics/Zf.lean`](./Zf.lean) and its six submodules under
 [`Cryptids/Semantics/Zf/`](./Zf/) (~7,000 lines total, **zero `sorry`s**), we formalize both:
 1. O'Rear's Tarski $S_2$ + Metamath ZF Hilbert system `ZFProvable` (`ZFInconsistent := ZFProvable (zfMem 0 0)`) and its full soundness in Mathlib's cumulative hierarchy `ZFSet.{0}` ([`Zf/Soundness.lean`](./Zf/Soundness.lean)), and
-2. The exact 20-clause deductive system `WadeZFProvable` (`WadeZFInconsistent := WadeZFProvable (zfMem 0 0)`) enumerated by Andrew Wade's `zf_432_wade.tm` (`Machines.zf432`), proving with **zero `sorry`s** that the 432-state baseline (`zf_432`) halts on the blank tape if and only if `WadeZFInconsistent` holds, while Wade's August 2026 393-state machine (`zf_393`) and its 380-state reduction (`zf_380`) in [`Cryptids/Semantics/Zf393.lean`](./Zf393.lean) halt if and only if `ZFInconsistent` holds (and hence never halt in `ZFSet.{0}`):
+2. The exact 20-clause deductive system `WadeZFProvable` (`WadeZFInconsistent := WadeZFProvable (zfMem 0 0)`) enumerated by Andrew Wade's `zf_432_wade.tm` (`Machines.zf432`), proving with **zero `sorry`s** that the 432-state baseline (`zf_432`) halts on the blank tape if and only if `WadeZFInconsistent` holds, while Wade's August 2026 393-state machine (`zf_393`), its 380-state reduction (`zf_380`) in [`Cryptids/Semantics/Zf393.lean`](./Zf393.lean), and the 173-state machine (`zf_173`) in [`Cryptids/Zf173.lean`](../Zf173.lean) and [`Cryptids/Semantics/Zf173.lean`](./Zf173.lean) halt if and only if `ZFInconsistent` holds (and hence never halt in `ZFSet.{0}`; see [`Cryptids/Semantics/Zf173/README.md`](./Zf173/README.md)):
 
 ```lean
 theorem halts_zf432_iff_wadeZFInconsistent :
@@ -346,6 +353,9 @@ theorem halts_zf393_iff_zfInconsistent :
 
 theorem halts_candidate_iff_zfInconsistent :
     Halts ConjectureMachines.Zf380.candidate ↔ ZFInconsistent
+
+theorem ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent :
+    Halts ConjectureMachines.Zf173.candidate ↔ ZFInconsistent
 
 theorem zfProvable_sound_zfSet (φ : ZFFormula) (h : ZFProvable φ.code)
     (v : ℕ → ZFSet.{0}) : φ.Holds v
@@ -361,15 +371,15 @@ Care is required when interpreting a Lean theorem of type `Halts M ↔ ZFInconsi
    Lean's type theory is proof-theoretically stronger than first-order $\mathrm{ZF}$. Using `Classical.choice` and Mathlib's cumulative hierarchy `ZFSet.{0} : Type 1`, [`Zf/Soundness.lean`](./Zf/Soundness.lean) proves `not_zfInconsistent : ¬ ZFInconsistent` inside Lean itself (and deduces `not_halts_zf393` and `not_halts_candidate`). Moreover, as noted by Elliot Glazer and formalized in Lean 4 by Mario Carneiro ([`digama0/ConZF`](https://github.com/digama0/ConZF), *"CIC + EM $\vdash$ Con(ZF): the consistency of ZF in type theory with excluded middle and no choice"*), Lean's Calculus of Inductive Constructions (`CIC`) plus Excluded Middle alone (or `¬¬ ∀ p : Prop, p ∨ ¬p`, via large elimination of `Acc`) proves $\operatorname{Con}(\mathrm{ZF})$ without `Classical.choice`, `propext`, or `Quot.sound`. Consequently, if `Classical.choice` (which yields Excluded Middle together with `propext` and `Quot.sound` by Diaconescu's theorem) or `not_zfInconsistent` is allowed, **any** provably non-halting machine—such as the 1-state machine `0R0 0R0` that moves right forever—vacuously satisfies the bare material biconditional `Halts M ↔ ZFInconsistent` (`False ↔ False`).
 2. **Zero-axiom specification & constructive proof-search equivalence (enforced by `comparator`):**
    To eliminate quotient axioms from the specification layer itself and rule out classical shortcuts through `Classical.choice`, `Classical.em`, or `not_zfInconsistent`:
-   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all ten `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All ten** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Zf380.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all three** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, and `Oppermann22.halts_oppermann22_iff_exists_gap` (42 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
+   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all twelve `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
+   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All twelve** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, and `Oppermann22.halts_oppermann22_iff_exists_gap` (47 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
    - **Forward completeness (`ZFInconsistent → Halts M`):** Given a finite derivation tree `d : ZFProvable (zfMem 0 0)`, structural induction extracts an explicit step count `s` and halting configuration `c` with `nSteps M s init = some c ∧ step M c = none` (no `by_contra` / unbounded search).
    - **Backward soundness (`Halts M → ZFInconsistent`):** Given `h : Halts M`, constructive induction along `StateTransition.evalInduction'` extracts the finite execution trace from `init` and decodes a valid `ZFProvable (zfMem 0 0)` derivation.
-   - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
+   - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
 3. **Metamathematical scope — Lean's type theory, `PA`/`ZF` internalization, and `ZF`-independence:**
    Care must also be taken not to conflate a constructive Lean theorem `Halts M ↔ ZFInconsistent` with a formal proof of $\mathrm{ZF}$-independence:
    - **Strength of constructive Lean (`CIC` vs. `PA`/`ZF`):** Even without `Classical.choice` or Excluded Middle, Lean's Calculus of Inductive Constructions provides constructions absent from first-order $\mathrm{PA}$ and $\mathrm{ZF}$—an impredicative `Prop`, inductive families (`ZFProvable`, `Acc`, `PSet`), and a predicative universe hierarchy `Type u` (already strong enough to validate Zermelo set theory, and whether axiom-free `CIC` itself proves $\operatorname{Con}(\mathrm{ZF})$ remains an open question; see [`digama0/ConZF`](https://github.com/digama0/ConZF)). An axiom check in Lean therefore blocks classical `Con(ZF)` shortcuts, rather than restricting reasoning to $\mathrm{PA}$ or $\mathrm{ZF}$.
-   - **Internalizing the reduction inside first-order `PA` (`PAProvable`):** Our constructive Lean proofs of `ZFInconsistent → Halts M` and `Halts M → ZFInconsistent` establish a meta-level correspondence in Lean. To formulate and verify object-level provability inside weak first-order arithmetic—whose consistency strength is strictly below $\mathrm{ZF}$, so it cannot trivialize $\operatorname{Con}(\mathrm{ZF})$—Section 6 ([`Cryptids/Semantics/PA/`](./PA/)) deeply embeds first-order Peano Arithmetic (`PATerm`, `PAFormula`, `PAProvable`), proves zero-axiom syntactic consistency (`not_paProvable_false : ¬ PAProvable .bot`), proves constructive standard-model adequacy of the $\Sigma_1^0$ encodings `paHalts M` and `paZFInconsistent` (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), and internalizes the entire Layer 1–3 verification of `zf_393` and `zf_380` inside `PAProvable` (`paProvable_halts_zf380_iff_zf393`, `paProvable_halts_zf393_iff_zfInconsistent`, and `paProvable_halts_zf380_iff_zfInconsistent`; `zf_432` is not yet internalized in `PA`). Note why these three `PAProvable` theorems live in the classical `comparator` gates (`pa_semantics.json`, `all.json`) rather than `constructive.json`: instead of constructing raw Hilbert proof trees directly, we carry out the argument in an arbitrary first-order model `[PAModel M]` via `PAM.ind1` and reflect to syntactic `PAProvable` via Gödel–Henkin completeness (`paProvable_iff_holdsIn_all_models`), whose Henkin–Lindenbaum maximal consistent extension uses `Classical.choice`. Using `Classical.choice` in the meta-proof does not create a `Con(ZF)` shortcut here because the conclusion `PAProvable ((paHalts M).iff paZFInconsistent)` asserts syntactic derivability inside weak first-order `PA` (which cannot prove `¬ paZFInconsistent` if `ZF` is consistent).
+   - **Internalizing the reduction inside first-order `PA` (`PAProvable`):** Our constructive Lean proofs of `ZFInconsistent → Halts M` and `Halts M → ZFInconsistent` establish a meta-level correspondence in Lean. To formulate and verify object-level provability inside weak first-order arithmetic—whose consistency strength is strictly below $\mathrm{ZF}$, so it cannot trivialize $\operatorname{Con}(\mathrm{ZF})$—Section 6 ([`Cryptids/Semantics/PA/`](./PA/)) deeply embeds first-order Peano Arithmetic (`PATerm`, `PAFormula`, `PAProvable`), proves zero-axiom syntactic consistency (`not_paProvable_false : ¬ PAProvable .bot`), proves constructive standard-model adequacy of the $\Sigma_1^0$ encodings `paHalts M` and `paZFInconsistent` (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), and internalizes the entire verification of `zf_393`, `zf_380`, and `zf_173` inside `PAProvable` (`paProvable_halts_zf380_iff_zf393`, `paProvable_halts_zf393_iff_zfInconsistent`, `paProvable_halts_zf380_iff_zfInconsistent`, `paProvable_halts_zf173_iff_zf380`, and `paProvable_halts_zf173_iff_zfInconsistent`; `zf_432` is not yet internalized in `PA`). Note why these five `PAProvable` theorems live in the classical `comparator` gates (`pa_semantics.json`, `all.json`) rather than `constructive.json`: instead of constructing raw Hilbert proof trees directly, we carry out the argument in an arbitrary first-order model `[PAModel M]` via `PAM.ind1` and reflect to syntactic `PAProvable` via Gödel–Henkin completeness (`paProvable_iff_holdsIn_all_models`), whose Henkin–Lindenbaum maximal consistent extension uses `Classical.choice`. Using `Classical.choice` in the meta-proof does not create a `Con(ZF)` shortcut here because the conclusion `PAProvable ((paHalts M).iff paZFInconsistent)` asserts syntactic derivability inside weak first-order `PA` (which cannot prove `¬ paZFInconsistent` if `ZF` is consistent).
    - **Assumptions required for both directions of `ZF`-independence:** Even once $\mathrm{ZF} \vdash \ulcorner \operatorname{Halts}(M) \leftrightarrow \neg\operatorname{Con}(\mathrm{ZF}) \urcorner$ is established, $\operatorname{Con}(\mathrm{ZF})$ alone yields only **one** direction of independence: $\mathrm{ZF} \nvdash \neg\ulcorner\operatorname{Halts}(M)\urcorner$ (by Gödel's Second Incompleteness Theorem). Ruling out the **other** direction, $\mathrm{ZF} \vdash \ulcorner\operatorname{Halts}(M)\urcorner$ (since $\mathrm{ZF} + \neg\operatorname{Con}(\mathrm{ZF})$ can still be consistent when $\mathrm{ZF}$ is consistent), requires $\operatorname{Con}(\mathrm{ZF} + \operatorname{Con}(\mathrm{ZF}))$—for example $\Sigma_1$-soundness ($1$-consistency) of $\mathrm{ZF}$, as assumed in Yedidia & Aaronson (2016).
 
 ### Formal Discovery of the `B6a` Register-Restoration Bug in `zf_432_wade.tm`
@@ -403,6 +413,10 @@ Andrew Wade's `zf2.py` prior to his August 31, 2025 bugfix commit `10fcf152b3`
 3. **This formalization ([`Cryptids/Semantics/Zf.lean`](./Zf.lean) & [`Cryptids/Semantics/Zf/`](./Zf/))**
    - **Authors**: Maxence Faldor and Moritz Firsching, using Gemini Argon.
    - See also [`Cryptids/Semantics/Zf393.lean`](./Zf393.lean) and [`Cryptids/Zf380.lean`](../Zf380.lean) for Wade's 393-state machine (`zf_393`, 2026) and its 380-state reduction (`zf_380`).
+4. **173-state ZF consistency machine (`zf_173`, 2026)**
+   - **Upstream base (`ZF192`)**: James Chang ([`jamesyc/BusyBeaver`](https://github.com/jamesyc/BusyBeaver), commit `bd3f7575`, MIT license; third-party VM modules isolated in [`third_party/jamesyc_busybeaver/`](../../third_party/jamesyc_busybeaver/README.md)).
+   - **Author (`zf_173`)**: H. Hernan Moraldo, largely using Gemini 4 Neon.
+   - Reduces `ZF192` (`192 → 173`, and `380 → 173` vs. `zf_380`) via a 5-axiom `{→, ∀, ∉, ≠}` Hilbert system `C_NEQ + G_B2`, 0-state 7,334-step self-boot, and CP-SAT/LNS decoder merging, with constructive Foundation-free equiconsistency (`Halts candidate ↔ ZFInconsistent` using only `["propext", "Quot.sound"]`) and full `PAProvable` internalization; see [`Cryptids/Semantics/Zf173/README.md`](./Zf173/README.md) and [`artifacts/zf_173/README.md`](../../artifacts/zf_173/README.md).
 
 ### Proof Architecture
 
@@ -518,17 +532,18 @@ and [`Challenge.lean`](../../Challenge.lean) deeply embed first-order $\mathcal{
 terms (`PATerm`), positive formulas (`PAFormula`), the 25-clause Hilbert system `PAProvable`, and
 closed $\Sigma_1^0$ sentences `paHalts M` and `paZFInconsistent`.
 
-In [`Cryptids/Semantics/PA.lean`](./PA.lean) and its eight submodules ([`PA/Syntax.lean`](./PA/Syntax.lean),
+In [`Cryptids/Semantics/PA.lean`](./PA.lean) and its submodules ([`PA/Syntax.lean`](./PA/Syntax.lean),
 [`PA/Adequacy.lean`](./PA/Adequacy.lean), [`PA/Completeness.lean`](./PA/Completeness.lean),
 [`PA/Arithmetic.lean`](./PA/Arithmetic.lean), [`PA/Zf380.lean`](./PA/Zf380.lean),
 [`PA/Zf393/Backend.lean`](./PA/Zf393/Backend.lean),
-[`PA/Zf393/Program.lean`](./PA/Zf393/Program.lean), and
-[`PA/Zf393/Soundness.lean`](./PA/Zf393/Soundness.lean)), we prove the seven [`Challenge.lean`](../../Challenge.lean)
+[`PA/Zf393/Program.lean`](./PA/Zf393/Program.lean),
+[`PA/Zf393/Soundness.lean`](./PA/Zf393/Soundness.lean), and
+[`PA/Zf173.lean`](./PA/Zf173.lean) / [`PA/Zf173/`](./PA/Zf173/)), we prove the nine [`Challenge.lean`](../../Challenge.lean)
 target theorems audited via [`comparator/pa_semantics.json`](../../comparator/pa_semantics.json)
 (the first three also constructive in [`comparator/constructive.json`](../../comparator/constructive.json)),
 together with the internal Gödel–Henkin completeness theorem `paProvable_iff_holdsIn_all_models`
 (`PAModel` is kept outside `Challenge.lean` so the trusted specification stays purely syntactic, while
-`comparator` transitively kernel-checks `paProvable_iff_holdsIn_all_models` via the three
+`comparator` transitively kernel-checks `paProvable_iff_holdsIn_all_models` via the five
 `paProvable_halts_*` targets):
 
 ```lean
@@ -555,6 +570,12 @@ theorem paProvable_halts_zf393_iff_zfInconsistent :
 
 theorem paProvable_halts_zf380_iff_zfInconsistent :
     PAProvable ((paHalts Machines.zf380).iff paZFInconsistent)
+
+theorem paProvable_halts_zf173_iff_zf380 :
+    PAProvable ((paHalts Machines.zf173).iff (paHalts Machines.zf380))
+
+theorem paProvable_halts_zf173_iff_zfInconsistent :
+    PAProvable ((paHalts Machines.zf173).iff paZFInconsistent)
 ```
 
 1. **Models, Classical Soundness, & Constructive Consistency ([`PA/Syntax.lean`](./PA/Syntax.lean))**:
@@ -590,6 +611,12 @@ theorem paProvable_halts_zf380_iff_zfInconsistent :
    and 20 reordered `ZF` axiom/rule clauses along the 125-step `main()` spine, and bidirectional
    soundness and completeness against `MZFInconsistent M`, yielding
    `paProvable_halts_zf393_iff_zfInconsistent` and `paProvable_halts_zf380_iff_zfInconsistent`.
+7. **Internalized `zf_173` Verification ([`PA/Zf173.lean`](./PA/Zf173.lean) & [`PA/Zf173/`](./PA/Zf173/), H. Hernan Moraldo, largely using Gemini 4 Neon)**:
+   Internalizes the `zf_173` bootstrap, `ZfThirdParty` contextual DAG VM enumerator simulation, and bidirectional
+   Foundation-free syntactic equiconsistency (`MZFInconsistent M ↔ CInconsistentA (PAM M)`)
+   across arbitrary first-order `PAModel`s (`Link123.lean`, `InternalZFToCGB2.lean`,
+   `InternalStagesAndHull.lean`, `Link4.lean`), lifting via Gödel–Henkin completeness to
+   `paProvable_halts_zf173_iff_zfInconsistent` and `paProvable_halts_zf173_iff_zf380`.
 
 ---
 
