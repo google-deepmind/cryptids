@@ -23,9 +23,12 @@ namespace BusyBeaver
 
 open Relation Turing
 
+section
+universe u v w x y
+
 /-- Specification for one half-tape of a word-run stack with `numRegs` (`≤ 2`) bottom
     accumulator registers. -/
-structure WordStackSpec (Γ Tok : Type*) (numRegs : ℕ) where
+structure WordStackSpec (Γ : Type u) (Tok : Type v) (numRegs : ℕ) where
   word : Tok → List Γ
   stride : Tok → ℕ
   offset : Tok → ℕ
@@ -33,7 +36,7 @@ structure WordStackSpec (Γ Tok : Type*) (numRegs : ℕ) where
   regWord : Fin numRegs → List Γ
 
 /-- Encodes `m` accumulator registers `(rw 0 ^ r 0) +> ... +> tail`. -/
-def encRegsAux {Γ : Type*} [Inhabited Γ] :
+def encRegsAux {Γ : Type u} [Inhabited Γ] :
     (m : ℕ) → (Fin m → List Γ) → (Fin m → ℕ) → ListBlank Γ → ListBlank Γ
   | 0, _, _, tail => tail
   | m + 1, rw, r, tail =>
@@ -41,14 +44,14 @@ def encRegsAux {Γ : Type*} [Inhabited Γ] :
         (encRegsAux m (fun i => rw i.succ) (fun i => r i.succ) tail)
 
 /-- Encodes the bottom accumulator registers + `base` of a `WordStackSpec`. -/
-def encRegs {Γ Tok : Type*} [Inhabited Γ] {numRegs : ℕ}
+def encRegs {Γ : Type u} {Tok : Type v} [Inhabited Γ] {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (regs : Fin numRegs → ℕ) : ListBlank Γ :=
   encRegsAux numRegs spec.regWord regs (ListBlank.append spec.base default)
 
 /-- Encodes a word-run stack `List (Tok × ℕ)` on top of `encRegs spec regs`:
     `encHalf spec regs ((t, d) :: rest) =
       ListBlank.append ((word t)^(stride t * d + offset t)) (encHalf spec regs rest)`. -/
-def encHalf {Γ Tok : Type*} [Inhabited Γ] {numRegs : ℕ}
+def encHalf {Γ : Type u} {Tok : Type v} [Inhabited Γ] {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (regs : Fin numRegs → ℕ) :
     List (Tok × ℕ) → ListBlank Γ
   | [] => encRegs spec regs
@@ -57,29 +60,26 @@ def encHalf {Γ Tok : Type*} [Inhabited Γ] {numRegs : ℕ}
         (encHalf spec regs rest)
 
 /-- Exact encoded symbol length of a single word-run frame `(t, d)`. -/
-def frameBitLen {Γ Tok : Type*} {numRegs : ℕ}
+def frameBitLen {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (f : Tok × ℕ) : ℕ :=
   (spec.word f.1).length * (spec.stride f.1 * f.2 + spec.offset f.1)
 
 /-- Encoded symbol length of the active top frame (`0` on empty stack `[]`). -/
-def topFrameBitLen {Γ Tok : Type*} {numRegs : ℕ}
+def topFrameBitLen {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) : List (Tok × ℕ) → ℕ
   | [] => 0
   | f :: _ => frameBitLen spec f
 
 /-- Total encoded symbol length across all frames of `xs`. -/
-def stackBitLen {Γ Tok : Type*} {numRegs : ℕ}
+def stackBitLen {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) : List (Tok × ℕ) → ℕ
   | [] => 0
   | f :: rest => frameBitLen spec f + stackBitLen spec rest
 
 /-- Total encoded symbol length of the bottom accumulator registers. -/
-def regsBitLenAux {Γ : Type*} : (m : ℕ) → (Fin m → List Γ) → (Fin m → ℕ) → ℕ
+def regsBitLenAux {Γ : Type u} : (m : ℕ) → (Fin m → List Γ) → (Fin m → ℕ) → ℕ
   | 0, _, _ => 0
   | m + 1, rw, r => (rw 0).length * r 0 + regsBitLenAux m (fun i => rw i.succ) (fun i => r i.succ)
-
-section
-universe u v
 
 /-- Prefix length of a `HalfTapeView`. -/
 def viewPrefixLen {Γ : Type u} (v : HalfTapeView Γ) : ℕ :=
@@ -95,10 +95,9 @@ def IsNowhereDenseFamily {Γ : Type u} {S : Type v} [Inhabited Γ]
   ∀ s, Valid s → ∀ n : ℕ, ∃ bad : ListBlank Γ,
     (∀ i, i < n → bad.nth i = (enc s).nth i) ∧ ∀ s', Valid s' → enc s' ≠ bad
 
-end
-
 /-- Full symbolic state of a two-sided word-run stack + accumulator system. -/
-structure WordSysState (Mode TokL TokR : Type*) (numRegsL numRegsR : ℕ) where
+structure WordSysState (Mode : Type u) (TokL : Type v) (TokR : Type w)
+    (numRegsL numRegsR : ℕ) where
   mode : Mode
   regsL : Fin numRegsL → ℕ
   regsR : Fin numRegsR → ℕ
@@ -106,7 +105,8 @@ structure WordSysState (Mode TokL TokR : Type*) (numRegsL numRegsR : ℕ) where
   R : List (TokR × ℕ)
 
 /-- Total active bit-length of both stacks and registers in `s`. -/
-def totalSystemBitLen {Γ Mode TokL TokR : Type*} {numRegsL numRegsR : ℕ}
+def totalSystemBitLen {Γ : Type u} {Mode : Type v} {TokL : Type w} {TokR : Type x}
+    {numRegsL numRegsR : ℕ}
     (specL : WordStackSpec Γ TokL numRegsL)
     (specR : WordStackSpec Γ TokR numRegsR)
     (s : WordSysState Mode TokL TokR numRegsL numRegsR) : ℕ :=
@@ -116,7 +116,8 @@ def totalSystemBitLen {Γ Mode TokL TokR : Type*} {numRegsL numRegsR : ℕ}
 
 /-- Every `Mode` evaluates `s` as a fixed control state `q` and bounded `HalfTapeView`s
     (`≤ 8`-symbol prefixes) of `encHalf specL s.regsL s.L` and `encHalf specR s.regsR s.R`. -/
-def IsValidWordModes {Γ Λ Mode TokL TokR : Type*} [Inhabited Γ] [OfNat Γ 0]
+def IsValidWordModes {Γ : Type u} {Λ : Type v} {Mode : Type w} {TokL : Type x} {TokR : Type y}
+    [Inhabited Γ] [OfNat Γ 0]
     {numRegsL numRegsR : ℕ}
     (specL : WordStackSpec Γ TokL numRegsL)
     (specR : WordStackSpec Γ TokR numRegsR)
@@ -136,7 +137,7 @@ def IsValidWordModes {Γ Λ Mode TokL TokR : Type*} [Inhabited Γ] [OfNat Γ 0]
           Cfg.headRight q (applyView vL (encHalf specL rL L)) (applyView vR (encHalf specR rR R))))
 
 /-- Iterates a partial macro-transition `stepMacro : S → Option S` for `k` macro-steps. -/
-def iterWordMacro {S : Type*} (stepMacro : S → Option S) : ℕ → S → Option S
+def iterWordMacro {S : Type u} (stepMacro : S → Option S) : ℕ → S → Option S
   | 0, s => some s
   | k + 1, s =>
       match stepMacro s with
@@ -145,7 +146,7 @@ def iterWordMacro {S : Type*} (stepMacro : S → Option S) : ℕ → S → Optio
 
 /-- `PreservesOrGrows spec xs xs'` holds when `xs` is NOT net-drained above a shared suffix `rest`:
     `xs = u ++ rest` and `xs' = pfx ++ rest` with `stackBitLen spec u ≤ stackBitLen spec pfx`. -/
-def PreservesOrGrows {Γ Tok : Type*} {numRegs : ℕ}
+def PreservesOrGrows {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (xs xs' : List (Tok × ℕ)) : Prop :=
   ∃ u pfx rest,
     xs = u ++ rest ∧
@@ -154,18 +155,18 @@ def PreservesOrGrows {Γ Tok : Type*} {numRegs : ℕ}
 
 /-- `DrainsTop spec xs xs'` holds whenever the transition `xs ↦ xs'` net-drains encoded bits
     from the stack (`¬ PreservesOrGrows spec xs xs'`). -/
-def DrainsTop {Γ Tok : Type*} {numRegs : ℕ}
+def DrainsTop {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (xs xs' : List (Tok × ℕ)) : Prop :=
   ¬ PreservesOrGrows spec xs xs'
 
 /-- `PopsTop xs xs'` holds when the active top frame `f` of `xs = f :: xs'` is
     completely popped. -/
-def PopsTop {Tok : Type*} (xs xs' : List (Tok × ℕ)) : Prop :=
+def PopsTop {Tok : Type u} (xs xs' : List (Tok × ℕ)) : Prop :=
   ∃ f, xs = f :: xs'
 
 /-- `DrainsTopFrame spec xs xs'` holds when the active top frame `f` of `xs = f :: rest`
     is popped or replaced by at most an `8`-bit remainder prefix `pfx` (`xs' = pfx ++ rest`). -/
-def DrainsTopFrame {Γ Tok : Type*} {numRegs : ℕ}
+def DrainsTopFrame {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) (xs xs' : List (Tok × ℕ)) : Prop :=
   ∃ f pfx rest,
     xs = f :: rest ∧
@@ -173,7 +174,8 @@ def DrainsTopFrame {Γ Tok : Type*} {numRegs : ℕ}
     stackBitLen spec pfx ≤ 8
 
 /-- Strict frame-length progress law over `WordSysState`. -/
-def StrictFrameProgress {Γ Mode TokL TokR : Type*} {numRegsL numRegsR : ℕ}
+def StrictFrameProgress {Γ : Type u} {Mode : Type v} {TokL : Type w} {TokR : Type x}
+    {numRegsL numRegsR : ℕ}
     (specL : WordStackSpec Γ TokL numRegsL)
     (specR : WordStackSpec Γ TokR numRegsR)
     (s s' : WordSysState Mode TokL TokR numRegsL numRegsR) (n : ℕ) : Prop :=
@@ -189,13 +191,13 @@ inductive StackSide
   | rightSide
 
 /-- Every pair of adjacent frames on the stack has distinct token constructors (`t₁ ≠ t₂`). -/
-def AdjacentDistinctTok {Tok : Type*} : List (Tok × ℕ) → Prop
+def AdjacentDistinctTok {Tok : Type u} : List (Tok × ℕ) → Prop
   | [] => True
   | [_] => True
   | (t₁, _) :: (t₂, d₂) :: rest => t₁ ≠ t₂ ∧ AdjacentDistinctTok ((t₂, d₂) :: rest)
 
 /-- Canonical merged word-run frame discipline. -/
-def MergedRunFrames {Γ Tok : Type*} {numRegs : ℕ}
+def MergedRunFrames {Γ : Type u} {Tok : Type v} {numRegs : ℕ}
     (spec : WordStackSpec Γ Tok numRegs) : List (Tok × ℕ) → Prop
   | [] => True
   | [(t, d)] => spec.stride t = 0 → d = 0
@@ -205,14 +207,15 @@ def MergedRunFrames {Γ Tok : Type*} {numRegs : ℕ}
       MergedRunFrames spec ((t₂, d₂) :: rest)
 
 /-- Non-blank bottom-anchor discipline. -/
-def AnchoredFrames {k numRegs : ℕ} {Tok : Type*}
+def AnchoredFrames {k numRegs : ℕ} {Tok : Type u}
     (spec : WordStackSpec (Fin (k + 2)) Tok numRegs) : List (Tok × ℕ) → Prop
   | [] => True
   | [(t, _)] => (∃ x ∈ spec.word t, x ≠ 0) ∨ (∃ x ∈ spec.base, x ≠ 0)
   | _ :: f₂ :: rest => AnchoredFrames spec (f₂ :: rest)
 
 /-- Boundary-aligned H4 run-pair side discipline when `encHalf` is universal (`kraftSum = B^M`). -/
-def IsBoundaryAlignedSide {Γ Λ Mode TokL TokR : Type*} [Inhabited Γ] [OfNat Γ 0]
+def IsBoundaryAlignedSide {Γ : Type u} {Λ : Type v} {Mode : Type w} {TokL : Type x}
+    {TokR : Type y} [Inhabited Γ] [OfNat Γ 0]
     {numRegsL numRegsR : ℕ}
     (side : StackSide)
     (specL : WordStackSpec Γ TokL numRegsL)
@@ -248,7 +251,7 @@ def IsBoundaryAlignedSide {Γ Λ Mode TokL TokR : Type*} [Inhabited Γ] [OfNat �
             Cfg.headRight q (applyView vL (encHalf specL rL L)) (encHalf specR rR R))))
 
 /-- Closed Invariant-Relative Word-Run Stack Cryptid (`IsWordRunCryptid`). -/
-def IsWordRunCryptid {k : ℕ} {Λ : Type*} [Inhabited Λ]
+def IsWordRunCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (Mode TokL TokR : Type)
     (numRegsL numRegsR : ℕ)
@@ -350,5 +353,7 @@ def IsWordRunCryptid {k : ℕ} {Λ : Type*} [Inhabited Λ]
             (∃ d₀ rest, d ≤ d₀ ∧ (s_fam d).R = (t_run, d₀) :: rest) ∧
             (∃ s', stepMacro (s_fam d) = some s' ∧ PopsTop (s_fam d).R s'.R ∧
               topFrameBitLen specR (s_fam d).R ≤ totalSystemBitLen specL specR s' + 8))))
+
+end
 
 end BusyBeaver
