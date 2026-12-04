@@ -95,3 +95,33 @@ This directory holds **`15` potential cryptids** (`BB(6)` hard holdouts, all nov
 | `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` | Ours (Novel) | `IsClosedSegmentedSystem`, `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean`](./M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean) |
 | `1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE` | Ours (Novel) | `IsClosedSegmentedSystem`, `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean`](./M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean) |
 | `1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE` | Ours (Novel) | `IsClosedSegmentedSystem`, `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.lean`](./M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.lean) |
+
+## Lifts (23 Total: 6 `IsHalt`, 17 `IsNotHalt`)
+
+Machines from this reduction class with resolved halting or non-halting proofs (`14` direct lifts, `9` standalone/co-occurring). Upstreamed files in [`NonHalt/`](../../NonHalt/) are self-contained; `14` multi-shard pure-kernel proofs are omitted for repository size and CI limits.
+
+| Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
+| :--- | :---: | :--- | :--- | :--- |
+| `1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---` | `IsHalt` | Standalone | [`busycoq` #82](https://github.com/ccz181078/busycoq/pull/82) | Omitted (multi-shard) |
+| `1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---` | `IsHalt` | Standalone | [`busycoq` #84](https://github.com/ccz181078/busycoq/pull/84) | Omitted (multi-shard) |
+| `1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---` | `IsHalt` | Standalone | [`busycoq` #84](https://github.com/ccz181078/busycoq/pull/84) | Omitted (multi-shard) |
+| `1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---` | `IsHalt` | Standalone | [`busycoq` #93](https://github.com/ccz181078/busycoq/pull/93) | Omitted (multi-shard) |
+| `1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---` | `IsHalt` | Standalone | [`busycoq` #93](https://github.com/ccz181078/busycoq/pull/93) | Omitted (multi-shard) |
+| `1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RA---` | `IsHalt` | Direct (acceleration) | [`busycoq` #83](https://github.com/ccz181078/busycoq/pull/83) | Omitted (multi-shard) |
+| `1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF` | `IsNotHalt` | Direct (acceleration) | — | [`M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF.lean`](../../NonHalt/M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF.lean) |
+| `1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---` | `IsNotHalt` | Direct (acceleration) | — | [`M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.lean`](../../NonHalt/M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.lean) |
+| `1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE` | `IsNotHalt` | Direct (reduction) | — | [`M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.lean`](../../NonHalt/M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE.lean) |
+| `1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #97](https://github.com/ccz181078/busycoq/pull/97) | [`M_1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD.lean`](../../NonHalt/M_1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD.lean) |
+| `1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC` | `IsNotHalt` | Direct (acceleration) | — | [`M_1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC.lean`](../../NonHalt/M_1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC.lean) |
+| `1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---` | `IsNotHalt` | Direct (guarded) | — | [`M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH.lean`](../../NonHalt/M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH.lean) |
+| `1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---` | `IsNotHalt` | Standalone | [`busycoq` #57](https://github.com/ccz181078/busycoq/pull/57) | [`M_1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LCHHH.lean`](../../NonHalt/M_1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LCHHH.lean) |
+| `1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---` | `IsNotHalt` | Direct (shared bridge) | — | [`M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH.lean`](../../NonHalt/M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH.lean) |
+| `1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #46](https://github.com/ccz181078/busycoq/pull/46) | [`M_1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF.lean`](../../NonHalt/M_1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF.lean) |
+| `1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #107](https://github.com/ccz181078/busycoq/pull/107) | Omitted (multi-shard) |
+| `1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #55](https://github.com/ccz181078/busycoq/pull/55) | Omitted (multi-shard) |
+| `1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---` | `IsNotHalt` | Standalone | [`busycoq` #74](https://github.com/ccz181078/busycoq/pull/74) | Omitted (multi-shard) |
+| `1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #55](https://github.com/ccz181078/busycoq/pull/55) | Omitted (multi-shard) |
+| `1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF` | `IsNotHalt` | Standalone | [`busycoq` #55](https://github.com/ccz181078/busycoq/pull/55) | Omitted (multi-shard) |
+| `1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF` | `IsNotHalt` | Standalone | [`busycoq` #43](https://github.com/ccz181078/busycoq/pull/43) | Omitted (multi-shard) |
+| `1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #43](https://github.com/ccz181078/busycoq/pull/43) | Omitted (multi-shard) |
+| `1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA` | `IsNotHalt` | Direct (acceleration) | [`busycoq` #55](https://github.com/ccz181078/busycoq/pull/55) | Omitted (multi-shard) |

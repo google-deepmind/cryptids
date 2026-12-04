@@ -126,14 +126,18 @@ This directory holds **`48` `BB(6)` machines** (`29` community `Wiki` holdouts a
 | `1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean`](./M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean) |
 | `1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD` | Ours (Novel) | `IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration` | — | [`M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean`](./M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean) |
 
+## Lifts (3 Total: 0 `IsHalt`, 3 `IsNotHalt`)
+
+Machines from this reduction class with resolved halting or non-halting proofs (`2` direct lifts, `1` standalone/co-occurring). Upstreamed files in [`NonHalt/`](../../NonHalt/) are self-contained.
+
+| Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
+| :--- | :---: | :--- | :--- | :--- |
+| `1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE` | `IsNotHalt` | Direct (reduction) | [`busycoq` #67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean) |
+| `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` | `IsNotHalt` | Direct (reduction) | [`busycoq` #67](https://github.com/ccz181078/busycoq/pull/67) | [`M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean) |
+| `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` | `IsNotHalt` | Standalone | *Pomme* | [`M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean`](../../NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean) |
+
 ## Resolved, Lifted, and Excluded Fixed-Arity Machines
 
-To avoid classifying proved or community-resolved machines as open cryptids, fixed-arity machines with halting or non-halting proofs—or active Lean 4 reproductions of community proofs—are excluded from `FixedArityReduction/`:
-
-- **Three fixed-arity machines already formalized with pure-kernel `IsNotHalt` proofs in [`BusyBeaver/BB6/NonHalt/`](../../NonHalt/):**
-  - `1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE` ([`M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean`](../../NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean)): **Non-halting (lifted from fixed-arity reduction)** — `SubTowerInv` closure ($4K + 4M + 4 \le 2^{M-2}$), directly lifting the prior fixed-arity reduction (`F(b, k, c)`); also [`busycoq` PR #67](https://github.com/ccz181078/busycoq/pull/67) (merged).
-  - `1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC` ([`M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean`](../../NonHalt/M_1RB0RE_1LC0RA_1RF0RD_HHH1LE_0LB1LE_1LE1RC.lean)): **Non-halting (lifted from fixed-arity reduction)** — mirror hub soundness and `TowerInv` closure ($3M \le k^2,\; 4k^2 \le 2^{M-2}$), directly lifting the prior fixed-arity reduction; also [`busycoq` PR #67](https://github.com/ccz181078/busycoq/pull/67) (merged).
-  - `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` ([`M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean`](../../NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean), *Pomme* / Baker machine): **Non-halting** — pairs its fixed-arity `HasCollatzReduction` / `HighLevelState` acceleration with a Baker-free 2-adic Laurent-determinant `IsNotHalt` proof.
 - **Five additional fixed-arity machines excluded/removed:**
   - `1RB0LD_1LC1RA_1RA1LC_1LE1LA_0RF1LD_---1RE` (pre-797 `#185`): resolved **non-halting** in [busycoq `CubicCapLoop_v2.v` (`TM1`)](https://github.com/ccz181078/busycoq/blob/BB6/verify/CubicCapLoop_v2.v) and reproduced as a pure-kernel `IsNotHalt` proof **lifted directly from its fixed-arity counter reduction** via bucket descent and cubic-cap reset invariance.
   - `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA` (`#429`): proved **halting** via Coq `native_compute` (`A_HALT = 1,083,197,534,374,707,740,536,733,690`) in open [`busycoq` PR #60](https://github.com/ccz181078/busycoq/pull/60) (`verify/Halt_1RB0LF_1RC1RA/`), with a 721-shard Stage-1 Lean 4 `native_decide` reproduction (omitted from this repository so `BusyBeaver` remains `native_decide`-free and within CI size/time limits, cf. [`BusyBeaver/BB6/README.md`](../../README.md)).
