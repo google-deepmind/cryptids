@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import BusyBeaver.Bridge
-public import BusyBeaver.BB6.Accelerations.OneSidedWordStackReduction.M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH.Proof
+import BusyBeaver.BB6.Accelerations.OneSidedWordStackReduction.M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH.Proof
 
 /-!
 # Busy Beaver Machine `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` — `HasOneSidedWordStackReduction`
@@ -31,7 +31,8 @@ private theorem target_eq_target_tm : target = target_tm := by
   | 0, 0 | 0, 1 | 1, 0 | 1, 1 | 2, 0 | 2, 1
   | 3, 0 | 3, 1 | 4, 0 | 4, 1 | 5, 0 | 5, 1 => rfl
 
-/-- `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` admits a verified `HasOneSidedWordStackReduction`. -/
+/-- `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` admits a verified
+`HasOneSidedWordStackReduction`. -/
 theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target :=
   target_eq_target_tm ▸ has_one_sided_word_stack_reduction_tm
 

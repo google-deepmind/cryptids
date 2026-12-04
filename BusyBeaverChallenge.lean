@@ -1613,7 +1613,8 @@ def UnifiedJBLU {Γ : Type u₁} {TokL : Type v₁} {TokR : Type w₁}
           cL' + cR' + guardedStackBitLen specL L' + guardedStackBitLen specR R'))
 
 /-- Non-adjacent zero-stride invariant (`NoAdjStride0`): forbids adjacent `stride = 0` frames
-    (`spec.stride t₁ = 0 → spec.stride t₂ ≠ 0`), blocking passive-side fixed-block micro-stepping. -/
+    (`spec.stride t₁ = 0 → spec.stride t₂ ≠ 0`), blocking passive-side fixed-block
+    micro-stepping. -/
 def NoAdjStride0 {Γ : Type u₁} {Tok : Type v₁}
     (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
   List.rec True (fun f₁ rest ih =>
@@ -2394,7 +2395,8 @@ structure CounterRecordSpec (Γ : Type u₁) (Tok : Type v₁) where
 
 /-- Evaluates a single counter record `(t, n)` into its `List Γ` bit-segment:
     `(delim t) ++ ((body t) ^ (stride t * n + offset t)) ++ (sfx t)`. -/
-def evalCounterRecord {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : List Γ :=
+def evalCounterRecord {Γ : Type u₁} {Tok : Type v₁}
+    (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : List Γ :=
   spec.delim r.1 ++ ((spec.body r.1) ^ (spec.stride r.1 * r.2 + spec.offset r.1)) ++ spec.sfx r.1
 
 /-- Evaluates a list of delimited unary-counter records `List (Tok × ℕ)` onto `default`. -/
@@ -2413,7 +2415,8 @@ structure GLCState (Mode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) wher
 
 /-- Machine-independent specification of a guarded two-sided list-counter dynamical system over
 tape alphabet `Γ`. Does not reference any TM state type `Λ` or `Machine Γ Λ`. -/
-structure GuardedListCounterSys (Γ : Type u₁) (Mode : Type v₁) (TokL : Type w₁) (TokR : Type x₁) where
+structure GuardedListCounterSys (Γ : Type u₁) (Mode : Type v₁)
+    (TokL : Type w₁) (TokR : Type x₁) where
   specL : CounterRecordSpec Γ TokL
   specR : CounterRecordSpec Γ TokR
   validState : GLCState Mode TokL TokR → Bool
@@ -2817,7 +2820,8 @@ def tagWordStackCount (d : ℕ) : WordStackCountTag :=
     `(mode, dense.take 4 mapped, !(dense.drop 4).isEmpty)`. When `topDown = true`, folds `step`
     top-to-bottom (`List.foldl`); when `topDown = false`, folds bottom-to-top (`List.foldr`)
     from state `0` and validates `(qSeed, qTop)` via `acc`. -/
-structure OneSidedWordStackDfa (StackMode : Type u₁) (TokND : Type v₁) (TokDense : Type w₁) (ndDfaStates : ℕ) where
+structure OneSidedWordStackDfa (StackMode : Type u₁) (TokND : Type v₁)
+    (TokDense : Type w₁) (ndDfaStates : ℕ) where
   topDown : Bool
   seed : StackMode → List (TokDense × WordStackCountTag) → Bool → Fin (ndDfaStates + 1)
   step : Fin (ndDfaStates + 1) → (TokND × WordStackCountTag) → Fin (ndDfaStates + 1)
@@ -2842,7 +2846,8 @@ def evalOneSidedDfa {StackMode : Type u₁} {TokND : Type v₁} {TokDense : Type
 
 /-- Disjoint sum selecting which half-tape (`leftSide` or `rightSide`) carries the single
     permitted bounded DFA (and cylinder-exclusion nowhere-density / blank-orbit growth). -/
-inductive OneSidedDfaSpec (StackMode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) (ndDfaStates : ℕ) where
+inductive OneSidedDfaSpec (StackMode : Type u₁) (TokL : Type v₁)
+    (TokR : Type w₁) (ndDfaStates : ℕ) where
   | leftSide : OneSidedWordStackDfa StackMode TokL TokR ndDfaStates →
       OneSidedDfaSpec StackMode TokL TokR ndDfaStates
   | rightSide : OneSidedWordStackDfa StackMode TokR TokL ndDfaStates →
@@ -2857,7 +2862,8 @@ def OneSidedDfaSpec.side {StackMode : Type u₁} {TokL : Type v₁} {TokR : Type
 /-- Data-driven structural guard (`Option B`) fixing `ValidState` without arbitrary `Prop` logic:
     both sides are constrained locally by `headOk` (`take 2`), `winOk` (3-frame sliding window),
     and `tailOk` (`last` frame), plus a single bounded DFA restricted to `dfa.side`. -/
-structure OneSidedWordStackGuard (StackMode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) (ndDfaStates : ℕ) where
+structure OneSidedWordStackGuard (StackMode : Type u₁) (TokL : Type v₁)
+    (TokR : Type w₁) (ndDfaStates : ℕ) where
   headOkL : StackMode → List (TokL × WordStackCountTag) → Bool
   headOkR : StackMode → List (TokR × WordStackCountTag) → Bool
   winOkL : (TokL × WordStackCountTag) → (TokL × WordStackCountTag) →
@@ -3082,7 +3088,8 @@ namespace OneSidedWordStack
 
 /-! ### Local Combinators & `evalOneSidedValid` Decomposition Helpers -/
 
-theorem evalOneSidedValid_iff_parts {StackMode : Type u₁} {TokL : Type v₁} {TokR : Type w₁} {ndDfaStates : ℕ}
+theorem evalOneSidedValid_iff_parts {StackMode : Type u₁} {TokL : Type v₁}
+    {TokR : Type w₁} {ndDfaStates : ℕ}
     (g : OneSidedWordStackGuard StackMode TokL TokR ndDfaStates)
     (s : GuardedStackState StackMode TokL TokR) :
     evalOneSidedValid g s = true ↔

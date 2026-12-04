@@ -1,6 +1,74 @@
 # One-Sided Word-Stack Reductions (`OneSidedWordStackReduction/`)
 
-<!-- TODO (Marco): Expand overview for one-sided word-stack reductions (`HasOneSidedWordStackReduction`). -->
+In a one-sided word-stack reduction, only one side of the tape needs to obey a strict pattern that cannot encode every arbitrary tape, while the other side can hold an arbitrary binary word. Both sides are stored as stacks of repeated short words (such as `(10)^k` or `(01)^k`), and the machine sweeps across runs of multi-bit words on both sides in a single macro-step. To keep the set of valid tape shapes concrete and checkable, validity is pinned down by fixed local rules (plus, optionally, a single small finite automaton scanning the structured side).
+
+A clean example is [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](./M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.lean), which we will use as a guiding example to explain what a one-sided word-stack reduction is and how it can be found.
+
+If we run `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` from a blank tape, we observe the following configurations:
+
+```
+step      258:   0^inf 10 0^2 A> (01)^2 1^2 (01)^4 1^6 0^inf
+step      364:   0^inf 10 0 (10)^3 A> 1^4 (01)^6 1^6 0^inf
+step      451:   0^inf 10 0 10 0 10 0 (10)^3 <B 1^6 (01)^2 1^8 0^inf
+step      843:   0^inf (10)^2 0 10 0 10 0^2 (10)^2 1^2 <B 1 (01)^3 1^2 (01)^2 1^4 (01)^5 1^6 0^inf
+```
+
+The left side of the tape can be any binary word, grouped into runs of `10`, `0`, and `1` (notice `00` and `000` appear freely on the left). The right side is always made of alternating runs of `01` and `1`, so `00` never appears there. We keep seeing this tape shape in two head states, `A` and `B`, so we denote these configurations by:
+
+```
+A(L, R) = 0^inf L A> R 0^inf
+B(L, R) = 0^inf L <B R 0^inf
+```
+
+where `L` is a list of runs of `10`, `0`, and `1` (empty or ending in `0` in `A(L, R)`), and `R` is a list of alternating runs of `01` and `1`. Tracking both `A` and `B` is natural because each sweeps across a multi-bit word run on its own side: `A` converts runs of `01` into `10` blocks moving right (`A> (01)^k -> (10)^k A>`), while `B` converts runs of `10` into pairs of `1`s moving left (`(10)^k <B -> <B 1^(2k)`).
+
+If we watch closely from the beginning, we find more and more instances of `A(L, R)` and `B(L, R)` (writing `_` for the empty side):
+
+```
+step        3:   0^inf <B 1^2 0^inf = B(_, 1^2)
+step        8:   0^inf 10 A> 01 1^2 0^inf = A(10, 01 1^2)
+step       10:   0^inf (10)^2 A> 1^2 0^inf = A((10)^2, 1^2)
+step       15:   0^inf (10)^2 0 10 A> 0^inf = A((10)^2 0 10, _)
+step       18:   0^inf (10)^2 0 10 <B 1^2 0^inf = B((10)^2 0 10, 1^2)
+step       20:   0^inf (10)^2 0 <B 1^4 0^inf = B((10)^2 0, 1^4)
+step       24:   0^inf 1 <B (01)^2 1^4 0^inf = B(1, (01)^2 1^4)
+step       25:   0^inf A> (01)^2 1^4 0^inf = A(_, (01)^2 1^4)
+step       29:   0^inf (10)^2 A> 1^4 0^inf = A((10)^2, 1^4)
+step       33:   0^inf (10)^2 0 <B 01 1 0^inf = B((10)^2 0, 01 1)
+```
+
+From this representation, we can show three things:
+
+1. The machine reaches an instance of the family: here, it reaches `B(_, 1^2)` in 3 steps.
+2. Once the machine reaches an instance of `A(L, R)` or `B(L, R)`, it will necessarily either reach a new instance of the family or halt: in other words, the family of configurations is closed.
+3. To determine the next instance from the current one, there exist simple rules acting directly on the word runs next to the head:
+
+```
+Start: B(_, 1^2)
+
+A(L, _       ) -> B(L,        11  )
+A(L, (01)^k R) -> A(L (10)^k, R   )         (k >= 1)
+A(L, 10     R) -> B(L 0,      0 R )
+A(L, 110    R) -> A(L 010,    R   )
+A(L, 111    R) -> B(L 0,      01 R)
+
+B(L 1,      R) -> A(L 0,      R   )
+B(L (10)^k, R) -> B(L,        1^(2k) R)     (k >= 1)
+B(L 0100,   R) -> B(L,        0101 R)
+B(L 1000,   R) -> A(L 010,    1 R )
+B(L 0000,   R) -> A(L 10,     01 R)
+B(L 1100,   R) -> halt
+```
+
+Here blank cells outside `L` and `R` read as `0`s (so `A((10)^2, 1^2)` matches `A(L, 110 R)` with `R = _` and gives `A((10)^2 0 10, _)`, while `B(_, 1^2)` matches `B(L 0000, R)` with `L = _` and gives `A(10, 01 1^2)`). Whenever `(01)^k` or `(10)^k` appears on the left-hand side, `k` is the length of the full run next to the head.
+
+Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(_, 1^2)` trajectory in this system of rules.
+
+`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` is just one example: this directory contains 29 BB(6) machines with one-sided word-stack reductions. In the formal Lean definition (`HasOneSidedWordStackReduction`), both sides use a small vocabulary of short words with multi-bit word sweeps, and only one side must obey a pattern that cannot encode every arbitrary tape (here, `00` never appears on the right). Valid configurations are restricted to a simple check made of local rules on neighboring blocks, plus at most one small finite automaton on the structured side (not needed in our example, though used by machines such as [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](./M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.lean)).
+
+One-sided word-stack reductions have also enabled much faster higher-level accelerations. For [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](./M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.lean), combining closed-form tower jumps with chain-transfer sweeps gives a simulator that runs more than 10^32× faster than an optimized C raw simulator over 1.25 seconds of CPU time (and the speedup keeps growing the longer it runs). On other machines in this class, such as [`1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---`](./M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean), higher-level exponential contraction rules reach speedups of more than 10^5,600×.
+
+## Contents
 
 This directory holds **`29` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter data-driven one-sided word-stack systems (`HasOneSidedWordStackReduction`) with multi-cell word frames on both half-tapes and a bounded (`≤ 48`-state) DFA + cylinder-exclusion nowhere-density guard on one active side defined in [`BusyBeaver/Defs/OneSidedWordStack.lean`](../../../Defs/OneSidedWordStack.lean).
 

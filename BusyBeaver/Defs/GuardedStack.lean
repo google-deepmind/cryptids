@@ -340,7 +340,8 @@ def UnifiedJBLU {Γ : Type u₁} {TokL : Type v₁} {TokR : Type w₁}
           cL' + cR' + guardedStackBitLen specL L' + guardedStackBitLen specR R'))
 
 /-- Non-adjacent zero-stride invariant (`NoAdjStride0`): forbids adjacent `stride = 0` frames
-    (`spec.stride t₁ = 0 → spec.stride t₂ ≠ 0`), blocking passive-side fixed-block micro-stepping. -/
+    (`spec.stride t₁ = 0 → spec.stride t₂ ≠ 0`), blocking passive-side fixed-block
+    micro-stepping. -/
 def NoAdjStride0 {Γ : Type u₁} {Tok : Type v₁}
     (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
   List.rec True (fun f₁ rest ih =>

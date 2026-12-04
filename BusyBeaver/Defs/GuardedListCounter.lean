@@ -55,7 +55,8 @@ structure CounterRecordSpec (Γ : Type u₁) (Tok : Type v₁) where
 
 /-- Evaluates a single counter record `(t, n)` into its `List Γ` bit-segment:
     `(delim t) ++ ((body t) ^ (stride t * n + offset t)) ++ (sfx t)`. -/
-def evalCounterRecord {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : List Γ :=
+def evalCounterRecord {Γ : Type u₁} {Tok : Type v₁}
+    (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : List Γ :=
   spec.delim r.1 ++ ((spec.body r.1) ^ (spec.stride r.1 * r.2 + spec.offset r.1)) ++ spec.sfx r.1
 
 /-- Evaluates a list of delimited unary-counter records `List (Tok × ℕ)` onto `default`. -/
@@ -74,7 +75,8 @@ structure GLCState (Mode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) wher
 
 /-- Machine-independent specification of a guarded two-sided list-counter dynamical system over
 tape alphabet `Γ`. Does not reference any TM state type `Λ` or `Machine Γ Λ`. -/
-structure GuardedListCounterSys (Γ : Type u₁) (Mode : Type v₁) (TokL : Type w₁) (TokR : Type x₁) where
+structure GuardedListCounterSys (Γ : Type u₁) (Mode : Type v₁)
+    (TokL : Type w₁) (TokR : Type x₁) where
   specL : CounterRecordSpec Γ TokL
   specR : CounterRecordSpec Γ TokR
   validState : GLCState Mode TokL TokR → Bool
