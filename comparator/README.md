@@ -11,7 +11,7 @@ using [`leanprover/comparator`](https://github.com/leanprover/comparator).
   defines all conjecture-checking baseline and candidate machines (`reference` and `candidate`),
   states the target mathematical propositions (`GoldbachConjecture`,
   `MatiyasevichRiemannCounterexample`, `ZFProvable`, `WadeZFProvable`, `PAProvable`, `paHalts`,
-  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 70 target
+  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 79 target
   state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics
   theorems with `sorry`.
 - [`BusyBeaverChallenge.lean`](../BusyBeaverChallenge.lean) imports **only** Mathlib and Lean core
@@ -20,7 +20,7 @@ using [`leanprover/comparator`](https://github.com/leanprover/comparator).
   acceleration semantics (`IsClosedPatternSet`, `HasCollatzReduction`, `IsClosedStackPatternSet`,
   `HasStackedCollatzReduction`, `HasStackReduction`, `HasOdometerReduction`,
   `HasTransducerReduction`, `IsValidAcceleration`, `CollatzHalts`, `IsHalt`, `IsNotHalt`), and
-  `load_rle_machine%` once, and states all 777 `BB(6)` and `BB(3, 3)` holdout theorems
+  `load_rle_machine%` once, and states all 869 `BB(6)` and `BB(3, 3)` holdout theorems
   (`is_closed_pattern_set` / `is_closed_stack_pattern_set`, `has_collatz_reduction` /
   `has_stacked_collatz_reduction`, `has_stack_reduction`, `has_odometer_reduction`,
   `has_transducer_reduction`, `is_closed_segmented_system`, `is_valid_acceleration`,
@@ -36,8 +36,8 @@ that:
    the challenge module and the solution module.
 2. Only the permitted axioms for that configuration are used:
    - **`[]` (strictly zero axioms — pure CIC kernel terms):** enforced on
-     [`zero_axioms.json`](./zero_axioms.json), covering all ten `candidate_fewer_states` theorems
-     (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`,
+     [`zero_axioms.json`](./zero_axioms.json), covering all twelve `candidate_fewer_states` theorems
+     (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`,
      `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`) and syntactic first-order
      `PA` consistency (`Semantics.PA.not_paProvable_false`). Specification definitions (`ListBlank`,
      `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`, `reference`, `PAProvable`) represent
@@ -45,17 +45,20 @@ that:
      axioms.
    - **`["propext", "Quot.sound"]` (strictly constructive — no `Classical.choice`):** enforced on
      [`constructive.json`](./constructive.json), [`goldbach_21.json`](./goldbach_21.json),
-     [`zf_380.json`](./zf_380.json), [`riemann_104.json`](./riemann_104.json),
+     [`goldbach_19_reduction.json`](./goldbach_19_reduction.json),
+     [`zf_380.json`](./zf_380.json), [`zf_173_constructive.json`](./zf_173_constructive.json),
+     [`riemann_104.json`](./riemann_104.json),
      [`riemann_95_reduction.json`](./riemann_95_reduction.json),
      [`weak_collatz_41_reduction.json`](./weak_collatz_41_reduction.json),
      [`weak_collatz_27_reduction.json`](./weak_collatz_27_reduction.json),
      [`weak_collatz_17_reduction.json`](./weak_collatz_17_reduction.json),
      [`weak_collatz_16_reduction.json`](./weak_collatz_16_reduction.json), and
-     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all ten**
-     state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
+     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all twelve**
+     state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
      `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all
-     three ZF machine-to-proof-search equivalences (`halts_zf393_iff_zfInconsistent`,
+     four ZF machine-to-proof-search equivalences (`halts_zf393_iff_zfInconsistent`,
      `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
+     `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
      `halts_zf432_iff_wadeZFInconsistent`), first-order `PA` consistency and $\Sigma_1^0$
      adequacy (`not_paProvable_false`, `paHalts_holds_iff_halts`,
      `paZFInconsistent_holds_iff_zfInconsistent`), the `brocard_27` equivalence
@@ -63,14 +66,14 @@ that:
      Böhm–Sontacchi Diophantine equivalences, the `legendre_21` equivalence
      `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
      `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
-     `Oppermann22.halts_oppermann22_iff_exists_gap` (42 theorems total). Disallowing
+     `Oppermann22.halts_oppermann22_iff_exists_gap` (47 theorems total). Disallowing
      `Classical.choice` blocks classical `Con(ZF)` shortcuts (`not_zfInconsistent` in `ZFSet.{0}` or
      `Classical.em` + `digama0/ConZF`) for `Halts M ↔ ZFInconsistent`, while deeply embedded
      `PAProvable` provides a weak first-order metatheory strictly below `ZF` (see
      [`Cryptids/Semantics/README.md`](../Cryptids/Semantics/README.md#foundational-note-conzf-in-lean-and-constructive-equivalence)).
    - **`["propext", "Quot.sound", "Classical.choice"]`:** allowed in [`all.json`](./all.json),
      [`busy_beaver.json`](./busy_beaver.json), and the classical model-theoretic /
-     analytic configs (`pa_semantics.json`, `zf_393.json`, `zf_semantics.json`,
+     analytic configs (`pa_semantics.json`, `zf_173.json`, `zf_393.json`, `zf_semantics.json`,
      `goldbach_semantics.json`, `riemann_95.json`, `riemann_120.json`, `riemann_semantics.json`,
      `erdos_ternary_15.json`, `erdos_ternary_14.json`, `brocard_27.json`, `weak_collatz_75.json`,
      `weak_collatz_41.json`, `weak_collatz_27.json`, `weak_collatz_17.json`,
@@ -82,15 +85,19 @@ that:
 
 | Config File | Challenge Module | Solution Module | Permitted Axioms | Verified Theorems |
 | :--- | :--- | :--- | :--- | :--- |
-| [`zero_axioms.json`](./zero_axioms.json) | `Challenge` | `Cryptids` | *(none)* (`[]`) | All 11 zero-axiom theorems: all 10 `candidate_fewer_states` theorems (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`) and syntactic `PA` consistency (`not_paProvable_false`) |
-| [`constructive.json`](./constructive.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound` | All 42 constructive theorems: all 10 state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all 3 ZF proof-search equivalences (`zf_393`, `zf_380`, `zf_432`), first-order `PA` consistency & $\Sigma_1^0$ adequacy (`not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, the `WeakCollatz75`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, and `WeakCollatz15` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, and `Oppermann22.halts_oppermann22_iff_exists_gap` |
-| [`all.json`](./all.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound`, `Classical.choice` | All 70 conjecture-checking state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics theorems |
-| [`pa_semantics.json`](./pa_semantics.json) | `Challenge` | `Cryptids.Semantics.PA` | `propext`, `Quot.sound`, `Classical.choice` | `not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`, `paProvable_sound_nat`, `paProvable_halts_zf380_iff_zf393`, `paProvable_halts_zf393_iff_zfInconsistent`, `paProvable_halts_zf380_iff_zfInconsistent` |
-| [`busy_beaver.json`](./busy_beaver.json) | `BusyBeaverChallenge` | `BusyBeaver` | `propext`, `Quot.sound`, `Classical.choice` | All 777 `BB(6)` and `BB(3, 3)` holdout Level A, Level B, A6 `is_not_halt`, and hardness-evidence theorems (`is_closed_pattern_set`, `has_collatz_reduction`, `is_closed_stack_pattern_set`, `has_stacked_collatz_reduction`, `has_stack_reduction`, `has_odometer_reduction`, `has_transducer_reduction`, `is_closed_segmented_system`, `is_valid_acceleration`, `isHalt_iff_acceleration`, `is_valid_highLevel_acceleration`, `isHalt_iff_highLevel_acceleration`, `acceleration_iff_highLevel_acceleration`, `is_halt`, `is_not_halt`, `HardnessEvidence.*`, `is_word_run_cryptid`, `is_segmented_cryptid`, `is_odometer_cryptid`, `is_stack_cryptid`, `is_cryptid`) |
+| [`zero_axioms.json`](./zero_axioms.json) | `Challenge` | `Cryptids` | *(none)* (`[]`) | All 13 zero-axiom theorems: all 12 `candidate_fewer_states` theorems (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`) and syntactic `PA` consistency (`not_paProvable_false`) |
+| [`constructive.json`](./constructive.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound` | All 47 constructive theorems: all 12 state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all 4 ZF proof-search equivalences (`zf_393`, `zf_380`, `zf_173`, `zf_432`), first-order `PA` consistency & $\Sigma_1^0$ adequacy (`not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, the `WeakCollatz75`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, and `WeakCollatz15` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, and `Oppermann22.halts_oppermann22_iff_exists_gap` |
+| [`all.json`](./all.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound`, `Classical.choice` | All 79 conjecture-checking state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics theorems |
+| [`pa_semantics.json`](./pa_semantics.json) | `Challenge` | `Cryptids.Semantics.PA` | `propext`, `Quot.sound`, `Classical.choice` | `not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`, `paProvable_sound_nat`, `paProvable_halts_zf380_iff_zf393`, `paProvable_halts_zf393_iff_zfInconsistent`, `paProvable_halts_zf173_iff_zf380`, `paProvable_halts_zf173_iff_zfInconsistent`, `paProvable_halts_zf380_iff_zfInconsistent` |
+| [`busy_beaver.json`](./busy_beaver.json) | `BusyBeaverChallenge` | `BusyBeaver` | `propext`, `Quot.sound`, `Classical.choice` | All 869 `BB(6)` and `BB(3, 3)` holdout Level A, Level B, A6 `is_not_halt`, and hardness-evidence theorems (`is_closed_pattern_set`, `has_collatz_reduction`, `is_closed_stack_pattern_set`, `has_stacked_collatz_reduction`, `has_stack_reduction`, `has_odometer_reduction`, `has_transducer_reduction`, `is_closed_segmented_system`, `is_valid_acceleration`, `isHalt_iff_acceleration`, `is_valid_highLevel_acceleration`, `isHalt_iff_highLevel_acceleration`, `acceleration_iff_highLevel_acceleration`, `is_halt`, `is_not_halt`, `HardnessEvidence.*`, `is_word_run_cryptid`, `is_segmented_cryptid`, `is_odometer_cryptid`, `is_stack_cryptid`, `is_cryptid`) |
 | [`a6.json`](./a6.json) | `BusyBeaverChallenge` | `BusyBeaver.BB6.NonHalt.M_1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LBHHH` | `propext`, `Quot.sound`, `Classical.choice` | A6 `is_not_halt` |
 | [`goldbach_21.json`](./goldbach_21.json) | `Challenge` | `Cryptids.Goldbach21` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
+| [`goldbach_19_reduction.json`](./goldbach_19_reduction.json) | `Challenge` | `Cryptids.Goldbach19` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
+| [`goldbach_19.json`](./goldbach_19.json) | `Challenge` | `Cryptids.Semantics.Goldbach19` | `propext`, `Quot.sound`, `Classical.choice` | `candidate_fewer_states`, `candidate_equivalent`, `halts_candidate_iff_not_goldbach` |
 | [`goldbach_semantics.json`](./goldbach_semantics.json) | `Challenge` | `Cryptids.Semantics.Goldbach` | `propext`, `Quot.sound`, `Classical.choice` | `halts_reference_iff_not_goldbach`, `halts_candidate_iff_not_goldbach` |
 | [`zf_380.json`](./zf_380.json) | `Challenge` | `Cryptids.Zf380` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
+| [`zf_173_constructive.json`](./zf_173_constructive.json) | `Challenge` | `Cryptids.Zf173` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent`, `halts_candidate_iff_zfInconsistent` |
+| [`zf_173.json`](./zf_173.json) | `Challenge` | `Cryptids.Zf173` | `propext`, `Quot.sound`, `Classical.choice` | `candidate_fewer_states`, `candidate_equivalent`, `halts_candidate_iff_zfInconsistent`, `not_halts_candidate` |
 | [`zf_393.json`](./zf_393.json) | `Challenge` | `Cryptids.Semantics.Zf393` | `propext`, `Quot.sound`, `Classical.choice` | `halts_zf393_iff_zfInconsistent`, `not_halts_zf393`, `halts_candidate_iff_zfInconsistent`, `not_halts_candidate` |
 | [`zf_semantics.json`](./zf_semantics.json) | `Challenge` | `Cryptids.Semantics.Zf` | `propext`, `Quot.sound`, `Classical.choice` | `zfProvable_sound_zfSet`, `not_zfInconsistent`, `halts_zf432_iff_wadeZFInconsistent` |
 | [`riemann_104.json`](./riemann_104.json) | `Challenge` | `Cryptids.Riemann104` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |

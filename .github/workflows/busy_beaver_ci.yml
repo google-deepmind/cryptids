@@ -2,6 +2,8 @@ name: BusyBeaver CI
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'BusyBeaver/**'
       - '!BusyBeaver/**/*.md'
@@ -32,7 +34,8 @@ concurrency:
 
 env:
   NUM_SHARDS: "8"
-  LEAN_NUM_THREADS: "1"
+  COMPARATOR_SHARDS: "16"
+  LEAN_NUM_THREADS: "3"
 
 jobs:
   changes:
@@ -259,10 +262,188 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  build:
-    needs: [foundation, shards]
+  plan-comparator:
+    name: Plan comparator shards
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    permissions:
+      contents: read
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check BusyBeaverChallenge is synchronized with Defs
+        run: python3 tools/render_challenge.py --check
+
+      - name: Verify core manifest
+        run: python3 tools/check_manifest.py
+
+      - name: Partition comparator/busy_beaver.json into balanced shards
+        run: |
+          python3 - <<'EOF'
+          import collections
+          import json
+          import os
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          cfg = json.loads((root / "comparator/busy_beaver.json").read_text(encoding="utf-8"))
+          thms = list(cfg["theorem_names"])
+          num_shards = int(os.environ["COMPARATOR_SHARDS"])
+          out_dir = root / ".lake/comparator-configs"
+          out_dir.mkdir(parents=True, exist_ok=True)
+
+          IMPORT_RE = re.compile(r"^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s+(.+)$")
+          STOP_PREFIXES = (
+              "namespace ",
+              "section ",
+              "set_option ",
+              "open ",
+              "def ",
+              "theorem ",
+              "lemma ",
+              "abbrev ",
+              "/-!",
+              "/--",
+              "@[",
+          )
+
+          def direct_bb_imports(txt: str) -> list[str]:
+            imps = []
+            for raw in txt.splitlines():
+              s = raw.strip()
+              if not s or s in ("module", "prelude") or s.startswith("--"):
+                continue
+              if s.startswith(STOP_PREFIXES):
+                break
+              m = IMPORT_RE.match(s)
+              if not m:
+                continue
+              for tok in m.group(1).split():
+                if tok.startswith("BusyBeaver."):
+                  imps.append(tok)
+            return imps
+
+          lean_by_mod = {}
+          m_files = {}
+          for lf in sorted((root / "BusyBeaver").rglob("*.lean")):
+            mod = ".".join(lf.relative_to(root).with_suffix("").parts)
+            sz = lf.stat().st_size
+            txt = lf.read_text(encoding="utf-8", errors="ignore")
+            lean_by_mod[mod] = (sz, txt)
+            if lf.stem.startswith("M_"):
+              m_files[lf.stem] = mod
+
+          parent = {}
+          for m, mod in m_files.items():
+            for imp in direct_bb_imports(lean_by_mod[mod][1]):
+              stem = imp.rsplit(".", 1)[-1]
+              if stem.startswith("M_") and stem in m_files and stem != m:
+                parent.setdefault(m, []).append(stem)
+
+          def canonical_root(m: str) -> str:
+            seen = set()
+            cur = m
+            while cur in parent and cur not in seen:
+              seen.add(cur)
+              cur = parent[cur][0]
+            return cur
+
+          groups = collections.defaultdict(list)
+          for t in thms:
+            m_tok = next((part for part in t.split(".") if part.startswith("M_")), None)
+            if m_tok and m_tok in m_files:
+              grp = canonical_root(m_tok)
+            elif m_tok:
+              grp = m_tok
+            else:
+              grp = t.rsplit(".", 1)[0]
+            groups[grp].append(t)
+
+          def group_weight(grp: str, ts: list[str]) -> int:
+            if grp not in m_files:
+              return 20000 + 8192 * len(ts)
+            visited = set()
+            stack = [m_files[grp]]
+            for t in ts:
+              m_tok = next((part for part in t.split(".") if part.startswith("M_")), None)
+              if m_tok and m_tok in m_files:
+                stack.append(m_files[m_tok])
+            total = 0
+            while stack:
+              mod = stack.pop()
+              if mod in visited or mod not in lean_by_mod:
+                continue
+              visited.add(mod)
+              sz, txt = lean_by_mod[mod]
+              if ".BB6.A6." in mod:
+                mult = 25
+              elif "decide +kernel" in txt or "decide + kernel" in txt:
+                mult = 2
+              elif ".BB6.Pomme." in mod:
+                mult = 4
+              else:
+                mult = 1
+              total += sz * mult
+              for imp in direct_bb_imports(txt):
+                if (
+                    ".BB6.A6." in imp
+                    or ".BB6.Pomme." in imp
+                    or ".BB33." in imp
+                    or imp.rsplit(".", 1)[-1].startswith("M_")
+                ):
+                  stack.append(imp)
+            return max(total, 4096) + 8192 * len(ts)
+
+          weighted = sorted(
+              [(group_weight(g, ts), g, ts) for g, ts in groups.items()],
+              key=lambda x: (-x[0], x[1]),
+          )
+          bins = [[] for _ in range(num_shards)]
+          loads = [0] * num_shards
+          for w, _, ts in weighted:
+            idx = min(range(num_shards), key=lambda i: (loads[i], len(bins[i]), i))
+            loads[idx] += w
+            bins[idx].extend(ts)
+
+          flattened = [t for b in bins for t in b]
+          assert len(flattened) == len(thms), (len(flattened), len(thms))
+          assert collections.Counter(flattened) == collections.Counter(thms)
+
+          for i, b in enumerate(bins):
+            shard_cfg = dict(cfg)
+            shard_cfg["theorem_names"] = b
+            (out_dir / f"shard-{i}.json").write_text(
+                json.dumps(shard_cfg, indent=2) + "\n", encoding="utf-8"
+            )
+            print(f"shard-{i:02d}: {len(b):3d} theorem(s), weight={loads[i]/1024:.1f}k")
+          EOF
+
+      - name: Upload comparator shard configs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: comparator-configs
+          path: .lake/comparator-configs
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  comparator:
+    name: Verify comparator shard ${{ matrix.shard }}
+    needs: [plan-comparator, foundation, shards]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
     steps:
       - name: Free runner disk space and install bubblewrap
@@ -273,12 +454,8 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Check BusyBeaverChallenge is synchronized with Defs
-        run: python3 tools/render_challenge.py --check
-
-      - name: Verify core manifest
-        run: python3 tools/check_manifest.py
+        with:
+          persist-credentials: false
 
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
@@ -293,6 +470,12 @@ jobs:
           pattern: bb-*
           path: .lake/artifacts-in
 
+      - name: Download comparator shard configs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: comparator-configs
+          path: .lake/comparator-configs
+
       - name: Assemble `.lake/build` and compile `BusyBeaver` root
         run: |
           for archive in .lake/artifacts-in/*/*.tar.zst; do
@@ -304,20 +487,94 @@ jobs:
           # Force comparator to compile BusyBeaverChallenge freshly from read-only source inside bwrap
           rm -f .lake/build/lib/lean/BusyBeaverChallenge* .lake/build/ir/BusyBeaverChallenge*
 
-      - name: Verify BusyBeaver against BusyBeaverChallenge with comparator
-        run: lake comparator --config comparator/busy_beaver.json
+      - name: Verify comparator shard against BusyBeaverChallenge
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          CFG=".lake/comparator-configs/shard-${SHARD_INDEX}.json"
+          COUNT="$(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["theorem_names"]))' "$CFG")"
+          echo "Comparator shard ${SHARD_INDEX}: verifying ${COUNT} theorem(s)..."
+          if [ "$COUNT" -gt 0 ]; then
+            lake comparator --config "$CFG"
+          else
+            echo "Comparator shard ${SHARD_INDEX} has 0 theorems; skipping."
+          fi
+
+  build:
+    needs: [plan-comparator, foundation, shards, comparator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Download comparator shard configs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: comparator-configs
+          path: .lake/comparator-configs
+
+      - name: Check BusyBeaverChallenge is synchronized with Defs
+        run: python3 tools/render_challenge.py --check
+
+      - name: Verify core manifest
+        run: python3 tools/check_manifest.py
+
+      - name: Audit comparator shard coverage
+        run: |
+          python3 - <<'EOF'
+          import collections
+          import json
+          import os
+          import pathlib
+
+          orig = json.loads(
+              pathlib.Path("comparator/busy_beaver.json").read_text(encoding="utf-8")
+          )
+          n = int(os.environ["COMPARATOR_SHARDS"])
+          cfg_dir = pathlib.Path(".lake/comparator-configs")
+          all_thms = []
+          for i in range(n):
+            shard_path = cfg_dir / f"shard-{i}.json"
+            assert shard_path.is_file(), f"Missing {shard_path}"
+            sc = json.loads(shard_path.read_text(encoding="utf-8"))
+            assert set(sc.keys()) == set(orig.keys()), f"Key mismatch in {shard_path}"
+            for k in (
+                "challenge_module",
+                "solution_module",
+                "definition_names",
+                "permitted_axioms",
+            ):
+              assert sc.get(k) == orig.get(k), f"Mismatch in {shard_path} key {k}"
+            all_thms.extend(sc["theorem_names"])
+
+          assert len(all_thms) == len(orig["theorem_names"]), (
+              f"Count mismatch: {len(all_thms)} vs {len(orig['theorem_names'])}"
+          )
+          assert collections.Counter(all_thms) == collections.Counter(orig["theorem_names"])
+          print(
+              f"Verified exact disjoint partition of {len(all_thms)} theorem(s)"
+              f" across {n} comparator shard(s)."
+          )
+          EOF
 
   ci:
     name: busy-beaver-ci
-    needs: [changes, foundation, shards, build]
+    needs: [changes, plan-comparator, foundation, shards, comparator, build]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
     env:
       CHANGES_RESULT: ${{ needs.changes.result }}
       SHOULD_RUN: ${{ needs.changes.outputs.run }}
+      PLAN_COMPARATOR_RESULT: ${{ needs.plan-comparator.result }}
       FOUNDATION_RESULT: ${{ needs.foundation.result }}
       SHARDS_RESULT: ${{ needs.shards.result }}
+      COMPARATOR_RESULT: ${{ needs.comparator.result }}
       BUILD_RESULT: ${{ needs.build.result }}
     steps:
       - name: Verify BusyBeaver CI status
@@ -334,10 +591,12 @@ jobs:
             echo "Unexpected changes output: '$SHOULD_RUN'." >&2
             exit 1
           fi
-          if [ "$FOUNDATION_RESULT" != "success" ] || \
+          if [ "$PLAN_COMPARATOR_RESULT" != "success" ] || \
+              [ "$FOUNDATION_RESULT" != "success" ] || \
               [ "$SHARDS_RESULT" != "success" ] || \
+              [ "$COMPARATOR_RESULT" != "success" ] || \
               [ "$BUILD_RESULT" != "success" ]; then
-            echo "BusyBeaver CI did not succeed (foundation=$FOUNDATION_RESULT, shards=$SHARDS_RESULT, build=$BUILD_RESULT)." >&2
+            echo "BusyBeaver CI did not succeed (plan-comparator=$PLAN_COMPARATOR_RESULT, foundation=$FOUNDATION_RESULT, shards=$SHARDS_RESULT, comparator=$COMPARATOR_RESULT, build=$BUILD_RESULT)." >&2
             exit 1
           fi
           echo "BusyBeaver CI succeeded."

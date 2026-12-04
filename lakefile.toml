@@ -32,3 +32,8 @@ leanOptions = { autoImplicit = false }
 
 [[lean_lib]]
 name = "BusyBeaverChallenge"
+
+[[lean_lib]]
+name = "ZfThirdParty"
+srcDir = "third_party/jamesyc_busybeaver"
+globs = ["ZfThirdParty.+"]

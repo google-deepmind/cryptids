@@ -205,6 +205,23 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "goldbach_19",
+        "instance": "goldbach_21",
+        "path": "artifacts/goldbach_19",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "goldbach19",
+        "proof_path": "Cryptids/Goldbach19.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 19,
+        "baseline_states": 21,
+        "machine_sha256": (
+            "8380a046788e3187b6bef897c0bcadee934c8391b40203e3ceae456c6a970f44"
+        ),
+        "table_file_sha256": (
+            "8380a046788e3187b6bef897c0bcadee934c8391b40203e3ceae456c6a970f44"
+        ),
+    },
+    {
         "id": "zf_380",
         "instance": "zf_393",
         "path": "artifacts/zf_380",
@@ -216,6 +233,24 @@ CANDIDATES = [
         "baseline_states": 393,
         "machine_sha256": (
             "c3b8b166f41bd731e6de552a0f9cf7bfa15938fa5165cb4ccd19ead3206b8784"
+        ),
+    },
+    {
+        "id": "zf_173",
+        "instance": "zf_380",
+        "path": "third_party/jamesyc_busybeaver",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf173",
+        "definition_path": "Cryptids/Zf173/Bridge.lean",
+        "proof_path": "Cryptids/Zf173.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 173,
+        "baseline_states": 380,
+        "machine_sha256": (
+            "e8e90230d6cb91fd57b8c608b6cf0fb4ff470f68c716b4a1684717e4367f64b4"
+        ),
+        "table_file_sha256": (
+            "e8e90230d6cb91fd57b8c608b6cf0fb4ff470f68c716b4a1684717e4367f64b4"
         ),
     },
     {
@@ -839,6 +874,60 @@ def verify_zf_380_simulation(
       "checkpoints_verified": common,
       "visited_states_ref": vis_r,
       "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_173(machine: Machine, steps: int) -> dict[str, object]:
+  """Verifies Cryptids/Zf173.lean theorem declarations and simulates zf_173 from blank tape."""
+  assert machine.states == 173 and machine.symbols == 2
+  halting_entries = [
+      (q, a)
+      for q, row in enumerate(machine.table)
+      for a, tr in enumerate(row)
+      if tr is None or tr.next_state is None
+  ]
+  assert halting_entries == [(122, 0)], f"Unexpected zf_173 halting entries: {halting_entries}"
+  proof_text = (ROOT / "Cryptids/Zf173.lean").read_text(encoding="utf-8")
+  equiv_text = (ROOT / "Cryptids/Zf173/Equiv.lean").read_text(encoding="utf-8")
+  for decl in (
+      "theorem candidate_fewer_states : candidate.states < reference.states",
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference",
+  ):
+    assert decl in proof_text, f"Cryptids/Zf173.lean missing `{decl}`"
+  for decl in (
+      "theorem halts_candidate_iff_zfInconsistent :",
+      "theorem not_halts_candidate : ¬ Halts candidate",
+  ):
+    assert decl in equiv_text, f"Cryptids/Zf173/Equiv.lean missing `{decl}`"
+  tape: dict[int, int] = {}
+  q = 0
+  head = 0
+  visited: set[int] = {0}
+  boot_verified = False
+  for t in range(1, steps + 1):
+    tr = machine.table[q][tape.get(head, 0)]
+    assert tr is not None and tr.next_state is not None, f"zf_173 halted early at step {t - 1}"
+    if tr.write:
+      tape[head] = 1
+    else:
+      tape.pop(head, None)
+    head += tr.direction
+    q = tr.next_state
+    visited.add(q)
+    if t == 7334:
+      assert q == 106 and head == -8 and len(tape) == 64, (
+          f"zf_173 boot mismatch at t=7334: q={q}, head={head}, ones={len(tape)}"
+      )
+      boot_verified = True
+  if steps >= 7334:
+    assert boot_verified
+  return {
+      "steps_simulated": steps,
+      "boot_verified": boot_verified,
+      "final_state": q,
+      "final_head": head,
+      "nonzero_cells": len(tape),
+      "visited_states": len(visited),
   }
 
 
@@ -2216,6 +2305,94 @@ def extract_goldbach_chk0(
   }
 
 
+def verify_goldbach_19(
+    machine: Machine, steps: int
+) -> dict[str, object]:
+  """Runs goldbach_19 from blank tape and verifies 50-step boot, stage checkpoints, and halt."""
+  tape: dict[int, int] = {}
+  head = 0
+  state = 0
+  visited_states = {0}
+  visited_edges: set[tuple[int, int]] = set()
+  checkpoints: list[tuple[int, int]] = []
+  boot_50_ok = False
+
+  def read(pos: int) -> int:
+    return tape.get(pos, 0)
+
+  def count_ones(pos: int, delta: int) -> int:
+    c = 0
+    while read(pos) == 1:
+      c += 1
+      pos += delta
+    return c
+
+  for step in range(1, steps + 1):
+    sym = read(head)
+    tr = machine.table[state][sym]
+    assert tr is not None and tr.next_state is not None, (
+        f"goldbach_19 unexpectedly halted at step {step}"
+    )
+    visited_edges.add((state, sym))
+    if step == 252:
+      assert len(visited_edges) == 37, (
+          f"goldbach_19 visited {len(visited_edges)}/37 transitions by step 252"
+      )
+    if tr.write == 0:
+      tape.pop(head, None)
+    else:
+      tape[head] = 1
+    head += tr.direction
+    state = tr.next_state
+    visited_states.add(state)
+
+    if state == 14 and read(head) == 1 and read(head - 1) == 0:
+      c_p = count_ones(head, 1)
+      c_left = count_ones(head - 2, -1)
+      c_right = count_ones(head + c_p + 1, 1)
+      if c_left == 0 and c_right == 3 and c_p >= 3:
+        assert len(tape) == c_p + c_right, (
+            f"goldbach_19 stray ones outside checkpoint blocks at step {step}"
+        )
+        expected_even = c_p + 1
+        checkpoints.append((step, expected_even))
+        if step == 50 and expected_even == 4:
+          boot_50_ok = True
+
+  assert boot_50_ok, "goldbach_19 did not reach stageCfg 0 (n=4) at step 50"
+  assert len(checkpoints) >= 19, f"goldbach_19 too few checkpoints: {len(checkpoints)}"
+  for i, (_, ev) in enumerate(checkpoints):
+    assert ev == 2 * i + 4, f"goldbach_19 checkpoint {i} mismatch: {ev}"
+  assert len(visited_states) == 19, f"goldbach_19 visited {len(visited_states)}/19 states"
+
+  # Verify planted counterexample exit: pairCfg(1, q) halts in 2 steps at (2, 0).
+  for q_val in (2, 5, 11):
+    ptape: dict[int, int] = {0: 1, 1: 1}
+    for j in range(q_val + 1):
+      ptape[3 + j] = 1
+    phead, pstate = 0, 14
+    for _ in range(2):
+      ptr = machine.table[pstate][ptape.get(phead, 0)]
+      assert ptr is not None and ptr.next_state is not None
+      if ptr.write:
+        ptape[phead] = 1
+      else:
+        ptape.pop(phead, None)
+      phead += ptr.direction
+      pstate = ptr.next_state
+    assert pstate == 2 and ptape.get(phead, 0) == 0
+    halt_tr = machine.table[pstate][0]
+    assert halt_tr is None or halt_tr.next_state is None
+
+  return {
+      "steps_simulated": steps,
+      "boot_step": 50,
+      "visited_states": len(visited_states),
+      "visited_edges": len(visited_edges),
+      "checkpoints": checkpoints,
+  }
+
+
 def run_verification(
     steps: int = 250_000, verbose: bool = True
 ) -> dict[str, object]:
@@ -2436,6 +2613,17 @@ def run_verification(
         " boot tape identical at t=39,753 +"
         f" {zf_sim['checkpoints_verified']}/{zf_sim['checkpoints_verified']}"
         " post-boot checkpoints match 1-to-1"
+    )
+
+  zf173_sim = verify_zf_173(cand_machines["zf_173"], steps)
+  report["simulations"]["zf_173"] = zf173_sim
+  if verbose:
+    boot_msg = " boot at t=7,334 (state 106, head -8, 64 ones) verified;" if zf173_sim["boot_verified"] else ""
+    print(
+        f"[PASS] ZF 173 simulation ({steps:,} steps):{boot_msg}"
+        f" halted=False, state={zf173_sim['final_state']},"
+        f" {zf173_sim['visited_states']}/173 states visited,"
+        f" {zf173_sim['nonzero_cells']} active cells"
     )
 
   riemann_sim = verify_riemann_104_simulation(
@@ -2743,6 +2931,31 @@ def run_verification(
         f"[PASS] Goldbach 21 stage simulation ({steps:,} steps):"
         f" {common_gb}/{common_gb} even stages `2w+4` match 1-to-1;"
         f" {gb_cand_sim['visited_states']}/21 candidate states visited"
+    )
+
+  gb19_sim = verify_goldbach_19(cand_machines["goldbach_19"], steps)
+  gb19_ckpts = gb19_sim["checkpoints"]
+  common_gb19 = min(len(gb_ref_sim["checkpoints"]), len(gb19_ckpts))
+  assert common_gb19 >= 19
+  for i in range(common_gb19):
+    _, r_even = gb_ref_sim["checkpoints"][i]
+    _, c_even = gb19_ckpts[i]
+    assert (
+        r_even == c_even == 2 * i + 4
+    ), f"Goldbach 19 stage checkpoint {i} mismatch: {r_even} vs {c_even}"
+  report["simulations"]["goldbach_19"] = {
+      "steps_simulated": steps,
+      "boot_step": gb19_sim["boot_step"],
+      "checkpoints_matched": common_gb19,
+      "cand_visited_states": gb19_sim["visited_states"],
+      "cand_visited_edges": gb19_sim["visited_edges"],
+      "cand_steps_at_checkpoint": gb19_ckpts[common_gb19 - 1][0],
+  }
+  if verbose:
+    print(
+        f"[PASS] Goldbach 19 stage simulation ({steps:,} steps):"
+        f" boot at t=50 + {common_gb19}/{common_gb19} even stages `2w+4` match 1-to-1;"
+        f" {gb19_sim['visited_states']}/19 states visited; planted (1, q) halts in 2 steps"
     )
 
   for extra_id, boot_step, boot_state in (

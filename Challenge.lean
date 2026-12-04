@@ -320,6 +320,9 @@ namespace Machines
 /-- Rows of `goldbach21`. -/ def goldbach21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/goldbach_21/machine.txt"
 /-- 21-state Goldbach candidate. -/ def goldbach21 : Machine 21 2 := Machine.ofRows goldbach21Rows
+/-- Rows of `goldbach19`. -/ def goldbach19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
+  load_machine_rows% "artifacts/goldbach_19/machine.txt"
+/-- 19-state Goldbach candidate. -/ def goldbach19 : Machine 19 2 := Machine.ofRows goldbach19Rows
 /-- Rows of `zf432`. -/ def zf432Rows : List (List (Option (Fin 2 × Dir × Fin 432))) :=
   load_machine_rows% "baselines/tables/zf_432.txt"
 /-- 432-state ZF baseline. -/ def zf432 : Machine 432 2 := Machine.ofRows zf432Rows
@@ -401,6 +404,11 @@ def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"
 /-- 22-state Oppermann machine. -/
 def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+/-- Rows of `zf173`. -/
+def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
+  load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
+/-- 173-state ZF candidate. -/
+def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -959,6 +967,18 @@ theorem halts_candidate_iff_not_goldbach : Halts candidate ↔ ¬ GoldbachConjec
 end Semantics
 end Goldbach21
 
+namespace Goldbach19
+/-- 21-state Goldbach reference machine (`goldbach_21`). -/
+abbrev reference : BundledMachine 2 := Machines.goldbach21.bundle
+/-- 19-state Goldbach candidate machine (`goldbach_19`). -/
+abbrev candidate : BundledMachine 2 := Machines.goldbach19.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_not_goldbach : Halts candidate ↔ ¬ GoldbachConjecture := by sorry
+end Semantics
+end Goldbach19
+
 namespace Zf393
 /-- 393-state ZF consistency machine (`zf_393`, Wade 2026). -/
 abbrev zf393 : Machine 393 2 := Machines.zf393
@@ -979,6 +999,19 @@ theorem halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent 
 theorem not_halts_candidate : ¬ Halts candidate := by sorry
 end Semantics
 end Zf380
+
+namespace Zf173
+/-- 380-state ZF consistency reference machine (`zf_380`). -/
+abbrev reference : BundledMachine 2 := Machines.zf380.bundle
+/-- 173-state ZF consistency candidate machine (`zf_173`). -/
+abbrev candidate : BundledMachine 2 := Machines.zf173.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent := by sorry
+theorem not_halts_candidate : ¬ Halts candidate := by sorry
+end Semantics
+end Zf173
 
 namespace Semantics.Zf
 theorem zfProvable_sound_zfSet (φ : ZFFormula) (h : ZFProvable φ.code)
@@ -1002,6 +1035,10 @@ theorem paProvable_halts_zf393_iff_zfInconsistent :
     PAProvable ((paHalts Machines.zf393).iff paZFInconsistent) := by sorry
 theorem paProvable_halts_zf380_iff_zfInconsistent :
     PAProvable ((paHalts Machines.zf380).iff paZFInconsistent) := by sorry
+theorem paProvable_halts_zf173_iff_zf380 :
+    PAProvable ((paHalts Machines.zf173).iff (paHalts Machines.zf380)) := by sorry
+theorem paProvable_halts_zf173_iff_zfInconsistent :
+    PAProvable ((paHalts Machines.zf173).iff paZFInconsistent) := by sorry
 end Semantics.PA
 
 namespace Semantics.Riemann

@@ -1936,7 +1936,7 @@ private theorem c1_pow2_overflow (k0 : ℕ) :
     exact ⟨n1 + n2 + 1 + n3 + 2 + n5 + (10 * k0 + 12) + 10 * q + 8, by omega,
       ms_trans (ms_trans h16 h7) h8⟩
 
-/-! ## Section 4: `#446` Closure of `qa_1001`, `pad3`, `A1`, and `C1_R0` -/
+/-! ## Section 4: Closure of `qa_1001`, `pad3`, `A1`, and `C1_R0` -/
 
 private theorem ones5_comm_11 (k : ℕ) (L : zB) :
     [1, 1] +> (ones5 ^ k +> L) = ones5 ^ k +> ([1, 1] +> L) := by
