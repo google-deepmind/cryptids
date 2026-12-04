@@ -1,6 +1,75 @@
 # Word-Run Stack Reductions (`WordRunReduction/`)
 
-<!-- TODO (Marco): Expand overview for word-run stack reductions (`IsWordRunCryptid`). -->
+In a word-run reduction, both sides of the tape are made of repeated short words, such as `(10)^a` or `(001)^b`, whose number of blocks can grow over time. Instead of stepping bit by bit, the machine consumes and rewrites whole runs of these short words in a single macro-step.
+
+A clean example is [`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---`](./M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean), which we will use as a guiding example to explain what a word-run reduction is and how it can be found.
+
+If we run `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` from a blank tape, we observe the following configurations:
+
+```
+step      390:   0^inf 1^5 10 1^4 10 1 E> (001)^3 0^inf
+step     1386:   0^inf 1 (10)^2 1^4 10 1^4 (10)^3 1^4 (10)^2 B> 1 (001)^4 0^inf
+step     2780:   0^inf 1 (10)^2 1^6 (10)^5 1^2 10 1^2 10 B> 0^3 1 (001)^3 0^5 1 0^inf
+step     3487:   0^inf 1 (10)^2 1^6 (10)^2 1^2 (10)^2 1^4 (10)^2 1 E> (001)^6 0^inf
+```
+
+The left side of the tape is always made of alternating runs of `1`s and `10`s, and the right side is made of runs of `001` and `0` (plus isolated `1`s and `11`s). We keep seeing this tape shape in two head states, `B` and `E`, so we denote these configurations by:
+
+```
+B(L, R) = 0^inf L B> R 0^inf
+E(L, R) = 0^inf L E> R 0^inf
+```
+
+where `L` is a list of runs of `1` and `10` (always ending with a `1` in `E(L, R)`), and `R` is a list of runs of `001`, `0`, and `1`. Tracking both `B` and `E` is natural because each handles a different kind of run: `E` converts runs of `001` into `1`s moving right (`E> (001)^c -> 1^(3c) E>`), while `B` converts pairs of `1`s into `10` blocks moving right (`B> 1^(2q) -> (10)^q B>`) and turns around on `0` (sweeping left across any adjacent `1^a` run and flipping it into `0^a` on the right before returning to `B`).
+
+If we watch closely from the beginning, we find more and more instances of `B(L, R)` and `E(L, R)` (writing `_` for the empty side):
+
+```
+step        1:   0^inf 1 B> 0^inf = B(1, _)
+step        8:   0^inf 1^2 10 B> 0^inf = B(1^2 10, _)
+step       11:   0^inf 1 10 B> 0 1 0^inf = B(1 10, 0 1)
+step       14:   0^inf 10 B> 0 1^2 0^inf = B(10, 0 1^2)
+step       17:   0^inf B> 0 1^3 0^inf = B(_, 0 1^3)
+step       22:   0^inf 1 10 B> 1^3 0^inf = B(1 10, 1^3)
+step       25:   0^inf 1 (10)^2 1 E> 0^inf = E(1 (10)^2 1, _)
+step       27:   0^inf 1 (10)^2 1^3 B> 0^inf = B(1 (10)^2 1^3, _)
+step       38:   0^inf 1^3 10 B> 0^3 1 0^inf = B(1^3 10, 0^3 1)
+step       41:   0^inf 1^2 10 B> 0 1 001 0^inf = B(1^2 10, 0 1 001)
+```
+
+From this representation, we can show three things:
+
+1. The machine reaches an instance of the family: here, it reaches `B(1, _)` in 1 step.
+2. Once the machine reaches an instance of `B(L, R)` or `E(L, R)`, it will necessarily either reach a new instance of the family or halt: in other words, the family of configurations is closed.
+3. To determine the next instance from the current one, there exist simple rules acting directly on the word runs next to the head:
+
+```
+Start: B(1, _)
+
+B(L,           1^(2q)     R) -> B(L (10)^q,    R)               (q >= 1)
+B(L,           1^(2q + 1) R) -> E(L (10)^q 1,  R)               (q >= 0)
+B(1^a,         0          R) -> B(1^(a + 2) 0, R)               (a >= 0)
+B(L 1 10 1^a,  0          R) -> B(L 10,        0^(a + 1) 1 R)   (a >= 0)
+B(10 1^a,      0          R) -> B(_,           0^(a + 1) 1 R)   (a >= 0)
+B(L 10 10 1^a, 0          R) -> B(L 11 10,     0^a 1 R)         (a >= 0)
+
+E(L, (001)^c R) -> E(L 1^(3c), R)                               (c >= 1)
+E(L, 000     R) -> B(L 11,     0 R)
+E(L, 0100    R) -> B(L 1110,   R)
+E(L, 0101    R) -> B(L 0,      000 R)
+E(L, 1       R) -> B(L 0,      R)
+E(L, 011     R) -> halt
+```
+
+Here blank cells on the right read as `0`s (so `E(L, _)` matches `E(L, 000 _)` and gives `B(L 11, _)`).
+
+Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(1, _)` trajectory in this system of rules.
+
+`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` is just one example: this directory contains 23 BB(6) machines with word-run reductions. The resulting problem is a block-rewriting problem on two stacks of word runs: each step updates the run counts right next to the head, converting runs of one short word into runs of another (such as `(001)^c` into `1^(3c)` or `1^(2q)` into `(10)^q`), splitting or merging neighboring runs, and checking for a local halting pattern (here, `011` in front of `E`). In the formal Lean definition (`IsWordRunCryptid`), both sides must use small finite vocabularies of short words that cannot encode every arbitrary tape, and the machine must sweep across unbounded runs of those words.
+
+Word-run reductions have also enabled us to build much faster higher-level accelerations directly on top of them. For `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---`, grouping the left-hand runs into pairs of bits reveals a binary counter hidden inside the tape. Accelerating full counter jumps gives a simulator that runs more than 10^8,300× faster than an optimized C raw simulator over 1.25 seconds of CPU time (and the speedup keeps growing the longer it runs). On other word-run machines, such as [`1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---`](./M_1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LEHHH.lean), the same idea reaches speedups of more than 10^28,000×.
+
+## Contents
 
 This directory holds **`23` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed invariant-relative word-run stack systems (`IsWordRunCryptid`) with bottom accumulator registers and Kraft–McMillan nowhere-dense half-tape block families defined in [`BusyBeaver/Defs/WordRun.lean`](../../../Defs/WordRun.lean).
 
