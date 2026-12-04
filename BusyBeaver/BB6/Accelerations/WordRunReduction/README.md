@@ -13,7 +13,7 @@ step     2780:   0^inf 1 (10)^2 1^6 (10)^5 1^2 10 1^2 10 B> 0^3 1 (001)^3 0^5 1 
 step     3487:   0^inf 1 (10)^2 1^6 (10)^2 1^2 (10)^2 1^4 (10)^2 1 E> (001)^6 0^inf
 ```
 
-The left side of the tape is always made of alternating runs of `1`s and `10`s, and the right side is made of runs of `001` and `0` (plus isolated `1`s and `11`s). We keep seeing this tape shape in two head states, `B` and `E`, so we denote these configurations by:
+The left side of the tape is always made of alternating runs of `1`s and `10`s, and the right side is made of runs of `001`, `0`, and `1`. We keep seeing this tape shape in two head states, `B` and `E`, so we denote these configurations by:
 
 ```
 B(L, R) = 0^inf L B> R 0^inf
@@ -61,11 +61,13 @@ E(L, 1       R) -> B(L 0,      R)
 E(L, 011     R) -> halt
 ```
 
-Here blank cells on the right read as `0`s (so `E(L, _)` matches `E(L, 000 _)` and gives `B(L 11, _)`).
+Here blank cells on the right read as `0`s (so `E(L, _)` matches `E(L, 000 _)` and gives `B(L 11, _)`), and `1^(2q)`, `1^(2q + 1)`, and `(001)^c` match the maximal leading run (`R` does not begin with `1` in the first two `B` rules or with `001` in the first `E` rule).
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(1, _)` trajectory in this system of rules.
 
 `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` is just one example: this directory contains 23 BB(6) machines with word-run reductions. The resulting problem is a block-rewriting problem on two stacks of word runs: each step updates the run counts right next to the head, converting runs of one short word into runs of another (such as `(001)^c` into `1^(3c)` or `1^(2q)` into `(10)^q`), splitting or merging neighboring runs, and checking for a local halting pattern (here, `011` in front of `E`). In the formal Lean definition (`IsWordRunCryptid`), both sides must use small finite vocabularies of short words that cannot encode every arbitrary tape, and the machine must sweep across unbounded runs of those words.
+
+The `B`/`E` system above is a slightly simpler presentation. In the formal Lean proof, tracking `<C` and `F>` eliminates unbounded `1^k` runs on the right, keeping `R` over `{001, 00, 01, 011, 0011}`, which never contains `111`.
 
 Word-run reductions have also enabled us to build much faster higher-level accelerations directly on top of them. For `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---`, grouping the left-hand runs into pairs of bits reveals a binary counter hidden inside the tape. Accelerating full counter jumps gives a simulator that runs more than 10^8,300× faster than an optimized C raw simulator over 1.25 seconds of CPU time (and the speedup keeps growing the longer it runs). On other word-run machines, such as [`1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---`](./M_1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LEHHH.lean), the same idea reaches speedups of more than 10^28,000×.
 

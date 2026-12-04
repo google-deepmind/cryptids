@@ -92,7 +92,7 @@ E(L 000 1^k 1 0, R) -> E(L 1010,   0 1^k R)
 E(L 0000,        R) -> E(L 1010 w, R')           where (w, R') = sweep(R)
 ```
 
-Here blank cells to the left of `L` read as `0`s. For example, in `E(10, _)`, the left word `10` is read as `00010`, so the fourth rule applies with `L = _`, `k = 0`, and `R = _`, giving `E(1010, _)`. In `E(_, 010011011001101)` (step 127 above), the empty left word reads as `0000`, so the last rule applies: `sweep(010011011001101)` returns `(10101010, 0001101)`, landing on `E(101010101010, 0001101)`.
+Here blank cells outside `L` and `R` read as `0`s. For example, in `E(10, _)`, the left word `10` is read as `00010`, so the fourth rule applies with `L = _`, `k = 0`, and `R = _`, giving `E(1010, _)`. In `E(_, 010011011001101)` (step 127 above), the empty left word reads as `0000`, so the last rule applies: `sweep(010011011001101)` returns `(10101010, 0001101)`, landing on `E(101010101010, 0001101)`.
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `E(10, _)` trajectory in this system of rules.
 
