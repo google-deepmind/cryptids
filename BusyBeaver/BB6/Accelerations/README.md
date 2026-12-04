@@ -1,5 +1,29 @@
 # `BB(6)` Accelerations & Behavioral Reductions (`BusyBeaver/BB6/Accelerations/`)
 
+Understanding the long-term behavior of a Busy Beaver holdout (and proving whether it halts or runs forever) directly from its raw 6-state transition table is often hard, because the machine spends most of its time making repetitive sweeps across the tape. A **behavioral reduction** (or **acceleration**) replaces the raw Turing machine with a simpler, higher-level mathematical or computational problem whose halting behavior is strictly equivalent to the original machine's.
+
+Rather than tracking every single Turing machine step, a reduction watches the machine only at a chosen family of recurring **checkpoint configurations**, such as moments when the head finishes crossing a block or reaches the edge of the tape.
+
+Each reduction establishes three things:
+
+1. **Entry:** starting from the blank tape, the machine reaches a configuration in the family.
+2. **Closure:** from any configuration in the family, the machine either reaches another configuration in the family (after one or more steps) or halts.
+3. **Macro-transitions:** there exist macro-rules that jump directly from one checkpoint to the next, compressing many raw steps into a single transition.
+
+Once these facts are proved in Lean, we can forget the Turing machine and study the reduced system instead, either to prove halting/non-halting directly or to build even faster higher-level accelerations on top of it.
+
+Formally defining classes of reductions involves a key tradeoff: a class must be **expressive enough** to capture the behavior of hard BB(6) holdouts, yet **restrictive enough** that a proof cannot trivially treat every single step of the Turing machine as a "reduction" without simplifying anything. In our Lean definitions, this is enforced in two ways: by requiring macro-steps to genuinely compress arbitrarily many raw steps into one transition, and by restricting the shape of the tape so that it cannot simply encode every arbitrary binary word (for instance, by bounding separator lengths or forbidding certain bit patterns on at least one side).
+
+The resulting reductions lead to problems of very different kinds:
+
+- **Arithmetic, Collatz-like problems** on a fixed number of integers (`FixedArityReduction/`).
+- **Dynamic stack and countdown problems**, such as Collatz-like rules on growing lists of integer counters (`StackReduction/`) or mixed-radix odometers whose countdown ticks down until the list empties onto the other side (`OdometerReduction/`).
+- **Computational string- and block-rewriting problems**, where each step scans and rewrites a word with a small finite-state transducer (`TransducerReduction/`), converts repeated runs of short words into one another (`WordRunReduction/`), or updates asymmetric half-tapes that can be split into several regions (`SegmentedReduction/`).
+
+Each subdirectory below corresponds to one of these six classes, and its README introduces it through a concrete guiding example.
+
+## Contents
+
 This directory organizes all **`248` unresolved and acceleration-based `BB(6)` holdout machines** (including potential cryptids and Collatz-like reductions) into six dynamical subdirectories, alongside shared stack helpers in [`Stack.lean`](./Stack.lean). Resolved `IsHalt` and `IsNotHalt` proofs live in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/).
 
 | Subdirectory | Dynamical Family & Goal Definitions | Machines | Wiki / Community | Ours (Novel) | Lifts | Details & Examples |
