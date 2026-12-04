@@ -674,11 +674,13 @@ with `candidate = erdosTernary14` and `reference = erdosTernary15`.
    `halts_erdosTernary15_iff_not_erdosTernary` (`Classical.choice` through `Nat.digits`, and
    Markov's Principle via `not_forall`, as in Section 7).
 
-## 9. A 27-State Brocard Machine ([`Brocard27.lean`](./Brocard27.lean))
+## 9. Brocard Machines: `brocard_27` and `brocard_26` ([`Brocard27.lean`](./Brocard27.lean), [`Brocard26.lean`](./Brocard26.lean))
 
 In [`Cryptids/Brocard27.lean`](../Brocard27.lean) and [`Cryptids/Semantics/Brocard27.lean`](./Brocard27.lean),
 we formalize a new 27-state binary Turing machine for Brocard's problem (`brocard_27`, Daniel Veljjanoski with
-Claude (Anthropic) as assistant, November 2026):
+Claude (Anthropic) as assistant, November 2026), and in [`Cryptids/Brocard26.lean`](../Brocard26.lean)
+and [`Cryptids/Semantics/Brocard26.lean`](./Brocard26.lean) we formalize its 26-state compression
+(`brocard_26`, `27 → 26` states, Raidh Shaaz Waleed, 2026):
 
 ```lean
 theorem halts_brocard27_iff_exists_tri :
@@ -711,6 +713,16 @@ with `V n = n.factorial / 8` and `IsTri x ↔ ∃ k, x = 1 + 2 + ⋯ + k`.
    constructive), which gives `halts_brocard27_iff_exists_square` without `Classical.choice`;
    `halts_brocard27_iff_not_brocard` uses Markov's Principle via `by_contra` (as with `not_forall`
    in Section 7).
+3. **26-State Reduction (`Brocard26.lean`, `Semantics/Brocard26.lean`)**: Eliminates merge state
+   `X` (`27 → 26` states) by routing `EN(0)` to `M1` (`0R22`), bouncing `M1(1) → M2(0) → Bs` across
+   the template `B`, and letting `Bs(0) = 1L10` (`TLs`) serve both multiplication merge and
+   suppressed-success recovery (`(a + 1) % 4 ∈ {2, 3}`). Constructive induction on `a + 2 - S`
+   (`retest_loop`, `chunk_loop_from`) proves that every suppressed re-test strictly increases chunk
+   size `S` and terminates in `roundCfg n a`, while `start` verifies the 70-step zero-extra-state
+   blank-tape bootstrap (`TLx(0) = 1L2`, `M1(0) = 1L3`, `51/51` active cells visited by step
+   `1,460`). This gives zero-axiom `Brocard26.candidate_fewer_states` (`[]`), constructive
+   `Brocard26.candidate_equivalent` and `Brocard26.Semantics.halts_candidate_iff_exists_square`
+   (`["propext", "Quot.sound"]`), and `Brocard26.Semantics.halts_candidate_iff_not_brocard`.
 
 ---
 
