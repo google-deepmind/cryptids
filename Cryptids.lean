@@ -46,6 +46,11 @@ public import Cryptids.Kurepa19
 public import Cryptids.Semantics.Kurepa19
 public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
+public import Cryptids.Core12
+public import Cryptids.Legendre20
+public import Cryptids.Semantics.Legendre20
+public import Cryptids.Oppermann21
+public import Cryptids.Semantics.Oppermann21
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -54,9 +59,10 @@ This library formalizes record smaller 2-symbol Turing machines for **Goldbach's
 (`25 → 21` states), **ZF Set Theory Consistency** (`393 → 380` states), the **Riemann
 Hypothesis** (`120 → 104 → 95` states), **Erdős's ternary conjecture** (`15 → 14` states),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), a 27-state
-machine for **Brocard's problem** (`brocard_27`), a 21-state machine for **Legendre's conjecture**
-(`legendre_21`), a 19-state machine for **Kurepa's left factorial conjecture** (`kurepa_19`), a
-22-state machine for **Oppermann's conjecture** (`oppermann_22`), as well as complete Lean 4
+machine for **Brocard's problem** (`brocard_27`), 21- and 20-state machines for **Legendre's
+conjecture** (`legendre_21`, `legendre_20`), a 19-state machine for **Kurepa's left factorial
+conjecture** (`kurepa_19`), 22- and 21-state machines for **Oppermann's conjecture**
+(`oppermann_22`, `oppermann_21`), as well as complete Lean 4
 formalizations of all publicly known baseline machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
@@ -156,6 +162,19 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   proofs of `Halts oppermann22 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
   `ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap` (the same with
   `Nat.Prime`), and `ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann`.
+- `Cryptids.Core12` — A 12-state unary primality core (a variant of the primality kernel of
+  `goldbach_19` by Teruhashisama, with the divisors running downward), proved once for every
+  machine that contains its 21 cells (`Core.test_prime`, `Core.test_composite`).
+- `Cryptids.Legendre20`, `Cryptids.Semantics.Legendre20` — A 20-state machine for Legendre's
+  conjecture (`legendre20`), the interval logic of `legendre_21` around `Core12`, with
+  constructive proofs of `Halts legendre20 ↔ ∃ w, ¬ HasPrime (w + 2)` and
+  `ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap` (the same statement as for
+  `legendre21`), and `ConjectureMachines.Legendre20.halts_legendre20_iff_not_legendre`.
+- `Cryptids.Oppermann21`, `Cryptids.Semantics.Oppermann21` — A 21-state machine for Oppermann's
+  conjecture (`oppermann21`), the block logic of `oppermann_22` around `Core12`, with
+  constructive proofs of `Halts oppermann21 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
+  `ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap` (the same statement as for
+  `oppermann22`), and `ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).
