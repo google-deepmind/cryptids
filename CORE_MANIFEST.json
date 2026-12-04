@@ -1,7 +1,7 @@
 {
   "core_version": 1,
   "files": {
-    "BusyBeaver/Defs.lean": "6bc7f0bec3703ae922c392a5e5ab161f52aee87109efacd85de84d005082a607",
+    "BusyBeaver/Defs.lean": "9d30ba338da5c0e072f7adb32ee0378a2eff14936a0ffb0650820169da2231e9",
     "BusyBeaver/Defs/Core.lean": "a9a861b14e2fb24df3fce94bdb625d612f9f158a21b8c5abe6261a26460818e5",
     "BusyBeaver/Defs/Patterns.lean": "1c3aa83bb4584233d7d4cecc40742e06bd1baf5b3c9397e96361ef4c1421c5c5",
     "BusyBeaver/Defs/Stack.lean": "c72377cfde8df4bf3634467bbfa5ead837f818beff11a78540fc19b3c5f16b2b",
@@ -9,6 +9,9 @@
     "BusyBeaver/Defs/Transducer.lean": "12cd7052d69b41417bad77228111411b98c3dd6ec513ae7b6440eb7c23831e9f",
     "BusyBeaver/Defs/WordRun.lean": "a8e451e0b809b4ac7af8c16c63b6918414484df1a435f9e073ec3a5b941bf86a",
     "BusyBeaver/Defs/Segmented.lean": "40f9ba866be37c7b373f4d06ebdf5cab03638181ddb8b2de52801f4a8034be84",
+    "BusyBeaver/Defs/GuardedStack.lean": "a1b4eed8930e69bd17a8f5c096503ed8d26c7c77cfe39ada2b80cc3dcf278051",
+    "BusyBeaver/Defs/GuardedListCounter.lean": "41039e044418b24f6e7087f5720a271df56d85c8d03de9e9ba3cb0dc530de8b0",
+    "BusyBeaver/Defs/OneSidedWordStack.lean": "48b8d4269c20b768d2673a83432a81a7b95986b3d24a3ed7d432defdc5434d24",
     "BusyBeaver/Basic.lean": "35cf96b7db7ce0dbd629af00540121d4f64eb18755774356a4309eee9a6a0c4e",
     "BusyBeaver/WordRLE.lean": "59f994eda8bf3e68e9717e5ce67a97a2002688edd57e69ab5a02917facff3df9",
     "BusyBeaver/AffRLE.lean": "8434da7a25f766df93481813f0b17286337df21f35ed55f43845ca93b6903e95",
