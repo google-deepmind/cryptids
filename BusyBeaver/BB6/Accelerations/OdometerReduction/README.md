@@ -106,7 +106,7 @@ Odometer reductions have enabled us to build higher-level accelerations directly
 
 ## Contents
 
-This directory collects **`14` odometer `BB(6)` holdout machines** (`1` Wiki and `13` novel reductions): `7` structural `HasOdometerReduction` reductions (`1` *BMO Problem 11* macro twin, `4` newly upstreamed open odometer reductions, and `2` upgraded from `IsOdometerCryptid` with `IsOdometerCryptid` retained as compatibility corollaries), `1` combined `HasOdometerReduction` + `IsValidAcceleration` (`HighLevelState`) open problem, and `6` open odometer-like `IsValidAcceleration` problems (`5` with `HighLevelState`). Twelve community-resolved odometer machines (`#124`, `#151`, `#169`, `#269`, `#299`, `#326`, `#334`, `#404`, `#413`, `#594`, `#624`, `#767`) are excluded here and their sharded `native_decide` halting/non-halting reproductions are omitted to keep `BusyBeaver` `native_decide`-free.
+This directory collects **`14` odometer `BB(6)` holdout machines** (`1` Wiki and `13` novel reductions): `7` structural `HasOdometerReduction` reductions (`1` *BMO Problem 11* macro twin, `4` newly upstreamed open odometer reductions, and `2` upgraded from `IsOdometerCryptid` with `IsOdometerCryptid` retained as compatibility corollaries), `1` combined `HasOdometerReduction` + `IsValidAcceleration` (`HighLevelState`) open problem, and `6` open odometer-like `IsValidAcceleration` problems (`5` with `HighLevelState`). Eleven resolved odometer machines are excluded here and listed under [Lifts](#lifts-11-total-9-ishalt-2-isnothalt) below (their multi-shard pure-kernel proofs are omitted for repository size and CI limits).
 
 ## Machines (14 Total: 1 Wiki, 13 Ours)
 
@@ -126,6 +126,24 @@ This directory collects **`14` odometer `BB(6)` holdout machines** (`1` Wiki and
 | `1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` | Ours (Novel) | `HasOdometerReduction` | Mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean`](./M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean) |
 | `1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` | Ours (Novel) | `HasOdometerReduction` | Mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean`](./M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean) |
 | `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA` | Ours (Novel) | `HasOdometerReduction`, `IsOdometerCryptid` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean`](./M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean) |
+
+## Lifts (11 Total: 9 `IsHalt`, 2 `IsNotHalt`)
+
+Machines from this reduction class with resolved halting or non-halting proofs (`7` direct lifts, `4` standalone/co-occurring). All `11` multi-shard pure-kernel proofs are omitted for repository size and CI limits.
+
+| Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
+| :--- | :---: | :--- | :--- | :--- |
+| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE0RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE1RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0RA---` | `IsHalt` | Standalone | [`busycoq`&nbsp;#39](https://github.com/ccz181078/busycoq/pull/39) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_1RA---` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#72](https://github.com/ccz181078/busycoq/pull/72) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#73](https://github.com/ccz181078/busycoq/pull/73) | Omitted&nbsp;(multi-shard) |
+| `1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#55](https://github.com/ccz181078/busycoq/pull/55) | Omitted&nbsp;(multi-shard) |
 
 ## Odometer Reduction Equations (7 Examples)
 

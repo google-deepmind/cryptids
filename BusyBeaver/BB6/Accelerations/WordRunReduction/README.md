@@ -31,3 +31,11 @@ This directory holds **`23` potential cryptids** (`BB(6)` hard holdouts, all nov
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | Ours (Novel) | `IsWordRunCryptid` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH.lean`](./M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH.lean) |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | Ours (Novel) | `IsWordRunCryptid` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA.lean`](./M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA.lean) |
 | `1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD` | Ours (Novel) | `IsWordRunCryptid` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD.lean`](./M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD.lean) |
+
+## Lifts (1 Total: 0 `IsHalt`, 1 `IsNotHalt`)
+
+Machine from this reduction class with a resolved non-halting proof (`1` direct lift). The upstreamed file in [`NonHalt/`](../../NonHalt/) is self-contained.
+
+| Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
+| :--- | :---: | :--- | :--- | :--- |
+| `1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB` | `IsNotHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | [`M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean`](../../NonHalt/M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean) |

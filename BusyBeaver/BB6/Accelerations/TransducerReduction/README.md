@@ -15,6 +15,16 @@ This directory holds the **`4` transducer `BB(6)` holdout problems** (all novel 
 | `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB` | Ours (Novel) | `IsValidAcceleration` | $D(L, R) \in (\mathbb{N} \times \lbrace 0, 1 \rbrace)^{\ast} \times (\mathbb{N} \times \lbrace 0, 1, 2 \rbrace)^{\ast}$ (from $D(\varepsilon, [(1, 0)])$) | [`M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean`](./M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean) |
 | `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` | Ours (Novel) / [BMO 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad) class | `IsValidAcceleration` | $M_0(L, R) \in (\mathbb{N} \times \lbrace 1, 2, 3, 4 \rbrace)^{\ast} \times (\mathbb{N} \times \lbrace 1, 2, 3, 4 \rbrace)^{\ast}$ (from $M_0([(0, 1), (0, 1)], [(1, 1)])$); [BMO 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad) odometer equivalence class (`Hardness.lean`) | [`M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean`](./M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean) |
 
+## Lifts (3 Total: 0 `IsHalt`, 3 `IsNotHalt`)
+
+Machines from this reduction class with resolved halting or non-halting proofs (`2` direct lifts, `1` standalone/co-occurring). All `3` multi-shard pure-kernel proofs are omitted for repository size and CI limits.
+
+| Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
+| :--- | :---: | :--- | :--- | :--- |
+| `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#54](https://github.com/ccz181078/busycoq/pull/54) | Omitted&nbsp;(multi-shard) |
+| `1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#54](https://github.com/ccz181078/busycoq/pull/54) | Omitted&nbsp;(multi-shard) |
+| `1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA` | `IsNotHalt` | Standalone | [`busycoq`&nbsp;#43](https://github.com/ccz181078/busycoq/pull/43) | Omitted&nbsp;(multi-shard) |
+
 ## Transducer Reduction Equations (4 Examples)
 
 ### [`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`](./M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean)
