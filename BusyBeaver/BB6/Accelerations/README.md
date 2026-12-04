@@ -12,7 +12,7 @@ Each reduction establishes three things:
 
 Once these facts are proved in Lean, we can forget the Turing machine and study the reduced system instead, either to prove halting/non-halting directly or to build even faster higher-level accelerations on top of it.
 
-Formally defining classes of reductions involves a key tradeoff: a class must be **expressive enough** to capture the behavior of hard BB(6) holdouts, yet **restrictive enough** that a proof cannot trivially treat every single step of the Turing machine as a "reduction" without simplifying anything. In our Lean definitions, this is enforced in two ways: by requiring macro-steps to genuinely compress arbitrarily many raw steps into one transition, and by restricting the shape of the tape so that it cannot simply encode every arbitrary binary word (for instance, by bounding separator lengths or forbidding certain bit patterns on at least one side).
+Formally defining classes of reductions involves a key tradeoff: a class must be **expressive enough** to capture the behavior of hard BB(6) holdouts, yet **restrictive enough** that a proof cannot trivially treat every single step of the Turing machine as a "reduction" without simplifying anything. Depending on the class, our Lean definitions enforce this by requiring macro-steps to genuinely compress arbitrarily many raw steps into one transition and/or by restricting the shape of the tape so that it cannot simply encode every arbitrary binary word (for instance, by bounding separator lengths or forbidding certain bit patterns on at least one side).
 
 The resulting reductions lead to problems of very different kinds:
 
