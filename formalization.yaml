@@ -17,10 +17,11 @@ project:
     November 2026), Tao's Weak Collatz Conjecture
     (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
-    Legendre's conjecture (a new 21-state machine legendre_21, November 2026),
+    Legendre's conjecture (new 21- and 20-state machines legendre_21 and
+    legendre_20, November and December 2026),
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
-    November 2026), and Oppermann's conjecture (a new 22-state machine
-    oppermann_22, November 2026),
+    November 2026), and Oppermann's conjecture (new 22- and 21-state machines
+    oppermann_22 and oppermann_21, November and December 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -369,6 +370,38 @@ sources:
       strictly between n^2 - n and n^2 or none strictly between n^2 and n^2 + n
       (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean). The proof uses the
       lemmas of Cryptids/Goldbach21.lean and Cryptids/Legendre21.lean for the test.
+  - title: "A 19-state Turing machine for Goldbach's conjecture (goldbach_19)"
+    authors:
+      - "Teruhashisama"
+    type: "original-proof"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The 19-state Goldbach machine of this repository (artifacts/goldbach_19/machine.txt,
+      Cryptids/Goldbach19.lean). The 12-state primality core of legendre_20 and
+      oppermann_21 (Cryptids/Core12.lean) is a variant of its 14-state primality kernel:
+      20 of the core's 21 cells are cells of that kernel. Its Lean files are not used.
+  - title: "A 20-state Turing machine for Legendre's conjecture with Lean 4 proofs (legendre_20)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/legendre_20/machine.txt): the interval logic of legendre_21
+      around a 12-state primality core (Cryptids/Core12.lean), and first Lean 4 proofs
+      that it halts iff some n >= 1 has no prime strictly between n^2 and (n+1)^2
+      (Cryptids/Legendre20.lean, Cryptids/Semantics/Legendre20.lean).
+  - title: "A 21-state Turing machine for Oppermann's conjecture with Lean 4 proofs (oppermann_21)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/oppermann_21/machine.txt): the block logic of oppermann_22
+      around the 12-state primality core of legendre_20, and first Lean 4 proofs that it
+      halts iff some n >= 2 has no prime strictly between n^2 - n and n^2 or none
+      strictly between n^2 and n^2 + n (Cryptids/Oppermann21.lean,
+      Cryptids/Semantics/Oppermann21.lean).
 
 related_formalizations:
   - id: "https://github.com/lengyijun/goldbach_tm"
@@ -405,8 +438,9 @@ status:
     equivalence, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
     weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
     Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
-    the kurepa_19 divisibility equivalence, and the oppermann_22 gap
-    equivalence (47 theorems total) are proved constructively using at most
+    the kurepa_19 divisibility equivalence, the oppermann_22 gap equivalence,
+    and the legendre_20 and oppermann_21 gap equivalences (49 theorems total)
+    are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -442,7 +476,13 @@ status:
     machine oppermann_22 satisfies Halts oppermann22 <-> ∃ n, 2 ≤ n ∧ ((∀ p, p.Prime ->
     ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨ (∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < n ^ 2 + n)))
     constructively (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and
-    Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle.
+    Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle. The
+    20-state machine legendre_20 and the 21-state machine oppermann_21 satisfy the
+    same gap equivalences constructively (Cryptids/Core12.lean,
+    Cryptids/Legendre20.lean, Cryptids/Semantics/Legendre20.lean,
+    Cryptids/Oppermann21.lean, Cryptids/Semantics/Oppermann21.lean), and Halts
+    legendre20 <-> ¬ LegendreConjecture and Halts oppermann21 <-> ¬
+    OppermannConjecture with Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -845,6 +885,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/oppermann_22.json"
+    - declaration: "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap"
+      file: "Cryptids/Semantics/Legendre20.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Legendre20.halts_legendre20_iff_not_legendre"
+      file: "Cryptids/Semantics/Legendre20.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/legendre_20.json"
+    - declaration: "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap"
+      file: "Cryptids/Semantics/Oppermann21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann"
+      file: "Cryptids/Semantics/Oppermann21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/oppermann_21.json"
 
 automation:
   methods:
@@ -870,8 +930,11 @@ automation:
         the design, simulation checks and proofs of brocard_27
         (Cryptids/Brocard27.lean, Cryptids/Semantics/Brocard27.lean), of legendre_21
         (Cryptids/Legendre21.lean, Cryptids/Semantics/Legendre21.lean), of kurepa_19
-        (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), and of oppermann_22
-        (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean).
+        (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), of oppermann_22
+        (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and of
+        legendre_20 and oppermann_21 with their primality core (Cryptids/Core12.lean,
+        Cryptids/Legendre20.lean, Cryptids/Semantics/Legendre20.lean,
+        Cryptids/Oppermann21.lean, Cryptids/Semantics/Oppermann21.lean).
     - method: "agent"
       models:
         - "Gemini 4 Neon"
@@ -903,8 +966,9 @@ automation:
     on James Chang's ZF192). The
     erdos_ternary_15 machine is by Tristan Stérin and Damien Woods and the erdos_ternary_14
     machine by Tristan Stérin; the erdos_ternary_15 and erdos_ternary_14 proofs, and the
-    brocard_27, legendre_21, kurepa_19, and oppermann_22 machines and proofs, were written by Daniel Veljjanoski with Claude
-    (Anthropic) as assistant.
+    brocard_27, legendre_21, kurepa_19, oppermann_22, legendre_20, and oppermann_21 machines and proofs, were written by Daniel Veljjanoski with Claude
+    (Anthropic) as assistant. The 12-state primality core of legendre_20 and
+    oppermann_21 is a variant of the primality kernel of Teruhashisama's goldbach_19.
 
 fidelity:
   divergences: >-
@@ -1219,6 +1283,30 @@ alignment:
     - source: "oppermann_22 <-> ¬ OppermannConjecture"
       lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann"
       module: "Cryptids.Semantics.Oppermann22"
+      status: "proved"
+    - source: "legendre_20 <-> ∃ n ≥ 2, no prime x with n * n < x < (n + 1) * (n + 1)"
+      lean: "ConjectureMachines.Legendre20.halts_iff_no_prime"
+      module: "Cryptids.Legendre20"
+      status: "proved"
+    - source: "legendre_20 <-> ∃ n ≥ 1, no prime p with n ^ 2 < p < (n + 1) ^ 2"
+      lean: "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap"
+      module: "Cryptids.Semantics.Legendre20"
+      status: "proved"
+    - source: "legendre_20 <-> ¬ LegendreConjecture"
+      lean: "ConjectureMachines.Legendre20.halts_legendre20_iff_not_legendre"
+      module: "Cryptids.Semantics.Legendre20"
+      status: "proved"
+    - source: "oppermann_21 <-> ∃ n ≥ 2, no prime x with n * n - n < x < n * n, or none with n * n < x < n * n + n"
+      lean: "ConjectureMachines.Oppermann21.halts_oppermann21_iff"
+      module: "Cryptids.Oppermann21"
+      status: "proved"
+    - source: "oppermann_21 <-> ∃ n ≥ 2, no prime p with n ^ 2 - n < p < n ^ 2, or none with n ^ 2 < p < n ^ 2 + n"
+      lean: "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap"
+      module: "Cryptids.Semantics.Oppermann21"
+      status: "proved"
+    - source: "oppermann_21 <-> ¬ OppermannConjecture"
+      lean: "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann"
+      module: "Cryptids.Semantics.Oppermann21"
       status: "proved"
 
 acknowledgements: >-
