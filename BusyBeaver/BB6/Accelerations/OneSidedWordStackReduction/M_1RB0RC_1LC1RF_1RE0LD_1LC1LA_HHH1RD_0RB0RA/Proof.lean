@@ -896,40 +896,40 @@ private theorem noAdjNonPrim_D : ∀ {xs : List (TokR × ℕ)}, validD xs = true
   | (.R0, _) :: (.R1, _) :: _, hv => by nomatch hv
   | (.R1, _) :: (.R1, _) :: _, hv => by nomatch hv
   | (.R01, _) :: (.R01, _) :: _, hv => by nomatch hv
-  | (.R0, a) :: (.R01, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D hv⟩
+  | (.R0, a) :: (.R01, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D (xs := (.R01, b) :: rest) hv⟩
       have h1 : specR.word .R0 ^ (specR.stride .R0 * a + specR.offset .R0) ++
           specR.word .R01 ^ (specR.stride .R01 * b + specR.offset .R01) =
           ([0] : List (Fin 2)) ^ (a + 1) ++ ([0, 1] : List (Fin 2)) ^ (b + 1) := by
         change ([0] : List (Fin 2)) ^ (1 * a + 1) ++ ([0, 1] : List (Fin 2)) ^ (1 * b + 1) = _
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_0_01 a b hp
-  | (.R1, a) :: (.R0, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D hv⟩
+  | (.R1, a) :: (.R0, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D (xs := (.R0, b) :: rest) hv⟩
       have h1 : specR.word .R1 ^ (specR.stride .R1 * a + specR.offset .R1) ++
           specR.word .R0 ^ (specR.stride .R0 * b + specR.offset .R0) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([0] : List (Fin 2)) ^ (b + 1) := by
         change ([1] : List (Fin 2)) ^ (1 * a + 1) ++ ([0] : List (Fin 2)) ^ (1 * b + 1) = _
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_1_0 a b hp
-  | (.R1, a) :: (.R01, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D hv⟩
+  | (.R1, a) :: (.R01, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D (xs := (.R01, b) :: rest) hv⟩
       have h1 : specR.word .R1 ^ (specR.stride .R1 * a + specR.offset .R1) ++
           specR.word .R01 ^ (specR.stride .R01 * b + specR.offset .R01) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([0, 1] : List (Fin 2)) ^ (b + 1) := by
         change ([1] : List (Fin 2)) ^ (1 * a + 1) ++ ([0, 1] : List (Fin 2)) ^ (1 * b + 1) = _
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_1_01 a b hp
-  | (.R01, a) :: (.R0, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D hv⟩
+  | (.R01, a) :: (.R0, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D (xs := (.R0, b) :: rest) hv⟩
       have h1 : specR.word .R01 ^ (specR.stride .R01 * a + specR.offset .R01) ++
           specR.word .R0 ^ (specR.stride .R0 * b + specR.offset .R0) =
           ([0, 1] : List (Fin 2)) ^ (a + 1) ++ ([0] : List (Fin 2)) ^ (b + 1) := by
         change ([0, 1] : List (Fin 2)) ^ (1 * a + 1) ++ ([0] : List (Fin 2)) ^ (1 * b + 1) = _
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_01_0 a b hp
-  | (.R01, a) :: (.R1, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D hv⟩
+  | (.R01, a) :: (.R1, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_D (xs := (.R1, b) :: rest) hv⟩
       have h1 : specR.word .R01 ^ (specR.stride .R01 * a + specR.offset .R01) ++
           specR.word .R1 ^ (specR.stride .R1 * b + specR.offset .R1) =
           ([0, 1] : List (Fin 2)) ^ (a + 1) ++ ([1] : List (Fin 2)) ^ (b + 1) := by
@@ -942,16 +942,16 @@ private theorem noAdjNonPrim_N : ∀ {xs : List (TokL × ℕ)}, validN xs = true
   | [_], _ => trivial
   | (.L1, _) :: (.L1, _) :: _, hv => by nomatch hv
   | (.L10, _) :: (.L10, _) :: _, hv => by nomatch hv
-  | (.L1, a) :: (.L10, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_N hv⟩
+  | (.L1, a) :: (.L10, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_N (xs := (.L10, b) :: rest) hv⟩
       have h1 : specL.word .L1 ^ (specL.stride .L1 * a + specL.offset .L1) ++
           specL.word .L10 ^ (specL.stride .L10 * b + specL.offset .L10) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([1, 0] : List (Fin 2)) ^ (b + 1) := by
         change ([1] : List (Fin 2)) ^ (1 * a + 1) ++ ([1, 0] : List (Fin 2)) ^ (1 * b + 1) = _
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_1_10 a b hp
-  | (.L10, a) :: (.L1, b) :: _, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_N hv⟩
+  | (.L10, a) :: (.L1, b) :: rest, hv => by
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_N (xs := (.L1, b) :: rest) hv⟩
       have h1 : specL.word .L10 ^ (specL.stride .L10 * a + specL.offset .L10) ++
           specL.word .L1 ^ (specL.stride .L1 * b + specL.offset .L1) =
           ([1, 0] : List (Fin 2)) ^ (a + 1) ++ ([1] : List (Fin 2)) ^ (b + 1) := by

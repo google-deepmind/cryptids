@@ -1014,7 +1014,7 @@ private theorem noAdjNonPrim_L : ∀ {L : List (TokL × ℕ)}, validL L = true �
   | (.L01, _) :: (.L01, _) :: _, hv => by nomatch hv
   | (.L1, _) :: (.L1, _) :: _, hv => by nomatch hv
   | (.L01, a) :: (.L1, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_L hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_L (L := (.L1, b) :: rest) hv⟩
       have h1 : specL.word .L01 ^ (specL.stride .L01 * a + specL.offset .L01) ++
           specL.word .L1 ^ (specL.stride .L1 * b + specL.offset .L1) =
           ([0, 1] : List (Fin 2)) ^ (a + 1) ++ ([1] : List (Fin 2)) ^ (b + 1) := by
@@ -1022,7 +1022,7 @@ private theorem noAdjNonPrim_L : ∀ {L : List (TokL × ℕ)}, validL L = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_01_1 a b hp
   | (.L1, a) :: (.L01, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_L hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_L (L := (.L01, b) :: rest) hv⟩
       have h1 : specL.word .L1 ^ (specL.stride .L1 * a + specL.offset .L1) ++
           specL.word .L01 ^ (specL.stride .L01 * b + specL.offset .L01) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([0, 1] : List (Fin 2)) ^ (b + 1) := by
@@ -1048,7 +1048,7 @@ private theorem noAdjNonPrim_R : ∀ {R : List (TokR × ℕ)}, validR R = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_0_1_one b hp
   | (.R0, a) :: (.R001, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R (R := (.R001, b) :: rest) hv⟩
       have h1 : specR.word .R0 ^ (specR.stride .R0 * a + specR.offset .R0) ++
           specR.word .R001 ^ (specR.stride .R001 * b + specR.offset .R001) =
           ([0] : List (Fin 2)) ^ (a + 1) ++ ([0, 0, 1] : List (Fin 2)) ^ (b + 1) := by
@@ -1056,7 +1056,7 @@ private theorem noAdjNonPrim_R : ∀ {R : List (TokR × ℕ)}, validR R = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_0_001 a b hp
   | (.R1, a) :: (.R0, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R (R := (.R0, b) :: rest) hv⟩
       have h1 : specR.word .R1 ^ (specR.stride .R1 * a + specR.offset .R1) ++
           specR.word .R0 ^ (specR.stride .R0 * b + specR.offset .R0) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([0] : List (Fin 2)) ^ (b + 1) := by
@@ -1064,7 +1064,7 @@ private theorem noAdjNonPrim_R : ∀ {R : List (TokR × ℕ)}, validR R = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_1_0 a b hp
   | (.R1, a) :: (.R001, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R (R := (.R001, b) :: rest) hv⟩
       have h1 : specR.word .R1 ^ (specR.stride .R1 * a + specR.offset .R1) ++
           specR.word .R001 ^ (specR.stride .R001 * b + specR.offset .R001) =
           ([1] : List (Fin 2)) ^ (a + 1) ++ ([0, 0, 1] : List (Fin 2)) ^ (b + 1) := by
@@ -1072,7 +1072,7 @@ private theorem noAdjNonPrim_R : ∀ {R : List (TokR × ℕ)}, validR R = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_1_001 a b hp
   | (.R001, a) :: (.R0, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R (R := (.R0, b) :: rest) hv⟩
       have h1 : specR.word .R001 ^ (specR.stride .R001 * a + specR.offset .R001) ++
           specR.word .R0 ^ (specR.stride .R0 * b + specR.offset .R0) =
           ([0, 0, 1] : List (Fin 2)) ^ (a + 1) ++ ([0] : List (Fin 2)) ^ (b + 1) := by
@@ -1080,7 +1080,7 @@ private theorem noAdjNonPrim_R : ∀ {R : List (TokR × ℕ)}, validR R = true �
         rw [Nat.one_mul, Nat.one_mul]
       rw [h1] at hp; exact not_pp_001_0 a b hp
   | (.R001, a) :: (.R1, b) :: rest, hv => by
-      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R hv⟩
+      refine ⟨fun ⟨_, hp⟩ => ?_, noAdjNonPrim_R (R := (.R1, b) :: rest) hv⟩
       have h1 : specR.word .R001 ^ (specR.stride .R001 * a + specR.offset .R001) ++
           specR.word .R1 ^ (specR.stride .R1 * b + specR.offset .R1) =
           ([0, 0, 1] : List (Fin 2)) ^ (a + 1) ++ ([1] : List (Fin 2)) ^ (b + 1) := by
