@@ -8,7 +8,7 @@ public import BusyBeaver.Defs
 public import BusyBeaver.Basic
 public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
-public import BusyBeaver.ProofKit
+public import BusyBeaver.Calculi.ProofKit
 
 /-!
 # Busy Beaver Machine `1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
