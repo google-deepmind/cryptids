@@ -174,7 +174,7 @@ theorem gsDropTrailingZeros_cons {Γ : Type u₁} [DecidableEq Γ] [OfNat Γ 0]
     gsDropTrailingZeros (x :: xs) =
       match gsDropTrailingZeros xs with
       | [] => if x = 0 then [] else [x]
-      | rest => x :: rest := by
+      | y :: ys => x :: y :: ys := by
   change List.casesOn (motive := fun _ => List Γ) (gsDropTrailingZeros xs)
       (if x = 0 then [] else [x]) (fun _ _ => x :: gsDropTrailingZeros xs) = _
   cases gsDropTrailingZeros xs <;> rfl
@@ -365,11 +365,13 @@ theorem NoAdjStride0_cons_cons {Γ : Type u₁} {Tok : Type v₁}
     caps. -/
 def NoTripleCommute {Γ : Type u₁} {Tok : Type v₁}
     (spec : GuardedStackSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [_] => True
+  | [_, _] => True
   | (t₁, _) :: (t₂, d₂) :: (t₃, d₃) :: rest =>
       ¬ (spec.word t₁ ++ spec.word t₂ = spec.word t₂ ++ spec.word t₁ ∧
          spec.word t₂ ++ spec.word t₃ = spec.word t₃ ++ spec.word t₂) ∧
       NoTripleCommute spec ((t₂, d₂) :: (t₃, d₃) :: rest)
-  | _ => True
 
 /-- Structurally recursive, kernel-reducible proper-power check (`decide`/`rfl`-friendly):
     returns `true` iff `w = u^m` for some `m ≥ 2` (`1 ≤ |u| < |w|`, `|u| ∣ |w|`, equivalently
@@ -387,25 +389,29 @@ def gsIsProperPower {Γ : Type u₁} [DecidableEq Γ] (w : List Γ) : Bool :=
     (`word t₁ ++ word t₂ ≠ word t₂ ++ word t₁`) may expand to a proper power `u^m` (`m ≥ 2`),
     while preserving commuting length-2 parity pairs. -/
 def NoAdjNonPrimRawNonComm {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
-    (spec : GuardedStackSpec Γ Tok) : List (Tok × ℕ) → Prop
-  | (t₁, d₁) :: (t₂, d₂) :: rest =>
-      ¬ (spec.word t₁ ++ spec.word t₂ ≠ spec.word t₂ ++ spec.word t₁ ∧
-         gsIsProperPower
-           (((spec.word t₁) ^ (spec.stride t₁ * d₁ + spec.offset t₁)) ++
-            ((spec.word t₂) ^ (spec.stride t₂ * d₂ + spec.offset t₂))) = true) ∧
-      NoAdjNonPrimRawNonComm spec ((t₂, d₂) :: rest)
-  | _ => True
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f₁ rest ih =>
+    List.casesOn rest True (fun f₂ _ =>
+      Prod.casesOn f₁ (fun t₁ d₁ =>
+        Prod.casesOn f₂ (fun t₂ d₂ =>
+          ¬ (spec.word t₁ ++ spec.word t₂ ≠ spec.word t₂ ++ spec.word t₁ ∧
+             gsIsProperPower
+               (((spec.word t₁) ^ (spec.stride t₁ * d₁ + spec.offset t₁)) ++
+                ((spec.word t₂) ^ (spec.stride t₂ * d₂ + spec.offset t₂))) = true) ∧
+          ih)))) xs
 
 /-- 3-token distinct multi-cell proper-power ban (`No3DistinctNonPrimGe2`): no 3 consecutive
     distinct multi-cell tokens (`|word| ≥ 2`) may concatenate to a proper power `u^m` (`m ≥ 2`). -/
 def No3DistinctNonPrimGe2 {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
     (spec : GuardedStackSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [_] => True
+  | [_, _] => True
   | (t₁, _) :: (t₂, d₂) :: (t₃, d₃) :: rest =>
       ¬ (2 ≤ (spec.word t₁).length ∧ 2 ≤ (spec.word t₂).length ∧ 2 ≤ (spec.word t₃).length ∧
          t₁ ≠ t₂ ∧ t₂ ≠ t₃ ∧ t₁ ≠ t₃ ∧
          gsIsProperPower (spec.word t₁ ++ spec.word t₂ ++ spec.word t₃) = true) ∧
       No3DistinctNonPrimGe2 spec ((t₂, d₂) :: (t₃, d₃) :: rest)
-  | _ => True
 
 /-- Canonical merged run-frame discipline for `GuardedStackSpec`: zero-stride tokens carry `d = 0`,
     and positive-stride repeating tokens never appear adjacent to the same token constructor. -/

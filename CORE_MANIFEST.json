@@ -9,7 +9,7 @@
     "BusyBeaver/Defs/Transducer.lean": "12cd7052d69b41417bad77228111411b98c3dd6ec513ae7b6440eb7c23831e9f",
     "BusyBeaver/Defs/WordRun.lean": "a8e451e0b809b4ac7af8c16c63b6918414484df1a435f9e073ec3a5b941bf86a",
     "BusyBeaver/Defs/Segmented.lean": "40f9ba866be37c7b373f4d06ebdf5cab03638181ddb8b2de52801f4a8034be84",
-    "BusyBeaver/Defs/GuardedStack.lean": "8c944729050fb287653d87a520c23e38628af69020a91be58b2ec46eb7676c54",
+    "BusyBeaver/Defs/GuardedStack.lean": "fe12dde2f3797aae3877d63ee96e3e50c0e388aa618ee4a380d5a46fcbbad220",
     "BusyBeaver/Defs/GuardedListCounter.lean": "6e159ab5507adb9091d546dbc925a0faa414710fad5adacc76cab161b8bfcb10",
     "BusyBeaver/Defs/OneSidedWordStack.lean": "a75a4bed9986a4fa58bc19321dd5ed8ef70cfc0985951acb45bd68d0052d3b76",
     "BusyBeaver/Basic.lean": "35cf96b7db7ce0dbd629af00540121d4f64eb18755774356a4309eee9a6a0c4e",
