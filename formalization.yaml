@@ -13,8 +13,8 @@ project:
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
-    erdos_ternary_14), Brocard's problem (a new 27-state machine brocard_27,
-    November 2026), Tao's Weak Collatz Conjecture
+    erdos_ternary_14), Brocard's problem (27 -> 23 states: brocard_27,
+    November 2026, and the 23-state machine brocard_23), Tao's Weak Collatz Conjecture
     (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (a new 21-state machine legendre_21, November 2026),
@@ -253,6 +253,16 @@ sources:
       New machine (artifacts/brocard_27/machine.txt) and first Lean 4 proofs that it halts
       iff n! + 1 is a perfect square for some n > 7 (Cryptids/Brocard27.lean,
       Cryptids/Semantics/Brocard27.lean).
+  - title: "23-state Brocard Turing machine (brocard_23)"
+    authors:
+      - "internal agent harness (Claude Opus 5.5)"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New 23-state machine (artifacts/brocard_23/machine.txt) whose triangular counter is pushed
+      by every appended cell, so the test of n!/8 runs inside the multiplication; constructive
+      halting equivalence with brocard_27 and zero-axiom state-count comparison
+      (Cryptids/Brocard23.lean, Cryptids/Semantics/Brocard23.lean).
   - title: "On the existence of cycles of given length in integer sequences like x_{n+1} = x_n / 2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise"
     authors:
       - "Corrado Böhm"
@@ -675,6 +685,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/brocard_27.json"
+    - declaration: "ConjectureMachines.Brocard23.candidate_fewer_states"
+      file: "Cryptids/Brocard23.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Brocard23.candidate_equivalent"
+      file: "Cryptids/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_23_reduction.json"
+    - declaration: "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_exists_square"
+      file: "Cryptids/Semantics/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_23.json"
+    - declaration: "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_not_brocard"
+      file: "Cryptids/Semantics/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/brocard_23.json"
     - declaration: "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle"
       file: "Cryptids/Semantics/WeakCollatz75.lean"
       sorry_count: 0
