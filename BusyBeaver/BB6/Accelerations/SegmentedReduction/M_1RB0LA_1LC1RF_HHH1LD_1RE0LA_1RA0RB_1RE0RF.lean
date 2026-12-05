@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import BusyBeaver.Bridge
+public import BusyBeaver.BB6.NonHalt.M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF
 import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF.Proof
 
 /-!
@@ -16,14 +17,6 @@ import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_1LC1RF_HHH1LD_1R
 open Turing BusyBeaver
 
 namespace BusyBeaver.M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF
-
-/-- The `(6, 2)` Turing machine in `ConjectureMachines.Machine` form. -/
-def machine : ConjectureMachines.Machine 6 2 :=
-  load_rle_machine% "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF"
-
-/-- The `(6, 2)` Turing machine in `BusyBeaver.Machine` form. -/
-abbrev target : Machine (Fin 2) (Fin 6) :=
-  machine.toBB
 
 private theorem target_eq_target_tm : target = target_tm := by
   funext q s
