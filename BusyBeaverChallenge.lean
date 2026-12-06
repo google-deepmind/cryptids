@@ -16674,3 +16674,549 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
+open Turing BusyBeaver
+
+/-- `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+
+/-- `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
+open Turing BusyBeaver
+
+/-- `1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC"
+
+/-- `1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
+
+namespace BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB"
+
+/-- `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
+
+namespace BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---"
+
+/-- `1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
+
+namespace BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF"
+
+/-- `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+
+namespace BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---"
+
+/-- `1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF"
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD"
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
+
+namespace BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+
+/-- `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
+
+namespace BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF"
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
+
+namespace BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---"
+
+/-- `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
+
+namespace BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA"
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---"
+
+/-- `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
+
+namespace BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
+open Turing BusyBeaver
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
+
+namespace BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---"
+
+/-- `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
+
+namespace BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
+open Turing BusyBeaver
+
+/-- `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+
+/-- `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
+
+namespace BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+
+/-- `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---"
+
+/-- `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF"
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
+
+namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE"
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
+
+namespace BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"
+
+/-- `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
+
+namespace BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB"
+
+/-- `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
+
+namespace BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+
+/-- `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF"
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
+
+namespace BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+
+/-- `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
+
+namespace BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
+open Turing BusyBeaver
+
+/-- `1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA"
+
+/-- `1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
+
+namespace BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
+open Turing BusyBeaver
+
+/-- `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+
+/-- `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
