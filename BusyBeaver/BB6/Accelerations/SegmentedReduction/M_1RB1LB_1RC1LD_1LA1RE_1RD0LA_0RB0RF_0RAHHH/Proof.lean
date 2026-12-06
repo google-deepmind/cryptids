@@ -1,0 +1,904 @@
+/-
+Copyright (c) 2026 Google LLC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import BusyBeaver.Defs
+import Mathlib.Tactic.Ring
+public import BusyBeaver.Basic
+public import BusyBeaver.Calculi.Counter
+public import BusyBeaver.WordRunStack
+
+/-!
+# Busy Beaver Machine `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+
+This file imports shared trusted definitions from `BusyBeaver.Import`
+and defines `target_tm` for `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---`. Do not modify the trusted
+definitions section or the goal theorem signature.
+-/
+
+@[expose] public section
+
+open Mathlib Relation Nat Turing BusyBeaver
+
+namespace BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
+
+-- BEGIN TRUSTED DEFINITIONS (DO NOT MODIFY)
+
+variable {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
+
+/-- Transition function for `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---`. -/
+def target_tm : Machine (Fin 2) (Fin 6)
+  | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
+  | 0, 1 => some (some 1, Stmt.write 1 Dir.left)
+  | 1, 0 => some (some 2, Stmt.write 1 Dir.right)
+  | 1, 1 => some (some 3, Stmt.write 1 Dir.left)
+  | 2, 0 => some (some 0, Stmt.write 1 Dir.left)
+  | 2, 1 => some (some 4, Stmt.write 1 Dir.right)
+  | 3, 0 => some (some 3, Stmt.write 1 Dir.right)
+  | 3, 1 => some (some 0, Stmt.write 0 Dir.left)
+  | 4, 0 => some (some 1, Stmt.write 0 Dir.right)
+  | 4, 1 => some (some 5, Stmt.write 0 Dir.right)
+  | 5, 0 => some (some 0, Stmt.write 0 Dir.right)
+  | 5, 1 => none
+
+-- END TRUSTED DEFINITIONS
+
+-- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
+
+local notation "zB" => ListBlank (Fin 2)
+set_option maxHeartbeats 400000
+set_option maxRecDepth 10000
+
+open Counter
+
+local macro "finish" : tactic => `(tactic| exists 0 <;> fail)
+local macro "gstep" : tactic =>
+  `(tactic| (try refine stepPlus_stepStar ?_) <;>
+    refine step_stepStar_stepPlus (by (try simp only [Turing.ListBlank.head_cons, default_head]); rfl) ?_ <;>
+    simp only [Turing.Tape.move, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons, Tape.write,
+      zero_cons_default, default_head, default_tail])
+local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep)))
+local macro "execute" : tactic =>
+  `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
+
+inductive SegMode where
+  | mBR
+  | mB0R
+  | mB00R
+  | mDR
+  | mD0R
+  | mAL
+  | mA0L
+deriving DecidableEq, Repr
+
+@[simp]
+def onesSepB : ℕ → Bool → List (Fin 2)
+  | 0, false => [0]
+  | 0, true => [0, 0]
+  | d + 1, b => 1 :: onesSepB d b
+
+@[simp]
+def lWord (p : ℕ × Bool) : List (Fin 2) := 1 :: onesSepB p.1 p.2
+
+@[simp]
+def encLeft : List (ℕ × Bool) → zB
+  | [] => default
+  | p :: L => lWord p +> encLeft L
+
+@[simp]
+def rWord : ℕ → List (Fin 2)
+  | 0 => [1]
+  | z + 1 => 0 :: rWord z
+
+@[simp]
+def encRight : List ℕ → zB
+  | [] => default
+  | z :: R => rWord z +> encRight R
+
+abbrev SegState := SegMode × List (ℕ × Bool) × List ℕ
+
+@[simp]
+def modeOf (s : SegState) : SegMode := s.1
+
+@[simp]
+def ValidSeg (_ : SegState) : Prop := True
+
+@[simp]
+def segsL (s : SegState) : List (SegRegionKind (Fin 2)) :=
+  [.finWord (s.2.1.map lWord)]
+
+@[simp]
+def segsR (s : SegState) : List (SegRegionKind (Fin 2)) :=
+  [.finWord (s.2.2.map rWord)]
+
+theorem append_assoc_blank (a b : List (Fin 2)) (s : zB) :
+    (a ++ b) +> s = a +> (b +> s) := by
+  induction a with
+  | nil => rfl
+  | cons x xs ih => simp only [List.cons_append, ListBlank.append, ih]
+
+theorem evalSegRegion_lWord (L : List (ℕ × Bool)) :
+    evalSegRegion (.finWord (L.map lWord)) +> (default : zB) = encLeft L := by
+  induction L with
+  | nil => simp [evalSegRegion, encLeft, listblank_append_nil]
+  | cons p rest ih =>
+    simp only [List.map_cons, evalSegRegion, encLeft, ← ih]
+    exact append_assoc_blank (lWord p) (evalSegRegion (.finWord (rest.map lWord))) default
+
+theorem evalSegRegion_rWord (R : List ℕ) :
+    evalSegRegion (.finWord (R.map rWord)) +> (default : zB) = encRight R := by
+  induction R with
+  | nil => simp [evalSegRegion, encRight, listblank_append_nil]
+  | cons p rest ih =>
+    simp only [List.map_cons, evalSegRegion, encRight, ← ih]
+    exact append_assoc_blank (rWord p) (evalSegRegion (.finWord (rest.map rWord))) default
+
+@[simp]
+theorem evalSegmentedHalf_segsL (m : SegMode) (L : List (ℕ × Bool)) (R : List ℕ) :
+    evalSegmentedHalf (segsL (m, L, R)) = encLeft L :=
+  evalSegRegion_lWord L
+
+@[simp]
+theorem evalSegmentedHalf_segsR (m : SegMode) (L : List (ℕ × Bool)) (R : List ℕ) :
+    evalSegmentedHalf (segsR (m, L, R)) = encRight R :=
+  evalSegRegion_rWord R
+
+theorem enc_nth_zero (p : ℕ × Bool) (L : List (ℕ × Bool)) :
+    (encLeft (p :: L)).nth 0 = 1 := by
+  simp only [encLeft, lWord, ListBlank.append, WordRunStack.nth_cons_zero]
+
+theorem noFactor_0001_nil (d : ℕ) (b : Bool) :
+    WordRunStack.NoFactor [0, 0, 0, 1] (lWord (d, b) +> (default : zB)) := by
+  have hd : WordRunStack.NoFactor [0, 0, 0, 1] (default : zB) :=
+    WordRunStack.noFactor_default [0, 0, 0, 1] 3 (by decide) (by decide)
+  induction d with
+  | zero =>
+    cases b <;> (
+      simp only [lWord, onesSepB, ListBlank.append, zero_cons_default]
+      exact WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (1 : Fin 2) default hd 0
+        (by decide) (by rw [WordRunStack.nth_cons_zero]; decide))
+  | succ d ih =>
+    change WordRunStack.NoFactor [0, 0, 0, 1] ((1 : Fin 2) >> (lWord (d, b) +> default))
+    exact WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (1 : Fin 2) _ ih 0 (by decide)
+      (by rw [WordRunStack.nth_cons_zero]; decide)
+
+theorem noFactor_0001_cons (d : ℕ) (b : Bool) (t : zB) (ht0 : t.nth 0 = 1)
+    (ht : WordRunStack.NoFactor [0, 0, 0, 1] t) :
+    WordRunStack.NoFactor [0, 0, 0, 1] (lWord (d, b) +> t) := by
+  induction d with
+  | zero =>
+    cases b with
+    | false =>
+      simp only [lWord, onesSepB, ListBlank.append]
+      have h0 : WordRunStack.NoFactor [0, 0, 0, 1] ((0 : Fin 2) >> t) :=
+        WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (0 : Fin 2) t ht 1 (by decide)
+          (by rw [WordRunStack.nth_cons_succ, ht0]; decide)
+      exact WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (1 : Fin 2) _ h0 0 (by decide)
+        (by rw [WordRunStack.nth_cons_zero]; decide)
+    | true =>
+      simp only [lWord, onesSepB, ListBlank.append]
+      have h0 : WordRunStack.NoFactor [0, 0, 0, 1] ((0 : Fin 2) >> t) :=
+        WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (0 : Fin 2) t ht 1 (by decide)
+          (by rw [WordRunStack.nth_cons_succ, ht0]; decide)
+      have h00 : WordRunStack.NoFactor [0, 0, 0, 1] ((0 : Fin 2) >> (0 : Fin 2) >> t) :=
+        WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (0 : Fin 2) _ h0 2 (by decide)
+          (by rw [WordRunStack.nth_cons_succ, WordRunStack.nth_cons_succ, ht0]; decide)
+      exact WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (1 : Fin 2) _ h00 0 (by decide)
+        (by rw [WordRunStack.nth_cons_zero]; decide)
+  | succ d ih =>
+    change WordRunStack.NoFactor [0, 0, 0, 1] ((1 : Fin 2) >> (lWord (d, b) +> t))
+    exact WordRunStack.noFactor_cons_of_nth_ne [0, 0, 0, 1] (1 : Fin 2) _ ih 0 (by decide)
+      (by rw [WordRunStack.nth_cons_zero]; decide)
+
+theorem noFactor_enc : ∀ L : List (ℕ × Bool), WordRunStack.NoFactor [0, 0, 0, 1] (encLeft L)
+  | [] => WordRunStack.noFactor_default [0, 0, 0, 1] 3 (by decide) (by decide)
+  | [(d, b)] => noFactor_0001_nil d b
+  | (d, b) :: p :: L =>
+    noFactor_0001_cons d b (encLeft (p :: L)) (enc_nth_zero p L)
+      (noFactor_enc (p :: L))
+
+theorem segsL_nowhere_dense : IsNowhereDenseHalf ValidSeg segsL :=
+  WordRunStack.isNowhereDenseHalf_of_noFactor ValidSeg segsL [0, 0, 0, 1]
+    (fun ⟨_, L, _⟩ _ => by rw [evalSegmentedHalf_segsL]; exact noFactor_enc L)
+
+theorem segs_len_le_three (s : SegState) (_ : ValidSeg s) :
+    (segsL s).length ≤ 3 ∧ (segsR s).length ≤ 3 := by
+  simp [segsL, segsR]
+
+@[simp]
+def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fin 6)
+  | .mBR, L, R => (applyView (.id []) (encLeft L)) {{1}}> (applyView (.id []) (encRight R))
+  | .mB0R, L, R => (applyView (.id [0]) (encLeft L)) {{1}}> (applyView (.id []) (encRight R))
+  | .mB00R, L, R => (applyView (.id [0, 0]) (encLeft L)) {{1}}> (applyView (.id []) (encRight R))
+  | .mDR, L, R => (applyView (.id []) (encLeft L)) {{3}}> (applyView (.id []) (encRight R))
+  | .mD0R, L, R => (applyView (.id [0]) (encLeft L)) {{3}}> (applyView (.id []) (encRight R))
+  | .mAL, L, R => (applyView (.id []) (encLeft L)) <{{0}} (applyView (.id []) (encRight R))
+  | .mA0L, L, R => (applyView (.id [0]) (encLeft L)) <{{0}} (applyView (.id []) (encRight R))
+
+@[simp]
+def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
+  evalSegCfg s.1 s.2.1 s.2.2
+
+theorem valid_seg_modes :
+    ∀ m : SegMode, ∃ (q : Fin 6) (vL vR : HalfTapeView (Fin 2)),
+      viewPrefixLen vL ≤ 8 ∧ viewPrefixLen vR ≤ 8 ∧
+      ∀ s : SegState, ValidSeg s → modeOf s = m →
+        (evalCfg s = ⟨some q, ⟨0,
+          applyView vL (evalSegmentedHalf (segsL s)),
+          applyView vR (evalSegmentedHalf (segsR s))⟩⟩) ∨
+        (evalCfg s = (applyView vL (evalSegmentedHalf (segsL s))) <{{q}}
+          (applyView vR (evalSegmentedHalf (segsR s)))) ∨
+        (evalCfg s = (applyView vL (evalSegmentedHalf (segsL s))) {{q}}>
+          (applyView vR (evalSegmentedHalf (segsR s)))) := by
+  intro m
+  cases m with
+  | mBR =>
+    refine ⟨1, .id [], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inr rfl)
+  | mB0R =>
+    refine ⟨1, .id [0], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inr rfl)
+  | mB00R =>
+    refine ⟨1, .id [0, 0], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inr rfl)
+  | mDR =>
+    refine ⟨3, .id [], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inr rfl)
+  | mD0R =>
+    refine ⟨3, .id [0], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inr rfl)
+  | mAL =>
+    refine ⟨0, .id [], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inl rfl)
+  | mA0L =>
+    refine ⟨0, .id [0], .id [], by decide, by decide, ?_⟩
+    rintro ⟨_, L, R⟩ _ rfl
+    rw [evalSegmentedHalf_segsL, evalSegmentedHalf_segsR]
+    exact Or.inr (Or.inl rfl)
+
+theorem segsR_boundary_aligned :
+    ∀ s : SegState, ValidSeg s → ∃ q vL,
+      (evalCfg s = ⟨some q, ⟨0, vL, evalSegmentedHalf (segsR s)⟩⟩) ∨
+      (evalCfg s = vL <{{q}} (evalSegmentedHalf (segsR s))) ∨
+      (evalCfg s = vL {{q}}> (evalSegmentedHalf (segsR s))) := by
+  rintro ⟨m, L, R⟩ _
+  rw [evalSegmentedHalf_segsR]
+  cases m with
+  | mBR => exact ⟨1, applyView (.id []) (encLeft L), Or.inr (Or.inr rfl)⟩
+  | mB0R => exact ⟨1, applyView (.id [0]) (encLeft L), Or.inr (Or.inr rfl)⟩
+  | mB00R => exact ⟨1, applyView (.id [0, 0]) (encLeft L), Or.inr (Or.inr rfl)⟩
+  | mDR => exact ⟨3, applyView (.id []) (encLeft L), Or.inr (Or.inr rfl)⟩
+  | mD0R => exact ⟨3, applyView (.id [0]) (encLeft L), Or.inr (Or.inr rfl)⟩
+  | mAL => exact ⟨0, applyView (.id []) (encLeft L), Or.inr (Or.inl rfl)⟩
+  | mA0L => exact ⟨0, applyView (.id [0]) (encLeft L), Or.inr (Or.inl rfl)⟩
+
+@[simp]
+def bump1L : List (ℕ × Bool) → List (ℕ × Bool)
+  | [] => [(0, false)]
+  | (d, b) :: xs => (d + 1, b) :: xs
+
+theorem one_cons_encLeft (xs : List (ℕ × Bool)) :
+    (1 : Fin 2) >> encLeft xs = encLeft (bump1L xs) := by
+  rcases xs with _ | ⟨⟨d, b⟩, xs⟩ <;>
+    simp [bump1L, encLeft, lWord, onesSepB, ListBlank.append, zero_cons_default]
+@[simp]
+def push0R : List ℕ → List ℕ
+  | [] => []
+  | z :: xs => (z + 1) :: xs
+
+theorem zero_cons_encRight (xs : List ℕ) :
+    (0 : Fin 2) >> encRight xs = encRight (push0R xs) := by
+  cases xs <;> simp [push0R, encRight, rWord, ListBlank.append, zero_cons_default]
+
+@[simp]
+def s₀ : SegState := (.mBR, ((0, false) :: []), [])
+
+theorem init_reaches_segmented_system :
+    (init []) [target_tm]⊢⁺ evalSegCfg .mBR ((0, false) :: []) [] := by
+  have h_init : (init [] : Cfg (Fin 2) (Fin 6)) = ((default : zB) {{0}}> (default : zB)) := rfl
+  rw [h_init]
+  simp only [evalSegCfg, applyView, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+
+theorem stepOut_trans {c1 c2 : Cfg (Fin 2) (Fin 6)}
+    (h1 : c1 [target_tm]⊢⁺ c2)
+    (h2 : ∃ cfg', (c2 [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)) :
+    ∃ cfg', (c1 [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) := by
+  rcases h2 with ⟨cfg', h2p, hend⟩
+  exact ⟨cfg', stepPlus_trans h1 h2p, hend⟩
+
+theorem step_mBR_1 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mBR L []) [target_tm]⊢⁺
+      evalSegCfg .mAL (bump1L L) (0 :: []) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_2 (rt1 : List ℕ) :
+    (evalSegCfg .mBR [] (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR [] (1 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_3 (lt2 : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mBR ((0, false) :: lt2) (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mD0R lt2 (0 :: (0 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_4 (lt2 : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mBR ((0, true) :: lt2) (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, false) :: lt2) (1 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_5 (l2 : ℕ) (lt2 : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mBR (((l2 + 1), false) :: lt2) (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR ((l2, false) :: lt2) (0 :: (0 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_6 (l2 : ℕ) (lt2 : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mBR (((l2 + 1), true) :: lt2) (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR ((l2, true) :: lt2) (0 :: (0 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_7 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mBR L (1 :: [])) [target_tm]⊢⁺
+      evalSegCfg .mB0R (bump1L (bump1L L)) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_8 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mBR L (1 :: (0 :: []))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: (bump1L (bump1L L))) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_9_halt (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    ∃ cfg_h, ((evalSegCfg .mBR L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ cfg_h) ∧
+      (step target_tm cfg_h).isNone := by
+  have h1 : (evalSegCfg .mBR L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ (((0 : Fin 2) >> ((1 : Fin 2) >> ((1 : Fin 2) >> (encLeft L)))) {{5}}> ((1 : Fin 2) >> (encRight rt4))) := by
+    simp only [evalSegCfg, applyView, encLeft, encRight, lWord, rWord, onesSepB,
+      ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+      zero_cons_default, default_head, default_tail]
+    execute
+  refine ⟨_, h1, ?_⟩
+  simp [step, target_tm, Turing.ListBlank.head_cons]
+theorem step_mBR_10 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mBR L (1 :: (0 :: (1 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: (bump1L (bump1L L))) rt4 := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_11 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mBR L (1 :: (0 :: (2 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: (bump1L (bump1L L))) (0 :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_12 (L : List (ℕ × Bool)) (r6 : ℕ) (rt4 : List ℕ) :
+    (evalSegCfg .mBR L (1 :: (0 :: ((r6 + 3) :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: (bump1L (bump1L L))) ((r6 + 1) :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_13 (L : List (ℕ × Bool)) (rt3 : List ℕ) :
+    (evalSegCfg .mBR L (1 :: (1 :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R (bump1L (bump1L L)) (0 :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_14 (L : List (ℕ × Bool)) (r4 : ℕ) (rt3 : List ℕ) :
+    (evalSegCfg .mBR L (1 :: ((r4 + 2) :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R (bump1L (bump1L L)) ((r4 + 1) :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mBR_15 (L : List (ℕ × Bool)) (r2 : ℕ) (rt1 : List ℕ) :
+    (evalSegCfg .mBR L ((r2 + 2) :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mAL (bump1L L) (0 :: (r2 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_16 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB0R L []) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, false) :: L) (0 :: []) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_17 (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mB0R L (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR L (1 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_18 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB0R L (1 :: [])) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, false) :: L) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_19 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB0R L (1 :: (0 :: []))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, false) :: L)) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_20_halt (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    ∃ cfg_h, ((evalSegCfg .mB0R L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ cfg_h) ∧
+      (step target_tm cfg_h).isNone := by
+  have h1 : (evalSegCfg .mB0R L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ (((0 : Fin 2) >> ((1 : Fin 2) >> ((1 : Fin 2) >> ((0 : Fin 2) >> (encLeft L))))) {{5}}> ((1 : Fin 2) >> (encRight rt4))) := by
+    simp only [evalSegCfg, applyView, encLeft, encRight, lWord, rWord, onesSepB,
+      ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+      zero_cons_default, default_head, default_tail]
+    execute
+  refine ⟨_, h1, ?_⟩
+  simp [step, target_tm, Turing.ListBlank.head_cons]
+theorem step_mB0R_21 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mB0R L (1 :: (0 :: (1 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: ((1, false) :: L)) rt4 := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_22 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mB0R L (1 :: (0 :: (2 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, false) :: L)) (0 :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_23 (L : List (ℕ × Bool)) (r6 : ℕ) (rt4 : List ℕ) :
+    (evalSegCfg .mB0R L (1 :: (0 :: ((r6 + 3) :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, false) :: L)) ((r6 + 1) :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_24 (L : List (ℕ × Bool)) (rt3 : List ℕ) :
+    (evalSegCfg .mB0R L (1 :: (1 :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, false) :: L) (0 :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_25 (L : List (ℕ × Bool)) (r4 : ℕ) (rt3 : List ℕ) :
+    (evalSegCfg .mB0R L (1 :: ((r4 + 2) :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, false) :: L) ((r4 + 1) :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB0R_26 (L : List (ℕ × Bool)) (r2 : ℕ) (rt1 : List ℕ) :
+    (evalSegCfg .mB0R L ((r2 + 2) :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, false) :: L) (0 :: (r2 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_27 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB00R L []) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: L) (0 :: []) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_28 (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mB00R L (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mD0R L (1 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_29 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB00R L (1 :: [])) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, true) :: L) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_30 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mB00R L (1 :: (0 :: []))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, true) :: L)) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_31_halt (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    ∃ cfg_h, ((evalSegCfg .mB00R L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ cfg_h) ∧
+      (step target_tm cfg_h).isNone := by
+  have h1 : (evalSegCfg .mB00R L (1 :: (0 :: (0 :: rt4)))) [target_tm]⊢⁺ (((0 : Fin 2) >> ((1 : Fin 2) >> ((1 : Fin 2) >> ((0 : Fin 2) >> ((0 : Fin 2) >> (encLeft L)))))) {{5}}> ((1 : Fin 2) >> (encRight rt4))) := by
+    simp only [evalSegCfg, applyView, encLeft, encRight, lWord, rWord, onesSepB,
+      ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+      zero_cons_default, default_head, default_tail]
+    execute
+  refine ⟨_, h1, ?_⟩
+  simp [step, target_tm, Turing.ListBlank.head_cons]
+theorem step_mB00R_32 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mB00R L (1 :: (0 :: (1 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: ((1, true) :: L)) rt4 := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_33 (L : List (ℕ × Bool)) (rt4 : List ℕ) :
+    (evalSegCfg .mB00R L (1 :: (0 :: (2 :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, true) :: L)) (0 :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_34 (L : List (ℕ × Bool)) (r6 : ℕ) (rt4 : List ℕ) :
+    (evalSegCfg .mB00R L (1 :: (0 :: ((r6 + 3) :: rt4)))) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, true) :: ((1, true) :: L)) ((r6 + 1) :: rt4) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_35 (L : List (ℕ × Bool)) (rt3 : List ℕ) :
+    (evalSegCfg .mB00R L (1 :: (1 :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, true) :: L) (0 :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_36 (L : List (ℕ × Bool)) (r4 : ℕ) (rt3 : List ℕ) :
+    (evalSegCfg .mB00R L (1 :: ((r4 + 2) :: rt3))) [target_tm]⊢⁺
+      evalSegCfg .mB0R ((1, true) :: L) ((r4 + 1) :: rt3) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mB00R_37 (L : List (ℕ × Bool)) (r2 : ℕ) (rt1 : List ℕ) :
+    (evalSegCfg .mB00R L ((r2 + 2) :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: L) (0 :: (r2 :: rt1)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_succ_loop (z : ℕ) (L : List (ℕ × Bool)) (Rt : List ℕ) :
+    (evalSegCfg .mDR L ((z + 1) :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mDR (bump1L L) (z :: Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_38 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mDR L []) [target_tm]⊢⁺
+      evalSegCfg .mDR (bump1L L) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_39 (Rt : List ℕ) :
+    (evalSegCfg .mDR [] (0 :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mAL [] (push0R Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_40 (lt2 : List (ℕ × Bool)) (Rt : List ℕ) :
+    (evalSegCfg .mDR ((0, false) :: lt2) (0 :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, false) :: lt2) (push0R Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_41 (lt2 : List (ℕ × Bool)) (Rt : List ℕ) :
+    (evalSegCfg .mDR ((0, true) :: lt2) (0 :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mAL ((0, true) :: lt2) (push0R Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_42 (l2 : ℕ) (lt2 : List (ℕ × Bool)) (Rt : List ℕ) :
+    (evalSegCfg .mDR (((l2 + 1), false) :: lt2) (0 :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mAL (((l2 + 1), false) :: lt2) (push0R Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mDR_43 (l2 : ℕ) (lt2 : List (ℕ × Bool)) (Rt : List ℕ) :
+    (evalSegCfg .mDR (((l2 + 1), true) :: lt2) (0 :: Rt)) [target_tm]⊢⁺
+      evalSegCfg .mAL (((l2 + 1), true) :: lt2) (push0R Rt) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mD0R_44 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mD0R L []) [target_tm]⊢⁺
+      evalSegCfg .mDR ((0, false) :: L) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mD0R_45 (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mD0R L (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mA0L L (push0R rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mD0R_46 (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mD0R L (1 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR ((0, false) :: L) (0 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mD0R_47 (L : List (ℕ × Bool)) (r2 : ℕ) (rt1 : List ℕ) :
+    (evalSegCfg .mD0R L ((r2 + 2) :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mDR ((0, false) :: L) ((r2 + 1) :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_48 :
+    (evalSegCfg .mAL [] []) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, false) :: []) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_49 (rt2 : List ℕ) :
+    (evalSegCfg .mAL [] (0 :: rt2)) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, false) :: []) (0 :: rt2) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_50 (r2 : ℕ) (rt2 : List ℕ) :
+    (evalSegCfg .mAL [] ((r2 + 1) :: rt2)) [target_tm]⊢⁺
+      evalSegCfg .mBR ((0, false) :: []) ((r2 + 1) :: rt2) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_51 (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL ((0, false) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mBR lt1 (1 :: R) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_52 (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL ((0, true) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mB0R lt1 (1 :: R) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_53 (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL ((1, false) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mB0R lt1 (0 :: (0 :: R)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_54 (l2 : ℕ) (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL (((l2 + 2), false) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mBR ((l2, false) :: lt1) (0 :: (0 :: R)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_55 (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL ((1, true) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mB00R lt1 (0 :: (0 :: R)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mAL_56 (l2 : ℕ) (lt1 : List (ℕ × Bool)) (R : List ℕ) :
+    (evalSegCfg .mAL (((l2 + 2), true) :: lt1) R) [target_tm]⊢⁺
+      evalSegCfg .mBR ((l2, true) :: lt1) (0 :: (0 :: R)) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mA0L_57 (L : List (ℕ × Bool)) :
+    (evalSegCfg .mA0L L []) [target_tm]⊢⁺
+      evalSegCfg .mBR (bump1L L) [] := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mA0L_58 (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    (evalSegCfg .mA0L L (0 :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mBR (bump1L L) (0 :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+theorem step_mA0L_59 (L : List (ℕ × Bool)) (r1 : ℕ) (rt1 : List ℕ) :
+    (evalSegCfg .mA0L L ((r1 + 1) :: rt1)) [target_tm]⊢⁺
+      evalSegCfg .mBR (bump1L L) ((r1 + 1) :: rt1) := by
+  simp only [evalSegCfg, applyView, ← one_cons_encLeft, ← zero_cons_encRight, encLeft, encRight, lWord, rWord, onesSepB,
+    ListBlank.append, Turing.ListBlank.head_cons, Turing.ListBlank.tail_cons,
+    zero_cons_default, default_head, default_tail]
+  execute
+
+theorem step_mDR_cons_drain (z : ℕ) (L : List (ℕ × Bool)) (Rt : List ℕ) :
+    ∃ cfg', ((evalSegCfg .mDR L (z :: Rt)) [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) := by
+  induction z generalizing L with
+  | zero =>
+    rcases L with _ | ⟨⟨_ | l2, _ | _⟩, lt2⟩
+    · exact ⟨evalCfg (.mAL, [], (push0R Rt)), step_mDR_39 Rt, Or.inl ⟨(.mAL, [], (push0R Rt)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mAL, ((0, false) :: lt2), (push0R Rt)), step_mDR_40 lt2 Rt, Or.inl ⟨(.mAL, ((0, false) :: lt2), (push0R Rt)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mAL, ((0, true) :: lt2), (push0R Rt)), step_mDR_41 lt2 Rt, Or.inl ⟨(.mAL, ((0, true) :: lt2), (push0R Rt)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mAL, (((l2 + 1), false) :: lt2), (push0R Rt)), step_mDR_42 l2 lt2 Rt, Or.inl ⟨(.mAL, (((l2 + 1), false) :: lt2), (push0R Rt)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mAL, (((l2 + 1), true) :: lt2), (push0R Rt)), step_mDR_43 l2 lt2 Rt, Or.inl ⟨(.mAL, (((l2 + 1), true) :: lt2), (push0R Rt)), trivial, rfl⟩⟩
+  | succ z ih =>
+    exact stepOut_trans (step_mDR_succ_loop z L Rt) (ih (bump1L L))
+
+theorem step_mB0R_one_drain (L : List (ℕ × Bool)) (rt1 : List ℕ) :
+    ∃ cfg', ((evalSegCfg .mB0R L (1 :: rt1)) [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) := by
+  induction rt1 generalizing L with
+  | nil =>
+    exact ⟨evalCfg (.mB0R, ((1, false) :: L), []), step_mB0R_18 L, Or.inl ⟨(.mB0R, ((1, false) :: L), []), trivial, rfl⟩⟩
+  | cons d rt3 ih =>
+    rcases d with _ | _ | r4
+    · rcases rt3 with _ | ⟨_ | r4, rt4⟩
+      · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, false) :: L)), []), step_mB0R_19 L, Or.inl ⟨(.mBR, ((0, true) :: ((1, false) :: L)), []), trivial, rfl⟩⟩
+      · rcases step_mB0R_20_halt L rt4 with ⟨cfg_h, hp, hh⟩; exact ⟨cfg_h, hp, Or.inr hh⟩
+      · rcases r4 with _ | r5
+        · exact ⟨evalCfg (.mAL, ((0, true) :: ((1, false) :: L)), rt4), step_mB0R_21 L rt4, Or.inl ⟨(.mAL, ((0, true) :: ((1, false) :: L)), rt4), trivial, rfl⟩⟩
+        · rcases r5 with _ | r6
+          · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, false) :: L)), (0 :: rt4)), step_mB0R_22 L rt4, Or.inl ⟨(.mBR, ((0, true) :: ((1, false) :: L)), (0 :: rt4)), trivial, rfl⟩⟩
+          · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, false) :: L)), ((r6 + 1) :: rt4)), step_mB0R_23 L r6 rt4, Or.inl ⟨(.mBR, ((0, true) :: ((1, false) :: L)), ((r6 + 1) :: rt4)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mB0R, ((1, false) :: L), (0 :: rt3)), step_mB0R_24 L rt3, Or.inl ⟨(.mB0R, ((1, false) :: L), (0 :: rt3)), trivial, rfl⟩⟩
+    · rcases r4 with _ | r5
+      · exact stepOut_trans (step_mB0R_25 L 0 rt3) (ih ((1, false) :: L))
+      · exact ⟨evalCfg (.mB0R, ((1, false) :: L), ((r5 + 2) :: rt3)), step_mB0R_25 L (r5 + 1) rt3, Or.inl ⟨(.mB0R, ((1, false) :: L), ((r5 + 2) :: rt3)), trivial, rfl⟩⟩
+
+theorem segmented_step_sound (m : SegMode) (L : List (ℕ × Bool)) (R : List ℕ) :
+    ∃ cfg', ((evalSegCfg m L R) [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) := by
+  cases m with
+  | mBR =>
+    rcases R with _ | ⟨_ | r1, rt1⟩
+    · exact ⟨evalCfg (.mAL, (bump1L L), (0 :: [])), step_mBR_1 L, Or.inl ⟨(.mAL, (bump1L L), (0 :: [])), trivial, rfl⟩⟩
+    · rcases L with _ | ⟨⟨_ | l2, _ | _⟩, lt2⟩
+      · exact ⟨evalCfg (.mDR, [], (1 :: rt1)), step_mBR_2 rt1, Or.inl ⟨(.mDR, [], (1 :: rt1)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mD0R, lt2, (0 :: (0 :: rt1))), step_mBR_3 lt2 rt1, Or.inl ⟨(.mD0R, lt2, (0 :: (0 :: rt1))), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mBR, ((0, false) :: lt2), (1 :: rt1)), step_mBR_4 lt2 rt1, Or.inl ⟨(.mBR, ((0, false) :: lt2), (1 :: rt1)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mDR, ((l2, false) :: lt2), (0 :: (0 :: rt1))), step_mBR_5 l2 lt2 rt1, Or.inl ⟨(.mDR, ((l2, false) :: lt2), (0 :: (0 :: rt1))), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mDR, ((l2, true) :: lt2), (0 :: (0 :: rt1))), step_mBR_6 l2 lt2 rt1, Or.inl ⟨(.mDR, ((l2, true) :: lt2), (0 :: (0 :: rt1))), trivial, rfl⟩⟩
+    · rcases r1 with _ | r2
+      · rcases rt1 with _ | ⟨_ | r3, rt3⟩
+        · exact ⟨evalCfg (.mB0R, (bump1L (bump1L L)), []), step_mBR_7 L, Or.inl ⟨(.mB0R, (bump1L (bump1L L)), []), trivial, rfl⟩⟩
+        · rcases rt3 with _ | ⟨_ | r4, rt4⟩
+          · exact ⟨evalCfg (.mBR, ((0, true) :: (bump1L (bump1L L))), []), step_mBR_8 L, Or.inl ⟨(.mBR, ((0, true) :: (bump1L (bump1L L))), []), trivial, rfl⟩⟩
+          · rcases step_mBR_9_halt L rt4 with ⟨cfg_h, hp, hh⟩; exact ⟨cfg_h, hp, Or.inr hh⟩
+          · rcases r4 with _ | r5
+            · exact ⟨evalCfg (.mAL, ((0, true) :: (bump1L (bump1L L))), rt4), step_mBR_10 L rt4, Or.inl ⟨(.mAL, ((0, true) :: (bump1L (bump1L L))), rt4), trivial, rfl⟩⟩
+            · rcases r5 with _ | r6
+              · exact ⟨evalCfg (.mBR, ((0, true) :: (bump1L (bump1L L))), (0 :: rt4)), step_mBR_11 L rt4, Or.inl ⟨(.mBR, ((0, true) :: (bump1L (bump1L L))), (0 :: rt4)), trivial, rfl⟩⟩
+              · exact ⟨evalCfg (.mBR, ((0, true) :: (bump1L (bump1L L))), ((r6 + 1) :: rt4)), step_mBR_12 L r6 rt4, Or.inl ⟨(.mBR, ((0, true) :: (bump1L (bump1L L))), ((r6 + 1) :: rt4)), trivial, rfl⟩⟩
+        · rcases r3 with _ | r4
+          · exact ⟨evalCfg (.mB0R, (bump1L (bump1L L)), (0 :: rt3)), step_mBR_13 L rt3, Or.inl ⟨(.mB0R, (bump1L (bump1L L)), (0 :: rt3)), trivial, rfl⟩⟩
+          · exact ⟨evalCfg (.mB0R, (bump1L (bump1L L)), ((r4 + 1) :: rt3)), step_mBR_14 L r4 rt3, Or.inl ⟨(.mB0R, (bump1L (bump1L L)), ((r4 + 1) :: rt3)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mAL, (bump1L L), (0 :: (r2 :: rt1))), step_mBR_15 L r2 rt1, Or.inl ⟨(.mAL, (bump1L L), (0 :: (r2 :: rt1))), trivial, rfl⟩⟩
+  | mB0R =>
+    rcases R with _ | ⟨_ | r1, rt1⟩
+    · exact ⟨evalCfg (.mAL, ((0, false) :: L), (0 :: [])), step_mB0R_16 L, Or.inl ⟨(.mAL, ((0, false) :: L), (0 :: [])), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mDR, L, (1 :: rt1)), step_mB0R_17 L rt1, Or.inl ⟨(.mDR, L, (1 :: rt1)), trivial, rfl⟩⟩
+    · rcases r1 with _ | r2
+      · exact step_mB0R_one_drain L rt1
+      · exact ⟨evalCfg (.mAL, ((0, false) :: L), (0 :: (r2 :: rt1))), step_mB0R_26 L r2 rt1, Or.inl ⟨(.mAL, ((0, false) :: L), (0 :: (r2 :: rt1))), trivial, rfl⟩⟩
+  | mB00R =>
+    rcases R with _ | ⟨_ | r1, rt1⟩
+    · exact ⟨evalCfg (.mAL, ((0, true) :: L), (0 :: [])), step_mB00R_27 L, Or.inl ⟨(.mAL, ((0, true) :: L), (0 :: [])), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mD0R, L, (1 :: rt1)), step_mB00R_28 L rt1, Or.inl ⟨(.mD0R, L, (1 :: rt1)), trivial, rfl⟩⟩
+    · rcases r1 with _ | r2
+      · rcases rt1 with _ | ⟨_ | r3, rt3⟩
+        · exact ⟨evalCfg (.mB0R, ((1, true) :: L), []), step_mB00R_29 L, Or.inl ⟨(.mB0R, ((1, true) :: L), []), trivial, rfl⟩⟩
+        · rcases rt3 with _ | ⟨_ | r4, rt4⟩
+          · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, true) :: L)), []), step_mB00R_30 L, Or.inl ⟨(.mBR, ((0, true) :: ((1, true) :: L)), []), trivial, rfl⟩⟩
+          · rcases step_mB00R_31_halt L rt4 with ⟨cfg_h, hp, hh⟩; exact ⟨cfg_h, hp, Or.inr hh⟩
+          · rcases r4 with _ | r5
+            · exact ⟨evalCfg (.mAL, ((0, true) :: ((1, true) :: L)), rt4), step_mB00R_32 L rt4, Or.inl ⟨(.mAL, ((0, true) :: ((1, true) :: L)), rt4), trivial, rfl⟩⟩
+            · rcases r5 with _ | r6
+              · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, true) :: L)), (0 :: rt4)), step_mB00R_33 L rt4, Or.inl ⟨(.mBR, ((0, true) :: ((1, true) :: L)), (0 :: rt4)), trivial, rfl⟩⟩
+              · exact ⟨evalCfg (.mBR, ((0, true) :: ((1, true) :: L)), ((r6 + 1) :: rt4)), step_mB00R_34 L r6 rt4, Or.inl ⟨(.mBR, ((0, true) :: ((1, true) :: L)), ((r6 + 1) :: rt4)), trivial, rfl⟩⟩
+        · rcases r3 with _ | r4
+          · exact ⟨evalCfg (.mB0R, ((1, true) :: L), (0 :: rt3)), step_mB00R_35 L rt3, Or.inl ⟨(.mB0R, ((1, true) :: L), (0 :: rt3)), trivial, rfl⟩⟩
+          · exact ⟨evalCfg (.mB0R, ((1, true) :: L), ((r4 + 1) :: rt3)), step_mB00R_36 L r4 rt3, Or.inl ⟨(.mB0R, ((1, true) :: L), ((r4 + 1) :: rt3)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mAL, ((0, true) :: L), (0 :: (r2 :: rt1))), step_mB00R_37 L r2 rt1, Or.inl ⟨(.mAL, ((0, true) :: L), (0 :: (r2 :: rt1))), trivial, rfl⟩⟩
+  | mDR =>
+    rcases R with _ | ⟨z, Rt⟩
+    · exact ⟨evalCfg (.mDR, (bump1L L), []), step_mDR_38 L, Or.inl ⟨(.mDR, (bump1L L), []), trivial, rfl⟩⟩
+    · exact step_mDR_cons_drain z L Rt
+  | mD0R =>
+    rcases R with _ | ⟨_ | r1, rt1⟩
+    · exact ⟨evalCfg (.mDR, ((0, false) :: L), []), step_mD0R_44 L, Or.inl ⟨(.mDR, ((0, false) :: L), []), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mA0L, L, (push0R rt1)), step_mD0R_45 L rt1, Or.inl ⟨(.mA0L, L, (push0R rt1)), trivial, rfl⟩⟩
+    · rcases r1 with _ | r2
+      · exact ⟨evalCfg (.mDR, ((0, false) :: L), (0 :: rt1)), step_mD0R_46 L rt1, Or.inl ⟨(.mDR, ((0, false) :: L), (0 :: rt1)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mDR, ((0, false) :: L), ((r2 + 1) :: rt1)), step_mD0R_47 L r2 rt1, Or.inl ⟨(.mDR, ((0, false) :: L), ((r2 + 1) :: rt1)), trivial, rfl⟩⟩
+  | mAL =>
+    rcases L with _ | ⟨⟨_ | l1, _ | _⟩, lt1⟩
+    · rcases R with _ | ⟨_ | r2, rt2⟩
+      · exact ⟨evalCfg (.mBR, ((0, false) :: []), []), step_mAL_48, Or.inl ⟨(.mBR, ((0, false) :: []), []), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mBR, ((0, false) :: []), (0 :: rt2)), step_mAL_49 rt2, Or.inl ⟨(.mBR, ((0, false) :: []), (0 :: rt2)), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mBR, ((0, false) :: []), ((r2 + 1) :: rt2)), step_mAL_50 r2 rt2, Or.inl ⟨(.mBR, ((0, false) :: []), ((r2 + 1) :: rt2)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mBR, lt1, (1 :: R)), step_mAL_51 lt1 R, Or.inl ⟨(.mBR, lt1, (1 :: R)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mB0R, lt1, (1 :: R)), step_mAL_52 lt1 R, Or.inl ⟨(.mB0R, lt1, (1 :: R)), trivial, rfl⟩⟩
+    · rcases l1 with _ | l2
+      · exact ⟨evalCfg (.mB0R, lt1, (0 :: (0 :: R))), step_mAL_53 lt1 R, Or.inl ⟨(.mB0R, lt1, (0 :: (0 :: R))), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mBR, ((l2, false) :: lt1), (0 :: (0 :: R))), step_mAL_54 l2 lt1 R, Or.inl ⟨(.mBR, ((l2, false) :: lt1), (0 :: (0 :: R))), trivial, rfl⟩⟩
+    · rcases l1 with _ | l2
+      · exact ⟨evalCfg (.mB00R, lt1, (0 :: (0 :: R))), step_mAL_55 lt1 R, Or.inl ⟨(.mB00R, lt1, (0 :: (0 :: R))), trivial, rfl⟩⟩
+      · exact ⟨evalCfg (.mBR, ((l2, true) :: lt1), (0 :: (0 :: R))), step_mAL_56 l2 lt1 R, Or.inl ⟨(.mBR, ((l2, true) :: lt1), (0 :: (0 :: R))), trivial, rfl⟩⟩
+  | mA0L =>
+    rcases R with _ | ⟨_ | r1, rt1⟩
+    · exact ⟨evalCfg (.mBR, (bump1L L), []), step_mA0L_57 L, Or.inl ⟨(.mBR, (bump1L L), []), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mBR, (bump1L L), (0 :: rt1)), step_mA0L_58 L rt1, Or.inl ⟨(.mBR, (bump1L L), (0 :: rt1)), trivial, rfl⟩⟩
+    · exact ⟨evalCfg (.mBR, (bump1L L), ((r1 + 1) :: rt1)), step_mA0L_59 L r1 rt1, Or.inl ⟨(.mBR, (bump1L L), ((r1 + 1) :: rt1)), trivial, rfl⟩⟩
+
+theorem segmented_system_closed (s : SegState) (_ : ValidSeg s) :
+    ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧
+      ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) :=
+  segmented_step_sound s.1 s.2.1 s.2.2
+
+-- END EXPLORATORY DEFINITIONS AND LEMMAS
+
+-- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
+
+theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+  WordRunStack.isSegmentedCryptid_of_google3 SegState
+    SegMode
+    ValidSeg
+    modeOf
+    segsL
+    segsR
+    evalCfg
+    ⟨[.mBR, .mB0R, .mB00R, .mDR, .mD0R, .mAL, .mA0L], by decide, by decide, fun m => by cases m <;> simp⟩
+    segs_len_le_three
+    valid_seg_modes
+    (Or.inl segsL_nowhere_dense)
+    (Or.inl segsL_nowhere_dense)
+    (Or.inr segsR_boundary_aligned)
+    ⟨s₀, trivial, init_reaches_segmented_system⟩
+    segmented_system_closed
+
+end BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
