@@ -44,7 +44,10 @@ private def parseCellStx (numStates : Nat) (cell : String) : TermElabM (TSyntax 
     | _ => throwError "Malformed transition cell: {cell}"
 
 elab "load_machine_rows% " path:str : term <= expectedType? => do
-  let contents ← liftM (m := IO) (IO.FS.readFile path.getString)
+  let sourceFile := System.FilePath.mk (← readThe Lean.Core.Context).fileName
+  let some sourceDir := sourceFile.parent
+    | throwError "Could not resolve paths relative to {sourceFile}"
+  let contents ← liftM (m := IO) (IO.FS.readFile (sourceDir / ".." / path.getString))
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
     if line.isEmpty then none else some line
