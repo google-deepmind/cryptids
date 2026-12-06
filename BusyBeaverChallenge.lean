@@ -16114,3 +16114,17 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
+
+namespace BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE"
+
+/-- `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
