@@ -68,15 +68,15 @@ Here blank cells outside `L` and `R` read as `0`s (so `D(101010, 1)` matches `D(
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(1, _)` trajectory in this system of rules.
 
-`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` is just one example: this directory contains 70 BB(6) machines with segmented reductions. In this example, each half-tape consists of a single region: an arbitrary binary word on the left, and a list of `0^z 1^o` (`o >= 2`) blocks on the right. More generally, the formal Lean definition (`IsSegmentedCryptid`) lets each half-tape be partitioned into up to 3 regions, combining lists of words, repeated runs, unary counters, and short fixed caps (for example, [`1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE`](./M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.lean) splits its right half-tape into a list of blocks, a unary counter `1^c`, and a fixed `10` cap), as long as at least one side obeys a grammar that cannot encode every arbitrary tape.
+`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---` is just one example: this directory contains 72 BB(6) machines with segmented reductions. In this example, each half-tape consists of a single region: an arbitrary binary word on the left, and a list of `0^z 1^o` (`o >= 2`) blocks on the right. More generally, the formal Lean definition (`IsSegmentedCryptid`) lets each half-tape be partitioned into up to 3 regions, combining lists of words, repeated runs, unary counters, and short fixed caps (for example, [`1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE`](./M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.lean) splits its right half-tape into a list of blocks, a unary counter `1^c`, and a fixed `10` cap), as long as at least one side obeys a grammar that cannot encode every arbitrary tape.
 
 Segmented reductions have enabled us to prove the non-halting of previously open machines, such as [`1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`](../../NonHalt/M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH.lean) and [`1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---`](../../NonHalt/M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH.lean). They have also led to huge higher-level accelerations on the open machines: for `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`, accelerating full sweeps across repeated `10` runs gives a simulator that runs more than 10^93,000× faster than an optimized C raw simulator over 1.25 seconds of CPU time.
 
 ## Contents
 
-This directory holds **`70` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed dynamic schemas over partitioned half-tapes (`IsClosedSegmentedSystem`, `IsSegmentedCryptid`) composed of register, word-run, finite-word, and bounded gadget (`w.length ≤ 16`) regions defined in [`BusyBeaver/Defs/Segmented.lean`](../../../Defs/Segmented.lean). All `70` modules export both their concrete `is_closed_segmented_system` theorem and `is_segmented_cryptid`.
+This directory holds **`72` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed dynamic schemas over partitioned half-tapes (`IsClosedSegmentedSystem`, `IsSegmentedCryptid`) composed of register, word-run, finite-word, and bounded gadget (`w.length ≤ 16`) regions defined in [`BusyBeaver/Defs/Segmented.lean`](../../../Defs/Segmented.lean). All `72` modules export both their concrete `is_closed_segmented_system` theorem and `is_segmented_cryptid`.
 
-## Machines (70 Total: 4 Wiki, 66 Ours)
+## Machines (72 Total: 4 Wiki, 68 Ours)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -110,6 +110,8 @@ This directory holds **`70` potential cryptids** (`BB(6)` hard holdouts, all nov
 | `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` | Ours (Novel) | `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD.lean`](./M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD.lean) |
 | `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` | Ours (Novel) | `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH.lean`](./M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH.lean) |
 | `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` | Ours (Novel) | `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD.lean`](./M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD.lean) |
+| `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` | Ours (Novel) | `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH.lean`](./M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH.lean) |
+| `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` | Ours (Novel) | `IsSegmentedCryptid` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE.lean`](./M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE.lean) |
 
 ## Lifts (23 Total: 6 `IsHalt`, 17 `IsNotHalt`)
 
