@@ -26,18 +26,18 @@ Each subdirectory below corresponds to one of these seven classes, and its READM
 
 ## Contents
 
-This directory organizes all **`457` unresolved and acceleration-based `BB(6)` holdout machines** (including potential cryptids and Collatz-like reductions) into seven dynamical subdirectories, alongside shared stack helpers in [`Stack.lean`](./Stack.lean). Resolved `IsHalt` and `IsNotHalt` proofs live in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/).
+This directory organizes all **`459` unresolved and acceleration-based `BB(6)` holdout machines** (including potential cryptids and Collatz-like reductions) into seven dynamical subdirectories, alongside shared stack helpers in [`Stack.lean`](./Stack.lean). Resolved `IsHalt` and `IsNotHalt` proofs live in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/).
 
 | Subdirectory | Dynamical Family & Goal Definitions | Machines | Wiki / Community | Ours (Novel) | Lifts | Details & Examples |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter accelerations (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`, `IsCryptid`) | `48` | `29` | `19` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
 | [`StackReduction/`](./StackReduction/README.md) | Unbounded two-sided digit-stack systems (`HasStackReduction`, `IsStackCryptid`, stacked `IsValidAcceleration`) | `144` | `17` | `127` | `39`&nbsp;(`23H`,&nbsp;`16NH`) | [`StackReduction/README.md`](./StackReduction/README.md) |
 | [`OdometerReduction/`](./OdometerReduction/README.md) | Mixed-radix odometer stack & bitstream systems (`HasOdometerReduction`, `IsOdometerCryptid`, odometer `IsValidAcceleration`) | `14` | `1` | `13` | `11`&nbsp;(`9H`,&nbsp;`2NH`) | [`OdometerReduction/README.md`](./OdometerReduction/README.md) |
-| [`TransducerReduction/`](./TransducerReduction/README.md) | Bidirectional finite-mode word-stack transducers (`IsValidAcceleration`, cf. `HasTransducerReduction`) | `4` | `0` (`1` BMO11 class) | `4` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`TransducerReduction/README.md`](./TransducerReduction/README.md) |
+| [`TransducerReduction/`](./TransducerReduction/README.md) | Bidirectional finite-mode word-stack transducers (`HasTransducerReduction`) | `6` | `0` | `6` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`TransducerReduction/README.md`](./TransducerReduction/README.md) |
 | [`WordRunReduction/`](./WordRunReduction/README.md) | Word-run stack reductions with accumulator registers (`IsWordRunCryptid`) | `23` | `0` | `23` | `1`&nbsp;(`0H`,&nbsp;`1NH`) | [`WordRunReduction/README.md`](./WordRunReduction/README.md) |
 | [`OneSidedWordStackReduction/`](./OneSidedWordStackReduction/README.md) | One-sided word-stack reductions with bounded DFA guards (`HasOneSidedWordStackReduction`) | `29` | `0` | `29` | `0`&nbsp;(`0H`,&nbsp;`0NH`) | [`OneSidedWordStackReduction/README.md`](./OneSidedWordStackReduction/README.md) |
 | [`SegmentedReduction/`](./SegmentedReduction/README.md) | Partitioned `≤ 3`-region segmented half-tape schemas (`IsClosedSegmentedSystem`, `IsSegmentedCryptid`) | `195` | `4` | `191` | `23`&nbsp;(`6H`,&nbsp;`17NH`) | [`SegmentedReduction/README.md`](./SegmentedReduction/README.md) |
-| **Total** | | **`457`** | **`51`** | **`406`** | **`80`**&nbsp;(**`38H`**,&nbsp;**`42NH`**) | |
+| **Total** | | **`459`** | **`51`** | **`408`** | **`80`**&nbsp;(**`38H`**,&nbsp;**`42NH`**) | |
 
 **Lifts** are resolved machines from each reduction class (`80` total: `47` direct lifts importing the prior reduction, acceleration, guarded reduction, or shared bridge in our internal proof pipeline; `33` standalone/co-occurring proofs). Of these, `35` (`9` `IsHalt`, `26` `IsNotHalt`) are upstreamed as self-contained Lean 4 files in [`../Halt/`](../Halt/) and [`../NonHalt/`](../NonHalt/), and `45` multi-shard pure-kernel proofs are omitted for repository size and CI limits; see the `## Lifts` table in each subdirectory README. *(Separately, `49` resolved machines — `11` `IsHalt`, `38` `IsNotHalt`; `30` direct — lift general accelerations outside these seven classes.)*
 
