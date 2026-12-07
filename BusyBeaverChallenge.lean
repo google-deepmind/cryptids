@@ -17920,3 +17920,143 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem has_transducer_reduction : HasTransducerReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC"
+
+/-- `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC
+
+namespace BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA"
+
+/-- `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD"
+
+/-- `1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD
+
+namespace BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF"
+
+/-- `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF
+
+namespace BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF"
+
+/-- `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
+
+namespace BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"
+
+/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
+
+namespace BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+
+/-- `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
+
+namespace BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---"
+
+/-- `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---"
+
+/-- `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
+
+namespace BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+
+/-- `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
