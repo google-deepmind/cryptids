@@ -6,9 +6,9 @@ Each file in this directory formalizes a bidirectional finite-mode word-stack tr
 
 ## Contents
 
-This directory holds **`6` `HasTransducerReduction` `BB(6)` holdout problems** (batch 1 of 2; all novel `HasTransducerReduction` proofs).
+This directory holds **`12` `HasTransducerReduction` `BB(6)` holdout problems** (all novel `HasTransducerReduction` proofs).
 
-## Machines (6 Total)
+## Machines (12 Total)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | State Space / Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,6 +18,12 @@ This directory holds **`6` `HasTransducerReduction` `BB(6)` holdout problems** (
 | `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH.lean`](./M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH.lean) |
 | `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH.lean`](./M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH.lean) |
 | `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean`](./M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean) |
+| `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.lean`](./M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH.lean) |
+| `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean`](./M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean) |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH.lean`](./M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH.lean) |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH.lean`](./M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH.lean) |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH.lean`](./M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH.lean) |
+| `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH.lean`](./M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH.lean) |
 
 ## Lifts (3 Total: 0 `IsHalt`, 3 `IsNotHalt`)
 

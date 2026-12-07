@@ -17836,3 +17836,87 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem has_transducer_reduction : HasTransducerReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH
