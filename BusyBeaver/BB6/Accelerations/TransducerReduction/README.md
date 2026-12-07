@@ -96,15 +96,15 @@ Here blank cells outside `L` and `R` read as `0`s. For example, in `E(10, _)`, t
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `E(10, _)` trajectory in this system of rules.
 
-`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` is just one example: this directory contains 4 BB(6) machines with transducer reductions. The resulting problem is a string-rewriting problem: we repeatedly transform words by scanning through them and rewriting their bits (or short blocks) one by one, and ask whether a specific local pattern (here, `L` ending in `1`) ever appears. Only the details change from one machine to another: the block alphabet (such as zero-run blocks `0^d 1` and `0^d 11` or separator-tagged runs of `1`s), the number of states in the sweep, and the local pattern that triggers halting.
+`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` is just one example: this directory contains 10 BB(6) machines with transducer reductions. The resulting problem is a string-rewriting problem: we repeatedly transform words by scanning through them and rewriting their bits (or short blocks) one by one, and ask whether a specific local pattern (here, `L` ending in `1`) ever appears. Only the details change from one machine to another: the block alphabet (such as zero-run blocks `0^d 1` and `0^d 11` or separator-tagged runs of `1`s), the number of states in the sweep, and the local pattern that triggers halting.
 
 Transducer reductions have enabled us to build higher-level accelerations directly on top of them. For example, for [`1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`](./M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean), the initial reduction tracks two stacks `E(L, R)` of `0^(d+1) 1` and `0^(d+1) 11` blocks, with a right-sweep transducer across `R`. Because starting from an empty left stack `L = []` the machine always returns to `L = []` within at most two steps of the initial acceleration (unless it halts), the proof builds a second acceleration directly on top of the first that restricts to those `L = []` returns, eliminating the left side completely and leaving a single-sided system `E_HL(R) -> E_HL(R')`. Measured over 1.25 seconds of CPU time against an optimized C raw simulator, our higher-level accelerations run more than 900× faster for `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`, more than 10^116× faster for `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`, and more than 10^476× faster for [`1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA`](./M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean) (and the speedup keeps growing the longer they run).
 
 ## Contents
 
-This directory holds the **`4` transducer `BB(6)` holdout problems** (all novel `IsValidAcceleration` reductions; [`1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA`](./M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean) belongs to the *BMO Problem 11* odometer family).
+This directory holds the **`10` transducer `BB(6)` holdout problems** (all novel `IsValidAcceleration` reductions; [`1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA`](./M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean) belongs to the *BMO Problem 11* odometer family).
 
-## Machines (4 Total)
+## Machines (10 Total)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | State Space / Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -112,6 +112,12 @@ This directory holds the **`4` transducer `BB(6)` holdout problems** (all novel 
 | `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | Ours (Novel) | `IsValidAcceleration` (`State`, `HighLevelState`) | $E(L, R) \to E_{\mathrm{HL}}(R) \in (\mathbb{N} \times \lbrace 0, 1 \rbrace)^{\ast}$ (from $E([(1, 0)], [(0, 0)])$) | [`M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean`](./M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean) |
 | `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB` | Ours (Novel) | `IsValidAcceleration` | $D(L, R) \in (\mathbb{N} \times \lbrace 0, 1 \rbrace)^{\ast} \times (\mathbb{N} \times \lbrace 0, 1, 2 \rbrace)^{\ast}$ (from $D(\varepsilon, [(1, 0)])$) | [`M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean`](./M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean) |
 | `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` | Ours (Novel) / [BMO 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad) class | `IsValidAcceleration` | $M_0(L, R) \in (\mathbb{N} \times \lbrace 1, 2, 3, 4 \rbrace)^{\ast} \times (\mathbb{N} \times \lbrace 1, 2, 3, 4 \rbrace)^{\ast}$ (from $M_0([(0, 1), (0, 1)], [(1, 1)])$); [BMO 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad) odometer equivalence class (`Hardness.lean`) | [`M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean`](./M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean) |
+| `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH.lean`](./M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH.lean) |
+| `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0REHHH.lean`](./M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0REHHH.lean) |
+| `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LAHHH.lean`](./M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LAHHH.lean) |
+| `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH.lean`](./M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH.lean) |
+| `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH.lean`](./M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH.lean) |
+| `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---` | Ours (Novel) | `HasTransducerReduction` | Bidirectional finite-mode word-stack transducer | [`M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean`](./M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean) |
 
 ## Lifts (3 Total: 0 `IsHalt`, 3 `IsNotHalt`)
 

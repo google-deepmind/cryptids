@@ -1085,7 +1085,13 @@
     "BusyBeaver.M_1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LBHHH.is_segmented_cryptid",
     "BusyBeaver.M_1RBHHH_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE.is_segmented_cryptid",
     "BusyBeaver.M_1RBHHH_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF.is_segmented_cryptid",
-    "BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA.is_segmented_cryptid"
+    "BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA.is_segmented_cryptid",
+    "BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH.has_transducer_reduction",
+    "BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0REHHH.has_transducer_reduction",
+    "BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LAHHH.has_transducer_reduction",
+    "BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH.has_transducer_reduction",
+    "BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH.has_transducer_reduction",
+    "BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.has_transducer_reduction"
   ],
   "permitted_axioms": [
     "propext",
