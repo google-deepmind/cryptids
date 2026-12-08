@@ -28,6 +28,8 @@ public import Cryptids.ErdosTernary14
 public import Cryptids.Semantics.ErdosTernary14
 public import Cryptids.Brocard27
 public import Cryptids.Semantics.Brocard27
+public import Cryptids.Brocard23
+public import Cryptids.Semantics.Brocard23
 public import Cryptids.WeakCollatz75
 public import Cryptids.Semantics.WeakCollatz75
 public import Cryptids.WeakCollatz41
@@ -107,6 +109,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   (`V n = n! / 8`) and `ConjectureMachines.Brocard27.halts_brocard27_iff_exists_square`
   (`Halts brocard27 ↔ ∃ n, 7 < n ∧ IsSquare (n! + 1)`), and
   `ConjectureMachines.Brocard27.halts_brocard27_iff_not_brocard`.
+- `Cryptids.Brocard23`, `Cryptids.Semantics.Brocard23` — A 23-state Brocard machine (`brocard23`,
+  `27 → 23` states) whose triangular counter is pushed by every appended cell, so the test of
+  `n! / 8` runs inside the multiplication; constructive proofs of `candidate_equivalent`
+  (`Halts candidate ↔ Halts reference`) and `Semantics.halts_candidate_iff_exists_square`, and
+  `Semantics.halts_candidate_iff_not_brocard`.
 - `Cryptids.WeakCollatz75`, `Cryptids.Semantics.WeakCollatz75` — A 75-state reference machine for
   Tao's Weak Collatz Conjecture (`weakCollatz75`), with constructive proofs of halting equivalence
   to nontrivial `terras` cycles (`halts_weakCollatz75_iff_exists_cycle`) and the Böhm–Sontacchi
