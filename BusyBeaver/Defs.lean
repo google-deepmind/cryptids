@@ -11,6 +11,9 @@ public import BusyBeaver.Defs.Odometer
 public import BusyBeaver.Defs.Transducer
 public import BusyBeaver.Defs.WordRun
 public import BusyBeaver.Defs.Segmented
+public import BusyBeaver.Defs.GuardedStack
+public import BusyBeaver.Defs.GuardedListCounter
+public import BusyBeaver.Defs.OneSidedWordStack
 
 /-!
 # Busy Beaver Holdout Definitions (`BusyBeaver.Defs`)

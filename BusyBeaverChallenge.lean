@@ -1352,6 +1352,2109 @@ def IsSegmentedCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (evalCfg : SegState → Cfg (Fin (k + 2)) Λ),
     IsClosedSegmentedSystem M modes ValidSeg modeOf segsL segsR evalCfg
 
+section
+universe u₁ v₁ w₁ x₁ y₁
+
+-- BEGIN TRUSTED DEFINITIONS (DO NOT MODIFY)
+
+variable {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
+
+def IsTrulyNowhereDenseFamily {Γ : Type u₁} {S : Type v₁} [Inhabited Γ]
+    (Valid : S → Prop) (enc : S → ListBlank Γ) : Prop :=
+  ∀ s, Valid s → ∀ n : ℕ, ∃ ext : List Γ,
+    ext ≠ [] ∧
+    ∀ s', Valid s' →
+      ¬((∀ i, i < n → (enc s').nth i = (enc s).nth i) ∧
+        (∀ j (hj : j < ext.length), (enc s').nth (n + j) = ext[j]))
+
+/-- Specification for one half-tape of a guarded stack over finite token alphabet `Tok`. -/
+structure GuardedStackSpec (Γ : Type u₁) (Tok : Type v₁) where
+  word : Tok → List Γ
+  stride : Tok → ℕ
+  offset : Tok → ℕ
+  base : List Γ
+
+/-- Encodes a guarded stack `List (Tok × ℕ)` onto `spec.base +> default`:
+    `encGuardedHalf spec ((t,
+        d) :: rest) = (word t)^(stride t * d + offset t) +> encGuardedHalf spec rest`. -/
+def encGuardedHalf {Γ : Type u₁} {Tok : Type v₁} [Inhabited Γ]
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : ListBlank Γ :=
+  List.rec (spec.base +> default)
+    (fun f _ ih => ((spec.word f.1) ^ (spec.stride f.1 * f.2 + spec.offset f.1)) +> ih) xs
+
+theorem encGuardedHalf_nil {Γ : Type u₁} {Tok : Type v₁} [Inhabited Γ]
+    (spec : GuardedStackSpec Γ Tok) :
+    encGuardedHalf spec [] = spec.base +> default := rfl
+
+theorem encGuardedHalf_cons {Γ : Type u₁} {Tok : Type v₁} [Inhabited Γ]
+    (spec : GuardedStackSpec Γ Tok) (t : Tok) (d : ℕ) (rest : List (Tok × ℕ)) :
+    encGuardedHalf spec ((t, d) :: rest) =
+      ((spec.word t) ^ (spec.stride t * d + spec.offset t)) +> encGuardedHalf spec rest := rfl
+
+/-- Exact encoded symbol length of a single guarded stack frame `(t, d)`. -/
+def guardedFrameBitLen {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (f : Tok × ℕ) : ℕ :=
+  (spec.word f.1).length * (spec.stride f.1 * f.2 + spec.offset f.1)
+
+/-- Encoded symbol length of the active top frame (`0` on empty stack `[]`). -/
+def guardedTopBitLen {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : ℕ :=
+  List.casesOn xs 0 (fun f _ => guardedFrameBitLen spec f)
+
+theorem guardedTopBitLen_nil {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) : guardedTopBitLen spec [] = 0 := rfl
+
+theorem guardedTopBitLen_cons {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (f : Tok × ℕ) (rest : List (Tok × ℕ)) :
+    guardedTopBitLen spec (f :: rest) = guardedFrameBitLen spec f := rfl
+
+/-- Total encoded symbol length across all frames of `xs`. -/
+def guardedStackBitLen {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : ℕ :=
+  List.rec 0 (fun f _ ih => guardedFrameBitLen spec f + ih) xs
+
+theorem guardedStackBitLen_nil {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) : guardedStackBitLen spec [] = 0 := rfl
+
+theorem guardedStackBitLen_cons {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (f : Tok × ℕ) (rest : List (Tok × ℕ)) :
+    guardedStackBitLen spec (f :: rest) =
+      guardedFrameBitLen spec f + guardedStackBitLen spec rest := rfl
+
+/-- Canonical symbolic state of a two-sided guarded stack system (`StackMode`, `L`, `R`). -/
+structure GuardedStackState (StackMode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) where
+  mode : StackMode
+  L : List (TokL × ℕ)
+  R : List (TokR × ℕ)
+
+/-- Total active bit-length across both stacks of `s`. -/
+def guardedTotalBitLen {Γ : Type u₁} {StackMode : Type v₁} {TokL : Type w₁} {TokR : Type x₁}
+    (specL : GuardedStackSpec Γ TokL)
+    (specR : GuardedStackSpec Γ TokR)
+    (s : GuardedStackState StackMode TokL TokR) : ℕ :=
+  guardedStackBitLen specL s.L + guardedStackBitLen specR s.R
+
+/-- Strips trailing `0` symbols from a mode view prefix or base `v` so blank-tape zeros
+    (`v +> default = default`) cannot fabricate phantom cushion bits against an empty tail. -/
+def gsDropTrailingZeros {Γ : Type u₁} [DecidableEq Γ] [OfNat Γ 0] (xs : List Γ) : List Γ :=
+  List.rec [] (fun x _ ih => List.casesOn ih (if x = 0 then [] else [x]) (fun _ _ => x :: ih)) xs
+
+theorem gsDropTrailingZeros_nil {Γ : Type u₁} [DecidableEq Γ] [OfNat Γ 0] :
+    gsDropTrailingZeros ([] : List Γ) = [] := rfl
+
+theorem gsDropTrailingZeros_cons {Γ : Type u₁} [DecidableEq Γ] [OfNat Γ 0]
+    (x : Γ) (xs : List Γ) :
+    gsDropTrailingZeros (x :: xs) =
+      match gsDropTrailingZeros xs with
+      | [] => if x = 0 then [] else [x]
+      | y :: ys => x :: y :: ys := by
+  change List.casesOn (motive := fun _ => List Γ) (gsDropTrailingZeros xs)
+      (if x = 0 then [] else [x]) (fun _ _ => x :: gsDropTrailingZeros xs) = _
+  cases gsDropTrailingZeros xs <;> rfl
+
+/-- Observable symbol cushion contributed by mode prefix `pfx : List Γ` and `spec.base` in front of
+    stack `X : List (Tok × ℕ)`:
+    - When `gsDropTrailingZeros spec.base` is non-empty (`base' ≠ []`), `spec.base` carries a
+      non-zero anchor so every cell of `pfx` is observable regardless of `X`
+      (`pfx.length + base'.length`);
+    - When `spec.base` is all-zero (`gsDropTrailingZeros spec.base = []`),
+        `pfx = []` contributes `0`
+      definitionally; when `X = []`, trailing zeros of `pfx` merge into `default` so only
+      `(gsDropTrailingZeros pfx).length` symbols are observable; when `X ≠ []`
+      (`GuardedAnchoredFrames` guarantees a non-zero symbol in `X`), every cell of `pfx` is
+      observable (`pfx.length`).
+    Equivalently:
+    - `gsEffCushionLen spec pfx [] = (gsDropTrailingZeros (pfx ++ spec.base)).length`, and
+    - `gsEffCushionLen spec pfx (_ :: _) = pfx.length + (gsDropTrailingZeros spec.base).length`
+      (also trimming trailing zeros of `spec.base` so an all-zero or trailing-zero `spec.base`
+      cannot fabricate phantom cushion bits when transitioning `[] ↦ _ :: _`). -/
+def gsEffCushionLen {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ] [OfNat Γ 0]
+    (spec : GuardedStackSpec Γ Tok) (pfx : List Γ) (X : List (Tok × ℕ)) : ℕ :=
+  match gsDropTrailingZeros spec.base with
+  | [] =>
+      match pfx, X with
+      | [], _ => 0
+      | _, [] => (gsDropTrailingZeros pfx).length
+      | _, _ :: _ => pfx.length
+  | base' => pfx.length + base'.length
+
+/-- Physical tape-head movement direction `Dir` executed by `M` in a single raw step from `cfg`
+    (`none` if `cfg` halts). -/
+def gsStepMoveDir {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) (c : Cfg Γ Λ) : Option Dir :=
+  Cfg.casesOn c fun q T => Option.casesOn q none (fun q => (M q T.1).map fun p => p.2.dir)
+
+theorem gsStepMoveDir_none {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) (T : Tape Γ) : gsStepMoveDir M ⟨none, T⟩ = none := rfl
+
+theorem gsStepMoveDir_some {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) (q : Λ) (T : Tape Γ) :
+    gsStepMoveDir M ⟨some q, T⟩ = (M q T.1).map fun p => p.2.dir := rfl
+
+/-- `GSFinalStepDir M c n d` holds when the final raw transition `(n - 1 → n)` of an `n`-step
+    execution from `c` physically moves the tape head in direction `d : Dir`, preventing purely
+    unidirectional TMs from spoofing a `dirFlip` bounce via `<{{q}}` vs `{{q}}>` syntax. -/
+def GSFinalStepDir {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) (c : Cfg Γ Λ) (n : ℕ) (d : Dir) : Prop :=
+  ∃ c_prev, multiStep M c (n - 1) = some c_prev ∧ gsStepMoveDir M c_prev = some d
+
+/-- Every `StackMode` evaluates `⟨m, L, R⟩` as a fixed control state `q` and bounded
+    `HalfTapeView.id` prefixes (`≤ 8` symbols) of `encGuardedHalf specL L` and
+    `encGuardedHalf specR R`, kernel-tying the head orientation `modeIsRight m : Bool` and
+    concrete mode-prefix lists `modePfxL m, modePfxR m : List Γ` directly to `evalStackCfg`
+    so `gsEffCushionLen` trims phantom blank-tape trailing zeros:
+    - `<{{q}}` fixes `modeIsRight m = false`, `modePfxL m = pfxL`, `modePfxR m = pfxR`;
+    - `{{q}}>` fixes `modeIsRight m = true`, `modePfxL m = pfxL`, `modePfxR m = pfxR`;
+    - explicit head-bit `⟨some q, ⟨b, ...⟩⟩` modes prepend the head symbol `b` onto the active
+      side's prefix (`modePfxR m = b :: pfxR` when `modeIsRight m = true`, or
+      `modePfxL m = b :: pfxL` when `modeIsRight m = false`), so a blank head symbol `b = 0`
+      against an empty stack (`[0] +> default = default`) collapses to `0` observable cushion bits
+      under `gsEffCushionLen` rather than inflating the cushion by `+1`. -/
+def IsValidGuardedStackModes {Γ : Type u₁} {Λ : Type v₁} {StackMode : Type w₁}
+    {TokL : Type x₁} {TokR : Type y₁} [Inhabited Γ]
+    (specL : GuardedStackSpec Γ TokL)
+    (specR : GuardedStackSpec Γ TokR)
+    (modeIsRight : StackMode → Bool)
+    (modePfxL modePfxR : StackMode → List Γ)
+    (evalStackCfg : GuardedStackState StackMode TokL TokR → Cfg Γ Λ) : Prop :=
+  ∀ m : StackMode, ∃ (q : Λ) (pfxL pfxR : List Γ),
+    let vL : HalfTapeView Γ := .id pfxL
+    let vR : HalfTapeView Γ := .id pfxR
+    pfxL.length ≤ 8 ∧
+    pfxR.length ≤ 8 ∧
+    ((modeIsRight m = false ∧
+        modePfxL m = pfxL ∧ modePfxR m = pfxR ∧
+        ∀ L R,
+          evalStackCfg ⟨m, L, R⟩ =
+            (applyView vL (encGuardedHalf specL L)) <{{q}}
+              (applyView vR (encGuardedHalf specR R))) ∨
+     (modeIsRight m = true ∧
+        modePfxL m = pfxL ∧ modePfxR m = pfxR ∧
+        ∀ L R,
+          evalStackCfg ⟨m, L, R⟩ =
+            (applyView vL (encGuardedHalf specL L)) {{q}}>
+              (applyView vR (encGuardedHalf specR R))) ∨
+     (∃ b : Γ,
+        ((modeIsRight m = true ∧ modePfxL m = pfxL ∧ modePfxR m = b :: pfxR) ∨
+         (modeIsRight m = false ∧ modePfxL m = b :: pfxL ∧ modePfxR m = pfxR)) ∧
+        ∀ L R,
+          evalStackCfg ⟨m, L, R⟩ =
+            ⟨some q, ⟨b, applyView vL (encGuardedHalf specL L),
+              applyView vR (encGuardedHalf specR R)⟩⟩))
+
+/-- Iterates a partial guarded-stack macro-transition `stepStack : S → Option S` for `k` steps. -/
+def iterGuardedStack {S : Type u₁} (stepStack : S → Option S) (k : ℕ) (s : S) : Option S :=
+  Nat.rec (fun s => some s)
+    (fun _ ih s => Option.casesOn (stepStack s) none ih) k s
+
+/-- Half-side local update (`GS-3`) decomposing `xs ↦ xs'` against an exact shared suffix `rest`:
+    - Case A: Full prefix edit / multi-frame sweep (`u ↦ v` above `rest`, `peeledSameTok = false`).
+    - Case B: Repeating frame `(t, d)` (`1 ≤ spec.stride t`) preserved above the exact same suffix
+      `rest` (`u ++ (t, d) :: rest ↦ v ++ (t, d') :: rest`, supporting `B_PRE` non-empty prefix
+      `u ≠ []`), setting `peeledSameTok = decide (d' < d ∧ 2 ≤ d)`.
+    Note: `v.length` is unconstrained here because `wrL + wrR ≤ n + 16` in `UnifiedJBLU` bounds
+    emitted bits (and hence frames via `1 ≤ |word t|`), supporting genuine multi-record sweeps
+    while still blocking `O(1)`-step frame/push unrolling. -/
+def HalfUpdate {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (xs xs' : List (Tok × ℕ))
+    (rd wr : ℕ) (peeledSameTok : Bool) : Prop :=
+  (∃ u v rest, xs = u ++ rest ∧ xs' = v ++ rest ∧
+    rd = guardedStackBitLen spec u ∧ wr = guardedStackBitLen spec v ∧
+    peeledSameTok = false) ∨
+  (∃ u v t d d' rest, xs = u ++ (t, d) :: rest ∧ xs' = v ++ (t, d') :: rest ∧
+    1 ≤ spec.stride t ∧
+    rd = guardedStackBitLen spec u + (d - d') * spec.stride t * (spec.word t).length ∧
+    wr = guardedStackBitLen spec v + (d' - d) * spec.stride t * (spec.word t).length ∧
+    peeledSameTok = decide (d' < d ∧ 2 ≤ d))
+
+/-- Unified joint-budget local-update anti-peeling law (`UnifiedJBLU`, `GS-3`):
+    enforces positive raw step count `1 ≤ n`, exact shared-suffix `HalfUpdate` decompositions on
+    both stacks with joint read/write bit budgets `rdL + rdR ≤ n + 16` and `wrL + wrR ≤ n + 16`,
+    forbids simultaneous two-sided non-growing repeating-frame peels `¬ (shrinkPeelL ∧ shrinkPeelR)`
+    (while allowing an active bounce peel on one side paired with passive compound-token absorption
+    that strictly grows bits on the other side), enforces causal same-orientation monotonicity when
+    `isRight = isRight'` (active side does not peel a repeating frame and passive side does not
+    shrink), and requires signed orientation flips for non-growing repeating-frame peels
+    (`peelL = true` requires strict `L` growth or `isRight = false ∧ isRight' = true` with total
+    cushion-adjusted `L + R` conservation; `peelR = true` requires strict `R` growth or
+    `isRight = true ∧ isRight' = false` with total cushion-adjusted `L + R` conservation). -/
+def UnifiedJBLU {Γ : Type u₁} {TokL : Type v₁} {TokR : Type w₁}
+    (specL : GuardedStackSpec Γ TokL) (specR : GuardedStackSpec Γ TokR)
+    (isRight isRight' : Bool) (cL cR cL' cR' : ℕ)
+    (L L' : List (TokL × ℕ)) (R R' : List (TokR × ℕ)) (n : ℕ) : Prop :=
+  1 ≤ n ∧
+  ∃ rdL wrL rdR wrR peelL peelR,
+    HalfUpdate specL L L' rdL wrL peelL ∧
+    HalfUpdate specR R R' rdR wrR peelR ∧
+    rdL + rdR ≤ n + 16 ∧
+    wrL + wrR ≤ n + 16 ∧
+    ¬ ((peelL = true ∧ ¬ (cL + guardedStackBitLen specL L < cL' + guardedStackBitLen specL L')) ∧
+       (peelR = true ∧ ¬ (cR + guardedStackBitLen specR R < cR' + guardedStackBitLen specR R'))) ∧
+    (isRight = isRight' →
+      if isRight then
+        (L'
+            = []
+                ∨ cL + guardedStackBitLen specL L ≤ cL' + guardedStackBitLen specL L')
+                ∧ peelR = false
+      else
+        (R'
+            = []
+                ∨ cR + guardedStackBitLen specR R ≤ cR' + guardedStackBitLen specR R')
+                ∧ peelL = false) ∧
+    (peelL = true →
+      cL + guardedStackBitLen specL L < cL' + guardedStackBitLen specL L' ∨
+      (isRight = false ∧ isRight' = true ∧
+        cL + cR + guardedStackBitLen specL L + guardedStackBitLen specR R ≤
+          cL' + cR' + guardedStackBitLen specL L' + guardedStackBitLen specR R')) ∧
+    (peelR = true →
+      cR + guardedStackBitLen specR R < cR' + guardedStackBitLen specR R' ∨
+      (isRight = true ∧ isRight' = false ∧
+        cL + cR + guardedStackBitLen specL L + guardedStackBitLen specR R ≤
+          cL' + cR' + guardedStackBitLen specL L' + guardedStackBitLen specR R'))
+
+/-- Non-adjacent zero-stride invariant (`NoAdjStride0`): forbids adjacent `stride = 0` frames
+    (`spec.stride t₁ = 0 → spec.stride t₂ ≠ 0`), blocking passive-side fixed-block
+    micro-stepping. -/
+def NoAdjStride0 {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f₁ rest ih =>
+    List.casesOn rest True (fun f₂ _ => (spec.stride f₁.1 = 0 → spec.stride f₂.1 ≠ 0) ∧ ih)) xs
+
+theorem NoAdjStride0_nil {Γ : Type u₁} {Tok : Type v₁} (spec : GuardedStackSpec Γ Tok) :
+    NoAdjStride0 spec [] = True := rfl
+
+theorem NoAdjStride0_singleton {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (f : Tok × ℕ) :
+    NoAdjStride0 spec [f] = True := rfl
+
+theorem NoAdjStride0_cons_cons {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (t₁ t₂ : Tok) (d₁ d₂ : ℕ) (rest : List (Tok × ℕ)) :
+    NoAdjStride0 spec ((t₁, d₁) :: (t₂, d₂) :: rest) =
+      ((spec.stride t₁ = 0 → spec.stride t₂ ≠ 0) ∧
+        NoAdjStride0 spec ((t₂, d₂) :: rest)) := rfl
+
+/-- Forbids 3 consecutive pairwise-commuting frames (`w₁ ++ w₂ = w₂ ++ w₁ ∧ w₂ ++ w₃ = w₃ ++ w₂`),
+    blocking power-alias alternation and unary interleaving while allowing bounded 2-frame parity
+    caps. -/
+def NoTripleCommute {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [_] => True
+  | [_, _] => True
+  | (t₁, _) :: (t₂, d₂) :: (t₃, d₃) :: rest =>
+      ¬ (spec.word t₁ ++ spec.word t₂ = spec.word t₂ ++ spec.word t₁ ∧
+         spec.word t₂ ++ spec.word t₃ = spec.word t₃ ++ spec.word t₂) ∧
+      NoTripleCommute spec ((t₂, d₂) :: (t₃, d₃) :: rest)
+
+/-- Structurally recursive, kernel-reducible proper-power check (`decide`/`rfl`-friendly):
+    returns `true` iff `w = u^m` for some `m ≥ 2` (`1 ≤ |u| < |w|`, `|u| ∣ |w|`, equivalently
+    `w` equals a non-trivial cyclic shift `w.drop p ++ w.take p = w`). -/
+def gsIsProperPower {Γ : Type u₁} [DecidableEq Γ] (w : List Γ) : Bool :=
+  let n := w.length
+  if n < 2 then false
+  else
+    (List.range (n - 1)).any fun i =>
+      let p := i + 1
+      n % p == 0 && decide (w.drop p ++ w.take p = w)
+
+/-- Adjacent non-commuting proper-power ban (`NoAdjNonPrimRawNonComm`): no two adjacent frames
+    `(t₁, d₁) :: (t₂, d₂)` with non-commuting base words
+    (`word t₁ ++ word t₂ ≠ word t₂ ++ word t₁`) may expand to a proper power `u^m` (`m ≥ 2`),
+    while preserving commuting length-2 parity pairs. -/
+def NoAdjNonPrimRawNonComm {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f₁ rest ih =>
+    List.casesOn rest True (fun f₂ _ =>
+      Prod.casesOn f₁ (fun t₁ d₁ =>
+        Prod.casesOn f₂ (fun t₂ d₂ =>
+          ¬ (spec.word t₁ ++ spec.word t₂ ≠ spec.word t₂ ++ spec.word t₁ ∧
+             gsIsProperPower
+               (((spec.word t₁) ^ (spec.stride t₁ * d₁ + spec.offset t₁)) ++
+                ((spec.word t₂) ^ (spec.stride t₂ * d₂ + spec.offset t₂))) = true) ∧
+          ih)))) xs
+
+/-- 3-token distinct multi-cell proper-power ban (`No3DistinctNonPrimGe2`): no 3 consecutive
+    distinct multi-cell tokens (`|word| ≥ 2`) may concatenate to a proper power `u^m` (`m ≥ 2`). -/
+def No3DistinctNonPrimGe2 {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [_] => True
+  | [_, _] => True
+  | (t₁, _) :: (t₂, d₂) :: (t₃, d₃) :: rest =>
+      ¬ (2 ≤ (spec.word t₁).length ∧ 2 ≤ (spec.word t₂).length ∧ 2 ≤ (spec.word t₃).length ∧
+         t₁ ≠ t₂ ∧ t₂ ≠ t₃ ∧ t₁ ≠ t₃ ∧
+         gsIsProperPower (spec.word t₁ ++ spec.word t₂ ++ spec.word t₃) = true) ∧
+      No3DistinctNonPrimGe2 spec ((t₂, d₂) :: (t₃, d₃) :: rest)
+
+/-- Canonical merged run-frame discipline for `GuardedStackSpec`: zero-stride tokens carry `d = 0`,
+    and positive-stride repeating tokens never appear adjacent to the same token constructor. -/
+def GuardedMergedFrames {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f₁ rest ih =>
+    List.casesOn rest (spec.stride f₁.1 = 0 → f₁.2 = 0)
+      (fun f₂ _ => (spec.stride f₁.1 = 0 → f₁.2 = 0) ∧
+        (1 ≤ spec.stride f₁.1 → f₁.1 ≠ f₂.1) ∧ ih)) xs
+
+theorem GuardedMergedFrames_nil {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) : GuardedMergedFrames spec [] = True := rfl
+
+theorem GuardedMergedFrames_singleton {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (t : Tok) (d : ℕ) :
+    GuardedMergedFrames spec [(t, d)] = (spec.stride t = 0 → d = 0) := rfl
+
+theorem GuardedMergedFrames_cons_cons {Γ : Type u₁} {Tok : Type v₁}
+    (spec : GuardedStackSpec Γ Tok) (t₁ t₂ : Tok) (d₁ d₂ : ℕ) (rest : List (Tok × ℕ)) :
+    GuardedMergedFrames spec ((t₁, d₁) :: (t₂, d₂) :: rest) =
+      ((spec.stride t₁ = 0 → d₁ = 0) ∧ (1 ≤ spec.stride t₁ → t₁ ≠ t₂) ∧
+        GuardedMergedFrames spec ((t₂, d₂) :: rest)) := rfl
+
+/-- Non-blank bottom-anchor discipline: a non-empty stack cannot end in an all-blank bottom frame
+    against a blank `spec.base`, preventing redundant blank-tail padding. -/
+def GuardedAnchoredFrames {k : ℕ} {Tok : Type u₁}
+    (spec : GuardedStackSpec (Fin (k + 2)) Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f₁ rest ih =>
+    List.casesOn rest ((∃ x ∈ spec.word f₁.1, x ≠ 0) ∨ (∃ x ∈ spec.base, x ≠ 0))
+      (fun _ _ => ih)) xs
+
+theorem GuardedAnchoredFrames_nil {k : ℕ} {Tok : Type u₁}
+    (spec : GuardedStackSpec (Fin (k + 2)) Tok) :
+    GuardedAnchoredFrames spec [] = True := rfl
+
+theorem GuardedAnchoredFrames_singleton {k : ℕ} {Tok : Type u₁}
+    (spec : GuardedStackSpec (Fin (k + 2)) Tok) (t : Tok) (d : ℕ) :
+    GuardedAnchoredFrames spec [(t, d)] =
+      ((∃ x ∈ spec.word t, x ≠ 0) ∨ (∃ x ∈ spec.base, x ≠ 0)) := rfl
+
+theorem GuardedAnchoredFrames_cons_cons {k : ℕ} {Tok : Type u₁}
+    (spec : GuardedStackSpec (Fin (k + 2)) Tok) (f₁ f₂ : Tok × ℕ) (rest : List (Tok × ℕ)) :
+    GuardedAnchoredFrames spec (f₁ :: f₂ :: rest) =
+      GuardedAnchoredFrames spec (f₂ :: rest) := rfl
+
+/-- Flattens up to `fuel` symbols from consecutive frames whose token word differs from
+    `spec.word t_w` (of ANY word length, not just single-cell tokens), stopping immediately at
+    the first `t_w` frame. -/
+def takeNonTwPrefix {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) (t_w : Tok) : List (Tok × ℕ) → ℕ → List Γ
+  | _, 0 => []
+  | [], _ => []
+  | (t, d) :: rest, fuel =>
+      if spec.word t ≠ spec.word t_w then
+        let chunk := ((spec.word t) ^ (spec.stride t * d + spec.offset t)).take fuel
+        chunk ++ takeNonTwPrefix spec t_w rest (fuel - chunk.length)
+      else []
+
+/-- Anti-raw-RLE and anti-cofactoring sliding-window coalescing discipline (`GS-2`, `U-1`, `U-2`):
+    no contiguous prefix of non-`t_w` frames up to `3 * |word t_w|` symbols may contain
+    `(spec.word t_w) ^ 2` as a contiguous factor (`<:+:`), blocking uncoalesced single-cell runs,
+    power-alias alternation, and non-commuting primitive co-factoring (`[0,1,0] ++ [1,0,1]`). -/
+def GuardedCoalescedWord {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) (t_w : Tok) (xs : List (Tok × ℕ)) : Prop :=
+  List.rec True (fun f rest ih =>
+    (¬ ((spec.word t_w ^ 2) <:+:
+      takeNonTwPrefix spec t_w (f :: rest) (3 * (spec.word t_w).length))) ∧ ih) xs
+
+theorem GuardedCoalescedWord_nil {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) (t_w : Tok) :
+    GuardedCoalescedWord spec t_w [] = True := rfl
+
+theorem GuardedCoalescedWord_cons {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ]
+    (spec : GuardedStackSpec Γ Tok) (t_w : Tok) (f : Tok × ℕ) (rest : List (Tok × ℕ)) :
+    GuardedCoalescedWord spec t_w (f :: rest) =
+      ((¬ ((spec.word t_w ^ 2) <:+:
+        takeNonTwPrefix spec t_w (f :: rest) (3 * (spec.word t_w).length))) ∧
+       GuardedCoalescedWord spec t_w rest) := rfl
+
+/--
+Trusted Definition (`HasGuardedStackReduction`):
+`M`'s blank-tape trajectory enters an orbit-closed, structurally guarded two-stack macro-system
+`(GuardedStackState StackMode TokL TokR, ValidState, evalStackCfg, stepStack)` satisfying:
+1. Finite nullary `StackMode` (`1..8`), `TokL` (`1..8`), `TokR` (`1..8`, `2 ≤ |TokL| + |TokR|`),
+   with injective non-empty token words (`length ≤ 8`), positive stride on single-cell tokens
+   (`|word t| = 1 → 1 ≤ stride t`, permitting interior `[0]^d` runs while `GuardedAnchoredFrames`
+   still bans trailing blank `[0]^d` frames), unconditional mixed-symbol multi-cell words
+   (`2 ≤ |word t| → ∃ a b ∈ word t, a ≠ b`, including `stride = 0` tokens), and bounded bases
+   (`length ≤ 8`).
+2. Bounded half-tape views (`IsValidGuardedStackModes` kernel-tying `modeIsRight`, `modePfxL`, and
+   `modePfxR` directly to `evalStackCfg` for stack-aware `gsEffCushionLen` blank-tail trimming),
+   global injectivity of `evalStackCfg` across `ValidState`,
+   control-state macro-elimination (`∃ q_elim, ∀ s,
+       ValidState s → (evalStackCfg s).q ≠ some q_elim`),
+   and canonical membership characterization `IsInGuardedStackSystem cfg ↔ ∃ s,
+       ValidState s ∧ cfg = evalStackCfg s`.
+3. Canonical frame hygiene (`GuardedMergedFrames`, `NoAdjStride0`, `NoTripleCommute`,
+   `NoAdjNonPrimRawNonComm`, `No3DistinctNonPrimGe2`, `GuardedAnchoredFrames`), bilateral
+   cylinder-exclusion `IsTrulyNowhereDenseFamily` (`int(cl(E)) = ∅`) on both
+   `encGuardedHalf specL s.L` and `encGuardedHalf specR s.R`, and bilateral `(w^2)`-factor-excluding
+   `GuardedCoalescedWord`
+       (`takeNonTwPrefix`) on designated mixed-symbol multi-cell tokens `tL` and `tR`.
+4. Guarded
+    simulation (`ValidState s
+        → stepStack s = some s' → ValidState s' ∧ UnifiedJBLU ∧ GSFinalStepDir ∧ ⊢^{n}`)
+   and exit-gate halting soundness (`ValidState s → stepStack s = none → halts within ≤ 64 steps`).
+5. Anti-vacuity (`D ≤ L.length + R.length` on `s_depth D`), anti-1-step-unrolling unbounded
+   bit-sweep (`s_sweep`), blank-tape entry (`init_valid` + `init [] ⊢⁺ evalStackCfg s₀`),
+   bilateral real-orbit word-run sweeps (`orbit_word_sweep_L` on `tL` and `orbit_word_sweep_R`
+   on `tR`), orbit growth, and full `StackMode` coverage within `n_m ≤ 2048` macro-steps. -/
+def HasGuardedStackReduction {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    (M : Machine (Fin (k + 2)) Λ) : Prop :=
+  ∃ (StackMode TokL TokR : Type)
+    (specL : GuardedStackSpec (Fin (k + 2)) TokL)
+    (specR : GuardedStackSpec (Fin (k + 2)) TokR)
+    (ValidState : GuardedStackState StackMode TokL TokR → Prop)
+    (evalStackCfg : GuardedStackState StackMode TokL TokR → Cfg (Fin (k + 2)) Λ)
+    (stepStack : GuardedStackState StackMode TokL TokR →
+      Option (GuardedStackState StackMode TokL TokR))
+    (IsInGuardedStackSystem : Cfg (Fin (k + 2)) Λ → Prop)
+    (modeIsRight : StackMode → Bool)
+    (modePfxL modePfxR : StackMode → List (Fin (k + 2)))
+    (tL : TokL)
+    (tR : TokR),
+    specL.base.length ≤ 8 ∧ specR.base.length ≤ 8 ∧
+    Function.Injective specL.word ∧ Function.Injective specR.word ∧
+    (∃ modes : List StackMode,
+      modes.Nodup ∧ 1 ≤ modes.length ∧ modes.length ≤ 8 ∧ ∀ m : StackMode, m ∈ modes) ∧
+    (∃ (toksL : List TokL) (toksR : List TokR),
+      toksL.Nodup ∧ toksR.Nodup ∧
+      1 ≤ toksL.length ∧ toksL.length ≤ 8 ∧
+      1 ≤ toksR.length ∧ toksR.length ≤ 8 ∧
+      2 ≤ toksL.length + toksR.length ∧
+      (∀ t : TokL, t ∈ toksL ∧ 1 ≤ (specL.word t).length ∧ (specL.word t).length ≤ 8 ∧
+        1 ≤ specL.offset t ∧ specL.stride t ≤ 8 ∧ specL.offset t ≤ 2 ∧
+        (specL.stride t = 0 → specL.offset t = 1) ∧
+        ((specL.word t).length = 1 → 1 ≤ specL.stride t) ∧
+        (2 ≤ (specL.word t).length →
+          ∃ a ∈ specL.word t, ∃ b ∈ specL.word t, a ≠ b)) ∧
+      (∀ t : TokR, t ∈ toksR ∧ 1 ≤ (specR.word t).length ∧ (specR.word t).length ≤ 8 ∧
+        1 ≤ specR.offset t ∧ specR.stride t ≤ 8 ∧ specR.offset t ≤ 2 ∧
+        (specR.stride t = 0 → specR.offset t = 1) ∧
+        ((specR.word t).length = 1 → 1 ≤ specR.stride t) ∧
+        (2 ≤ (specR.word t).length →
+          ∃ a ∈ specR.word t, ∃ b ∈ specR.word t, a ≠ b))) ∧
+    IsValidGuardedStackModes specL specR modeIsRight modePfxL modePfxR evalStackCfg ∧
+    (∀ s₁ s₂, ValidState s₁ → ValidState s₂ → evalStackCfg s₁ = evalStackCfg s₂ → s₁ = s₂) ∧
+    (∀ cfg, IsInGuardedStackSystem cfg ↔ ∃ s, ValidState s ∧ cfg = evalStackCfg s) ∧
+    (∀ s, ValidState s →
+      GuardedMergedFrames specL s.L ∧ GuardedMergedFrames specR s.R ∧
+      NoAdjStride0 specL s.L ∧ NoAdjStride0 specR s.R ∧
+      NoTripleCommute specL s.L ∧ NoTripleCommute specR s.R ∧
+      NoAdjNonPrimRawNonComm specL s.L ∧ NoAdjNonPrimRawNonComm specR s.R ∧
+      No3DistinctNonPrimGe2 specL s.L ∧ No3DistinctNonPrimGe2 specR s.R ∧
+      GuardedAnchoredFrames specL s.L ∧ GuardedAnchoredFrames specR s.R) ∧
+    IsTrulyNowhereDenseFamily ValidState (fun s => encGuardedHalf specL s.L) ∧
+    IsTrulyNowhereDenseFamily ValidState (fun s => encGuardedHalf specR s.R) ∧
+    (2 ≤ (specL.word tL).length ∧ 1 ≤ specL.stride tL ∧
+      (0 : Fin (k + 2)) ∈ specL.word tL ∧ (∃ x ∈ specL.word tL, x ≠ 0) ∧
+      ∀ s, ValidState s → GuardedCoalescedWord specL tL s.L) ∧
+    (2 ≤ (specR.word tR).length ∧ 1 ≤ specR.stride tR ∧
+      (0 : Fin (k + 2)) ∈ specR.word tR ∧ (∃ x ∈ specR.word tR, x ≠ 0) ∧
+      ∀ s, ValidState s → GuardedCoalescedWord specR tR s.R) ∧
+    (∃ q_elim : Λ, ∀ s, ValidState s → (evalStackCfg s).q ≠ some q_elim) ∧
+    (∀ s s', ValidState s → stepStack s = some s' →
+      ValidState s' ∧ ∃ n,
+        UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode)
+          (gsEffCushionLen specL (modePfxL s.mode) s.L)
+          (gsEffCushionLen specR (modePfxR s.mode) s.R)
+          (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+          (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+          s.L s'.L s.R s'.R n ∧
+        (modeIsRight s.mode = true → modeIsRight s'.mode = false →
+          GSFinalStepDir M (evalStackCfg s) n Dir.left) ∧
+        (modeIsRight s.mode = false → modeIsRight s'.mode = true →
+          GSFinalStepDir M (evalStackCfg s) n Dir.right) ∧
+        ((evalStackCfg s) [M]⊢^{n} evalStackCfg s')) ∧
+    (∀ s, ValidState s → stepStack s = none →
+      ∃ (n_h : ℕ) (cfg_h : Cfg (Fin (k + 2)) Λ),
+        n_h ≤ 64 ∧ ((evalStackCfg s) [M]⊢^{n_h} cfg_h) ∧ (step M cfg_h).isNone) ∧
+    (∃ s_depth : ℕ → GuardedStackState StackMode TokL TokR,
+      ∀ D : ℕ, ValidState (s_depth D) ∧
+        D ≤ (s_depth D).L.length + (s_depth D).R.length) ∧
+    (∃ s_sweep : ℕ → GuardedStackState StackMode TokL TokR,
+      ∀ D : ℕ, ValidState (s_sweep D) ∧
+        ∃ s' n,
+          stepStack (s_sweep D) = some s' ∧
+          D + 1 ≤ n ∧
+          UnifiedJBLU specL specR (modeIsRight (s_sweep D).mode) (modeIsRight s'.mode)
+            (gsEffCushionLen specL (modePfxL (s_sweep D).mode) (s_sweep D).L)
+            (gsEffCushionLen specR (modePfxR (s_sweep D).mode) (s_sweep D).R)
+            (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+            (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+            (s_sweep D).L s'.L (s_sweep D).R s'.R n ∧
+          (modeIsRight (s_sweep D).mode = true → modeIsRight s'.mode = false →
+            GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.left) ∧
+          (modeIsRight (s_sweep D).mode = false → modeIsRight s'.mode = true →
+            GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.right) ∧
+          ((evalStackCfg (s_sweep D)) [M]⊢^{n} evalStackCfg s') ∧
+          ((∃ u pfx rest,
+              (s_sweep D).L = u ++ rest ∧ s'.L = pfx ++ rest ∧
+              D + guardedStackBitLen specL pfx ≤ guardedStackBitLen specL u) ∨
+           (∃ u pfx rest,
+              (s_sweep D).R = u ++ rest ∧ s'.R = pfx ++ rest ∧
+              D + guardedStackBitLen specR pfx ≤ guardedStackBitLen specR u))) ∧
+    ∃ s₀ : GuardedStackState StackMode TokL TokR,
+      ValidState s₀ ∧
+      s₀.L.length + s₀.R.length ≤ 6 ∧
+      ((init []) [M]⊢⁺ evalStackCfg s₀) ∧
+      (∃ (n_grow1 n_grow2 : ℕ) (s_g1 s_g2 : GuardedStackState StackMode TokL TokR),
+        8 ≤ n_grow1 ∧ n_grow1 < n_grow2 ∧ n_grow2 ≤ 16384 ∧
+        iterGuardedStack stepStack n_grow1 s₀ = some s_g1 ∧
+        iterGuardedStack stepStack n_grow2 s₀ = some s_g2 ∧
+        12 ≤ guardedTotalBitLen specL specR s_g1 ∧
+        guardedTotalBitLen specL specR s_g1 + 12 ≤ guardedTotalBitLen specL specR s_g2 ∧
+        2 ≤ s_g1.L.length + s_g1.R.length) ∧
+      (∃ (k_orbL : ℕ) (s_orbL s_orbL' : GuardedStackState StackMode TokL TokR),
+        k_orbL ≤ 16384 ∧
+        iterGuardedStack stepStack k_orbL s₀ = some s_orbL ∧
+        stepStack s_orbL = some s_orbL' ∧
+        ∃ d rest, s_orbL.L = (tL, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbL.L s_orbL'.L) ∧
+      (∃ (k_orbR : ℕ) (s_orbR s_orbR' : GuardedStackState StackMode TokL TokR),
+        k_orbR ≤ 16384 ∧
+        iterGuardedStack stepStack k_orbR s₀ = some s_orbR ∧
+        stepStack s_orbR = some s_orbR' ∧
+        ∃ d rest, s_orbR.R = (tR, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbR.R s_orbR'.R) ∧
+      (∀ m : StackMode, ∃ (n_m : ℕ) (s_m : GuardedStackState StackMode TokL TokR),
+        n_m ≤ 2048 ∧ iterGuardedStack stepStack n_m s₀ = some s_m ∧ s_m.mode = m)
+
+-- END TRUSTED DEFINITIONS
+
+namespace GuardedStack
+
+/-- Named witness bundle for `HasGuardedStackReduction M`, compiling directly to the canonical
+    existential spine while giving every proof obligation a readable field name. -/
+structure GuardedStackWitness {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    (M : Machine (Fin (k + 2)) Λ) where
+  StackMode : Type
+  TokL : Type
+  TokR : Type
+  specL : GuardedStackSpec (Fin (k + 2)) TokL
+  specR : GuardedStackSpec (Fin (k + 2)) TokR
+  ValidState : GuardedStackState StackMode TokL TokR → Prop
+  evalStackCfg : GuardedStackState StackMode TokL TokR → Cfg (Fin (k + 2)) Λ
+  stepStack : GuardedStackState StackMode TokL TokR →
+    Option (GuardedStackState StackMode TokL TokR)
+  IsInGuardedStackSystem : Cfg (Fin (k + 2)) Λ → Prop
+  modeIsRight : StackMode → Bool
+  modePfxL : StackMode → List (Fin (k + 2))
+  modePfxR : StackMode → List (Fin (k + 2))
+  tL : TokL
+  tR : TokR
+  baseL_le : specL.base.length ≤ 8
+  baseR_le : specR.base.length ≤ 8
+  wordL_inj : Function.Injective specL.word
+  wordR_inj : Function.Injective specR.word
+  modes : List StackMode
+  modes_nodup : modes.Nodup
+  modes_pos : 1 ≤ modes.length
+  modes_le : modes.length ≤ 8
+  modes_mem : ∀ m : StackMode, m ∈ modes
+  toksL : List TokL
+  toksR : List TokR
+  toksL_nodup : toksL.Nodup
+  toksR_nodup : toksR.Nodup
+  toksL_pos : 1 ≤ toksL.length
+  toksL_le : toksL.length ≤ 8
+  toksR_pos : 1 ≤ toksR.length
+  toksR_le : toksR.length ≤ 8
+  toks_sum_ge : 2 ≤ toksL.length + toksR.length
+  toksL_wf : ∀ t : TokL, t ∈ toksL ∧ 1 ≤ (specL.word t).length ∧ (specL.word t).length ≤ 8 ∧
+    1 ≤ specL.offset t ∧ specL.stride t ≤ 8 ∧ specL.offset t ≤ 2 ∧
+    (specL.stride t = 0 → specL.offset t = 1) ∧
+    ((specL.word t).length = 1 → 1 ≤ specL.stride t) ∧
+    (2 ≤ (specL.word t).length →
+      ∃ a ∈ specL.word t, ∃ b ∈ specL.word t, a ≠ b)
+  toksR_wf : ∀ t : TokR, t ∈ toksR ∧ 1 ≤ (specR.word t).length ∧ (specR.word t).length ≤ 8 ∧
+    1 ≤ specR.offset t ∧ specR.stride t ≤ 8 ∧ specR.offset t ≤ 2 ∧
+    (specR.stride t = 0 → specR.offset t = 1) ∧
+    ((specR.word t).length = 1 → 1 ≤ specR.stride t) ∧
+    (2 ≤ (specR.word t).length →
+      ∃ a ∈ specR.word t, ∃ b ∈ specR.word t, a ≠ b)
+  valid_modes : IsValidGuardedStackModes specL specR modeIsRight modePfxL modePfxR evalStackCfg
+  eval_injective : ∀ s₁ s₂,
+      ValidState s₁ → ValidState s₂ → evalStackCfg s₁ = evalStackCfg s₂ → s₁ = s₂
+  in_system_iff : ∀ cfg, IsInGuardedStackSystem cfg ↔ ∃ s, ValidState s ∧ cfg = evalStackCfg s
+  valid_frames : ∀ s, ValidState s →
+    GuardedMergedFrames specL s.L ∧ GuardedMergedFrames specR s.R ∧
+    NoAdjStride0 specL s.L ∧ NoAdjStride0 specR s.R ∧
+    NoTripleCommute specL s.L ∧ NoTripleCommute specR s.R ∧
+    NoAdjNonPrimRawNonComm specL s.L ∧ NoAdjNonPrimRawNonComm specR s.R ∧
+    No3DistinctNonPrimGe2 specL s.L ∧ No3DistinctNonPrimGe2 specR s.R ∧
+    GuardedAnchoredFrames specL s.L ∧ GuardedAnchoredFrames specR s.R
+  nowhere_dense_L : IsTrulyNowhereDenseFamily ValidState (fun s => encGuardedHalf specL s.L)
+  nowhere_dense_R : IsTrulyNowhereDenseFamily ValidState (fun s => encGuardedHalf specR s.R)
+  coalesced_word_L : 2 ≤ (specL.word tL).length ∧ 1 ≤ specL.stride tL ∧
+    (0 : Fin (k + 2)) ∈ specL.word tL ∧ (∃ x ∈ specL.word tL, x ≠ 0) ∧
+    ∀ s, ValidState s → GuardedCoalescedWord specL tL s.L
+  coalesced_word_R : 2 ≤ (specR.word tR).length ∧ 1 ≤ specR.stride tR ∧
+    (0 : Fin (k + 2)) ∈ specR.word tR ∧ (∃ x ∈ specR.word tR, x ≠ 0) ∧
+    ∀ s, ValidState s → GuardedCoalescedWord specR tR s.R
+  state_eliminated : ∃ q_elim : Λ, ∀ s, ValidState s → (evalStackCfg s).q ≠ some q_elim
+  step_sound : ∀ s s', ValidState s → stepStack s = some s' →
+    ValidState s' ∧ ∃ n,
+      UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode)
+        (gsEffCushionLen specL (modePfxL s.mode) s.L)
+        (gsEffCushionLen specR (modePfxR s.mode) s.R)
+        (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+        (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+        s.L s'.L s.R s'.R n ∧
+      (modeIsRight s.mode = true → modeIsRight s'.mode = false →
+        GSFinalStepDir M (evalStackCfg s) n Dir.left) ∧
+      (modeIsRight s.mode = false → modeIsRight s'.mode = true →
+        GSFinalStepDir M (evalStackCfg s) n Dir.right) ∧
+      ((evalStackCfg s) [M]⊢^{n} evalStackCfg s')
+  step_none_halts : ∀ s, ValidState s → stepStack s = none →
+    ∃ (n_h : ℕ) (cfg_h : Cfg (Fin (k + 2)) Λ),
+      n_h ≤ 64 ∧ ((evalStackCfg s) [M]⊢^{n_h} cfg_h) ∧ (step M cfg_h).isNone
+  s_depth : ℕ → GuardedStackState StackMode TokL TokR
+  depth_unbounded : ∀ D : ℕ, ValidState (s_depth D) ∧
+    D ≤ (s_depth D).L.length + (s_depth D).R.length
+  s_sweep : ℕ → GuardedStackState StackMode TokL TokR
+  sweep_unbounded : ∀ D : ℕ, ValidState (s_sweep D) ∧
+    ∃ s' n,
+      stepStack (s_sweep D) = some s' ∧
+      D + 1 ≤ n ∧
+      UnifiedJBLU specL specR (modeIsRight (s_sweep D).mode) (modeIsRight s'.mode)
+        (gsEffCushionLen specL (modePfxL (s_sweep D).mode) (s_sweep D).L)
+        (gsEffCushionLen specR (modePfxR (s_sweep D).mode) (s_sweep D).R)
+        (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+        (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+        (s_sweep D).L s'.L (s_sweep D).R s'.R n ∧
+      (modeIsRight (s_sweep D).mode = true → modeIsRight s'.mode = false →
+        GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.left) ∧
+      (modeIsRight (s_sweep D).mode = false → modeIsRight s'.mode = true →
+        GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.right) ∧
+      ((evalStackCfg (s_sweep D)) [M]⊢^{n} evalStackCfg s') ∧
+      ((∃ u pfx rest,
+          (s_sweep D).L = u ++ rest ∧ s'.L = pfx ++ rest ∧
+          D + guardedStackBitLen specL pfx ≤ guardedStackBitLen specL u) ∨
+       (∃ u pfx rest,
+          (s_sweep D).R = u ++ rest ∧ s'.R = pfx ++ rest ∧
+          D + guardedStackBitLen specR pfx ≤ guardedStackBitLen specR u))
+  s₀ : GuardedStackState StackMode TokL TokR
+  init_valid : ValidState s₀
+  init_compact : s₀.L.length + s₀.R.length ≤ 6
+  init_reaches : (init []) [M]⊢⁺ evalStackCfg s₀
+  orbit_growth : ∃ (n_grow1 n_grow2 : ℕ) (s_g1 s_g2 : GuardedStackState StackMode TokL TokR),
+    8 ≤ n_grow1 ∧ n_grow1 < n_grow2 ∧ n_grow2 ≤ 16384 ∧
+    iterGuardedStack stepStack n_grow1 s₀ = some s_g1 ∧
+    iterGuardedStack stepStack n_grow2 s₀ = some s_g2 ∧
+    12 ≤ guardedTotalBitLen specL specR s_g1 ∧
+    guardedTotalBitLen specL specR s_g1 + 12 ≤ guardedTotalBitLen specL specR s_g2 ∧
+    2 ≤ s_g1.L.length + s_g1.R.length
+  orbit_word_sweep_L : ∃ (k_orbL : ℕ) (s_orbL s_orbL' : GuardedStackState StackMode TokL TokR),
+    k_orbL ≤ 16384 ∧
+    iterGuardedStack stepStack k_orbL s₀ = some s_orbL ∧
+    stepStack s_orbL = some s_orbL' ∧
+    ∃ d rest, s_orbL.L = (tL, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbL.L s_orbL'.L
+  orbit_word_sweep_R : ∃ (k_orbR : ℕ) (s_orbR s_orbR' : GuardedStackState StackMode TokL TokR),
+    k_orbR ≤ 16384 ∧
+    iterGuardedStack stepStack k_orbR s₀ = some s_orbR ∧
+    stepStack s_orbR = some s_orbR' ∧
+    ∃ d rest, s_orbR.R = (tR, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbR.R s_orbR'.R
+  modes_visited : ∀ m : StackMode, ∃ (n_m : ℕ) (s_m : GuardedStackState StackMode TokL TokR),
+    n_m ≤ 2048 ∧ iterGuardedStack stepStack n_m s₀ = some s_m ∧ s_m.mode = m
+
+/-- Converts a `GuardedStackWitness M` into `HasGuardedStackReduction M`. -/
+theorem GuardedStackWitness.toHasGuardedStackReduction {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M) :
+    HasGuardedStackReduction M :=
+  ⟨W.StackMode, W.TokL, W.TokR, W.specL, W.specR, W.ValidState, W.evalStackCfg, W.stepStack,
+    W.IsInGuardedStackSystem, W.modeIsRight, W.modePfxL, W.modePfxR, W.tL, W.tR,
+    W.baseL_le, W.baseR_le, W.wordL_inj, W.wordR_inj,
+    ⟨W.modes, W.modes_nodup, W.modes_pos, W.modes_le, W.modes_mem⟩,
+    ⟨W.toksL, W.toksR, W.toksL_nodup, W.toksR_nodup, W.toksL_pos, W.toksL_le,
+      W.toksR_pos, W.toksR_le, W.toks_sum_ge, W.toksL_wf, W.toksR_wf⟩,
+    W.valid_modes, W.eval_injective, W.in_system_iff, W.valid_frames,
+    W.nowhere_dense_L, W.nowhere_dense_R,
+    W.coalesced_word_L, W.coalesced_word_R, W.state_eliminated,
+    W.step_sound, W.step_none_halts,
+    ⟨W.s_depth, W.depth_unbounded⟩, ⟨W.s_sweep, W.sweep_unbounded⟩,
+    ⟨W.s₀, W.init_valid, W.init_compact, W.init_reaches, W.orbit_growth,
+      W.orbit_word_sweep_L, W.orbit_word_sweep_R, W.modes_visited⟩⟩
+
+/-! ### Definitional Bridge from Zero-Register `WordStackSpec` (`numRegs = 0`) -/
+
+/-- Zero-overhead projection of a `WordStackSpec Γ Tok 0` to `GuardedStackSpec Γ Tok`. -/
+@[reducible] def ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁} (ws : WordStackSpec Γ Tok 0) :
+    GuardedStackSpec Γ Tok where
+  word := ws.word
+  stride := ws.stride
+  offset := ws.offset
+  base := ws.base
+
+@[simp] theorem encGuardedHalf_ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁} [Inhabited Γ]
+    (ws : WordStackSpec Γ Tok 0) (r : Fin 0 → ℕ) :
+    ∀ xs : List (Tok × ℕ), encGuardedHalf (ofWordStackSpec ws) xs = encHalf ws r xs
+  | [] => rfl
+  | _ :: rest => congrArg (_ +> ·) (encGuardedHalf_ofWordStackSpec ws r rest)
+
+@[simp] theorem guardedFrameBitLen_ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁}
+    (ws : WordStackSpec Γ Tok 0) (f : Tok × ℕ) :
+    guardedFrameBitLen (ofWordStackSpec ws) f = frameBitLen ws f := rfl
+
+@[simp] theorem guardedTopBitLen_ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁}
+    (ws : WordStackSpec Γ Tok 0) (xs : List (Tok × ℕ)) :
+    guardedTopBitLen (ofWordStackSpec ws) xs = topFrameBitLen ws xs := by
+  cases xs <;> rfl
+
+@[simp] theorem guardedStackBitLen_ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁}
+    (ws : WordStackSpec Γ Tok 0) :
+    ∀ xs : List (Tok × ℕ), guardedStackBitLen (ofWordStackSpec ws) xs = stackBitLen ws xs
+  | [] => rfl
+  | _ :: rest => congrArg (_ + ·) (guardedStackBitLen_ofWordStackSpec ws rest)
+
+theorem guardedMergedFrames_ofWordStackSpec {Γ : Type u₁} {Tok : Type v₁}
+    (ws : WordStackSpec Γ Tok 0) :
+    ∀ xs : List (Tok × ℕ), MergedRunFrames ws xs → GuardedMergedFrames (ofWordStackSpec ws) xs
+  | [], _ => trivial
+  | [_], h => h
+  | _ :: f₂ :: rest, ⟨h1, h2, h3⟩ =>
+      ⟨h1, h2, guardedMergedFrames_ofWordStackSpec ws (f₂ :: rest) h3⟩
+
+theorem guardedAnchoredFrames_ofWordStackSpec {k : ℕ} {Tok : Type u₁}
+    (ws : WordStackSpec (Fin (k + 2)) Tok 0) :
+    ∀ xs : List (Tok × ℕ), AnchoredFrames ws xs → GuardedAnchoredFrames (ofWordStackSpec ws) xs
+  | [], _ => trivial
+  | [_], h => h
+  | _ :: f₂ :: rest, h => guardedAnchoredFrames_ofWordStackSpec ws (f₂ :: rest) h
+
+/-! ### Iteration Algebra & Constructive Soundness Theorems (`IsHalt` / `IsNotHalt`) -/
+
+@[simp] theorem iterGuardedStack_zero {S : Type u₁} (f : S → Option S) (s : S) :
+    iterGuardedStack f 0 s = some s := rfl
+
+@[simp] theorem iterGuardedStack_succ {S : Type u₁} (f : S → Option S) (k : ℕ) (s : S) :
+    iterGuardedStack f (k + 1) s = (f s).bind (iterGuardedStack f k) := by
+  cases h : f s <;> simp [iterGuardedStack, h]
+
+theorem iterGuardedStack_add {S : Type u₁} (f : S → Option S) :
+    ∀ (m n : ℕ) (s : S),
+      iterGuardedStack f (m + n) s = (iterGuardedStack f m s).bind (iterGuardedStack f n)
+  | 0, _, _ => by simp [iterGuardedStack]
+  | m + 1, n, s => by
+      rw [Nat.succ_add, iterGuardedStack_succ, iterGuardedStack_succ]
+      cases f s with
+      | none => rfl
+      | some s' => exact iterGuardedStack_add f m n s'
+
+theorem iterGuardedStack_one {S : Type u₁} (f : S → Option S) (s : S) :
+    iterGuardedStack f 1 s = f s := by
+  cases h : f s <;> simp [iterGuardedStack, h]
+
+private theorem multiStep_trans {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {c₁ c₂ c₃ : Cfg Γ Λ} {m n : ℕ}
+    (h₁ : c₁ [M]⊢^{m} c₂) (h₂ : c₂ [M]⊢^{n} c₃) :
+    c₁ [M]⊢^{m + n} c₃ := by
+  unfold multiStep at *
+  rw [Nat.add_comm m n, Function.iterate_add_apply]
+  rcases h : (Option.bind · (step M))^[m] (some c₁) with _ | c'
+  · rw [h] at h₁; nomatch h₁
+  · rw [h] at h₁; cases h₁; exact h₂
+
+private theorem multiStep_none_of_step_none {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {cfg : Cfg Γ Λ} (hnone : (step M cfg).isNone = true) :
+    ∀ r : ℕ, multiStep M cfg (r + 1) = none
+  | 0 => by
+      unfold multiStep
+      cases hs : step M cfg with
+      | none => simp [hs]
+      | some _ => rw [hs] at hnone; nomatch hnone
+  | r + 1 => by
+      have ih := multiStep_none_of_step_none hnone r
+      unfold multiStep at ih ⊢
+      rw [Function.iterate_succ_apply', ih]
+      rfl
+
+private theorem multiStep_split_after {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {c₀ cfg : Cfg Γ Λ} {m r : ℕ}
+    (hm : multiStep M c₀ m = some cfg) :
+    multiStep M c₀ (m + r) = multiStep M cfg r := by
+  unfold multiStep at hm ⊢
+  rw [Nat.add_comm m r, Function.iterate_add_apply, hm]
+
+/-- Every state reached by `iterGuardedStack` from `s₀` satisfies `ValidState` and is reached
+    from `init []` in at least `k + 1` raw TM steps. -/
+theorem GuardedStackWitness.iter_valid_and_reaches {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M) :
+    ∀ (m : ℕ) {s : GuardedStackState W.StackMode W.TokL W.TokR},
+      iterGuardedStack W.stepStack m W.s₀ = some s →
+      W.ValidState s ∧ ∃ N, m + 1 ≤ N ∧ ((init []) [M]⊢^{N} W.evalStackCfg s)
+  | 0, s, h => by
+      simp only [iterGuardedStack_zero, Option.some.injEq] at h
+      subst h
+      rcases W.init_reaches with ⟨N₀, hN₀, hms₀⟩
+      exact ⟨W.init_valid, N₀, by omega, hms₀⟩
+  | m + 1, s, h => by
+      have hsplit : iterGuardedStack W.stepStack (m + 1) W.s₀ =
+          (iterGuardedStack W.stepStack m W.s₀).bind (iterGuardedStack W.stepStack 1) :=
+        iterGuardedStack_add W.stepStack m 1 W.s₀
+      rw [hsplit] at h
+      rcases hm : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+      · rw [hm] at h; nomatch h
+      · rw [hm] at h
+        change iterGuardedStack W.stepStack 1 s_m = some s at h
+        rw [iterGuardedStack_one] at h
+        rcases W.iter_valid_and_reaches m hm with ⟨hval_m, N₁, hN₁, hreach_m⟩
+        rcases W.step_sound s_m s hval_m h with ⟨hval_s, n₂, hprog, _, _, hstep⟩
+        exact ⟨hval_s, N₁ + n₂, by have := hprog.1; omega, multiStep_trans hreach_m hstep⟩
+
+/-- Constructive extraction of the halting macro-step when `iterGuardedStack` returns `none`. -/
+theorem extract_iter_none {S : Type u₁} (f : S → Option S) :
+    ∀ (m : ℕ) (s₀ : S),
+      iterGuardedStack f m s₀ = none →
+      ∃ j s, j < m ∧ iterGuardedStack f j s₀ = some s ∧ f s = none
+  | 0, _, h => nomatch h
+  | m + 1, s₀, h => by
+      rw [iterGuardedStack_succ] at h
+      cases hfs : f s₀ with
+      | none => exact ⟨0, s₀, Nat.zero_lt_succ m, rfl, hfs⟩
+      | some s₁ =>
+          rw [hfs] at h
+          rcases extract_iter_none f m s₁ h with ⟨j, s, hj, hij, hnone⟩
+          refine ⟨j + 1, s, Nat.succ_lt_succ hj, ?_, hnone⟩
+          simp [iterGuardedStack_succ, hfs, hij]
+
+/-- **Soundness Theorem 1 (Halting Exit)**: if `iterGuardedStack W.stepStack k W.s₀ = none`,
+    then `M` genuinely halts from `init []` (`IsHalt M`). -/
+theorem GuardedStackWitness.halts_of_iter_none {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M)
+    {m : ℕ} (hnone : iterGuardedStack W.stepStack m W.s₀ = none) :
+    IsHalt M := by
+  rcases extract_iter_none W.stepStack m W.s₀ hnone with ⟨j, s, _, hij, hs_none⟩
+  rcases W.iter_valid_and_reaches j hij with ⟨hval, N, _, hreach⟩
+  rcases W.step_none_halts s hval hs_none with ⟨n_h, cfg_h, _, hms_h, hhalt⟩
+  exact ⟨cfg_h, ⟨N + n_h, multiStep_trans hreach hms_h⟩, hhalt⟩
+
+/-- **Soundness Theorem 2 (Non-Halting Soundness)**: if `iterGuardedStack W.stepStack k W.s₀` is
+    `some` for every `k : ℕ`, then `M` never halts on the blank tape (`IsNotHalt M`). -/
+theorem GuardedStackWitness.isNotHalt_of_iter_some {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M)
+    (htotal_orb : ∀ m : ℕ, (iterGuardedStack W.stepStack m W.s₀).isSome = true) :
+    IsNotHalt M := by
+  intro cfg ⟨m, hm⟩
+  rcases hiter : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+  · have hc := htotal_orb m; rw [hiter] at hc; nomatch hc
+  · rcases W.iter_valid_and_reaches m hiter with ⟨_, N, hN, hreachN⟩
+    cases hs : step M cfg with
+    | some _ => rfl
+    | none =>
+        have hsplit : N = m + ((N - (m + 1)) + 1) := by omega
+        rw [hsplit, multiStep_split_after hm,
+          multiStep_none_of_step_none (by simp [hs])] at hreachN
+        nomatch hreachN
+
+/-- Corollary: if `W.stepStack` is total on `W.ValidState`, then `IsNotHalt M`. -/
+theorem GuardedStackWitness.isNotHalt_of_total {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M)
+    (htotal : ∀ s, W.ValidState s → (W.stepStack s).isSome = true) :
+    IsNotHalt M := by
+  refine W.isNotHalt_of_iter_some ?_
+  intro m
+  suffices ∃ s, iterGuardedStack W.stepStack m W.s₀ = some s by
+    rcases this with ⟨s, hs⟩; simp [hs]
+  induction m with
+  | zero => exact ⟨W.s₀, rfl⟩
+  | succ m ih =>
+      rcases ih with ⟨s_m, hs_m⟩
+      rcases W.iter_valid_and_reaches m hs_m with ⟨hval_m, _⟩
+      rcases hst : W.stepStack s_m with _ | s'
+      · have hc := htotal s_m hval_m; rw [hst] at hc; nomatch hc
+      · refine ⟨s', ?_⟩
+        rw [show m + 1 = m + 1 from rfl, iterGuardedStack_add W.stepStack m 1 W.s₀, hs_m]
+        simp [iterGuardedStack, hst]
+
+/-- **Soundness Theorem 3 (Constructive Biconditional Halting Equivalence)**:
+    `M` halts on `init []` if and only if the guarded macro-orbit from `W.s₀` reaches `none`. -/
+theorem GuardedStackWitness.isHalt_iff {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : GuardedStackWitness M) :
+    IsHalt M ↔ ∃ j s, iterGuardedStack W.stepStack j W.s₀ = some s ∧ W.stepStack s = none := by
+  constructor
+  · rintro ⟨cfg, ⟨m, hm⟩, hnone⟩
+    rcases hiter : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+    · rcases extract_iter_none W.stepStack m W.s₀ hiter with ⟨j, s, _, hij, hs_none⟩
+      exact ⟨j, s, hij, hs_none⟩
+    · rcases W.iter_valid_and_reaches m hiter with ⟨_, N, hN, hreachN⟩
+      have hsplit : N = m + ((N - (m + 1)) + 1) := by omega
+      rw [hsplit, multiStep_split_after hm, multiStep_none_of_step_none hnone] at hreachN
+      nomatch hreachN
+  · rintro ⟨j, s, hij, hs_none⟩
+    have hnone_succ : iterGuardedStack W.stepStack (j + 1) W.s₀ = none := by
+      rw [iterGuardedStack_add W.stepStack j 1 W.s₀, hij]
+      simp [iterGuardedStack, hs_none]
+    exact W.halts_of_iter_none hnone_succ
+
+/-- **Anti-Vacuity & Anti-1-Step-Unrolling Theorem**:
+    Every `HasGuardedStackReduction M` admits valid states of arbitrarily large encoded bit-length
+    and single macro-transitions requiring arbitrarily many raw TM steps (`∀ C, ∃ s s' n,
+        C ≤ n`). -/
+theorem hasGuardedStackReduction_unbounded {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (h : HasGuardedStackReduction M) :
+    ∀ C : ℕ, ∃ (cfg₁ cfg₂ : Cfg (Fin (k + 2)) Λ) (n : ℕ),
+      C + 1 ≤ n ∧ (cfg₁ [M]⊢^{n} cfg₂) := by
+  rcases h with ⟨StackMode, TokL, TokR, specL, specR, ValidState, evalStackCfg, stepStack,
+    IsInGuardedStackSystem, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    ⟨s_sweep, hsweep⟩, _⟩
+  intro C
+  rcases hsweep C with ⟨_, s', n, _, hCn, _, _, _, hreach, _⟩
+  exact ⟨evalStackCfg (s_sweep C), evalStackCfg s', n, hCn, hreach⟩
+
+end GuardedStack
+
+section TrulyNowhereDenseHelpers
+
+private def takeBlankPrefix {Γ : Type u₁} [Inhabited Γ] : ℕ → ListBlank Γ → List Γ
+  | 0, _ => []
+  | n + 1, t => t.head :: takeBlankPrefix n t.tail
+
+private theorem nth_cons_zero_aux {Γ : Type u₁} [Inhabited Γ] (a : Γ) (t : ListBlank Γ) :
+    (a >> t).nth 0 = a := by
+  rw [ListBlank.nth_zero, ListBlank.head_cons]
+
+private theorem nth_cons_succ_aux {Γ : Type u₁} [Inhabited Γ] (a : Γ) (t : ListBlank Γ) (n : ℕ) :
+    (a >> t).nth (n + 1) = t.nth n := by
+  rw [ListBlank.nth_succ, ListBlank.tail_cons]
+
+private theorem nth_append_lt_aux {Γ : Type u₁} [Inhabited Γ] :
+    ∀ (l : List Γ) (t : ListBlank Γ) (i : ℕ) (hi : i < l.length),
+      (l +> t).nth i = l[i]
+  | [], _, _, hi => absurd hi (Nat.not_lt_zero _)
+  | a :: l, t, 0, _ => nth_cons_zero_aux a (l +> t)
+  | a :: l, t, i + 1, hi => by
+      change (a >> (l +> t)).nth (i + 1) = l[i]'(Nat.lt_of_succ_lt_succ hi)
+      rw [nth_cons_succ_aux]
+      exact nth_append_lt_aux l t i (Nat.lt_of_succ_lt_succ hi)
+
+private theorem takeBlankPrefix_length {Γ : Type u₁} [Inhabited Γ] :
+    ∀ (n : ℕ) (t : ListBlank Γ), (takeBlankPrefix n t).length = n
+  | 0, _ => rfl
+  | n + 1, t => congrArg Nat.succ (takeBlankPrefix_length n t.tail)
+
+private theorem nth_takeBlankPrefix_lt {Γ : Type u₁} [Inhabited Γ] :
+    ∀ (n : ℕ) (t : ListBlank Γ) (i : ℕ) (hi : i < n),
+      (takeBlankPrefix n t)[i]'(by rw [takeBlankPrefix_length]; exact hi) = t.nth i
+  | 0, _, _, hi => absurd hi (Nat.not_lt_zero _)
+  | n + 1, t, 0, _ => by
+      change t.head = t.nth 0
+      exact (ListBlank.nth_zero t).symm
+  | n + 1, t, i + 1, hi => by
+      have ih := nth_takeBlankPrefix_lt n t.tail i (Nat.lt_of_succ_lt_succ hi)
+      rw [ListBlank.nth_succ]
+      exact ih
+
+/-- Monotonicity: cylinder-exclusion nowhere-density strictly implies the legacy empty-interior
+    predicate `IsNowhereDenseFamily`. -/
+theorem IsTrulyNowhereDenseFamily.toIsNowhereDenseFamily {Γ : Type u₁} {S : Type v₁} [Inhabited Γ]
+    {Valid : S → Prop} {enc : S → ListBlank Γ}
+    (h : IsTrulyNowhereDenseFamily Valid enc) :
+    IsNowhereDenseFamily Valid enc := by
+  intro s hs n
+  rcases h s hs n with ⟨ext, _, hforb⟩
+  let pref := takeBlankPrefix n (enc s)
+  have hplen : pref.length = n := takeBlankPrefix_length n (enc s)
+  refine ⟨(pref ++ ext) +> (default : ListBlank Γ), ?_, ?_⟩
+  · intro i hi
+    have hi' : i < pref.length := by omega
+    have hlt : i < (pref ++ ext).length := by simp [List.length_append]; omega
+    rw [nth_append_lt_aux (pref ++ ext) default i hlt]
+    rw [List.getElem_append_left hi']
+    exact nth_takeBlankPrefix_lt n (enc s) i hi
+  · intro s' hs' heq
+    apply hforb s' hs'
+    constructor
+    · intro i hi
+      have hi' : i < pref.length := by omega
+      have hlt : i < (pref ++ ext).length := by simp [List.length_append]; omega
+      rw [heq, nth_append_lt_aux (pref ++ ext) default i hlt, List.getElem_append_left hi']
+      exact nth_takeBlankPrefix_lt n (enc s) i hi
+    · intro j hj
+      have hlt : n + j < (pref ++ ext).length := by simp [List.length_append, hplen]; omega
+      rw [heq, nth_append_lt_aux (pref ++ ext) default (n + j) hlt]
+      have hge : pref.length ≤ n + j := by omega
+      rw [List.getElem_append_right hge]
+      congr 1
+      omega
+
+/-- One-line constructor: any uniform non-empty forbidden finite factor `pat` directly certifies
+    `IsTrulyNowhereDenseFamily` (cylinder exclusion). -/
+theorem isTrulyNowhereDenseFamily_of_noFactor {Γ : Type u₁} {S : Type v₁} [Inhabited Γ]
+    (Valid : S → Prop) (enc : S → ListBlank Γ) (pat : List Γ) (hne : pat ≠ [])
+    (hforb : ∀ s, Valid s → ∀ pos : ℕ,
+      ¬∀ j (hj : j < pat.length), (enc s).nth (pos + j) = pat[j]) :
+    IsTrulyNowhereDenseFamily Valid enc := by
+  intro s _ n
+  exact ⟨pat, hne, fun s' hs' ⟨_, hmatch⟩ => hforb s' hs' n hmatch⟩
+
+end TrulyNowhereDenseHelpers
+
+end
+
+section
+universe u₁ v₁ w₁ x₁ y₁
+
+-- BEGIN TRUSTED DEFINITIONS (DO NOT MODIFY)
+
+/-- Specification for one half-tape of a delimited unary-counter list system. -/
+structure CounterRecordSpec (Γ : Type u₁) (Tok : Type v₁) where
+  delim : Tok → List Γ
+  body : Tok → List Γ
+  sfx : Tok → List Γ
+  stride : Tok → ℕ
+  offset : Tok → ℕ
+
+/-- Evaluates a single counter record `(t, n)` into its `List Γ` bit-segment:
+    `(delim t) ++ ((body t) ^ (stride t * n + offset t)) ++ (sfx t)`. -/
+def evalCounterRecord {Γ : Type u₁} {Tok : Type v₁}
+    (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : List Γ :=
+  spec.delim r.1 ++ ((spec.body r.1) ^ (spec.stride r.1 * r.2 + spec.offset r.1)) ++ spec.sfx r.1
+
+/-- Evaluates a list of delimited unary-counter records `List (Tok × ℕ)` onto `default`. -/
+def encCounterHalf {Γ : Type u₁} {Tok : Type v₁} [Inhabited Γ]
+    (spec : CounterRecordSpec Γ Tok) : List (Tok × ℕ) → ListBlank Γ
+  | [] => default
+  | r :: rs => (evalCounterRecord spec r) +> encCounterHalf spec rs
+
+/-- Symbolic state of a two-sided guarded list-counter system: finite control `mode` plus left
+and right stacks of `(token, count)` counter records. -/
+structure GLCState (Mode : Type u₁) (TokL : Type v₁) (TokR : Type w₁) where
+  mode : Mode
+  L : List (TokL × ℕ)
+  R : List (TokR × ℕ)
+  deriving DecidableEq, Repr
+
+/-- Machine-independent specification of a guarded two-sided list-counter dynamical system over
+tape alphabet `Γ`. Does not reference any TM state type `Λ` or `Machine Γ Λ`. -/
+structure GuardedListCounterSys (Γ : Type u₁) (Mode : Type v₁)
+    (TokL : Type w₁) (TokR : Type x₁) where
+  specL : CounterRecordSpec Γ TokL
+  specR : CounterRecordSpec Γ TokR
+  validState : GLCState Mode TokL TokR → Bool
+  stepMacro : GLCState Mode TokL TokR → Option (GLCState Mode TokL TokR)
+  start : GLCState Mode TokL TokR
+
+/-- Tail-recursive `n`-step macro-orbit iteration: returns `some s_n` if `stepMacro` succeeds `n`
+consecutive times from `s`, or `none` if an earlier step returned `none`. -/
+def iterGuardedMacro {State : Type u₁} (stepMacro : State → Option State) :
+    ℕ → State → Option State
+  | 0, s => some s
+  | n + 1, s =>
+    match stepMacro s with
+    | none => none
+    | some s' => iterGuardedMacro stepMacro n s'
+
+/-- Concrete symbol length of a single counter record `(t, d)`. -/
+def recordBitLen {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok) (r : Tok × ℕ) : ℕ :=
+  (evalCounterRecord spec r).length
+
+/-- Total concrete symbol length of a stack of counter records. -/
+def stackRecordBitLen {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok) :
+    List (Tok × ℕ) → ℕ
+  | [] => 0
+  | r :: rest => recordBitLen spec r + stackRecordBitLen spec rest
+
+/-- Concrete symbol length of the top record of `X` (`0` if `X = []`). -/
+def topRecordBitLen {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok) :
+    List (Tok × ℕ) → ℕ
+  | [] => 0
+  | r :: _ => recordBitLen spec r
+
+/-- Total concrete symbol length across both stacks of `s`. -/
+def totalRecordBitLen {Γ : Type u₁} {Mode : Type v₁} {TokL : Type w₁} {TokR : Type x₁}
+    (specL : CounterRecordSpec Γ TokL) (specR : CounterRecordSpec Γ TokR)
+    (s : GLCState Mode TokL TokR) : ℕ :=
+  stackRecordBitLen specL s.L + stackRecordBitLen specR s.R
+
+/-- Blank-tail canonicalization: if `X` is non-empty, its bottom-most (last) record contains at
+least one non-zero symbol (`≠ 0`), forbidding trailing pure-zero records before `default`. -/
+def AnchoredCounterSide {Γ : Type u₁} {Tok : Type v₁} [OfNat Γ 0]
+    (spec : CounterRecordSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [r] => ∃ x ∈ evalCounterRecord spec r, x ≠ (0 : Γ)
+  | _ :: r₂ :: rest => AnchoredCounterSide spec (r₂ :: rest)
+
+/- Canonical merged counter records:
+- fixed tokens (`stride = 0`) carry count `d = 0`;
+- `NoAdjStride0`: no two adjacent fixed (`stride = 0`) records may appear;
+- no two adjacent pure-body repeatable runs (`delim = [] ∧ sfx = []`) share the same `body` word
+  (while delimited adjacent records with `sfx ≠ []` remain permitted);
+- `NoTripleCommute`: no three consecutive pure-body (`delim = [] ∧ sfx = []`) records may have
+  pairwise commuting bodies (`body₁ ++ body₂ = body₂ ++ body₁ ∧ body₂ ++ body₃ = body₃ ++ body₂`),
+  while preserving length-2 parity pairs and delimited record triples. -/
+def MergedCounterSide {Γ : Type u₁} {Tok : Type v₁}
+    (spec : CounterRecordSpec Γ Tok) : List (Tok × ℕ) → Prop
+  | [] => True
+  | [(t, d)] => spec.stride t = 0 → d = 0
+  | (t₁, d₁) :: (t₂, d₂) :: rest =>
+      (spec.stride t₁ = 0 → d₁ = 0) ∧
+      (spec.stride t₁ = 0 → spec.stride t₂ ≠ 0) ∧
+      ¬(1 ≤ spec.stride t₁ ∧
+        spec.delim t₁ = [] ∧ spec.sfx t₁ = [] ∧
+        spec.delim t₂ = [] ∧ spec.sfx t₂ = [] ∧
+        spec.body t₁ = spec.body t₂) ∧
+      (match rest with
+       | [] => True
+       | (t₃, _) :: _ =>
+           ¬(spec.delim t₁ = [] ∧ spec.sfx t₁ = [] ∧
+             spec.delim t₂ = [] ∧ spec.sfx t₂ = [] ∧
+             spec.delim t₃ = [] ∧ spec.sfx t₃ = [] ∧
+             spec.body t₁ ++ spec.body t₂ = spec.body t₂ ++ spec.body t₁ ∧
+             spec.body t₂ ++ spec.body t₃ = spec.body t₃ ++ spec.body t₂)) ∧
+      MergedCounterSide spec ((t₂, d₂) :: rest)
+
+/-- `ConsumesTopCounter spec X X'`: a single macro-step consumes the entire top record `r` of
+`X = r :: rest`, either leaving a bounded cap `cap ++ rest` (`cap.length ≤ 2` and
+`stackRecordBitLen
+    spec cap ≤ 6`) or merging a bounded `≤ 4`-symbol cap into the next record of `rest`. -/
+def ConsumesTopCounter {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok)
+    (X X' : List (Tok × ℕ)) : Prop :=
+  ∃ r rest, X = r :: rest ∧
+    ((∃ cap, cap.length ≤ 2 ∧ stackRecordBitLen spec cap ≤ 6 ∧ X' = cap ++ rest) ∨
+     (∃ t₂ d₂ d₂' rest₂,
+        rest = (t₂, d₂) :: rest₂ ∧
+        X' = (t₂, d₂') :: rest₂ ∧
+        recordBitLen spec (t₂, d₂') ≤ recordBitLen spec (t₂, d₂) + 4))
+
+/-- Strips trailing `0` symbols from a mode view prefix `v` so blank-tape zeros (`v +> default =
+default`) cannot fabricate phantom cushion bits when the underlying stack is empty. -/
+def glcDropTrailingZeros {Γ : Type u₁} [DecidableEq Γ] [OfNat Γ 0] : List Γ → List Γ
+  | [] => []
+  | x :: xs =>
+      match glcDropTrailingZeros xs with
+      | [] => if x = 0 then [] else [x]
+      | rest => x :: rest
+
+/-- Observable symbol cushion contributed by mode prefix `v : List Γ` in front of stack `X`:
+returns `0` definitionally when `v = []`; when `X ≠ []` (`AnchoredCounterSide` guarantees a
+non-zero symbol in `X`), every cell of `v` is observable (`v.length`); when `X = []`, trailing
+zeros merge into `default` so only `(glcDropTrailingZeros v).length` symbols are observable. -/
+def glcEffCushionLen {Γ : Type u₁} {Tok : Type v₁} [DecidableEq Γ] [OfNat Γ 0]
+    (v : List Γ) (X : List (Tok × ℕ)) : ℕ :=
+  match v, X with
+  | [], _ => 0
+  | _, [] => (glcDropTrailingZeros v).length
+  | _, _ :: _ => v.length
+
+/-- Physical tape-head movement direction `Dir` executed by `M` in a single raw step from `cfg`
+(`none` if `cfg` halts). -/
+def glcStepMoveDir {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) : Cfg Γ Λ → Option Dir
+  | ⟨none, _⟩ => none
+  | ⟨some q, T⟩ => (M q T.1).map fun ⟨_, a⟩ => a.dir
+
+/-- `GLCFinalStepDir M c k d` holds when the final raw transition `(k - 1 → k)` of a `k`-step
+execution from `c` physically moves the tape head in direction `d : Dir`, preventing purely
+unidirectional TMs from spoofing a `dirFlip` bounce via `<{{q}}` vs `{{q}}>` syntax. -/
+def GLCFinalStepDir {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    (M : Machine Γ Λ) (c : Cfg Γ Λ) (k : ℕ) (d : Dir) : Prop :=
+  ∃ c_prev, multiStep M c (k - 1) = some c_prev ∧ glcStepMoveDir M c_prev = some d
+
+/-- Kernel-tied oriented mode decoding for `HasGuardedListCounterReduction`: binds every mode
+`m : Mode` to an explicit head orientation `modeIsRight m : Bool` and bounded prefix lists
+`modePfxL m`, `modePfxR m : List Γ` (`length ≤ 8`), tying:
+- `modeIsRight
+    m = false` ↦ `(modePfxL m +> encCounterHalf specL L) <{{q}} (modePfxR m +> encCounterHalf specR
+        R)`
+- `modeIsRight
+    m = true`  ↦ `(modePfxL m +> encCounterHalf specL L) {{q}}> (modePfxR m +> encCounterHalf specR
+        R)`
+(Explicit head-bit configurations `⟨some q, ⟨b, encL, encR⟩⟩` are represented identically by
+`modeIsRight m = true`, `modePfxR m = [b]`, automatically accounting for the head bit inside
+`glcEffCushionLen` without phantom `.tail` offsets.) -/
+def IsOrientedListCounterModes {Γ : Type u₁} {Λ : Type v₁} {Mode : Type w₁}
+    {TokL : Type x₁} {TokR : Type y₁} [Inhabited Γ]
+    (specL : CounterRecordSpec Γ TokL)
+    (specR : CounterRecordSpec Γ TokR)
+    (evalCfg : GLCState Mode TokL TokR → Cfg Γ Λ)
+    (modeIsRight : Mode → Bool)
+    (modePfxL modePfxR : Mode → List Γ) : Prop :=
+  ∀ m : Mode,
+    (modePfxL m).length ≤ 8 ∧
+    (modePfxR m).length ≤ 8 ∧
+    ∃ q : Λ,
+      match modeIsRight m with
+      | false =>
+          ∀ L R, evalCfg ⟨m, L, R⟩ =
+            (modePfxL m +> encCounterHalf specL L) <{{q}}
+              (modePfxR m +> encCounterHalf specR R)
+      | true =>
+          ∀ L R, evalCfg ⟨m, L, R⟩ =
+            (modePfxL m +> encCounterHalf specL L) {{q}}>
+              (modePfxR m +> encCounterHalf specR R)
+
+/-- Half-side local update decomposing `xs ↦ xs'` against an exact shared suffix `rest`:
+- **Case A** (full prefix edit / multi-frame sweep):
+  `xs = u ++ rest`, `xs' = v ++ rest`, `rd = stackRecordBitLen spec u`,
+  `wr = stackRecordBitLen spec v`, `peeledSameTok = false`.
+- **Case B** (deep repeating frame `(t, d)` preserved with exact shared suffix `rest`):
+  `xs = u ++ (t, d) :: rest`, `xs' = v ++ (t, d') :: rest`, `1 ≤ spec.stride t`,
+  `rd = stackRecordBitLen spec u + (d - d') * spec.stride t * (spec.body t).length`,
+  `wr = stackRecordBitLen spec v + (d' - d) * spec.stride t * (spec.body t).length`,
+  `peeledSameTok = decide (d' < d ∧ 2 ≤ d)`. -/
+def CounterHalfUpdate {Γ : Type u₁} {Tok : Type v₁} (spec : CounterRecordSpec Γ Tok)
+    (xs xs' : List (Tok × ℕ)) (rd wr : ℕ) (peeledSameTok : Bool) : Prop :=
+  (∃ u v rest, xs = u ++ rest ∧ xs' = v ++ rest ∧
+    rd = stackRecordBitLen spec u ∧ wr = stackRecordBitLen spec v ∧
+    peeledSameTok = false) ∨
+  (∃ u v t d d' rest, xs = u ++ (t, d) :: rest ∧ xs' = v ++ (t, d') :: rest ∧
+    1 ≤ spec.stride t ∧
+    rd = stackRecordBitLen spec u + (d - d') * spec.stride t * (spec.body t).length ∧
+    wr = stackRecordBitLen spec v + (d' - d) * spec.stride t * (spec.body t).length ∧
+    peeledSameTok = decide (d' < d ∧ 2 ≤ d))
+
+/-- Unified Directed Joint Bounded Local Update anti-peeling law (`CounterUnifiedJBLU`, `GLC-2`):
+- Requires `1 ≤ k` raw TM steps.
+- Decomposes BOTH stacks via `CounterHalfUpdate` with joint budgets `rdL + rdR ≤ k + 16` and
+  `wrL + wrR ≤ k + 16`.
+- Forbids simultaneous non-growing peels `¬ (shrinkPeelL ∧ shrinkPeelR)`.
+- **Directed same-orientation gate:** whenever `isRight = isRight'`, the active side satisfies
+  `peel = false`, and the passive side cannot shrink (modulo blank-tail zero absorption to `[]`).
+- **Signed orientation bounce:**
+  `peelL = true` needs strict `L` growth or `isRight = false ∧ isRight' = true` (bouncing right off
+  `L`) with total effective bit conservation; `peelR = true` needs strict `R` growth or
+  `isRight = true ∧ isRight' = false` (bouncing left off `R`) with total effective bit conservation.
+  Paired with unconditional `GLCFinalStepDir` inside `StrictCounterProgress`. -/
+def CounterUnifiedJBLU {Γ : Type u₁} {TokL : Type v₁} {TokR : Type w₁}
+    (specL : CounterRecordSpec Γ TokL) (specR : CounterRecordSpec Γ TokR)
+    (isRight isRight' : Bool) (cL cR cL' cR' : ℕ)
+    (L L' : List (TokL × ℕ)) (R R' : List (TokR × ℕ)) (k : ℕ) : Prop :=
+  1 ≤ k ∧
+  ∃ rdL wrL rdR wrR peelL peelR,
+    CounterHalfUpdate specL L L' rdL wrL peelL ∧
+    CounterHalfUpdate specR R R' rdR wrR peelR ∧
+    rdL + rdR ≤ k + 16 ∧
+    wrL + wrR ≤ k + 16 ∧
+    ¬ ((peelL = true ∧ ¬ (cL + stackRecordBitLen specL L < cL' + stackRecordBitLen specL L')) ∧
+       (peelR = true ∧ ¬ (cR + stackRecordBitLen specR R < cR' + stackRecordBitLen specR R'))) ∧
+    (isRight = isRight' →
+      if isRight then
+        (L' = [] ∨ cL + stackRecordBitLen specL L ≤ cL' + stackRecordBitLen specL L') ∧
+        peelR = false
+      else
+        (R' = [] ∨ cR + stackRecordBitLen specR R ≤ cR' + stackRecordBitLen specR R') ∧
+        peelL = false) ∧
+    (peelL = true →
+      cL + stackRecordBitLen specL L < cL' + stackRecordBitLen specL L' ∨
+      (isRight = false ∧ isRight' = true ∧
+        cL + cR + stackRecordBitLen specL L + stackRecordBitLen specR R ≤
+          cL' + cR' + stackRecordBitLen specL L' + stackRecordBitLen specR R')) ∧
+    (peelR = true →
+      cR + stackRecordBitLen specR R < cR' + stackRecordBitLen specR R' ∨
+      (isRight = true ∧ isRight' = false ∧
+        cL + cR + stackRecordBitLen specL L + stackRecordBitLen specR R ≤
+          cL' + cR' + stackRecordBitLen specL L' + stackRecordBitLen specR R'))
+
+/-- Per-step progress law (`GLC-2`): ties signed `CounterUnifiedJBLU` directly to the
+kernel-verified mode orientation `modeIsRight`, blank-trimmed mode-cushion lengths
+`glcEffCushionLen`, and unconditional `GLCFinalStepDir` on every head orientation flip:
+- `true → false` MUST end with a physical `Dir.left` transition;
+- `false → true` MUST end with a physical `Dir.right` transition. -/
+def StrictCounterProgress {Γ : Type u₁} {Λ : Type v₁} {Mode : Type w₁}
+    {TokL : Type x₁} {TokR : Type y₁}
+    [DecidableEq Γ] [Inhabited Γ] [OfNat Γ 0] [Inhabited Λ]
+    (M : Machine Γ Λ)
+    (specL : CounterRecordSpec Γ TokL) (specR : CounterRecordSpec Γ TokR)
+    (evalCfg : GLCState Mode TokL TokR → Cfg Γ Λ)
+    (modeIsRight : Mode → Bool)
+    (modePfxL modePfxR : Mode → List Γ)
+    (s s' : GLCState Mode TokL TokR) (k : ℕ) : Prop :=
+  let cL := glcEffCushionLen (modePfxL s.mode) s.L
+  let cR := glcEffCushionLen (modePfxR s.mode) s.R
+  let cL' := glcEffCushionLen (modePfxL s'.mode) s'.L
+  let cR' := glcEffCushionLen (modePfxR s'.mode) s'.R
+  CounterUnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode)
+    cL cR cL' cR' s.L s'.L s.R s'.R k ∧
+  (modeIsRight s.mode = true → modeIsRight s'.mode = false →
+    GLCFinalStepDir M (evalCfg s) k Dir.left) ∧
+  (modeIsRight s.mode = false → modeIsRight s'.mode = true →
+    GLCFinalStepDir M (evalCfg s) k Dir.right)
+
+/-- Structural bounds on each record tag in `spec`: `|delim| ≤ 4`, `1 ≤ |body| ≤ 8`,
+`|sfx| ≤ 4`, `stride ≤ 8`, `1 ≤ offset ≤ 8`, normalized `offset = 1` for fixed (`stride = 0`)
+tags, and `1 ≤ stride` for bare 1-cell tags. -/
+def IsValidGuardedRecordSpec {Γ : Type u₁} {Tok : Type v₁}
+    (spec : CounterRecordSpec Γ Tok) : Prop :=
+  ∀ t : Tok,
+    (spec.delim t).length ≤ 4 ∧
+    1 ≤ (spec.body t).length ∧ (spec.body t).length ≤ 8 ∧
+    (spec.sfx t).length ≤ 4 ∧
+    spec.stride t ≤ 8 ∧
+    1 ≤ spec.offset t ∧ spec.offset t ≤ 8 ∧
+    (spec.stride t = 0 → spec.offset t = 1) ∧
+    (spec.delim t = [] ∧ spec.sfx t = [] ∧ (spec.body t).length = 1 → 1 ≤ spec.stride t)
+
+/--
+Trusted Definition (`HasGuardedListCounterReduction`):
+The blank-tape trajectory of `M` reduces with exact fate equivalence (`IsNotHalt` and `IsHalt`)
+to a constructive `Bool`-guarded two-sided list-counter dynamical system `sys`:
+1. Finite mode alphabet (`2..8` modes) and distinct record alphabets (`1..8` tags/side,
+    `3 ≤ |TokL| + |TokR|`).
+2. Bounded record specs (`IsValidGuardedRecordSpec`, `|body| ≤ 8`) allowing interior pure-zero runs
+   while forcing bare 1-cell tokens to be repeatable (`1 ≤ stride`).
+3. Kernel-tied oriented mode decoding (`IsOrientedListCounterModes`, `|modePfxL|, |modePfxR| ≤ 8`).
+4. Canonical valid states: `MergedCounterSide` (including `NoAdjStride0` + pure-body
+   `NoTripleCommute`), `AnchoredCounterSide`
+   (no trailing pure-zero record at the open blank end),
+   and global `evalListCounterCfg` injectivity.
+5. **Active-side `IsTrulyNowhereDenseFamily` (`GLC-3`)**: at least one side (`L` or `R`) satisfies
+   true Cantor cylinder-exclusion nowhere-density on `ValidState` *and* grows on the blank-tape
+   orbit (`≤ 2048` steps) to `≥ 2` records with a `≥ 12`-symbol record.
+6. **Control-state macro-elimination (`GLC-4`)**: at least one raw TM control state `q_elim : Λ`
+   is absent from `(evalListCounterCfg s).q` across all valid states.
+7. **Inductive closure & `StrictCounterProgress` (directed signed `CounterUnifiedJBLU` +
+   unconditional `GLCFinalStepDir`, `GLC-2`)**.
+8. **Bounded halting branch fidelity (`GLC-1`)**: `stepMacro s = none → ∃ k_halt cfg_h,
+    k_halt ≤ 64 ∧ ... (step M cfg_h).isNone`.
+9. **Blank-tape entry, blank-tape mode visitation (`modes_visited`, `n_m ≤ 2048`), multi-record
+   unit-consistent orbit growth, and on-orbit accelerated sweep (`≤ 2048` steps)**.
+10.
+    **Unbounded `ValidState` depth and parametric `∀ n : ℕ` single-step counter sweep (`n + 2 ≤
+        k`)**.
+-/
+def HasGuardedListCounterReduction {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    (M : Machine (Fin (k + 2)) Λ) : Prop :=
+  ∃ (ListCounterMode TokL TokR : Type)
+    (_ : DecidableEq ListCounterMode)
+    (_ : DecidableEq TokL)
+    (_ : DecidableEq TokR)
+    (sys : GuardedListCounterSys (Fin (k + 2)) ListCounterMode TokL TokR)
+    (evalListCounterCfg : GLCState ListCounterMode TokL TokR → Cfg (Fin (k + 2)) Λ)
+    (modeIsRight : ListCounterMode → Bool)
+    (modePfxL modePfxR : ListCounterMode → List (Fin (k + 2))),
+    -- (1) Finite mode alphabet (2..8 modes)
+    (∃ modes : List ListCounterMode,
+      modes.Nodup ∧ 2 ≤ modes.length ∧ modes.length ≤ 8 ∧ ∀ m : ListCounterMode, m ∈ modes) ∧
+    -- (2) Finite distinct record alphabets (1..8 per side, ≥ 3 total)
+    (∃ (toksL : List TokL) (toksR : List TokR),
+      toksL.Nodup ∧ toksR.Nodup ∧
+      (toksL.map (fun t => evalCounterRecord sys.specL (t, 0))).Nodup ∧
+      (toksR.map (fun t => evalCounterRecord sys.specR (t, 0))).Nodup ∧
+      1 ≤ toksL.length ∧ toksL.length ≤ 8 ∧
+      1 ≤ toksR.length ∧ toksR.length ≤ 8 ∧
+      3 ≤ toksL.length + toksR.length ∧
+      (∀ t : TokL, t ∈ toksL) ∧ (∀ t : TokR, t ∈ toksR)) ∧
+    -- (3) Bounded record specifications
+    IsValidGuardedRecordSpec sys.specL ∧
+    IsValidGuardedRecordSpec sys.specR ∧
+    -- (4) Kernel-tied oriented mode decoding (≤ 8-symbol prefixes)
+    IsOrientedListCounterModes sys.specL sys.specR evalListCounterCfg
+      modeIsRight modePfxL modePfxR ∧
+    -- (5) Canonical merged (`NoAdjStride0` + `NoTripleCommute`) & blank-anchored valid states +
+    -- global injectivity
+    (∀ s, sys.validState s = true →
+      MergedCounterSide sys.specL s.L ∧
+      MergedCounterSide sys.specR s.R ∧
+      AnchoredCounterSide sys.specL s.L ∧
+      AnchoredCounterSide sys.specR s.R) ∧
+    (∀ s₁ s₂, sys.validState s₁ = true → sys.validState s₂ = true →
+      evalListCounterCfg s₁ = evalListCounterCfg s₂ → s₁ = s₂) ∧
+    -- (6) Active-side IsTrulyNowhereDenseFamily (cylinder exclusion, closing GLC-3)
+    ((IsTrulyNowhereDenseFamily (fun s => sys.validState s = true)
+        (fun s => encCounterHalf sys.specL s.L) ∧
+      ∃ n_nd s_nd, n_nd ≤ 2048 ∧ iterGuardedMacro sys.stepMacro n_nd sys.start = some s_nd ∧
+        2 ≤ s_nd.L.length ∧ ∃ r ∈ s_nd.L, 12 ≤ recordBitLen sys.specL r) ∨
+     (IsTrulyNowhereDenseFamily (fun s => sys.validState s = true)
+        (fun s => encCounterHalf sys.specR s.R) ∧
+      ∃ n_nd s_nd, n_nd ≤ 2048 ∧ iterGuardedMacro sys.stepMacro n_nd sys.start = some s_nd ∧
+        2 ≤ s_nd.R.length ∧ ∃ r ∈ s_nd.R, 12 ≤ recordBitLen sys.specR r)) ∧
+    -- (6b) Control-state macro-elimination (`GLC-4`): at least one raw TM state is absent
+    (∃ q_elim : Λ, ∀ s, sys.validState s = true → (evalListCounterCfg s).q ≠ some q_elim) ∧
+    -- (7) Inductive ValidState closure & UnifiedJBLU + GLCFinalStepDir simulation (`GLC-2`)
+    (∀ s s', sys.validState s = true → sys.stepMacro s = some s' →
+      sys.validState s' = true ∧
+      ∃ k_step,
+        StrictCounterProgress M sys.specL sys.specR evalListCounterCfg
+          modeIsRight modePfxL modePfxR s s' k_step ∧
+        multiStep M (evalListCounterCfg s) k_step = some (evalListCounterCfg s')) ∧
+    -- (8) Exact bounded halting branch fidelity (`GLC-1`: k_halt ≤ 64)
+    (∀ s, sys.validState s = true → sys.stepMacro s = none →
+      ∃ k_halt cfg_h,
+        k_halt ≤ 64 ∧
+        multiStep M (evalListCounterCfg s) k_halt = some cfg_h ∧ (step M cfg_h).isNone) ∧
+    -- (9) Blank-tape entry, mode visitation (`modes_visited`), orbit growth, and sweep (≤ 2048)
+    sys.validState sys.start = true ∧
+    sys.start.L.length + sys.start.R.length ≤ 4 ∧
+    ReachesPlus M (init []) (evalListCounterCfg sys.start) ∧
+    (∀ m : ListCounterMode, ∃ n_m s_m,
+      n_m ≤ 2048 ∧
+      iterGuardedMacro sys.stepMacro n_m sys.start = some s_m ∧
+      s_m.mode = m) ∧
+    (∃ n_grow s_grow,
+      n_grow ≤ 2048 ∧
+      iterGuardedMacro sys.stepMacro n_grow sys.start = some s_grow ∧
+      3 ≤ s_grow.L.length + s_grow.R.length ∧
+      ((∃ r ∈ s_grow.L, 2 ≤ r.2 ∧
+          12 ≤ r.2 * sys.specL.stride r.1 * (sys.specL.body r.1).length) ∨
+       (∃ r ∈ s_grow.R, 2 ≤ r.2 ∧
+          12 ≤ r.2 * sys.specR.stride r.1 * (sys.specR.body r.1).length))) ∧
+    (∃ n_sw s_sw s_sw' k_sw,
+      n_sw ≤ 2048 ∧
+      iterGuardedMacro sys.stepMacro n_sw sys.start = some s_sw ∧
+      sys.stepMacro s_sw = some s_sw' ∧
+      12 ≤ k_sw ∧
+      multiStep M (evalListCounterCfg s_sw) k_sw = some (evalListCounterCfg s_sw') ∧
+      ((ConsumesTopCounter sys.specL s_sw.L s_sw'.L ∧ 12 ≤ topRecordBitLen sys.specL s_sw.L) ∨
+       (ConsumesTopCounter sys.specR s_sw.R s_sw'.R ∧ 12 ≤ topRecordBitLen sys.specR s_sw.R))) ∧
+    -- (10) Unbounded ValidState stack depth + parametric ∀ n single-step counter sweep
+    (∀ D : ℕ, ∃ s, sys.validState s = true ∧ D ≤ s.L.length + s.R.length) ∧
+    (∃ s_fam : ℕ → GLCState ListCounterMode TokL TokR,
+      ∀ n : ℕ,
+        sys.validState (s_fam n) = true ∧
+        ∃ s' k_fam,
+          sys.stepMacro (s_fam n) = some s' ∧
+          n + 2 ≤ k_fam ∧
+          multiStep M (evalListCounterCfg (s_fam n)) k_fam = some (evalListCounterCfg s') ∧
+          ((ConsumesTopCounter sys.specL (s_fam n).L s'.L ∧
+              n + 1 ≤ topRecordBitLen sys.specL (s_fam n).L) ∨
+           (ConsumesTopCounter sys.specR (s_fam n).R s'.R ∧
+              n + 1 ≤ topRecordBitLen sys.specR (s_fam n).R)))
+
+-- END TRUSTED DEFINITIONS
+
+end
+
+section
+universe u₁ v₁ w₁ x₁ y₁
+
+-- BEGIN TRUSTED DEFINITIONS (DO NOT MODIFY)
+
+/-- Bounded abstract multiplicity tag `(min d 4, decide (d % 2 = 0))` (`10` distinct values)
+    visible to local window checks and the one-sided DFA guard. -/
+abbrev WordStackCountTag := Fin 5 × Bool
+
+/-- Maps an unbounded frame count `d : ℕ` to its `10`-value bounded tag. -/
+def tagWordStackCount (d : ℕ) : WordStackCountTag :=
+  (⟨min d 4, Nat.lt_succ_of_le (Nat.min_le_right d 4)⟩, decide (d % 2 = 0))
+
+/-- Bounded deterministic finite automaton running over one half-tape (`ndSide`), seeded from
+    `(mode, dense.take 4 mapped, !(dense.drop 4).isEmpty)`. When `topDown = true`, folds `step`
+    top-to-bottom (`List.foldl`); when `topDown = false`, folds bottom-to-top (`List.foldr`)
+    from state `0` and validates `(qSeed, qTop)` via `acc`. -/
+structure OneSidedWordStackDfa (StackMode : Type u₁) (TokND : Type v₁)
+    (TokDense : Type w₁) (ndDfaStates : ℕ) where
+  topDown : Bool
+  seed : StackMode → List (TokDense × WordStackCountTag) → Bool → Fin (ndDfaStates + 1)
+  step : Fin (ndDfaStates + 1) → (TokND × WordStackCountTag) → Fin (ndDfaStates + 1)
+  acc : Fin (ndDfaStates + 1) → Fin (ndDfaStates + 1) → Bool
+
+/-- Evaluates a bounded one-sided DFA against `(m, nd,
+    dense)` using only bounded `tagWordStackCount`
+    frame summaries and at most `4` tagged head frames plus a non-empty tail bit from `dense`. -/
+def evalOneSidedDfa {StackMode : Type u₁} {TokND : Type v₁} {TokDense : Type w₁} {ndDfaStates : ℕ}
+    (dfa : OneSidedWordStackDfa StackMode TokND TokDense ndDfaStates)
+    (m : StackMode) (nd : List (TokND × ℕ)) (dense : List (TokDense × ℕ)) : Bool :=
+  let tagDense := (dense.take 4).map fun f => (f.1, tagWordStackCount f.2)
+  let hasMoreDense := !(dense.drop 4).isEmpty
+  let qSeed := dfa.seed m tagDense hasMoreDense
+  if dfa.topDown then
+    let qEnd := nd.foldl (fun q f => dfa.step q (f.1, tagWordStackCount f.2)) qSeed
+    dfa.acc qSeed qEnd
+  else
+    let qTop := nd.foldr (fun f q => dfa.step q (f.1, tagWordStackCount f.2))
+      ⟨0, Nat.zero_lt_succ ndDfaStates⟩
+    dfa.acc qSeed qTop
+
+/-- Disjoint sum selecting which half-tape (`leftSide` or `rightSide`) carries the single
+    permitted bounded DFA (and cylinder-exclusion nowhere-density / blank-orbit growth). -/
+inductive OneSidedDfaSpec (StackMode : Type u₁) (TokL : Type v₁)
+    (TokR : Type w₁) (ndDfaStates : ℕ) where
+  | leftSide : OneSidedWordStackDfa StackMode TokL TokR ndDfaStates →
+      OneSidedDfaSpec StackMode TokL TokR ndDfaStates
+  | rightSide : OneSidedWordStackDfa StackMode TokR TokL ndDfaStates →
+      OneSidedDfaSpec StackMode TokL TokR ndDfaStates
+
+/-- Returns the designated nowhere-dense half-tape side (`StackSide`). -/
+def OneSidedDfaSpec.side {StackMode : Type u₁} {TokL : Type v₁} {TokR : Type w₁} {ndDfaStates : ℕ} :
+    OneSidedDfaSpec StackMode TokL TokR ndDfaStates → StackSide
+  | .leftSide _ => .leftSide
+  | .rightSide _ => .rightSide
+
+/-- Data-driven structural guard (`Option B`) fixing `ValidState` without arbitrary `Prop` logic:
+    both sides are constrained locally by `headOk` (`take 2`), `winOk` (3-frame sliding window),
+    and `tailOk` (`last` frame), plus a single bounded DFA restricted to `dfa.side`. -/
+structure OneSidedWordStackGuard (StackMode : Type u₁) (TokL : Type v₁)
+    (TokR : Type w₁) (ndDfaStates : ℕ) where
+  headOkL : StackMode → List (TokL × WordStackCountTag) → Bool
+  headOkR : StackMode → List (TokR × WordStackCountTag) → Bool
+  winOkL : (TokL × WordStackCountTag) → (TokL × WordStackCountTag) →
+    Option (TokL × WordStackCountTag) → Bool
+  winOkR : (TokR × WordStackCountTag) → (TokR × WordStackCountTag) →
+    Option (TokR × WordStackCountTag) → Bool
+  tailOkL : (TokL × WordStackCountTag) → Bool
+  tailOkR : (TokR × WordStackCountTag) → Bool
+  dfa : OneSidedDfaSpec StackMode TokL TokR ndDfaStates
+
+/-- Checks every consecutive 2/3-frame sliding window `(f₁, f₂, Option f₃)` on tagged frames. -/
+def checkWordStackWindows {Tok : Type u₁}
+    (winOk : (Tok × WordStackCountTag) → (Tok × WordStackCountTag) →
+      Option (Tok × WordStackCountTag) → Bool) :
+    List (Tok × ℕ) → Bool
+  | [] => true
+  | [_] => true
+  | [(t₁, d₁), (t₂, d₂)] =>
+      winOk (t₁, tagWordStackCount d₁) (t₂, tagWordStackCount d₂) none
+  | (t₁, d₁) :: (t₂, d₂) :: (t₃, d₃) :: rest =>
+      winOk (t₁, tagWordStackCount d₁) (t₂, tagWordStackCount d₂)
+        (some (t₃, tagWordStackCount d₃)) &&
+      checkWordStackWindows winOk ((t₂, d₂) :: (t₃, d₃) :: rest)
+
+/-- Checks the bottom-most tagged frame on a non-empty half-tape (`true` on `[]`). -/
+def checkWordStackTail {Tok : Type u₁}
+    (tailOk : (Tok × WordStackCountTag) → Bool) (xs : List (Tok × ℕ)) : Bool :=
+  List.rec true
+    (fun f rest ih => List.casesOn rest (tailOk (f.1, tagWordStackCount f.2)) (fun _ _ => ih))
+    xs
+
+theorem checkWordStackTail_nil {Tok : Type u₁}
+    (tailOk : (Tok × WordStackCountTag) → Bool) :
+    checkWordStackTail tailOk [] = true := rfl
+
+theorem checkWordStackTail_singleton {Tok : Type u₁}
+    (tailOk : (Tok × WordStackCountTag) → Bool) (t : Tok) (d : ℕ) :
+    checkWordStackTail tailOk [(t, d)] = tailOk (t, tagWordStackCount d) := rfl
+
+theorem checkWordStackTail_cons_cons {Tok : Type u₁}
+    (tailOk : (Tok × WordStackCountTag) → Bool) (f₁ f₂ : Tok × ℕ) (rest : List (Tok × ℕ)) :
+    checkWordStackTail tailOk (f₁ :: f₂ :: rest) = checkWordStackTail tailOk (f₂ :: rest) := rfl
+
+/-- Evaluates the hard, data-driven `ValidState` check determined by `g` on `(mode, L, R)`. -/
+def evalOneSidedValid {StackMode : Type u₁} {TokL : Type v₁} {TokR : Type w₁} {ndDfaStates : ℕ}
+    (g : OneSidedWordStackGuard StackMode TokL TokR ndDfaStates)
+    (s : GuardedStackState StackMode TokL TokR) : Bool :=
+  let headL := (s.L.take 2).map fun f => (f.1, tagWordStackCount f.2)
+  let headR := (s.R.take 2).map fun f => (f.1, tagWordStackCount f.2)
+  let dfaOk := match g.dfa with
+    | .leftSide dfaL => evalOneSidedDfa dfaL s.mode s.L s.R
+    | .rightSide dfaR => evalOneSidedDfa dfaR s.mode s.R s.L
+  g.headOkL s.mode headL &&
+  g.headOkR s.mode headR &&
+  checkWordStackWindows g.winOkL s.L &&
+  checkWordStackWindows g.winOkR s.R &&
+  checkWordStackTail g.tailOkL s.L &&
+  checkWordStackTail g.tailOkR s.R &&
+  dfaOk
+
+/--
+Trusted Definition (`HasOneSidedWordStackReduction`):
+`M`'s blank-tape trajectory enters a structurally guarded one-sided word-stack macro-system
+`(GuardedStackState StackMode TokL TokR, guard, evalStackCfg, stepStack)` combining:
+1. Finite nullary `StackMode` (`1..6`), `TokL` (`1..5`), `TokR` (`1..5`, `2 ≤ |TokL| + |TokR|`),
+   multi-cell word encodings (`1 ≤ |word t| ≤ 8`, `stride ≤ 8`, `1 ≤ offset ≤ 2`,
+   `stride = 0 → offset = 1`, `|word| = 1 → 1 ≤ stride`, mixed multi-cell words, `base.length ≤ 8`),
+   bounded view prefixes `≤ 8` (`IsValidGuardedStackModes`), global `evalStackCfg` injectivity,
+   control-state elimination (`state_eliminated`), canonical frame hygiene (`GuardedMergedFrames`,
+   `NoAdjStride0`, `NoTripleCommute`, `NoAdjNonPrimRawNonComm`, `No3DistinctNonPrimGe2`,
+   `GuardedAnchoredFrames`), and bilateral `GuardedCoalescedWord` (`tL`, `tR`).
+2. One-sided topological nowhere-density: `guard.dfa.side` satisfies cylinder-exclusion
+   `IsTrulyNowhereDenseFamily` (`int(cl(E)) = ∅`) and non-trivial blank-orbit stack growth
+   (`2 ≤ len` and `≥ 24` bits within `≤ 16384` macro steps), while the dense opposite side
+   needs zero DFAs and zero nowhere-density hypotheses.
+3. Hard,
+    data-driven `ValidState` (`evalOneSidedValid guard s = true`) with bounded `ndDfaStates ≤ 47`
+   (`≤ 48` DFA states on `guard.dfa.side` only, `WordStackCountTag := Fin 5 × Bool`), plus
+   `UnifiedJBLU`, `GSFinalStepDir`, `step_none_halts` (`≤ 64`), `s_depth`, `s_sweep`,
+   blank-tape entry `s₀`, bilateral `orbit_word_sweep_{L,R}`, and `modes_visited ≤ 2048`.
+-/
+def HasOneSidedWordStackReduction {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    (M : Machine (Fin (k + 2)) Λ) : Prop :=
+  ∃ (StackMode TokL TokR : Type)
+    (ndDfaStates : ℕ)
+    (specL : GuardedStackSpec (Fin (k + 2)) TokL)
+    (specR : GuardedStackSpec (Fin (k + 2)) TokR)
+    (guard : OneSidedWordStackGuard StackMode TokL TokR ndDfaStates)
+    (evalStackCfg : GuardedStackState StackMode TokL TokR → Cfg (Fin (k + 2)) Λ)
+    (stepStack : GuardedStackState StackMode TokL TokR →
+      Option (GuardedStackState StackMode TokL TokR))
+    (IsInOneSidedWordStackSystem : Cfg (Fin (k + 2)) Λ → Prop)
+    (modeIsRight : StackMode → Bool)
+    (modePfxL modePfxR : StackMode → List (Fin (k + 2)))
+    (tL : TokL)
+    (tR : TokR),
+    ndDfaStates ≤ 47 ∧
+    specL.base.length ≤ 8 ∧ specR.base.length ≤ 8 ∧
+    Function.Injective specL.word ∧ Function.Injective specR.word ∧
+    (∃ modes : List StackMode,
+      modes.Nodup ∧ 1 ≤ modes.length ∧ modes.length ≤ 6 ∧ ∀ m : StackMode, m ∈ modes) ∧
+    (∃ (toksL : List TokL) (toksR : List TokR),
+      toksL.Nodup ∧ toksR.Nodup ∧
+      1 ≤ toksL.length ∧ toksL.length ≤ 5 ∧
+      1 ≤ toksR.length ∧ toksR.length ≤ 5 ∧
+      2 ≤ toksL.length + toksR.length ∧
+      (∀ t : TokL, t ∈ toksL ∧ 1 ≤ (specL.word t).length ∧ (specL.word t).length ≤ 8 ∧
+        1 ≤ specL.offset t ∧ specL.stride t ≤ 8 ∧ specL.offset t ≤ 2 ∧
+        (specL.stride t = 0 → specL.offset t = 1) ∧
+        ((specL.word t).length = 1 → 1 ≤ specL.stride t) ∧
+        (2 ≤ (specL.word t).length →
+          ∃ a ∈ specL.word t, ∃ b ∈ specL.word t, a ≠ b)) ∧
+      (∀ t : TokR, t ∈ toksR ∧ 1 ≤ (specR.word t).length ∧ (specR.word t).length ≤ 8 ∧
+        1 ≤ specR.offset t ∧ specR.stride t ≤ 8 ∧ specR.offset t ≤ 2 ∧
+        (specR.stride t = 0 → specR.offset t = 1) ∧
+        ((specR.word t).length = 1 → 1 ≤ specR.stride t) ∧
+        (2 ≤ (specR.word t).length →
+          ∃ a ∈ specR.word t, ∃ b ∈ specR.word t, a ≠ b))) ∧
+    IsValidGuardedStackModes specL specR modeIsRight modePfxL modePfxR evalStackCfg ∧
+    (∀ s₁ s₂, evalOneSidedValid guard s₁ = true → evalOneSidedValid guard s₂ = true →
+      evalStackCfg s₁ = evalStackCfg s₂ → s₁ = s₂) ∧
+    (∀ cfg, IsInOneSidedWordStackSystem cfg ↔
+      ∃ s, evalOneSidedValid guard s = true ∧ cfg = evalStackCfg s) ∧
+    (∀ s, evalOneSidedValid guard s = true →
+      GuardedMergedFrames specL s.L ∧ GuardedMergedFrames specR s.R ∧
+      NoAdjStride0 specL s.L ∧ NoAdjStride0 specR s.R ∧
+      NoTripleCommute specL s.L ∧ NoTripleCommute specR s.R ∧
+      NoAdjNonPrimRawNonComm specL s.L ∧ NoAdjNonPrimRawNonComm specR s.R ∧
+      No3DistinctNonPrimGe2 specL s.L ∧ No3DistinctNonPrimGe2 specR s.R ∧
+      GuardedAnchoredFrames specL s.L ∧ GuardedAnchoredFrames specR s.R) ∧
+    (StackSide.casesOn (motive := fun _ => Prop) guard.dfa.side
+      (IsTrulyNowhereDenseFamily (fun s => evalOneSidedValid guard s = true)
+        (fun s => encGuardedHalf specL s.L))
+      (IsTrulyNowhereDenseFamily (fun s => evalOneSidedValid guard s = true)
+        (fun s => encGuardedHalf specR s.R))) ∧
+    (2 ≤ (specL.word tL).length ∧ 1 ≤ specL.stride tL ∧
+      (0 : Fin (k + 2)) ∈ specL.word tL ∧ (∃ x ∈ specL.word tL, x ≠ 0) ∧
+      ∀ s, evalOneSidedValid guard s = true → GuardedCoalescedWord specL tL s.L) ∧
+    (2 ≤ (specR.word tR).length ∧ 1 ≤ specR.stride tR ∧
+      (0 : Fin (k + 2)) ∈ specR.word tR ∧ (∃ x ∈ specR.word tR, x ≠ 0) ∧
+      ∀ s, evalOneSidedValid guard s = true → GuardedCoalescedWord specR tR s.R) ∧
+    (∃ q_elim : Λ, ∀ s, evalOneSidedValid guard s = true → (evalStackCfg s).q ≠ some q_elim) ∧
+    (∀ s s', evalOneSidedValid guard s = true → stepStack s = some s' →
+      evalOneSidedValid guard s' = true ∧ ∃ n,
+        UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode)
+          (gsEffCushionLen specL (modePfxL s.mode) s.L)
+          (gsEffCushionLen specR (modePfxR s.mode) s.R)
+          (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+          (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+          s.L s'.L s.R s'.R n ∧
+        (modeIsRight s.mode = true → modeIsRight s'.mode = false →
+          GSFinalStepDir M (evalStackCfg s) n Dir.left) ∧
+        (modeIsRight s.mode = false → modeIsRight s'.mode = true →
+          GSFinalStepDir M (evalStackCfg s) n Dir.right) ∧
+        ((evalStackCfg s) [M]⊢^{n} evalStackCfg s')) ∧
+    (∀ s, evalOneSidedValid guard s = true → stepStack s = none →
+      ∃ (n_h : ℕ) (cfg_h : Cfg (Fin (k + 2)) Λ),
+        n_h ≤ 64 ∧ ((evalStackCfg s) [M]⊢^{n_h} cfg_h) ∧ (step M cfg_h).isNone) ∧
+    (∃ s_depth : ℕ → GuardedStackState StackMode TokL TokR,
+      ∀ D : ℕ, evalOneSidedValid guard (s_depth D) = true ∧
+        D ≤ (s_depth D).L.length + (s_depth D).R.length) ∧
+    (∃ s_sweep : ℕ → GuardedStackState StackMode TokL TokR,
+      ∀ D : ℕ, evalOneSidedValid guard (s_sweep D) = true ∧
+        ∃ s' n,
+          stepStack (s_sweep D) = some s' ∧
+          D + 1 ≤ n ∧
+          UnifiedJBLU specL specR (modeIsRight (s_sweep D).mode) (modeIsRight s'.mode)
+            (gsEffCushionLen specL (modePfxL (s_sweep D).mode) (s_sweep D).L)
+            (gsEffCushionLen specR (modePfxR (s_sweep D).mode) (s_sweep D).R)
+            (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+            (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+            (s_sweep D).L s'.L (s_sweep D).R s'.R n ∧
+          (modeIsRight (s_sweep D).mode = true → modeIsRight s'.mode = false →
+            GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.left) ∧
+          (modeIsRight (s_sweep D).mode = false → modeIsRight s'.mode = true →
+            GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.right) ∧
+          ((evalStackCfg (s_sweep D)) [M]⊢^{n} evalStackCfg s') ∧
+          ((∃ u pfx rest,
+              (s_sweep D).L = u ++ rest ∧ s'.L = pfx ++ rest ∧
+              D + guardedStackBitLen specL pfx ≤ guardedStackBitLen specL u) ∨
+           (∃ u pfx rest,
+              (s_sweep D).R = u ++ rest ∧ s'.R = pfx ++ rest ∧
+              D + guardedStackBitLen specR pfx ≤ guardedStackBitLen specR u))) ∧
+    ∃ s₀ : GuardedStackState StackMode TokL TokR,
+      evalOneSidedValid guard s₀ = true ∧
+      s₀.L.length + s₀.R.length ≤ 6 ∧
+      ((init []) [M]⊢⁺ evalStackCfg s₀) ∧
+      (∃ (n_grow1 n_grow2 : ℕ) (s_g1 s_g2 : GuardedStackState StackMode TokL TokR),
+        8 ≤ n_grow1 ∧ n_grow1 < n_grow2 ∧ n_grow2 ≤ 16384 ∧
+        iterGuardedStack stepStack n_grow1 s₀ = some s_g1 ∧
+        iterGuardedStack stepStack n_grow2 s₀ = some s_g2 ∧
+        12 ≤ guardedTotalBitLen specL specR s_g1 ∧
+        guardedTotalBitLen specL specR s_g1 + 12 ≤ guardedTotalBitLen specL specR s_g2 ∧
+        2 ≤ s_g1.L.length + s_g1.R.length) ∧
+      (∃ (n_nd1 n_nd2 : ℕ) (s_nd1 s_nd2 : GuardedStackState StackMode TokL TokR),
+        8 ≤ n_nd1 ∧ n_nd1 < n_nd2 ∧ n_nd2 ≤ 16384 ∧
+        iterGuardedStack stepStack n_nd1 s₀ = some s_nd1 ∧
+        iterGuardedStack stepStack n_nd2 s₀ = some s_nd2 ∧
+        (StackSide.casesOn (motive := fun _ => Prop) guard.dfa.side
+          (2 ≤ s_nd1.L.length ∧
+           12 ≤ guardedStackBitLen specL s_nd1.L ∧
+           guardedStackBitLen specL s_nd1.L + 12 ≤ guardedStackBitLen specL s_nd2.L)
+          (2 ≤ s_nd1.R.length ∧
+           12 ≤ guardedStackBitLen specR s_nd1.R ∧
+           guardedStackBitLen specR s_nd1.R + 12 ≤ guardedStackBitLen specR s_nd2.R))) ∧
+      (∃ (k_orbL : ℕ) (s_orbL s_orbL' : GuardedStackState StackMode TokL TokR),
+        k_orbL ≤ 16384 ∧
+        iterGuardedStack stepStack k_orbL s₀ = some s_orbL ∧
+        stepStack s_orbL = some s_orbL' ∧
+        ∃ d rest, s_orbL.L = (tL, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbL.L s_orbL'.L) ∧
+      (∃ (k_orbR : ℕ) (s_orbR s_orbR' : GuardedStackState StackMode TokL TokR),
+        k_orbR ≤ 16384 ∧
+        iterGuardedStack stepStack k_orbR s₀ = some s_orbR ∧
+        stepStack s_orbR = some s_orbR' ∧
+        ∃ d rest, s_orbR.R = (tR, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbR.R s_orbR'.R) ∧
+      (∀ m : StackMode, ∃ (n_m : ℕ) (s_m : GuardedStackState StackMode TokL TokR),
+        n_m ≤ 2048 ∧ iterGuardedStack stepStack n_m s₀ = some s_m ∧ s_m.mode = m)
+
+-- END TRUSTED DEFINITIONS
+
+namespace OneSidedWordStack
+
+/-! ### Local Combinators & `evalOneSidedValid` Decomposition Helpers -/
+
+theorem evalOneSidedValid_iff_parts {StackMode : Type u₁} {TokL : Type v₁}
+    {TokR : Type w₁} {ndDfaStates : ℕ}
+    (g : OneSidedWordStackGuard StackMode TokL TokR ndDfaStates)
+    (s : GuardedStackState StackMode TokL TokR) :
+    evalOneSidedValid g s = true ↔
+      g.headOkL s.mode ((s.L.take 2).map fun f => (f.1, tagWordStackCount f.2)) = true ∧
+      g.headOkR s.mode ((s.R.take 2).map fun f => (f.1, tagWordStackCount f.2)) = true ∧
+      checkWordStackWindows g.winOkL s.L = true ∧
+      checkWordStackWindows g.winOkR s.R = true ∧
+      checkWordStackTail g.tailOkL s.L = true ∧
+      checkWordStackTail g.tailOkR s.R = true ∧
+      (match g.dfa with
+       | .leftSide dfaL => evalOneSidedDfa dfaL s.mode s.L s.R = true
+       | .rightSide dfaR => evalOneSidedDfa dfaR s.mode s.R s.L = true) := by
+  unfold evalOneSidedValid
+  cases g.dfa <;> simp [Bool.and_eq_true, and_assoc]
+
+theorem checkWordStackWindows_tail {Tok : Type u₁}
+    (winOk : (Tok × WordStackCountTag) → (Tok × WordStackCountTag) →
+      Option (Tok × WordStackCountTag) → Bool) :
+    ∀ {f : Tok × ℕ} {rest : List (Tok × ℕ)},
+      checkWordStackWindows winOk (f :: rest) = true →
+      checkWordStackWindows winOk rest = true
+  | _, [], _ => rfl
+  | _, [_], _ => rfl
+  | _, _ :: _ :: _, h => (Bool.and_eq_true _ _ |>.mp h).2
+
+theorem checkWordStackTail_tail {Tok : Type u₁}
+    (tailOk : (Tok × WordStackCountTag) → Bool) :
+    ∀ {f : Tok × ℕ} {rest : List (Tok × ℕ)},
+      rest ≠ [] →
+      checkWordStackTail tailOk (f :: rest) = true →
+      checkWordStackTail tailOk rest = true
+  | _, [], hne, _ => absurd rfl hne
+  | _, _ :: _, _, h => h
+
+/-! ### Named Witness Bundle & Constructive Soundness (`IsHalt` / `IsNotHalt`) -/
+
+/-- Named witness bundle for `HasOneSidedWordStackReduction M`, compiling directly to the
+    canonical existential spine while giving every obligation a readable field name. -/
+structure OneSidedWordStackWitness {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    (M : Machine (Fin (k + 2)) Λ) where
+  StackMode : Type
+  TokL : Type
+  TokR : Type
+  ndDfaStates : ℕ
+  specL : GuardedStackSpec (Fin (k + 2)) TokL
+  specR : GuardedStackSpec (Fin (k + 2)) TokR
+  guard : OneSidedWordStackGuard StackMode TokL TokR ndDfaStates
+  evalStackCfg : GuardedStackState StackMode TokL TokR → Cfg (Fin (k + 2)) Λ
+  stepStack : GuardedStackState StackMode TokL TokR →
+    Option (GuardedStackState StackMode TokL TokR)
+  IsInOneSidedWordStackSystem : Cfg (Fin (k + 2)) Λ → Prop
+  modeIsRight : StackMode → Bool
+  modePfxL : StackMode → List (Fin (k + 2))
+  modePfxR : StackMode → List (Fin (k + 2))
+  tL : TokL
+  tR : TokR
+  ndDfaStates_le : ndDfaStates ≤ 47
+  baseL_le : specL.base.length ≤ 8
+  baseR_le : specR.base.length ≤ 8
+  wordL_inj : Function.Injective specL.word
+  wordR_inj : Function.Injective specR.word
+  modes : List StackMode
+  modes_nodup : modes.Nodup
+  modes_pos : 1 ≤ modes.length
+  modes_le : modes.length ≤ 6
+  modes_mem : ∀ m : StackMode, m ∈ modes
+  toksL : List TokL
+  toksR : List TokR
+  toksL_nodup : toksL.Nodup
+  toksR_nodup : toksR.Nodup
+  toksL_pos : 1 ≤ toksL.length
+  toksL_le : toksL.length ≤ 5
+  toksR_pos : 1 ≤ toksR.length
+  toksR_le : toksR.length ≤ 5
+  toks_sum_ge : 2 ≤ toksL.length + toksR.length
+  toksL_wf : ∀ t : TokL, t ∈ toksL ∧ 1 ≤ (specL.word t).length ∧ (specL.word t).length ≤ 8 ∧
+    1 ≤ specL.offset t ∧ specL.stride t ≤ 8 ∧ specL.offset t ≤ 2 ∧
+    (specL.stride t = 0 → specL.offset t = 1) ∧
+    ((specL.word t).length = 1 → 1 ≤ specL.stride t) ∧
+    (2 ≤ (specL.word t).length →
+      ∃ a ∈ specL.word t, ∃ b ∈ specL.word t, a ≠ b)
+  toksR_wf : ∀ t : TokR, t ∈ toksR ∧ 1 ≤ (specR.word t).length ∧ (specR.word t).length ≤ 8 ∧
+    1 ≤ specR.offset t ∧ specR.stride t ≤ 8 ∧ specR.offset t ≤ 2 ∧
+    (specR.stride t = 0 → specR.offset t = 1) ∧
+    ((specR.word t).length = 1 → 1 ≤ specR.stride t) ∧
+    (2 ≤ (specR.word t).length →
+      ∃ a ∈ specR.word t, ∃ b ∈ specR.word t, a ≠ b)
+  valid_modes : IsValidGuardedStackModes specL specR modeIsRight modePfxL modePfxR evalStackCfg
+  eval_injective : ∀ s₁ s₂,
+    evalOneSidedValid guard s₁ = true →
+    evalOneSidedValid guard s₂ = true →
+    evalStackCfg s₁ = evalStackCfg s₂ → s₁ = s₂
+  in_system_iff : ∀ cfg, IsInOneSidedWordStackSystem cfg ↔
+    ∃ s, evalOneSidedValid guard s = true ∧ cfg = evalStackCfg s
+  valid_frames : ∀ s, evalOneSidedValid guard s = true →
+    GuardedMergedFrames specL s.L ∧ GuardedMergedFrames specR s.R ∧
+    NoAdjStride0 specL s.L ∧ NoAdjStride0 specR s.R ∧
+    NoTripleCommute specL s.L ∧ NoTripleCommute specR s.R ∧
+    NoAdjNonPrimRawNonComm specL s.L ∧ NoAdjNonPrimRawNonComm specR s.R ∧
+    No3DistinctNonPrimGe2 specL s.L ∧ No3DistinctNonPrimGe2 specR s.R ∧
+    GuardedAnchoredFrames specL s.L ∧ GuardedAnchoredFrames specR s.R
+  nowhere_dense_nd : match guard.dfa.side with
+    | .leftSide =>
+        IsTrulyNowhereDenseFamily (fun s => evalOneSidedValid guard s = true)
+          (fun s => encGuardedHalf specL s.L)
+    | .rightSide =>
+        IsTrulyNowhereDenseFamily (fun s => evalOneSidedValid guard s = true)
+          (fun s => encGuardedHalf specR s.R)
+  coalesced_word_L : 2 ≤ (specL.word tL).length ∧ 1 ≤ specL.stride tL ∧
+    (0 : Fin (k + 2)) ∈ specL.word tL ∧ (∃ x ∈ specL.word tL, x ≠ 0) ∧
+    ∀ s, evalOneSidedValid guard s = true → GuardedCoalescedWord specL tL s.L
+  coalesced_word_R : 2 ≤ (specR.word tR).length ∧ 1 ≤ specR.stride tR ∧
+    (0 : Fin (k + 2)) ∈ specR.word tR ∧ (∃ x ∈ specR.word tR, x ≠ 0) ∧
+    ∀ s, evalOneSidedValid guard s = true → GuardedCoalescedWord specR tR s.R
+  state_eliminated : ∃ q_elim : Λ, ∀ s,
+      evalOneSidedValid guard s = true → (evalStackCfg s).q ≠ some q_elim
+  step_sound : ∀ s s', evalOneSidedValid guard s = true → stepStack s = some s' →
+    evalOneSidedValid guard s' = true ∧ ∃ n,
+      UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode)
+        (gsEffCushionLen specL (modePfxL s.mode) s.L)
+        (gsEffCushionLen specR (modePfxR s.mode) s.R)
+        (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+        (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+        s.L s'.L s.R s'.R n ∧
+      (modeIsRight s.mode = true → modeIsRight s'.mode = false →
+        GSFinalStepDir M (evalStackCfg s) n Dir.left) ∧
+      (modeIsRight s.mode = false → modeIsRight s'.mode = true →
+        GSFinalStepDir M (evalStackCfg s) n Dir.right) ∧
+      ((evalStackCfg s) [M]⊢^{n} evalStackCfg s')
+  step_none_halts : ∀ s, evalOneSidedValid guard s = true → stepStack s = none →
+    ∃ (n_h : ℕ) (cfg_h : Cfg (Fin (k + 2)) Λ),
+      n_h ≤ 64 ∧ ((evalStackCfg s) [M]⊢^{n_h} cfg_h) ∧ (step M cfg_h).isNone
+  s_depth : ℕ → GuardedStackState StackMode TokL TokR
+  depth_unbounded : ∀ D : ℕ, evalOneSidedValid guard (s_depth D) = true ∧
+    D ≤ (s_depth D).L.length + (s_depth D).R.length
+  s_sweep : ℕ → GuardedStackState StackMode TokL TokR
+  sweep_unbounded : ∀ D : ℕ, evalOneSidedValid guard (s_sweep D) = true ∧
+    ∃ s' n,
+      stepStack (s_sweep D) = some s' ∧
+      D + 1 ≤ n ∧
+      UnifiedJBLU specL specR (modeIsRight (s_sweep D).mode) (modeIsRight s'.mode)
+        (gsEffCushionLen specL (modePfxL (s_sweep D).mode) (s_sweep D).L)
+        (gsEffCushionLen specR (modePfxR (s_sweep D).mode) (s_sweep D).R)
+        (gsEffCushionLen specL (modePfxL s'.mode) s'.L)
+        (gsEffCushionLen specR (modePfxR s'.mode) s'.R)
+        (s_sweep D).L s'.L (s_sweep D).R s'.R n ∧
+      (modeIsRight (s_sweep D).mode = true → modeIsRight s'.mode = false →
+        GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.left) ∧
+      (modeIsRight (s_sweep D).mode = false → modeIsRight s'.mode = true →
+        GSFinalStepDir M (evalStackCfg (s_sweep D)) n Dir.right) ∧
+      ((evalStackCfg (s_sweep D)) [M]⊢^{n} evalStackCfg s') ∧
+      ((∃ u pfx rest,
+          (s_sweep D).L = u ++ rest ∧ s'.L = pfx ++ rest ∧
+          D + guardedStackBitLen specL pfx ≤ guardedStackBitLen specL u) ∨
+       (∃ u pfx rest,
+          (s_sweep D).R = u ++ rest ∧ s'.R = pfx ++ rest ∧
+          D + guardedStackBitLen specR pfx ≤ guardedStackBitLen specR u))
+  s₀ : GuardedStackState StackMode TokL TokR
+  init_valid : evalOneSidedValid guard s₀ = true
+  init_compact : s₀.L.length + s₀.R.length ≤ 6
+  init_reaches : (init []) [M]⊢⁺ evalStackCfg s₀
+  orbit_growth : ∃ (n_grow1 n_grow2 : ℕ) (s_g1 s_g2 : GuardedStackState StackMode TokL TokR),
+    8 ≤ n_grow1 ∧ n_grow1 < n_grow2 ∧ n_grow2 ≤ 16384 ∧
+    iterGuardedStack stepStack n_grow1 s₀ = some s_g1 ∧
+    iterGuardedStack stepStack n_grow2 s₀ = some s_g2 ∧
+    12 ≤ guardedTotalBitLen specL specR s_g1 ∧
+    guardedTotalBitLen specL specR s_g1 + 12 ≤ guardedTotalBitLen specL specR s_g2 ∧
+    2 ≤ s_g1.L.length + s_g1.R.length
+  orbit_nd_growth : ∃ (n_nd1 n_nd2 : ℕ) (s_nd1 s_nd2 : GuardedStackState StackMode TokL TokR),
+    8 ≤ n_nd1 ∧ n_nd1 < n_nd2 ∧ n_nd2 ≤ 16384 ∧
+    iterGuardedStack stepStack n_nd1 s₀ = some s_nd1 ∧
+    iterGuardedStack stepStack n_nd2 s₀ = some s_nd2 ∧
+    (match guard.dfa.side with
+     | .leftSide =>
+         2 ≤ s_nd1.L.length ∧
+         12 ≤ guardedStackBitLen specL s_nd1.L ∧
+         guardedStackBitLen specL s_nd1.L + 12 ≤ guardedStackBitLen specL s_nd2.L
+     | .rightSide =>
+         2 ≤ s_nd1.R.length ∧
+         12 ≤ guardedStackBitLen specR s_nd1.R ∧
+         guardedStackBitLen specR s_nd1.R + 12 ≤ guardedStackBitLen specR s_nd2.R)
+  orbit_word_sweep_L : ∃ (k_orbL : ℕ) (s_orbL s_orbL' : GuardedStackState StackMode TokL TokR),
+    k_orbL ≤ 16384 ∧
+    iterGuardedStack stepStack k_orbL s₀ = some s_orbL ∧
+    stepStack s_orbL = some s_orbL' ∧
+    ∃ d rest, s_orbL.L = (tL, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbL.L s_orbL'.L
+  orbit_word_sweep_R : ∃ (k_orbR : ℕ) (s_orbR s_orbR' : GuardedStackState StackMode TokL TokR),
+    k_orbR ≤ 16384 ∧
+    iterGuardedStack stepStack k_orbR s₀ = some s_orbR ∧
+    stepStack s_orbR = some s_orbR' ∧
+    ∃ d rest, s_orbR.R = (tR, d) :: rest ∧ 3 ≤ d ∧ PopsTop s_orbR.R s_orbR'.R
+  modes_visited : ∀ m : StackMode, ∃ (n_m : ℕ) (s_m : GuardedStackState StackMode TokL TokR),
+    n_m ≤ 2048 ∧ iterGuardedStack stepStack n_m s₀ = some s_m ∧ s_m.mode = m
+
+/-- Converts a `OneSidedWordStackWitness M` into `HasOneSidedWordStackReduction M`. -/
+theorem OneSidedWordStackWitness.toHasOneSidedWordStackReduction {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M) :
+    HasOneSidedWordStackReduction M :=
+  ⟨W.StackMode, W.TokL, W.TokR, W.ndDfaStates, W.specL, W.specR, W.guard, W.evalStackCfg,
+    W.stepStack, W.IsInOneSidedWordStackSystem, W.modeIsRight, W.modePfxL, W.modePfxR, W.tL, W.tR,
+    W.ndDfaStates_le, W.baseL_le, W.baseR_le, W.wordL_inj, W.wordR_inj,
+    ⟨W.modes, W.modes_nodup, W.modes_pos, W.modes_le, W.modes_mem⟩,
+    ⟨W.toksL, W.toksR, W.toksL_nodup, W.toksR_nodup, W.toksL_pos, W.toksL_le,
+      W.toksR_pos, W.toksR_le, W.toks_sum_ge, W.toksL_wf, W.toksR_wf⟩,
+    W.valid_modes, W.eval_injective, W.in_system_iff, W.valid_frames,
+    (by cases hside : W.guard.dfa.side <;> simpa [hside] using W.nowhere_dense_nd),
+    W.coalesced_word_L, W.coalesced_word_R, W.state_eliminated,
+    W.step_sound, W.step_none_halts,
+    ⟨W.s_depth, W.depth_unbounded⟩, ⟨W.s_sweep, W.sweep_unbounded⟩,
+    ⟨W.s₀, W.init_valid, W.init_compact, W.init_reaches, W.orbit_growth,
+      (by cases hside : W.guard.dfa.side <;> simpa [hside] using W.orbit_nd_growth),
+      W.orbit_word_sweep_L, W.orbit_word_sweep_R, W.modes_visited⟩⟩
+
+private theorem multiStep_trans {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {c₁ c₂ c₃ : Cfg Γ Λ} {m n : ℕ}
+    (h₁ : c₁ [M]⊢^{m} c₂) (h₂ : c₂ [M]⊢^{n} c₃) :
+    c₁ [M]⊢^{m + n} c₃ := by
+  unfold multiStep at *
+  rw [Nat.add_comm m n, Function.iterate_add_apply]
+  rcases h : (Option.bind · (step M))^[m] (some c₁) with _ | c'
+  · rw [h] at h₁; nomatch h₁
+  · rw [h] at h₁; cases h₁; exact h₂
+
+private theorem multiStep_none_of_step_none {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {cfg : Cfg Γ Λ} (hnone : (step M cfg).isNone = true) :
+    ∀ r : ℕ, multiStep M cfg (r + 1) = none
+  | 0 => by
+      unfold multiStep
+      cases hs : step M cfg with
+      | none => simp [hs]
+      | some _ => rw [hs] at hnone; nomatch hnone
+  | r + 1 => by
+      have ih := multiStep_none_of_step_none hnone r
+      unfold multiStep at ih ⊢
+      rw [Function.iterate_succ_apply', ih]
+      rfl
+
+private theorem multiStep_split_after {Γ : Type u₁} {Λ : Type v₁} [Inhabited Γ] [Inhabited Λ]
+    {M : Machine Γ Λ} {c₀ cfg : Cfg Γ Λ} {m r : ℕ}
+    (hm : multiStep M c₀ m = some cfg) :
+    multiStep M c₀ (m + r) = multiStep M cfg r := by
+  unfold multiStep at hm ⊢
+  rw [Nat.add_comm m r, Function.iterate_add_apply, hm]
+
+/-- Every state reached by `iterGuardedStack` from `s₀` satisfies `evalOneSidedValid guard s = true`
+    and is reached from `init []` in at least `m + 1` raw TM steps. -/
+theorem OneSidedWordStackWitness.iter_valid_and_reaches {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M) :
+    ∀ (m : ℕ) {s : GuardedStackState W.StackMode W.TokL W.TokR},
+      iterGuardedStack W.stepStack m W.s₀ = some s →
+      evalOneSidedValid W.guard s = true ∧ ∃ N, m + 1 ≤ N ∧ ((init []) [M]⊢^{N} W.evalStackCfg s)
+  | 0, s, h => by
+      simp only [GuardedStack.iterGuardedStack_zero, Option.some.injEq] at h
+      subst h
+      rcases W.init_reaches with ⟨N₀, hN₀, hms₀⟩
+      exact ⟨W.init_valid, N₀, by omega, hms₀⟩
+  | m + 1, s, h => by
+      have hsplit : iterGuardedStack W.stepStack (m + 1) W.s₀ =
+          (iterGuardedStack W.stepStack m W.s₀).bind (iterGuardedStack W.stepStack 1) :=
+        GuardedStack.iterGuardedStack_add W.stepStack m 1 W.s₀
+      rw [hsplit] at h
+      rcases hm : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+      · rw [hm] at h; nomatch h
+      · rw [hm] at h
+        change iterGuardedStack W.stepStack 1 s_m = some s at h
+        rw [GuardedStack.iterGuardedStack_one] at h
+        rcases W.iter_valid_and_reaches m hm with ⟨hval_m, N₁, hN₁, hreach_m⟩
+        rcases W.step_sound s_m s hval_m h with ⟨hval_s, n₂, hprog, _, _, hstep⟩
+        exact ⟨hval_s, N₁ + n₂, by have := hprog.1; omega, multiStep_trans hreach_m hstep⟩
+
+/-- **Soundness Theorem 1 (Halting Exit)**: if `iterGuardedStack W.stepStack m W.s₀ = none`,
+    then `M` genuinely halts from `init []` (`IsHalt M`). -/
+theorem OneSidedWordStackWitness.halts_of_iter_none {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M)
+    {m : ℕ} (hnone : iterGuardedStack W.stepStack m W.s₀ = none) :
+    IsHalt M := by
+  rcases GuardedStack.extract_iter_none W.stepStack m W.s₀ hnone with ⟨j, s, _, hij, hs_none⟩
+  rcases W.iter_valid_and_reaches j hij with ⟨hval, N, _, hreach⟩
+  rcases W.step_none_halts s hval hs_none with ⟨n_h, cfg_h, _, hms_h, hhalt⟩
+  exact ⟨cfg_h, ⟨N + n_h, multiStep_trans hreach hms_h⟩, hhalt⟩
+
+/-- **Soundness Theorem 2 (Non-Halting Soundness)**: if `iterGuardedStack W.stepStack m W.s₀` is
+    `some` for every `m : ℕ`, then `M` never halts on the blank tape (`IsNotHalt M`). -/
+theorem OneSidedWordStackWitness.isNotHalt_of_iter_some {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M)
+    (htotal_orb : ∀ m : ℕ, (iterGuardedStack W.stepStack m W.s₀).isSome = true) :
+    IsNotHalt M := by
+  intro cfg ⟨m, hm⟩
+  rcases hiter : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+  · have hc := htotal_orb m; rw [hiter] at hc; nomatch hc
+  · rcases W.iter_valid_and_reaches m hiter with ⟨_, N, hN, hreachN⟩
+    cases hs : step M cfg with
+    | some _ => rfl
+    | none =>
+        have hsplit : N = m + ((N - (m + 1)) + 1) := by omega
+        rw [hsplit, multiStep_split_after hm,
+          multiStep_none_of_step_none (by simp [hs])] at hreachN
+        nomatch hreachN
+
+/-- Corollary: if `W.stepStack` is total on valid states, then `IsNotHalt M`. -/
+theorem OneSidedWordStackWitness.isNotHalt_of_total {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M)
+    (htotal : ∀ s, evalOneSidedValid W.guard s = true → (W.stepStack s).isSome = true) :
+    IsNotHalt M := by
+  refine W.isNotHalt_of_iter_some ?_
+  intro m
+  suffices ∃ s, iterGuardedStack W.stepStack m W.s₀ = some s by
+    rcases this with ⟨s, hs⟩; simp [hs]
+  induction m with
+  | zero => exact ⟨W.s₀, rfl⟩
+  | succ m ih =>
+      rcases ih with ⟨s_m, hs_m⟩
+      rcases W.iter_valid_and_reaches m hs_m with ⟨hval_m, _⟩
+      rcases hst : W.stepStack s_m with _ | s'
+      · have hc := htotal s_m hval_m; rw [hst] at hc; nomatch hc
+      · refine ⟨s', ?_⟩
+        rw [GuardedStack.iterGuardedStack_add W.stepStack m 1 W.s₀, hs_m]
+        simp [iterGuardedStack, hst]
+
+/-- **Soundness Theorem 3 (Constructive Biconditional Halting Equivalence)**:
+    `M` halts on `init []` if and only if the guarded macro-orbit from `W.s₀` reaches `none`. -/
+theorem OneSidedWordStackWitness.isHalt_iff {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (W : OneSidedWordStackWitness M) :
+    IsHalt M ↔ ∃ j s, iterGuardedStack W.stepStack j W.s₀ = some s ∧ W.stepStack s = none := by
+  constructor
+  · rintro ⟨cfg, ⟨m, hm⟩, hnone⟩
+    rcases hiter : iterGuardedStack W.stepStack m W.s₀ with _ | s_m
+    · rcases GuardedStack.extract_iter_none W.stepStack m W.s₀ hiter with ⟨j, s, _, hij, hs_none⟩
+      exact ⟨j, s, hij, hs_none⟩
+    · rcases W.iter_valid_and_reaches m hiter with ⟨_, N, hN, hreachN⟩
+      have hsplit : N = m + ((N - (m + 1)) + 1) := by omega
+      rw [hsplit, multiStep_split_after hm, multiStep_none_of_step_none hnone] at hreachN
+      nomatch hreachN
+  · rintro ⟨j, s, hij, hs_none⟩
+    have hnone_succ : iterGuardedStack W.stepStack (j + 1) W.s₀ = none := by
+      rw [GuardedStack.iterGuardedStack_add W.stepStack j 1 W.s₀, hij]
+      simp [iterGuardedStack, hs_none]
+    exact W.halts_of_iter_none hnone_succ
+
+/-- **Anti-Vacuity & Anti-1-Step-Unrolling Theorem**:
+    Every `HasOneSidedWordStackReduction M` admits valid states of arbitrarily large stack depth
+    and single macro-transitions requiring arbitrarily many raw TM steps (`∀ C, ∃ s s' n,
+        C + 1 ≤ n`). -/
+theorem hasOneSidedWordStackReduction_unbounded {k : ℕ} {Λ : Type u₁} [Inhabited Λ]
+    {M : Machine (Fin (k + 2)) Λ} (h : HasOneSidedWordStackReduction M) :
+    ∀ C : ℕ, ∃ (cfg₁ cfg₂ : Cfg (Fin (k + 2)) Λ) (n : ℕ),
+      C + 1 ≤ n ∧ (cfg₁ [M]⊢^{n} cfg₂) := by
+  rcases h with ⟨StackMode, TokL, TokR, ndDfaStates, specL, specR, guard, evalStackCfg,
+    stepStack, IsInOneSidedWordStackSystem,
+    _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    ⟨s_sweep, hsweep⟩, _⟩
+  intro C
+  rcases hsweep C with ⟨_, s', n, _, hCn, _, _, _, hreach, _⟩
+  exact ⟨evalStackCfg (s_sweep C), evalStackCfg s', n, hCn, hreach⟩
+
+end OneSidedWordStack
+
+end
+
 namespace SixState
 
 /-- State `A` (`0 : Fin 6`), the initial state. -/
@@ -10039,6 +12142,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF
 
 namespace BusyBeaver.M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH
@@ -10046,6 +12150,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH
 
 namespace BusyBeaver.M_1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LDHHH
@@ -10060,6 +12165,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD
 
 namespace BusyBeaver.M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB
@@ -10088,6 +12194,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC
 
 namespace BusyBeaver.M_1RB0RC_1RCHHH_1LD1RE_1LE0LD_1RA0LF_0RC0RB
@@ -10151,6 +12258,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF
 
 namespace BusyBeaver.M_1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LAHHH
@@ -10200,6 +12308,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE
 
 namespace BusyBeaver.M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC
@@ -10228,6 +12337,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH
 
 namespace BusyBeaver.M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB
@@ -10242,6 +12352,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA
@@ -12545,6 +14656,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA
 
 namespace BusyBeaver.M_1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_HHH1LA
@@ -12840,3 +14952,3111 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+
+/-- `1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH
+
+namespace BusyBeaver.M_1RB0LC_1LA1RD_1LA1LF_0REHHH_1RA1RE_0RB0LA
+open Turing BusyBeaver
+
+/-- `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA"
+
+/-- `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1LA1RD_1LA1LF_0REHHH_1RA1RE_0RB0LA
+
+namespace BusyBeaver.M_1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA"
+
+/-- `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_HHH1LA
+
+namespace BusyBeaver.M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+
+/-- `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH
+
+namespace BusyBeaver.M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC"
+
+/-- `1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC
+
+namespace BusyBeaver.M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+
+/-- `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RDHHH
+
+namespace BusyBeaver.M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+
+/-- `1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH
+
+namespace BusyBeaver.M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD
+open Turing BusyBeaver
+
+/-- `1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+
+/-- `1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD
+
+namespace BusyBeaver.M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+
+/-- `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA
+
+namespace BusyBeaver.M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD
+open Turing BusyBeaver
+
+/-- `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD"
+
+/-- `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD
+
+namespace BusyBeaver.M_1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---"
+
+/-- `1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RAHHH
+
+namespace BusyBeaver.M_1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---"
+
+/-- `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LBHHH
+
+namespace BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB"
+
+/-- `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB
+
+namespace BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+
+/-- `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB
+
+namespace BusyBeaver.M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA"
+
+/-- `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA
+
+namespace BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---"
+
+/-- `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---"
+
+/-- `1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH
+
+namespace BusyBeaver.M_1RB1LB_1LC0LD_HHH1LD_1RE0LA_0RF1RD_1RA1RE
+open Turing BusyBeaver
+
+/-- `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE"
+
+/-- `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LB_1LC0LD_HHH1LD_1RE0LA_0RF1RD_1RA1RE
+
+namespace BusyBeaver.M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC
+open Turing BusyBeaver
+
+/-- `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+
+/-- `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC
+
+namespace BusyBeaver.M_1RB1LC_1LA0RE_0LDHHH_1LB1LD_1RB1RF_0LA0RB
+open Turing BusyBeaver
+
+/-- `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+
+/-- `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LC_1LA0RE_0LDHHH_1LB1LD_1RB1RF_0LA0RB
+
+namespace BusyBeaver.M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA
+open Turing BusyBeaver
+
+/-- `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA"
+
+/-- `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA
+
+namespace BusyBeaver.M_1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_HHH1RA
+open Turing BusyBeaver
+
+/-- `1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+
+/-- `1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_HHH1RA
+
+namespace BusyBeaver.M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE
+open Turing BusyBeaver
+
+/-- `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE"
+
+/-- `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE
+
+namespace BusyBeaver.M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC
+open Turing BusyBeaver
+
+/-- `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+
+/-- `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC
+
+namespace BusyBeaver.M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD"
+
+/-- `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD
+
+namespace BusyBeaver.M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB
+open Turing BusyBeaver
+
+/-- `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB"
+
+/-- `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB
+
+namespace BusyBeaver.M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+
+/-- `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA
+
+namespace BusyBeaver.M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE
+open Turing BusyBeaver
+
+/-- `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE"
+
+/-- `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE
+
+namespace BusyBeaver.M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC
+open Turing BusyBeaver
+
+/-- `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC"
+
+/-- `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC
+
+namespace BusyBeaver.M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---"
+
+/-- `1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1RF
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF"
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1RF
+
+namespace BusyBeaver.M_1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_HHH0RE
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE"
+
+/-- `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_HHH0RE
+
+namespace BusyBeaver.M_1RB0LD_1RCHHH_0RD0RE_1LE0RF_0LA0LD_1RD0RB
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+
+/-- `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RCHHH_0RD0RE_1LE0RF_0LA0LD_1RD0RB
+
+namespace BusyBeaver.M_1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_HHH0LC
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC"
+
+/-- `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_HHH0LC
+
+namespace BusyBeaver.M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC"
+
+/-- `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC
+
+namespace BusyBeaver.M_1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_HHH0RD
+open Turing BusyBeaver
+
+/-- `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+
+/-- `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_HHH0RD
+
+namespace BusyBeaver.M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---"
+
+/-- `1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RFHHH_0RB0RC
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC"
+
+/-- `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RFHHH_0RB0RC
+
+namespace BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD1RF
+open Turing BusyBeaver
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF"
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD1RF
+
+namespace BusyBeaver.M_1RB1LA_1LA1RC_1RD0RB_1LE1LD_HHH1LF_1RA0LF
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF"
+
+/-- `1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LA_1LA1RC_1RD0RB_1LE1LD_HHH1LF_1RA0LF
+
+namespace BusyBeaver.M_1RB1LC_1LA1RB_1LD0LA_1RE1RD_HHH1RF_1LB0RF
+open Turing BusyBeaver
+
+/-- `1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF"
+
+/-- `1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LC_1LA1RB_1LD0LA_1RE1RD_HHH1RF_1LB0RF
+
+namespace BusyBeaver.M_1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RFHHH_1RA1LA
+open Turing BusyBeaver
+
+/-- `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA"
+
+/-- `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RFHHH_1RA1LA
+
+namespace BusyBeaver.M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB
+open Turing BusyBeaver
+
+/-- `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+
+/-- `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB
+
+namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1LF
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1LF
+
+namespace BusyBeaver.M_1RB1RD_1LC1RA_HHH1LD_1LE0RA_1LF0LE_0RB0LB
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB"
+
+/-- `1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_1LC1RA_HHH1LD_1LE0RA_1LF0LE_0RB0LB
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1RF
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF"
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1RF
+
+namespace BusyBeaver.M_1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_HHH0RC
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+
+/-- `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_HHH0RC
+
+namespace BusyBeaver.M_1RBHHH_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA
+open Turing BusyBeaver
+
+/-- `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA"
+
+/-- `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA
+
+namespace BusyBeaver.M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+
+/-- `1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA
+
+namespace BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_1RA0RE
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE"
+
+/-- `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_1RA0RE
+
+namespace BusyBeaver.M_1RB0LA_0RCHHH_1RD0LE_0LC0RE_1RF0RB_1LA1RD
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD"
+
+/-- `1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RCHHH_1RD0LE_0LC0RE_1RF0RB_1LA1RD
+
+namespace BusyBeaver.M_1RB0LB_0LC0RD_1LA1LB_0REHHH_0RF1RD_1RB1RE
+open Turing BusyBeaver
+
+/-- `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE"
+
+/-- `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_0LC0RD_1LA1LB_0REHHH_0RF1RD_1RB1RE
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_HHH0RA
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA"
+
+/-- `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_HHH0RA
+
+namespace BusyBeaver.M_1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---"
+
+/-- `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RBHHH
+
+namespace BusyBeaver.M_1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LCHHH_1LD0LA
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA"
+
+/-- `1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LCHHH_1LD0LA
+
+namespace BusyBeaver.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---"
+
+/-- `1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH
+
+namespace BusyBeaver.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD
+open Turing BusyBeaver
+
+/-- `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD"
+
+/-- `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD
+
+namespace BusyBeaver.M_1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"
+
+/-- `1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RAHHH
+
+namespace BusyBeaver.M_1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---"
+
+/-- `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1REHHH
+
+namespace BusyBeaver.M_1RB1RC_1LC0RC_0RA0LD_0LEHHH_0LF1LD_1LC1LE
+open Turing BusyBeaver
+
+/-- `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+
+/-- `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RC_1LC0RC_0RA0LD_0LEHHH_0LF1LD_1LC1LE
+
+namespace BusyBeaver.M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---"
+
+/-- `1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH
+
+namespace BusyBeaver.M_1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_HHH1LB
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+
+/-- `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_HHH1LB
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RA0RE_0RF1RC_1LF0LA
+open Turing BusyBeaver
+
+/-- `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+
+/-- `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RA0RE_0RF1RC_1LF0LA
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_HHH1RD
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+
+/-- `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_HHH1RD
+
+namespace BusyBeaver.M_1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LEHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---"
+
+/-- `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LEHHH
+
+namespace BusyBeaver.M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---"
+
+/-- `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH
+
+namespace BusyBeaver.M_1RB0RA_1RC0RF_0RD1LE_0LEHHH_1LF1LE_1RA0LC
+open Turing BusyBeaver
+
+/-- `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+
+/-- `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1RC0RF_0RD1LE_0LEHHH_1LF1LE_1RA0LC
+
+namespace BusyBeaver.M_1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_HHH1RA
+open Turing BusyBeaver
+
+/-- `1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA"
+
+/-- `1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_HHH1RA
+
+namespace BusyBeaver.M_1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---"
+
+/-- `1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LCHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA"
+
+/-- `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA
+
+namespace BusyBeaver.M_1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_HHH0RE
+open Turing BusyBeaver
+
+/-- `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE"
+
+/-- `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_HHH0RE
+
+namespace BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB
+open Turing BusyBeaver
+
+/-- `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB"
+
+/-- `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB
+
+namespace BusyBeaver.M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD"
+
+/-- `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD
+
+namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---"
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH
+
+namespace BusyBeaver.M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD
+open Turing BusyBeaver
+
+/-- `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD"
+
+/-- `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD
+
+namespace BusyBeaver.M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+
+/-- `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH
+
+namespace BusyBeaver.M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE"
+
+/-- `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE
+
+namespace BusyBeaver.M_1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LDHHH_0RC0RD
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD"
+
+/-- `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LDHHH_0RC0RD
+
+namespace BusyBeaver.M_1RB1LC_1LA1RE_0RD0LA_HHH1LB_1LD0RF_0RE1RB
+open Turing BusyBeaver
+
+/-- `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+
+/-- `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LC_1LA1RE_0RD0LA_HHH1LB_1LD0RF_0RE1RB
+
+namespace BusyBeaver.M_1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LFHHH_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---"
+
+/-- `1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LFHHH_1LCHHH
+
+namespace BusyBeaver.M_1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---"
+
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1REHHH
+
+namespace BusyBeaver.M_1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LAHHH_1RA0LC
+open Turing BusyBeaver
+
+/-- `1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC"
+
+/-- `1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LAHHH_1RA0LC
+
+namespace BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
+open Turing BusyBeaver
+
+/-- `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB"
+
+/-- `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
+
+namespace BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE"
+
+/-- `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
+
+namespace BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_0RA0LA
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA"
+
+/-- `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_0RA0LA
+
+namespace BusyBeaver.M_1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---"
+
+/-- `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LEHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LEHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0REHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LEHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LEHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RCHHH
+
+namespace BusyBeaver.M_1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+
+/-- `1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LCHHH
+
+namespace BusyBeaver.M_1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+
+/-- `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RBHHH
+
+namespace BusyBeaver.M_1RB0LD_0LB1RC_0RDHHH_1RE0RF_1LF0RA_0LA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF"
+
+/-- `1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_0LB1RC_0RDHHH_1RE0RF_1LF0RA_0LA0LF
+
+namespace BusyBeaver.M_1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---"
+
+/-- `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RCHHH
+
+namespace BusyBeaver.M_1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+
+/-- `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RAHHH
+
+namespace BusyBeaver.M_1RB0LF_0RC0RB_1LC1LD_1RE0RD_HHH0RA_1LA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF"
+
+/-- `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_0RC0RB_1LC1LD_1RE0RD_HHH0RA_1LA0LF
+
+namespace BusyBeaver.M_1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_HHH0LB
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB"
+
+/-- `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_HHH0LB
+
+namespace BusyBeaver.M_1RB0RA_1RC0RF_1RD1LE_1REHHH_1LF1LE_1RA0LE
+open Turing BusyBeaver
+
+/-- `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE"
+
+/-- `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1RC0RF_1RD1LE_1REHHH_1LF1LE_1RA0LE
+
+namespace BusyBeaver.M_1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RAHHH_1LA1RE
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE"
+
+/-- `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RAHHH_1LA1RE
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RAHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LCHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RAHHH
+
+namespace BusyBeaver.M_1RB0RC_1RC1RA_1LD0RA_0LE1RA_HHH1LF_1RB0LF
+open Turing BusyBeaver
+
+/-- `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF"
+
+/-- `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1RC1RA_1LD0RA_0LE1RA_HHH1LF_1RB0LF
+
+namespace BusyBeaver.M_1RB0RD_0LC0LF_1RD1LB_0REHHH_1RA0LC_0LA1LF
+open Turing BusyBeaver
+
+/-- `1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF"
+
+/-- `1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RD_0LC0LF_1RD1LB_0REHHH_1RA0LC_0LA1LF
+
+namespace BusyBeaver.M_1RB0RD_1RC1LE_1LDHHH_1RF0LE_1LD1LE_1RA0RF
+open Turing BusyBeaver
+
+/-- `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF"
+
+/-- `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RD_1RC1LE_1LDHHH_1RF0LE_1LD1LE_1RA0RF
+
+namespace BusyBeaver.M_1RB0RE_1LC0LE_HHH1LD_1LE1LB_1RA0LF_0RD1LA
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+
+/-- `1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0LE_HHH1LD_1LE1LB_1RA0LF_0RD1LA
+
+namespace BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"
+
+/-- `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LDHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC0RA_1LD1LB_0LEHHH_1LA0LA_1RE1LD
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD"
+
+/-- `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1LC0RA_1LD1LB_0LEHHH_1LA0LA_1RE1LD
+
+namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RCHHH
+
+namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---"
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH
+
+namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---"
+
+/-- `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RAHHH
+
+namespace BusyBeaver.M_1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---"
+
+/-- `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LAHHH
+
+namespace BusyBeaver.M_1RB1LC_1LC0RF_0LF1LD_0LEHHH_1RF1LC_1LE0RA
+open Turing BusyBeaver
+
+/-- `1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA"
+
+/-- `1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LC_1LC0RF_0LF1LD_0LEHHH_1RF1LC_1LE0RA
+
+namespace BusyBeaver.M_1RB1LC_1RCHHH_1LD1LC_1RE0LC_1RF0RE_1RA0RD
+open Turing BusyBeaver
+
+/-- `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"
+
+/-- `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LC_1RCHHH_1LD1LC_1RE0LC_1RF0RE_1RA0RD
+
+namespace BusyBeaver.M_1RB1LD_1LCHHH_1RE0LD_1LC1LD_1RF0RE_1RA0RC
+open Turing BusyBeaver
+
+/-- `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC"
+
+/-- `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1LCHHH_1RE0LD_1LC1LD_1RF0RE_1RA0RC
+
+namespace BusyBeaver.M_1RB1LE_0RCHHH_1RD0LA_1RE0RB_0LA0LF_0LD1LF
+open Turing BusyBeaver
+
+/-- `1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF"
+
+/-- `1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LE_0RCHHH_1RD0LA_1RE0RB_0LA0LF_0LD1LF
+
+namespace BusyBeaver.M_1RB1RD_1LC0RD_0LE1RD_1RA0RB_HHH1LF_1RA0LF
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+
+/-- `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_1LC0RD_0LE1RD_1RA0RB_HHH1LF_1RA0LF
+
+namespace BusyBeaver.M_1RB1RD_1LC0RF_1LD0LB_1RE0RB_HHH1RA_0LA1RC
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC"
+
+/-- `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_1LC0RF_1LD0LB_1RE0RB_HHH1RA_0LA1RC
+
+namespace BusyBeaver.M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB
+open Turing BusyBeaver
+
+/-- `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB"
+
+/-- `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB
+
+namespace BusyBeaver.M_1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---"
+
+/-- `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RAHHH
+
+namespace BusyBeaver.M_1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_HHH0LC
+open Turing BusyBeaver
+
+/-- `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+
+/-- `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_HHH0LC
+
+namespace BusyBeaver.M_1RBHHH_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD
+open Turing BusyBeaver
+
+/-- `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD"
+
+/-- `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
+open Turing BusyBeaver
+
+/-- `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+
+/-- `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
+open Turing BusyBeaver
+
+/-- `1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC"
+
+/-- `1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
+
+namespace BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB"
+
+/-- `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
+
+namespace BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---"
+
+/-- `1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
+
+namespace BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
+open Turing BusyBeaver
+
+/-- `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF"
+
+/-- `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+
+namespace BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---"
+
+/-- `1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF"
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
+
+namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD"
+
+/-- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
+
+namespace BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+
+/-- `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
+
+namespace BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF"
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
+
+namespace BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---"
+
+/-- `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
+
+namespace BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA"
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---"
+
+/-- `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
+
+namespace BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
+open Turing BusyBeaver
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+
+/-- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
+
+namespace BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---"
+
+/-- `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
+
+namespace BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
+open Turing BusyBeaver
+
+/-- `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+
+/-- `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
+
+namespace BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+
+/-- `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---"
+
+/-- `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF"
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
+
+namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE"
+
+/-- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
+
+namespace BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"
+
+/-- `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
+
+namespace BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
+open Turing BusyBeaver
+
+/-- `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB"
+
+/-- `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
+
+namespace BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+
+/-- `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF"
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC"
+
+/-- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
+
+namespace BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
+open Turing BusyBeaver
+
+/-- `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+
+/-- `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
+
+namespace BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
+open Turing BusyBeaver
+
+/-- `1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA"
+
+/-- `1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
+
+namespace BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
+open Turing BusyBeaver
+
+/-- `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+
+/-- `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RAHHH
+
+namespace BusyBeaver.M_1RB0LD_0RC0RF_1LD0RB_1LEHHH_0LA0LB_0LE0RA
+open Turing BusyBeaver
+
+/-- `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA"
+
+/-- `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_0RC0RF_1LD0RB_1LEHHH_0LA0LB_0LE0RA
+
+namespace BusyBeaver.M_1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---"
+
+/-- `1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RAHHH
+
+namespace BusyBeaver.M_1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---"
+
+/-- `1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LAHHH
+
+namespace BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LFHHH_1LA1LF
+open Turing BusyBeaver
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+
+/-- `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LFHHH_1LA1LF
+
+namespace BusyBeaver.M_1RB0RA_1LC0RA_0LF0LD_1LEHHH_0LC0LB_1LA0RE
+open Turing BusyBeaver
+
+/-- `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+
+/-- `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1LC0RA_0LF0LD_1LEHHH_0LC0LB_1LA0RE
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RCHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RCHHH
+
+namespace BusyBeaver.M_1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---"
+
+/-- `1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RDHHH
+
+namespace BusyBeaver.M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
+
+/-- `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB
+
+namespace BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---"
+
+/-- `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
+
+namespace BusyBeaver.M_1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_HHH0RA
+open Turing BusyBeaver
+
+/-- `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+
+/-- `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_HHH0RA
+
+namespace BusyBeaver.M_1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_HHH1LB
+open Turing BusyBeaver
+
+/-- `1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB"
+
+/-- `1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_HHH1LB
+
+namespace BusyBeaver.M_1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---"
+
+/-- `1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0REHHH
+
+namespace BusyBeaver.M_1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LFHHH_1LA0LA
+open Turing BusyBeaver
+
+/-- `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA"
+
+/-- `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LFHHH_1LA0LA
+
+namespace BusyBeaver.M_1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RCHHH_1RF0LC
+open Turing BusyBeaver
+
+/-- `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC"
+
+/-- `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RCHHH_1RF0LC
+
+namespace BusyBeaver.M_1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LFHHH_1LA0LE
+open Turing BusyBeaver
+
+/-- `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE"
+
+/-- `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LFHHH_1LA0LE
+
+namespace BusyBeaver.M_1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RDHHH_1RA1RD
+open Turing BusyBeaver
+
+/-- `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD"
+
+/-- `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RDHHH_1RA1RD
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LCHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---"
+
+/-- `1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RBHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0REHHH
+
+namespace BusyBeaver.M_1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---"
+
+/-- `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LAHHH
+
+namespace BusyBeaver.M_1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_HHH0RE
+open Turing BusyBeaver
+
+/-- `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE"
+
+/-- `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_HHH0RE
+
+namespace BusyBeaver.M_1RB0LE_1RCHHH_0RD0RE_1LE0RB_0LA0LF_0RC0LD
+open Turing BusyBeaver
+
+/-- `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
+
+/-- `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_1RCHHH_0RD0RE_1LE0RB_0LA0LF_0RC0LD
+
+namespace BusyBeaver.M_1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---"
+
+/-- `1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RDHHH
+
+namespace BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA"
+
+/-- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RDHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---"
+
+/-- `1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RCHHH
+
+namespace BusyBeaver.M_1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_HHH0RB
+open Turing BusyBeaver
+
+/-- `1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB"
+
+/-- `1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_HHH0RB
+
+namespace BusyBeaver.M_1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---"
+
+/-- `1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LBHHH
+
+namespace BusyBeaver.M_1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---"
+
+/-- `1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LBHHH
+
+namespace BusyBeaver.M_1RBHHH_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE
+open Turing BusyBeaver
+
+/-- `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE"
+
+/-- `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE
+
+namespace BusyBeaver.M_1RBHHH_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF
+open Turing BusyBeaver
+
+/-- `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+
+/-- `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF
+
+namespace BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA
+open Turing BusyBeaver
+
+/-- `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA"
+
+/-- `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+end BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0REHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0REHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---"
+
+/-- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---"
+
+/-- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LAHHH
+
+namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---"
+
+/-- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LAHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LBHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LBHHH
+
+namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH
+open Turing BusyBeaver
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---"
+
+/-- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_transducer_reduction : HasTransducerReduction target := by sorry
+end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LDHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC"
+
+/-- `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC
+
+namespace BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA
+open Turing BusyBeaver
+
+/-- `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA"
+
+/-- `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA
+
+namespace BusyBeaver.M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD
+open Turing BusyBeaver
+
+/-- `1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD"
+
+/-- `1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD
+
+namespace BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF
+open Turing BusyBeaver
+
+/-- `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF"
+
+/-- `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF
+
+namespace BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
+open Turing BusyBeaver
+
+/-- `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF"
+
+/-- `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
+
+namespace BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
+open Turing BusyBeaver
+
+/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"
+
+/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
+
+namespace BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
+open Turing BusyBeaver
+
+/-- `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+
+/-- `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
+
+namespace BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---"
+
+/-- `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
+
+namespace BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
+open Turing BusyBeaver
+
+/-- `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---"
+
+/-- `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
+
+namespace BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
+open Turing BusyBeaver
+
+/-- `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+
+/-- `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+end BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
