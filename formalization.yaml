@@ -13,8 +13,8 @@ project:
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
-    erdos_ternary_14), Brocard's problem (a new 27-state machine brocard_27,
-    November 2026), Tao's Weak Collatz Conjecture
+    erdos_ternary_14), Brocard's problem (27 -> 23 states: brocard_27,
+    November 2026, and the 23-state machine brocard_23), Tao's Weak Collatz Conjecture
     (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
@@ -254,6 +254,16 @@ sources:
       New machine (artifacts/brocard_27/machine.txt) and first Lean 4 proofs that it halts
       iff n! + 1 is a perfect square for some n > 7 (Cryptids/Brocard27.lean,
       Cryptids/Semantics/Brocard27.lean).
+  - title: "23-state Brocard Turing machine (brocard_23)"
+    authors:
+      - "Alex Gu"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Obtained with an internal agent harness using Claude Opus 5.5. New 23-state machine (artifacts/brocard_23/machine.txt) whose triangular counter is pushed
+      by every appended cell, so the test of n!/8 runs inside the multiplication; constructive
+      halting equivalence with brocard_27 and zero-axiom state-count comparison
+      (Cryptids/Brocard23.lean, Cryptids/Semantics/Brocard23.lean).
   - title: "On the existence of cycles of given length in integer sequences like x_{n+1} = x_n / 2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise"
     authors:
       - "Corrado Böhm"
@@ -427,20 +437,21 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all twelve candidate_fewer_states theorems, and syntactic
+    PAProvable), all thirteen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All twelve
+    zero axioms ([], audited via comparator/zero_axioms.json). All thirteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, erdos_ternary_14, weak_collatz_41,
-    weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15), all
-    four ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173,
-    zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27 square
-    equivalence, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
+    weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15,
+    brocard_23), all four ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173,
+    zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27 and brocard_23
+    square equivalences, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
     weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
     Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
     the kurepa_19 divisibility equivalence, the oppermann_22 gap equivalence,
-    and the legendre_20 and oppermann_21 gap equivalences (49 theorems total)
-    are proved constructively using at most
+    the legendre_20 and oppermann_21 gap equivalences, and the lemoine_25
+    counterexample equivalence (53 theorems total) are proved constructively
+    using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -483,6 +494,10 @@ status:
     Cryptids/Oppermann21.lean, Cryptids/Semantics/Oppermann21.lean), and Halts
     legendre20 <-> ¬ LegendreConjecture and Halts oppermann21 <-> ¬
     OppermannConjecture with Markov's Principle.
+    The 25-state machine lemoine_25 satisfies Halts lemoine25 <-> ∃ n, 7 ≤ n ∧ Odd n ∧
+    ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q constructively (Cryptids/Lemoine25.lean,
+    Cryptids/Semantics/Lemoine25.lean), and Halts lemoine25 <-> ¬ LemoineConjecture with
+    Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -715,6 +730,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/brocard_27.json"
+    - declaration: "ConjectureMachines.Brocard23.candidate_fewer_states"
+      file: "Cryptids/Brocard23.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Brocard23.candidate_equivalent"
+      file: "Cryptids/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_23_reduction.json"
+    - declaration: "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_exists_square"
+      file: "Cryptids/Semantics/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_23.json"
+    - declaration: "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_not_brocard"
+      file: "Cryptids/Semantics/Brocard23.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/brocard_23.json"
     - declaration: "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle"
       file: "Cryptids/Semantics/WeakCollatz75.lean"
       sorry_count: 0
@@ -905,6 +940,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/oppermann_21.json"
+    - declaration: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample"
+      file: "Cryptids/Semantics/Lemoine25.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+      file: "Cryptids/Semantics/Lemoine25.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/lemoine_25.json"
 
 automation:
   methods:
@@ -1307,6 +1352,18 @@ alignment:
     - source: "oppermann_21 <-> ¬ OppermannConjecture"
       lean: "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann"
       module: "Cryptids.Semantics.Oppermann21"
+      status: "proved"
+    - source: "lemoine_25 <-> ∃ w, ¬ HasLemoinePair (2 * w + 7)"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff"
+      module: "Cryptids.Lemoine25"
+      status: "proved"
+    - source: "lemoine_25 <-> ∃ n ≥ 7, Odd n ∧ ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample"
+      module: "Cryptids.Semantics.Lemoine25"
+      status: "proved"
+    - source: "lemoine_25 <-> ¬ LemoineConjecture"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+      module: "Cryptids.Semantics.Lemoine25"
       status: "proved"
 
 acknowledgements: >-

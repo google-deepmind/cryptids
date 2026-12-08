@@ -47,6 +47,10 @@
     "ConjectureMachines.ErdosTernary14.Semantics.halts_candidate_iff_not_erdosTernary",
     "ConjectureMachines.Brocard27.halts_brocard27_iff_exists_square",
     "ConjectureMachines.Brocard27.halts_brocard27_iff_not_brocard",
+    "ConjectureMachines.Brocard23.candidate_fewer_states",
+    "ConjectureMachines.Brocard23.candidate_equivalent",
+    "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_exists_square",
+    "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_not_brocard",
     "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle",
     "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_bohmSontacchi",
     "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_not_weakCollatz",
@@ -84,7 +88,9 @@
     "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap",
     "ConjectureMachines.Legendre20.halts_legendre20_iff_not_legendre",
     "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap",
-    "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann"
+    "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann",
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
   ],
   "permitted_axioms": [
     "propext",

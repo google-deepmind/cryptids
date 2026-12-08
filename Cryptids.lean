@@ -28,6 +28,8 @@ public import Cryptids.ErdosTernary14
 public import Cryptids.Semantics.ErdosTernary14
 public import Cryptids.Brocard27
 public import Cryptids.Semantics.Brocard27
+public import Cryptids.Brocard23
+public import Cryptids.Semantics.Brocard23
 public import Cryptids.WeakCollatz75
 public import Cryptids.Semantics.WeakCollatz75
 public import Cryptids.WeakCollatz41
@@ -51,6 +53,8 @@ public import Cryptids.Legendre20
 public import Cryptids.Semantics.Legendre20
 public import Cryptids.Oppermann21
 public import Cryptids.Semantics.Oppermann21
+public import Cryptids.Lemoine25
+public import Cryptids.Semantics.Lemoine25
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -62,7 +66,8 @@ and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 �
 machine for **Brocard's problem** (`brocard_27`), 21- and 20-state machines for **Legendre's
 conjecture** (`legendre_21`, `legendre_20`), a 19-state machine for **Kurepa's left factorial
 conjecture** (`kurepa_19`), 22- and 21-state machines for **Oppermann's conjecture**
-(`oppermann_22`, `oppermann_21`), as well as complete Lean 4
+(`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's conjecture**
+(`lemoine_25`), as well as complete Lean 4
 formalizations of all publicly known baseline machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
@@ -110,6 +115,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   (`V n = n! / 8`) and `ConjectureMachines.Brocard27.halts_brocard27_iff_exists_square`
   (`Halts brocard27 ↔ ∃ n, 7 < n ∧ IsSquare (n! + 1)`), and
   `ConjectureMachines.Brocard27.halts_brocard27_iff_not_brocard`.
+- `Cryptids.Brocard23`, `Cryptids.Semantics.Brocard23` — A 23-state Brocard machine (`brocard23`,
+  `27 → 23` states) whose triangular counter is pushed by every appended cell, so the test of
+  `n! / 8` runs inside the multiplication; constructive proofs of `candidate_equivalent`
+  (`Halts candidate ↔ Halts reference`) and `Semantics.halts_candidate_iff_exists_square`, and
+  `Semantics.halts_candidate_iff_not_brocard`.
 - `Cryptids.WeakCollatz75`, `Cryptids.Semantics.WeakCollatz75` — A 75-state reference machine for
   Tao's Weak Collatz Conjecture (`weakCollatz75`), with constructive proofs of halting equivalence
   to nontrivial `terras` cycles (`halts_weakCollatz75_iff_exists_cycle`) and the Böhm–Sontacchi
@@ -175,6 +185,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   constructive proofs of `Halts oppermann21 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
   `ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap` (the same statement as for
   `oppermann22`), and `ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann`.
+- `Cryptids.Lemoine25`, `Cryptids.Semantics.Lemoine25`: A 25-state machine for Lemoine's
+  conjecture (`lemoine25`), built on the 14-state single-zero-safe primality kernel of
+  `goldbach_19`, with constructive proofs of `Halts lemoine25 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`
+  and `ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample`, and
+  `ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).
