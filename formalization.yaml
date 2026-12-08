@@ -19,8 +19,9 @@ project:
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (a new 21-state machine legendre_21, November 2026),
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
-    November 2026), and Oppermann's conjecture (a new 22-state machine
-    oppermann_22, November 2026),
+    November 2026), Oppermann's conjecture (a new 22-state machine
+    oppermann_22, November 2026), and the Catalan–Mersenne conjecture
+    (a new 18-state machine catalan_mersenne_18, December 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -1219,6 +1220,18 @@ alignment:
     - source: "oppermann_22 <-> ¬ OppermannConjecture"
       lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann"
       module: "Cryptids.Semantics.Oppermann22"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ IsPrime (catalanMersenne n)"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff"
+      module: "Cryptids.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ (catalanMersenne n).Prime"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      module: "Cryptids.Semantics.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ¬ CatalanMersenneConjecture"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      module: "Cryptids.Semantics.CatalanMersenne18"
       status: "proved"
 
 acknowledgements: >-

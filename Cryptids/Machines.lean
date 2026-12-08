@@ -372,6 +372,11 @@ def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"
 /-- 22-state Oppermann machine. -/
 def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+/-- Rows of `catalanMersenne18`. -/
+def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
+/-- 18-state Catalan–Mersenne machine. -/
+def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"

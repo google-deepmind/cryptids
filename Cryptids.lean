@@ -46,6 +46,8 @@ public import Cryptids.Kurepa19
 public import Cryptids.Semantics.Kurepa19
 public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
+public import Cryptids.CatalanMersenne18
+public import Cryptids.Semantics.CatalanMersenne18
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -156,6 +158,13 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   proofs of `Halts oppermann22 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
   `ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap` (the same with
   `Nat.Prime`), and `ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann`.
+- `Cryptids.CatalanMersenne18`, `Cryptids.Semantics.CatalanMersenne18` — An 18-state machine for
+  the Catalan–Mersenne conjecture (`catalanMersenne18`), pairing a 13-state single-zero-safe
+  primality kernel with a 5-state `p ↦ 2 ^ p - 1` outer engine and 3-step blank-tape self-boot,
+  with constructive proofs of `Halts catalanMersenne18 ↔ ∃ n, ¬ IsPrime (catalanMersenne n)` and
+  `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite` (the same
+  with `Nat.Prime`), and
+  `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).

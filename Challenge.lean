@@ -404,6 +404,11 @@ def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"
 /-- 22-state Oppermann machine. -/
 def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+/-- Rows of `catalanMersenne18`. -/
+def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
+/-- 18-state Catalan–Mersenne machine. -/
+def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
@@ -929,6 +934,17 @@ def OppermannConjecture : Prop :=
     (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
     (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
 
+/-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
+def catalanMersenne : ℕ → ℕ
+  | 0 => 2
+  | n + 1 => 2 ^ catalanMersenne n - 1
+
+/-- **Catalan–Mersenne conjecture** (Eugène Catalan, 1876): every term of the Catalan–Mersenne
+sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1` is prime (`2, 3, 7, 127, 2 ^ 127 - 1, …`).
+Whether `c 5 = 2 ^ (2 ^ 127 - 1) - 1` is prime is open. -/
+def CatalanMersenneConjecture : Prop :=
+  ∀ n : ℕ, (catalanMersenne n).Prime
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1270,5 +1286,15 @@ theorem halts_oppermann22_iff_exists_gap :
 theorem halts_oppermann22_iff_not_oppermann :
     ConjectureMachines.Halts oppermann22 ↔ ¬ OppermannConjecture := by sorry
 end Oppermann22
+
+namespace CatalanMersenne18
+/-- 18-state Catalan–Mersenne machine (`catalan_mersenne_18`). -/
+abbrev catalanMersenne18 : Machine 18 2 := Machines.catalanMersenne18
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔
+      ∃ n : ℕ, ¬ (catalanMersenne n).Prime := by sorry
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture := by sorry
+end CatalanMersenne18
 
 end ConjectureMachines

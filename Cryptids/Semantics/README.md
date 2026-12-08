@@ -904,3 +904,38 @@ with `EmptyLeft n ↔ ∀ x, n * n - n < x → x < n * n → ¬ IsPrime x`,
    `Nat.pow_two`
    give `halts_oppermann22_iff_exists_gap` without `Classical.choice`;
    `halts_oppermann22_iff_not_oppermann` uses Markov's Principle via `by_contra` (as in Section 9).
+
+---
+
+## 14. An 18-State Catalan–Mersenne Machine ([`CatalanMersenne18.lean`](./CatalanMersenne18.lean))
+
+In [`Cryptids/CatalanMersenne18.lean`](../CatalanMersenne18.lean) and [`Cryptids/Semantics/CatalanMersenne18.lean`](./CatalanMersenne18.lean),
+we formalize a new 18-state binary Turing machine for the Catalan–Mersenne conjecture (`catalan_mersenne_18`):
+
+```lean
+theorem halts_catalanMersenne18_iff :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ IsPrime (catalanMersenne n)
+
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ (catalanMersenne n).Prime
+
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture
+```
+
+with `catalanMersenne 0 = 2`, `catalanMersenne (n + 1) = 2 ^ catalanMersenne n - 1` (`Cryptids/Propositions.lean`),
+and `IsPrime` the predicate of `Cryptids/Goldbach21.lean`.
+
+1. **Machine (`CatalanMersenne18.lean`)**: Started in state `0` on the blank tape, a 3-step zero-state
+   self-boot writes `11` and enters `entryCfg 2 B0 B0 = stageCfg 0` (`boot_3`). States `5..17` form a
+   13-state single-zero-safe trial-division primality kernel (saving one state over `goldbach_19`'s
+   14-state kernel by leaving the internal zero unfilled on `5(0) → 0L14` and folding the two-step
+   advance into `7(0) → 1R7, 7(1) → 1R8`): for any `p ≥ 2` flanked by zeros, `kernel_prime` reaches
+   `primeExitCfg p L R` when `IsPrime p` and `kernel_composite` halts at the unique undefined transition
+   `(14, 0)` when `¬ IsPrime p`. States `0..4` form a 5-state `p ↦ 2 ^ p - 1` outer engine iterating
+   `y ↦ 2 * y + 1` for `p` rounds (`1^k 0 1^y ↦ 1^(k - 1) 0 1^(2 * y + 1)`) before `2(0) → 0R14`
+   re-enters the primality kernel on `c (n + 1) = 2 ^ (c n) - 1` (`primeExit_to_next`). Together with
+   `catalanMersenne_ge_two`, this yields `halts_catalanMersenne18_iff` using only `propext` and `Quot.sound`.
+2. **Semantics (`Semantics/CatalanMersenne18.lean`)**: `Goldbach21.Semantics.isPrime_iff_prime` gives
+   `halts_catalanMersenne18_iff_exists_composite` constructively (zero `Classical.choice`);
+   `halts_catalanMersenne18_iff_not_catalanMersenne` follows via Markov's Principle (`by_contra`).
