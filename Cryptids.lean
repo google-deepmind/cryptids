@@ -50,6 +50,7 @@ public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
 public import Cryptids.Lemoine25
 public import Cryptids.Semantics.Lemoine25
+public import Cryptids.Semantics.ChessTableSeed
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
