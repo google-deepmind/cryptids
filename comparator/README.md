@@ -11,7 +11,7 @@ using [`leanprover/comparator`](https://github.com/leanprover/comparator).
   defines all conjecture-checking baseline and candidate machines (`reference` and `candidate`),
   states the target mathematical propositions (`GoldbachConjecture`,
   `MatiyasevichRiemannCounterexample`, `ZFProvable`, `WadeZFProvable`, `PAProvable`, `paHalts`,
-  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 79 target
+  `paZFInconsistent`, `ErdosTernaryConjecture`, etc.), and states all 82 target
   state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics
   theorems with `sorry`.
 - [`BusyBeaverChallenge.lean`](../BusyBeaverChallenge.lean) imports **only** Mathlib and Lean core
@@ -36,8 +36,8 @@ that:
    the challenge module and the solution module.
 2. Only the permitted axioms for that configuration are used:
    - **`[]` (strictly zero axioms — pure CIC kernel terms):** enforced on
-     [`zero_axioms.json`](./zero_axioms.json), covering all twelve `candidate_fewer_states` theorems
-     (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`, `WeakCollatz41`,
+     [`zero_axioms.json`](./zero_axioms.json), covering all thirteen `candidate_fewer_states` theorems
+     (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`, `WeakCollatz41`,
      `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`) and syntactic first-order
      `PA` consistency (`Semantics.PA.not_paProvable_false`). Specification definitions (`ListBlank`,
      `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`, `reference`, `PAProvable`) represent
@@ -49,12 +49,13 @@ that:
      [`zf_380.json`](./zf_380.json), [`zf_173_constructive.json`](./zf_173_constructive.json),
      [`riemann_104.json`](./riemann_104.json),
      [`riemann_95_reduction.json`](./riemann_95_reduction.json),
+     [`riemann_80_reduction.json`](./riemann_80_reduction.json),
      [`weak_collatz_41_reduction.json`](./weak_collatz_41_reduction.json),
      [`weak_collatz_27_reduction.json`](./weak_collatz_27_reduction.json),
      [`weak_collatz_17_reduction.json`](./weak_collatz_17_reduction.json),
      [`weak_collatz_16_reduction.json`](./weak_collatz_16_reduction.json), and
-     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all twelve**
-     state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
+     [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json), covering **all thirteen**
+     state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`,
      `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all
      four ZF machine-to-proof-search equivalences (`halts_zf393_iff_zfInconsistent`,
      `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
@@ -66,7 +67,7 @@ that:
      Böhm–Sontacchi Diophantine equivalences, the `legendre_21` equivalence
      `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
      `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
-     `Oppermann22.halts_oppermann22_iff_exists_gap` (47 theorems total). Disallowing
+     `Oppermann22.halts_oppermann22_iff_exists_gap` (49 theorems total). Disallowing
      `Classical.choice` blocks classical `Con(ZF)` shortcuts (`not_zfInconsistent` in `ZFSet.{0}` or
      `Classical.em` + `digama0/ConZF`) for `Halts M ↔ ZFInconsistent`, while deeply embedded
      `PAProvable` provides a weak first-order metatheory strictly below `ZF` (see
@@ -74,7 +75,7 @@ that:
    - **`["propext", "Quot.sound", "Classical.choice"]`:** allowed in [`all.json`](./all.json),
      [`busy_beaver.json`](./busy_beaver.json), and the classical model-theoretic /
      analytic configs (`pa_semantics.json`, `zf_173.json`, `zf_393.json`, `zf_semantics.json`,
-     `goldbach_semantics.json`, `riemann_95.json`, `riemann_120.json`, `riemann_semantics.json`,
+     `goldbach_semantics.json`, `riemann_80.json`, `riemann_95.json`, `riemann_120.json`, `riemann_semantics.json`,
      `erdos_ternary_15.json`, `erdos_ternary_14.json`, `brocard_27.json`, `weak_collatz_75.json`,
      `weak_collatz_41.json`, `weak_collatz_27.json`, `weak_collatz_17.json`,
      `weak_collatz_16.json`, `weak_collatz_15.json`, `legendre_21.json`, `kurepa_19.json`,
