@@ -26,6 +26,7 @@ Community records for conjecture-checking and ZFC-independent Turing machines ar
 - **Legendre's conjecture (`legendre_21`):** a new 21-state machine (Nov 2026) with Lean 4 semantics proofs, built on the primality test of `goldbach_21`, after Joseph Jabbour and Ralph Razzouk's 26-state machine (Sep 2026) and Charlie Reams's 44-state machine (Nov 2026).
 - **Kurepa's left factorial conjecture (`kurepa_19`):** a new 19-state machine (Nov 2026) with Lean 4 semantics proofs, after Charlie Reams's 38-state machine (Oct 2026).
 - **Oppermann's conjecture (`oppermann_22`):** a new 22-state machine (Nov 2026) with Lean 4 semantics proofs, built on the primality test of `goldbach_21`, after Joseph Jabbour and Ralph Razzouk's 28-state machine (Sep 2026) and Charlie Reams's 45-state machine (Nov 2026).
+- **Catalan–Mersenne conjecture (`catalan_mersenne_18`):** a new 18-state machine (Dec 2026) with Lean 4 semantics proofs, compressing `goldbach_19`'s trial-division primality kernel to 13 states paired with a 5-state `p ↦ 2^p - 1` outer engine and a 3-step zero-state blank-tape self-boot.
 
 ### 1. Goldbach's Conjecture (`goldbach`)
 

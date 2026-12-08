@@ -406,8 +406,9 @@ status:
     equivalence, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
     weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
     Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
-    the kurepa_19 divisibility equivalence, and the oppermann_22 gap
-    equivalence (47 theorems total) are proved constructively using at most
+    the kurepa_19 divisibility equivalence, the oppermann_22 gap equivalence,
+    and the catalan_mersenne_18 composite equivalence (48 theorems total) are
+    proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -443,7 +444,11 @@ status:
     machine oppermann_22 satisfies Halts oppermann22 <-> ∃ n, 2 ≤ n ∧ ((∀ p, p.Prime ->
     ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨ (∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < n ^ 2 + n)))
     constructively (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and
-    Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle.
+    Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle. The
+    18-state machine catalan_mersenne_18 satisfies Halts catalanMersenne18 <->
+    ∃ n, ¬ (catalanMersenne n).Prime constructively (Cryptids/CatalanMersenne18.lean,
+    Cryptids/Semantics/CatalanMersenne18.lean), and Halts catalanMersenne18 <->
+    ¬ CatalanMersenneConjecture with Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -846,6 +851,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/oppermann_22.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_18.json"
 
 automation:
   methods:
