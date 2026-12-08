@@ -45,8 +45,7 @@ private def parseCellStx (numStates : Nat) (cell : String) : TermElabM (TSyntax 
 
 elab "load_machine_rows% " path:str : term <= expectedType? => do
   let sourceFile := System.FilePath.mk (← readThe Lean.Core.Context).fileName
-  let some sourceDir := sourceFile.parent
-    | throwError "Could not resolve paths relative to {sourceFile}"
+  let sourceDir := sourceFile.parent.getD "."
   let contents ← liftM (m := IO) (IO.FS.readFile (sourceDir / ".." / path.getString))
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
