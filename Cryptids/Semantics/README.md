@@ -112,12 +112,16 @@ theorem halts_candidate_iff_not_riemannHypothesis :
     Halts ConjectureMachines.Riemann104.candidate ↔ ¬ RiemannHypothesis
 ```
 
-The [95-state reduction](../Riemann95.lean) has the same unconditional criterion:
+The [95-state reduction](../Riemann95.lean) and [80-state reduction](../Riemann80.lean) (`95 → 80`, `-15` states) have the same unconditional criterion:
 
 ```lean
 -- ConjectureMachines.Riemann95.Semantics
 theorem halts_candidate_iff_not_riemannHypothesis :
     Halts ConjectureMachines.Riemann95.candidate ↔ ¬ RiemannHypothesis
+
+-- ConjectureMachines.Riemann80.Semantics
+theorem halts_candidate_iff_not_riemannHypothesis :
+    Halts ConjectureMachines.Riemann80.candidate ↔ ¬ RiemannHypothesis
 ```
 
 The [proof guide](../ReductionSupport/Riemann95/README.md) explains the changed

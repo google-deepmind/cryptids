@@ -312,6 +312,9 @@ namespace Machines
 /-- Rows of `riemann95`. -/ def riemann95Rows : List (List (Option (Fin 2 × Dir × Fin 95))) :=
   load_machine_rows% "artifacts/riemann_95/machine.txt"
 /-- 95-state RH candidate. -/ def riemann95 : Machine 95 2 := Machine.ofRows riemann95Rows
+/-- Rows of `riemann80`. -/ def riemann80Rows : List (List (Option (Fin 2 × Dir × Fin 80))) :=
+  load_machine_rows% "artifacts/riemann_80/machine.txt"
+/-- 80-state RH candidate. -/ def riemann80 : Machine 80 2 := Machine.ofRows riemann80Rows
 /-- Rows of `erdosTernary15`. -/
 def erdosTernary15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "baselines/tables/erdos_ternary_15.txt"

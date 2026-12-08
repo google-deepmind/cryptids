@@ -640,6 +640,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/riemann_95.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_equivalent"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/riemann_80_reduction.json"
+    - declaration: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      file: "Cryptids/Semantics/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/riemann_80.json"
     - declaration: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"
       file: "Cryptids/Semantics/ErdosTernary15.lean"
       sorry_count: 0
@@ -1079,6 +1094,18 @@ alignment:
     - source: "riemann_95 <-> ¬ RiemannHypothesis"
       lean: "ConjectureMachines.Riemann95.Semantics.halts_candidate_iff_not_riemannHypothesis"
       module: "Cryptids.Semantics.Riemann95"
+      status: "proved"
+    - source: "riemann_80 < riemann_95 state reduction"
+      lean: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> riemann_95 halting equivalence"
+      lean: "ConjectureMachines.Riemann80.candidate_equivalent"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> ¬ RiemannHypothesis"
+      lean: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      module: "Cryptids.Semantics.Riemann80"
       status: "proved"
     - source: "erdos_ternary_15 <-> ∃ n > 8, 2 ∉ Nat.digits 3 (2 ^ n)"
       lean: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"
