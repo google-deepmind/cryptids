@@ -39,8 +39,9 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
   and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
   equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
-  `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
-  `Oppermann22.halts_oppermann22_iff_exists_gap`
+  `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
+  `Oppermann22.halts_oppermann22_iff_exists_gap`, and the `lemoine_25` equivalence
+  `Lemoine25.halts_lemoine25_iff_exists_counterexample`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -56,7 +57,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
   and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21`
   equivalence with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
-  `¬ KurepaConjecture`, and the `oppermann_22` equivalence with `¬ OppermannConjecture`
+  `¬ KurepaConjecture`, the `oppermann_22` equivalence with `¬ OppermannConjecture`, and the
+  `lemoine_25` equivalence with `¬ LemoineConjecture`
   (Markov's Principle).
 -/
 
@@ -404,6 +406,11 @@ def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"
 /-- 22-state Oppermann machine. -/
 def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+/-- Rows of `lemoine25`. -/
+def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
+  load_machine_rows% "artifacts/lemoine_25/machine.txt"
+/-- 25-state Lemoine machine. -/
+def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
@@ -929,6 +936,11 @@ def OppermannConjecture : Prop :=
     (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
     (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
 
+/-- **Lemoine's conjecture** (Emile Lemoine, 1895): every odd integer `n ≥ 7` can be written
+as `p + 2 * q` with `p` and `q` prime. -/
+def LemoineConjecture : Prop :=
+  ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1270,5 +1282,16 @@ theorem halts_oppermann22_iff_exists_gap :
 theorem halts_oppermann22_iff_not_oppermann :
     ConjectureMachines.Halts oppermann22 ↔ ¬ OppermannConjecture := by sorry
 end Oppermann22
+
+namespace Lemoine25
+/-- 25-state Lemoine machine (`lemoine_25`). -/
+abbrev lemoine25 : Machine 25 2 := Machines.lemoine25
+theorem halts_lemoine25_iff_exists_counterexample :
+    ConjectureMachines.Halts lemoine25 ↔
+      ∃ n : ℕ, 7 ≤ n ∧ Odd n ∧
+        ∀ p q : ℕ, p.Prime → q.Prime → n ≠ p + 2 * q := by sorry
+theorem halts_lemoine25_iff_not_lemoine :
+    ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture := by sorry
+end Lemoine25
 
 end ConjectureMachines

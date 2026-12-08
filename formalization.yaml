@@ -443,6 +443,10 @@ status:
     ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨ (∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < n ^ 2 + n)))
     constructively (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and
     Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle.
+    The 25-state machine lemoine_25 satisfies Halts lemoine25 <-> ∃ n, 7 ≤ n ∧ Odd n ∧
+    ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q constructively (Cryptids/Lemoine25.lean,
+    Cryptids/Semantics/Lemoine25.lean), and Halts lemoine25 <-> ¬ LemoineConjecture with
+    Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -845,6 +849,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/oppermann_22.json"
+    - declaration: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample"
+      file: "Cryptids/Semantics/Lemoine25.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+      file: "Cryptids/Semantics/Lemoine25.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/lemoine_25.json"
 
 automation:
   methods:
@@ -1219,6 +1233,18 @@ alignment:
     - source: "oppermann_22 <-> ¬ OppermannConjecture"
       lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann"
       module: "Cryptids.Semantics.Oppermann22"
+      status: "proved"
+    - source: "lemoine_25 <-> ∃ w, ¬ HasLemoinePair (2 * w + 7)"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff"
+      module: "Cryptids.Lemoine25"
+      status: "proved"
+    - source: "lemoine_25 <-> ∃ n ≥ 7, Odd n ∧ ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample"
+      module: "Cryptids.Semantics.Lemoine25"
+      status: "proved"
+    - source: "lemoine_25 <-> ¬ LemoineConjecture"
+      lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+      module: "Cryptids.Semantics.Lemoine25"
       status: "proved"
 
 acknowledgements: >-
