@@ -327,6 +327,11 @@ def brocard27Rows : List (List (Option (Fin 2 × Dir × Fin 27))) :=
   load_machine_rows% "artifacts/brocard_27/machine.txt"
 /-- 27-state Brocard machine. -/
 def brocard27 : Machine 27 2 := Machine.ofRows brocard27Rows
+/-- Rows of `brocard23`. -/
+def brocard23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
+  load_machine_rows% "artifacts/brocard_23/machine.txt"
+/-- 23-state Brocard candidate machine. -/
+def brocard23 : Machine 23 2 := Machine.ofRows brocard23Rows
 /-- Rows of `weakCollatz75`. -/
 def weakCollatz75Rows : List (List (Option (Fin 2 × Dir × Fin 75))) :=
   load_machine_rows% "artifacts/weak_collatz_75/machine.txt"

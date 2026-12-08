@@ -35,7 +35,9 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), first-order Peano Arithmetic (`PA`)
   consistency and $\Sigma_1^0$ standard-model adequacy (`Semantics.PA.not_paProvable_false`,
   `Semantics.PA.paHalts_holds_iff_halts`, `Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent`),
-  the `brocard_27` equivalence `Brocard27.halts_brocard27_iff_exists_square`, the
+  the `brocard_27` and `brocard_23` equivalences `Brocard27.halts_brocard27_iff_exists_square` and
+  `Brocard23.Semantics.halts_candidate_iff_exists_square`, the state reduction
+  `Brocard23.candidate_equivalent`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
   and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
   equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
@@ -53,7 +55,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
-  also uses Markov's Principle), the `brocard_27` equivalence with `¬ BrocardConjecture`, the
+  also uses Markov's Principle), the `brocard_27` and `brocard_23` equivalences with
+  `¬ BrocardConjecture`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
   and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21`
   equivalence with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
@@ -361,6 +364,11 @@ def brocard27Rows : List (List (Option (Fin 2 × Dir × Fin 27))) :=
   load_machine_rows% "artifacts/brocard_27/machine.txt"
 /-- 27-state Brocard machine. -/
 def brocard27 : Machine 27 2 := Machine.ofRows brocard27Rows
+/-- Rows of `brocard23`. -/
+def brocard23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
+  load_machine_rows% "artifacts/brocard_23/machine.txt"
+/-- 23-state Brocard candidate. -/
+def brocard23 : Machine 23 2 := Machine.ofRows brocard23Rows
 /-- Rows of `weakCollatz75`. -/
 def weakCollatz75Rows : List (List (Option (Fin 2 × Dir × Fin 75))) :=
   load_machine_rows% "artifacts/weak_collatz_75/machine.txt"
@@ -1124,6 +1132,21 @@ theorem halts_brocard27_iff_exists_square :
 theorem halts_brocard27_iff_not_brocard :
     ConjectureMachines.Halts brocard27 ↔ ¬ BrocardConjecture := by sorry
 end Brocard27
+
+namespace Brocard23
+/-- 27-state Brocard reference machine (`brocard_27`). -/
+abbrev reference : BundledMachine 2 := Machines.brocard27.bundle
+/-- 23-state Brocard candidate machine (`brocard_23`). -/
+abbrev candidate : BundledMachine 2 := Machines.brocard23.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_square :
+    Halts candidate ↔ ∃ n : ℕ, 7 < n ∧ IsSquare (n.factorial + 1) := by sorry
+theorem halts_candidate_iff_not_brocard :
+    Halts candidate ↔ ¬ BrocardConjecture := by sorry
+end Semantics
+end Brocard23
 
 namespace WeakCollatz75
 /-- 75-state Weak Collatz machine (`weak_collatz_75`), improving on the unverified 124-state
