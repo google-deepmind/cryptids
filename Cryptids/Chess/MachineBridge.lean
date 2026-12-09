@@ -14,7 +14,7 @@ namespace ChessTM
 
 open StateTransition
 
-variable {states : Nat} [NeZero states]
+variable {states : Nat}
 
 /-- Reuse exactly the same transition function in the upstream machine model. -/
 def Machine.toUpstream (M : Machine states 2) : ConjectureMachines.Machine states 2 :=
@@ -35,7 +35,7 @@ private theorem step_toLegacy (M : Machine states 2) (c : ConjectureMachines.Cfg
         Turing.Tape.move, Turing.Tape.write, ConjectureMachines.Tape.toTuring]
 
 /-- Every upstream step matches one legacy step, including the missing transition at halt. -/
-theorem Machine.halts_toUpstream (M : Machine states 2) :
+theorem Machine.halts_toUpstream [NeZero states] (M : Machine states 2) :
     ConjectureMachines.Halts M.toUpstream ↔ ChessTM.Halts M := by
   have sim : Respects (ConjectureMachines.step M.toUpstream) (step M)
       (fun upstream legacy ↦ toLegacyCfg upstream = legacy) := by
