@@ -371,8 +371,8 @@ Care is required when interpreting a Lean theorem of type `Halts M ↔ ZFInconsi
    Lean's type theory is proof-theoretically stronger than first-order $\mathrm{ZF}$. Using `Classical.choice` and Mathlib's cumulative hierarchy `ZFSet.{0} : Type 1`, [`Zf/Soundness.lean`](./Zf/Soundness.lean) proves `not_zfInconsistent : ¬ ZFInconsistent` inside Lean itself (and deduces `not_halts_zf393` and `not_halts_candidate`). Moreover, as noted by Elliot Glazer and formalized in Lean 4 by Mario Carneiro ([`digama0/ConZF`](https://github.com/digama0/ConZF), *"CIC + EM $\vdash$ Con(ZF): the consistency of ZF in type theory with excluded middle and no choice"*), Lean's Calculus of Inductive Constructions (`CIC`) plus Excluded Middle alone (or `¬¬ ∀ p : Prop, p ∨ ¬p`, via large elimination of `Acc`) proves $\operatorname{Con}(\mathrm{ZF})$ without `Classical.choice`, `propext`, or `Quot.sound`. Consequently, if `Classical.choice` (which yields Excluded Middle together with `propext` and `Quot.sound` by Diaconescu's theorem) or `not_zfInconsistent` is allowed, **any** provably non-halting machine—such as the 1-state machine `0R0 0R0` that moves right forever—vacuously satisfies the bare material biconditional `Halts M ↔ ZFInconsistent` (`False ↔ False`).
 2. **Zero-axiom specification & constructive proof-search equivalence (enforced by `comparator`):**
    To eliminate quotient axioms from the specification layer itself and rule out classical shortcuts through `Classical.choice`, `Classical.em`, or `not_zfInconsistent`:
-   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all twelve `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All twelve** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, and `Oppermann22.halts_oppermann22_iff_exists_gap` (47 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
+   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all thirteen `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
+   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All thirteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`, `Brocard23.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, and `Lemoine25.halts_lemoine25_iff_exists_counterexample` (51 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
    - **Forward completeness (`ZFInconsistent → Halts M`):** Given a finite derivation tree `d : ZFProvable (zfMem 0 0)`, structural induction extracts an explicit step count `s` and halting configuration `c` with `nSteps M s init = some c ∧ step M c = none` (no `by_contra` / unbounded search).
    - **Backward soundness (`Halts M → ZFInconsistent`):** Given `h : Halts M`, constructive induction along `StateTransition.evalInduction'` extracts the finite execution trace from `init` and decodes a valid `ZFProvable (zfMem 0 0)` derivation.
    - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
@@ -712,6 +712,26 @@ with `V n = n.factorial / 8` and `IsTri x ↔ ∃ k, x = 1 + 2 + ⋯ + k`.
    `halts_brocard27_iff_not_brocard` uses Markov's Principle via `by_contra` (as with `not_forall`
    in Section 7).
 
+3. **23-state reduction (`Brocard23.lean`, `Semantics/Brocard23.lean`)**: `brocard_23`
+   (Alex Gu, December 2026, obtained with an internal agent harness using Claude Opus 5.5;
+   [`artifacts/brocard_23/`](../../artifacts/brocard_23/README.md)) is a `23`-state machine with
+   `Brocard23.candidate_fewer_states` (`23 < 27`, zero axioms) and the constructive equivalence
+   `Brocard23.candidate_equivalent : Halts candidate ↔ Halts brocard27`. The triangularity test is
+   merged into the multiplication: every cell appended to the copy block pushes a counter
+   `S = 1^u 0 1^v` one cell to the right, so `u = 0` exactly when the block length is triangular,
+   and the mod-`4` gate is merged into the walk across the template at the end of each round.
+   Composing with the `brocard_27` theorems above gives
+
+   ```lean
+   theorem Brocard23.Semantics.halts_candidate_iff_exists_square :
+       Halts Brocard23.candidate ↔ ∃ n, 7 < n ∧ IsSquare (n.factorial + 1)
+
+   theorem Brocard23.Semantics.halts_candidate_iff_not_brocard :
+       Halts Brocard23.candidate ↔ ¬ BrocardConjecture
+   ```
+
+   the first constructively (`propext`, `Quot.sound`) and the second with Markov's Principle.
+
 ---
 
 ## 10. Weak Collatz Machines ([`WeakCollatz75.lean`](./WeakCollatz75.lean), [`WeakCollatz41.lean`](./WeakCollatz41.lean), [`WeakCollatz27.lean`](./WeakCollatz27.lean), [`WeakCollatz17.lean`](./WeakCollatz17.lean), [`WeakCollatz16.lean`](./WeakCollatz16.lean), and [`WeakCollatz15.lean`](./WeakCollatz15.lean))
@@ -904,3 +924,26 @@ with `EmptyLeft n ↔ ∀ x, n * n - n < x → x < n * n → ¬ IsPrime x`,
    `Nat.pow_two`
    give `halts_oppermann22_iff_exists_gap` without `Classical.choice`;
    `halts_oppermann22_iff_not_oppermann` uses Markov's Principle via `by_contra` (as in Section 9).
+
+---
+
+## 14. A 25-State Lemoine Machine ([`Lemoine25.lean`](../Lemoine25.lean))
+
+In [`Cryptids/Lemoine25.lean`](../Lemoine25.lean) and [`Cryptids/Semantics/Lemoine25.lean`](./Lemoine25.lean),
+we formalize a 25-state binary Turing machine for Lemoine's conjecture (`lemoine_25`):
+
+```lean
+theorem halts_lemoine25_iff :
+    ConjectureMachines.Halts lemoine25 ↔
+      ∃ w : ℕ, ¬ ∃ p q : ℕ, IsPrime p ∧ IsPrime q ∧ 2 * w + 7 = p + 2 * q
+
+theorem halts_lemoine25_iff_exists_counterexample :
+    ConjectureMachines.Halts lemoine25 ↔
+      ∃ n : ℕ, 7 ≤ n ∧ Odd n ∧ ∀ p q : ℕ, p.Prime → q.Prime → n ≠ p + 2 * q
+
+theorem halts_lemoine25_iff_not_lemoine :
+    ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture
+```
+
+1. **Machine (`Lemoine25.lean`)**: Under state permutation `0 <-> 7` (`raw25`), states `0..13` preserve the 14-state single-zero-safe primality kernel of `goldbach_19`, operating on `0 1^(p+1) 0 1^(q+1) 0` for odd `n = p + 2q >= 7` with `q >= 2` and odd `p >= 1`. From `pairCfg p q` (`q14` on `1`): if `p = 1`, the kernel halts in 2 steps at `(2, 0)` (`entry_p1_halts`); if `p` is composite (`compExitCfg`) or `p` is prime and `q` is composite, states `15..19` step `(p, q)` to `(p - 2, q + 1)` (`cmp_finish` and `cmp_p_entry`), preserving `p + 2q = n`; if both `p` and `q` are prime, states `20..24` rewrite the tape and the run finishes through the kernel and the composite-step entry (`cmp_p_entry`) at `pairCfg (p + 2q - 2) 2`, advancing `n` to `n + 2` (`pair_both_prime`). Starting from the blank tape in state `0` (kernel state `7`), `boot_74` reaches `pairCfg 3 2` (`n = 7`) in 74 steps. `halts_lemoine25_iff` uses `propext` and `Quot.sound` only.
+2. **Semantics (`Semantics/Lemoine25.lean`)**: `isPrime_iff_prime` (`Semantics/Goldbach.lean`) establishes `halts_lemoine25_iff_exists_counterexample` constructively (`propext` and `Quot.sound` only), and `halts_lemoine25_iff_not_lemoine` uses Markov's Principle via `by_contra`.

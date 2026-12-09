@@ -57,9 +57,7 @@ Not listed below, but counted as hard by our solvability census, is the base-3 o
 [`HasOdometerReduction`][bmo11])
 together
 with eleven holdout classes that run the same odometer up to a proof isomorphism (`#14`, `#49`,
-`#118`, `#223`, `#278`, `#301`, `#304`, `#313`, `#325`, `#566`, `#652`; `#118` is
-[formalized
-here](./Accelerations/TransducerReduction/M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean)). Their
+`#118`, `#223`, `#278`, `#301`, `#304`, `#313`, `#325`, `#566`, `#652`). Their
 hazard
 has not been re-measured with the method of this page, so they carry no verdict here.
 

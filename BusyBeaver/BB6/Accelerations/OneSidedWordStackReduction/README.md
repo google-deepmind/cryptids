@@ -64,15 +64,15 @@ Here blank cells outside `L` and `R` read as `0`s (so `A((10)^2, 1^2)` matches `
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(_, 1^2)` trajectory in this system of rules.
 
-`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` is just one example: this directory contains 29 BB(6) machines with one-sided word-stack reductions. In the formal Lean definition (`HasOneSidedWordStackReduction`), both sides use a small vocabulary of short words with multi-bit word sweeps, and only one side must obey a pattern that cannot encode every arbitrary tape (here, `00` never appears on the right). Valid configurations are restricted to a simple check made of local rules on neighboring blocks, plus at most one small finite automaton on the structured side (not needed in our example, though used by machines such as [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](./M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.lean)).
+`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` is just one example: this directory contains 32 BB(6) machines with one-sided word-stack reductions. In the formal Lean definition (`HasOneSidedWordStackReduction`), both sides use a small vocabulary of short words with multi-bit word sweeps, and only one side must obey a pattern that cannot encode every arbitrary tape (here, `00` never appears on the right). Valid configurations are restricted to a simple check made of local rules on neighboring blocks, plus at most one small finite automaton on the structured side (not needed in our example, though used by machines such as [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](./M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH.lean)).
 
 One-sided word-stack reductions have also enabled much faster higher-level accelerations. For [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](./M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH.lean), combining closed-form tower jumps with chain-transfer sweeps gives a simulator that runs more than 10^32× faster than an optimized C raw simulator over 1.25 seconds of CPU time (and the speedup keeps growing the longer it runs). On other machines in this class, such as [`1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---`](./M_1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RAHHH.lean), higher-level exponential contraction rules reach speedups of more than 10^5,600×.
 
 ## Contents
 
-This directory holds **`29` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter data-driven one-sided word-stack systems (`HasOneSidedWordStackReduction`) with multi-cell word frames on both half-tapes and a bounded (`≤ 48`-state) DFA + cylinder-exclusion nowhere-density guard on one active side defined in [`BusyBeaver/Defs/OneSidedWordStack.lean`](../../../Defs/OneSidedWordStack.lean).
+This directory holds **`32` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter data-driven one-sided word-stack systems (`HasOneSidedWordStackReduction`) with multi-cell word frames on both half-tapes and a bounded (`≤ 48`-state) DFA + cylinder-exclusion nowhere-density guard on one active side defined in [`BusyBeaver/Defs/OneSidedWordStack.lean`](../../../Defs/OneSidedWordStack.lean).
 
-## Machines (29 Total: 0 Wiki, 29 Ours)
+## Machines (32 Total: 0 Wiki, 32 Ours)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -105,6 +105,9 @@ This directory holds **`29` potential cryptids** (`BB(6)` hard holdouts, all nov
 | `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | Ours (Novel) | `HasOneSidedWordStackReduction` | Potential cryptid (one-sided word-stack + bounded DFA guard) | [`M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA.lean`](./M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA.lean) |
 | `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` | Ours (Novel) | `HasOneSidedWordStackReduction` | Potential cryptid (one-sided word-stack + bounded DFA guard) | [`M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE.lean`](./M_1RB1RF_1RC1LC_1LD0LE_HHH1LE_1RF0LB_0RA1RE.lean) |
 | `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | Ours (Novel) | `HasOneSidedWordStackReduction` | Potential cryptid (one-sided word-stack + bounded DFA guard) | [`M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC.lean`](./M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC.lean) |
+| `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` | Ours (Novel) | `HasOneSidedWordStackReduction` | Guarded one-sided word-stack system | [`M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC.lean`](./M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_HHH0LC.lean) |
+| `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` | Ours (Novel) | `HasOneSidedWordStackReduction` | Guarded one-sided word-stack system | [`M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA.lean`](./M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_HHH0RA.lean) |
+| `1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD` | Ours (Novel) | `HasOneSidedWordStackReduction` | Guarded one-sided word-stack system | [`M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD.lean`](./M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD.lean) |
 
 ## Lifts (0 Total: 0 `IsHalt`, 0 `IsNotHalt`)
 
