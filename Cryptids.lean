@@ -10,6 +10,7 @@ public import Cryptids.Goldbach21
 public import Cryptids.Goldbach19
 public import Cryptids.Riemann104
 public import Cryptids.Riemann95
+public import Cryptids.Riemann80
 public import Cryptids.Riemann120
 public import Cryptids.Zf380
 public import Cryptids.Zf173
@@ -20,6 +21,7 @@ public import Cryptids.Semantics.PA
 public import Cryptids.Semantics.Riemann
 public import Cryptids.Semantics.Riemann120
 public import Cryptids.Semantics.Riemann95
+public import Cryptids.Semantics.Riemann80
 public import Cryptids.Semantics.Zf
 public import Cryptids.Semantics.Zf393
 public import Cryptids.ErdosTernary15
@@ -63,7 +65,7 @@ public import Cryptids.Semantics.Lemoine25
 
 This library formalizes record smaller 2-symbol Turing machines for **Goldbach's Conjecture**
 (`25 → 21 → 19` states), **ZF Set Theory Consistency** (`393 → 380 → 173` states), the **Riemann
-Hypothesis** (`120 → 104 → 95` states), **Erdős's ternary conjecture** (`15 → 14` states),
+Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture** (`15 → 14` states),
 **Brocard's problem** (`27 → 26 → 23` states: `brocard_27`, `brocard_26`, and `brocard_23`),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), a 19-state machine
@@ -95,6 +97,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
 - `Cryptids.Riemann95`, `Cryptids.Semantics.Riemann95` — A 95-state machine with an exact
   3,634-step blank initializer, unconditional equivalence to the 104-state machine, and
   `Halts candidate ↔ ¬ RiemannHypothesis`.
+- `Cryptids.Riemann80`, `Cryptids.Semantics.Riemann80` — An 80-state machine (`95 → 80`, `-15`
+  states) compiling Shunia's 5-register `ShuniaCounterexample` criterion onto `ZfThirdParty`'s
+  `LeftShiftArithHW` + `DAGTree 5` VM with a 3-state blank-tape bootloader (`1,769` steps to
+  canonical site `47`), constructive `candidate_equivalent` relative to `Riemann95`, and
+  unconditional `Halts candidate ↔ ¬ RiemannHypothesis`.
 - `Cryptids.Semantics.PA` — First-order Peano Arithmetic metatheory and internalized `ZF`
   reductions: arbitrary `[PAModel M]` soundness (`paProvable_sound`, `paProvable_sound_nat`),
   constructive consistency (`not_paProvable_false`), constructive $\Sigma_1^0$ standard-model

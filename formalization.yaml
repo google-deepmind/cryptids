@@ -9,7 +9,7 @@ project:
     states, including Andrew Wade's August 2026 machine zf_393, Wade's August
     2025 432-state machine zf_432, and zf_173 reducing James Chang's 192-state
     ZF192 from 192 -> 173 states), and the Riemann Hypothesis (120 -> 104 -> 95
-    states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
+    -> 80 states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
@@ -450,11 +450,11 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all fourteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all fifteen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All fourteen
+    zero axioms ([], audited via comparator/zero_axioms.json). All fifteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
-    riemann_104, riemann_95, erdos_ternary_14, brocard_26, brocard_23,
+    riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
     weak_collatz_15), all four ZF machine-to-proof-search equivalences (zf_393,
     zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
@@ -463,7 +463,7 @@ status:
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
-    equivalences, and the lemoine_25 counterexample equivalence (56 theorems
+    equivalences, and the lemoine_25 counterexample equivalence (58 theorems
     total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
@@ -471,8 +471,8 @@ status:
     Cryptids/Semantics/PA/), unconditional ZF non-halting in Mathlib's
     ZFSet.{0} (Cryptids/Semantics/Zf/Soundness.lean), negated-Pi_1^0 Goldbach
     semantics (Cryptids/Semantics/Goldbach.lean), and complex-analytic Riemann
-    Hypothesis semantics for riemann_744, riemann_120, riemann_104, and
-    riemann_95 are all proved with zero sorrys. The 15-state machine
+    Hypothesis semantics for riemann_744, riemann_120, riemann_104, riemann_95,
+    and riemann_80 are all proved with zero sorrys. The 15-state machine
     erdos_ternary_15 satisfies Halts erdosTernary15 <-> ∃ n, 8 < n ∧ 2 ∉ pw n
     constructively (Cryptids/ErdosTernary15.lean, pw = base-3 digits of 2^n by
     repeated doubling) and Halts erdosTernary15 <-> ¬ ErdosTernaryConjecture via
@@ -710,6 +710,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/riemann_95.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_equivalent"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/riemann_80_reduction.json"
+    - declaration: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      file: "Cryptids/Semantics/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/riemann_80.json"
     - declaration: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"
       file: "Cryptids/Semantics/ErdosTernary15.lean"
       sorry_count: 0
@@ -1226,6 +1241,18 @@ alignment:
     - source: "riemann_95 <-> ¬ RiemannHypothesis"
       lean: "ConjectureMachines.Riemann95.Semantics.halts_candidate_iff_not_riemannHypothesis"
       module: "Cryptids.Semantics.Riemann95"
+      status: "proved"
+    - source: "riemann_80 < riemann_95 state reduction"
+      lean: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> riemann_95 halting equivalence"
+      lean: "ConjectureMachines.Riemann80.candidate_equivalent"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> ¬ RiemannHypothesis"
+      lean: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      module: "Cryptids.Semantics.Riemann80"
       status: "proved"
     - source: "erdos_ternary_15 <-> ∃ n > 8, 2 ∉ Nat.digits 3 (2 ^ n)"
       lean: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"

@@ -26,6 +26,7 @@ order = [
   "Cryptids.Semantics.Riemann",
   "Cryptids.Semantics.Riemann120",
   "Cryptids.Semantics.Riemann95",
+  "Cryptids.Semantics.Riemann80",
   "Cryptids.Semantics.ErdosTernary15",
   "Cryptids.Semantics.ErdosTernary14",
   "Cryptids.Semantics.Brocard27",
