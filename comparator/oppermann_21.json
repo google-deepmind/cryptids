@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Oppermann21",
+  "theorem_names": [
+    "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap",
+    "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

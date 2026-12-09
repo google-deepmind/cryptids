@@ -77,7 +77,9 @@ private def buildBst (rows : Array (TSyntax `term × TSyntax `term))
       `(if ($s).val < $midLit then $leftStx else $rightStx)
 
 scoped elab "load_tm_bst% " path:str : term <= expectedType? => do
-  let contents ← liftM (m := IO) (IO.FS.readFile path.getString)
+  let sourceFile := System.FilePath.mk (← readThe Lean.Core.Context).fileName
+  let sourceDir := sourceFile.parent.getD "."
+  let contents ← liftM (m := IO) (IO.FS.readFile (sourceDir / ".." / ".." / ".." / path.getString))
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
     if line.isEmpty then none else some line

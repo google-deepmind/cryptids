@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Brocard26",
+  "theorem_names": [
+    "ConjectureMachines.Brocard26.candidate_fewer_states",
+    "ConjectureMachines.Brocard26.candidate_equivalent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}
