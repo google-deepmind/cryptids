@@ -7941,7 +7941,7 @@ namespace M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB
 def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB
 
 namespace M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF
@@ -8787,7 +8787,7 @@ def next (s : State) : Option State :=
         none
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 inductive HighLevelState where
   | W (w : List (Fin 2))
   deriving DecidableEq, Repr
@@ -11335,7 +11335,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH
 
 namespace BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
@@ -11988,7 +11988,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA
 
 namespace BusyBeaver.M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH
@@ -12002,7 +12002,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH
 
 namespace BusyBeaver.M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH
@@ -12016,7 +12016,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH
 
 namespace BusyBeaver.M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH
@@ -12030,7 +12030,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH
@@ -12044,7 +12044,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_odometer_reduction : HasOdometerReduction target := by sorry
+theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH
 
 namespace BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE

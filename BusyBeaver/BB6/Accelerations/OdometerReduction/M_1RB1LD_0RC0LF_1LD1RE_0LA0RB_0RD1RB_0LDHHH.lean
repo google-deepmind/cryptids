@@ -695,7 +695,7 @@ private theorem step_R_closed (l : List OdomTok) (w : ListBlank (Fin 2)) :
     exact ⟨cfg_R l' w', hs, Or.inl ⟨l', w', rfl⟩⟩
 
 /-- `target` satisfies `HasOdometerReduction`. -/
-theorem has_odometer_reduction : HasOdometerReduction target := by
+private theorem has_odometer_reduction : HasOdometerReduction target := by
   refine ⟨OdomTok, .leftOdom, (fun _ => 2), 0, [0], [0], [1], odomWord, encOdom, cap, dec,
     (fun _ => []), drain, IsInOdomSystem, ?_, ?_, ?_, rfl, ?_, encOdom_non_surjective, rfl, ?_,
     length_dec, cap_dec, runHL_dec, (fun stk _ => drain_ne_nil stk), run_drain,
@@ -884,5 +884,17 @@ theorem isHalt_iff_highLevel_acceleration :
 theorem acceleration_iff_highLevel_acceleration :
     CollatzHalts next start ↔ CollatzHalts highLevelNext highLevelStart :=
   is_valid_acceleration.collatzHalts_iff is_valid_highLevel_acceleration
+
+
+/-- `target` satisfies `IsOdometerCryptid`. -/
+theorem is_odometer_cryptid : IsOdometerCryptid target := by
+  rcases has_odometer_reduction with
+    ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
+      drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
+      hrundec, hdrainne, hrundrain, h0, hpart, hsys, hinit, hclosed⟩
+  exact ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
+    drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
+    hrundec, hdrainne, hrundrain, h0, fun stk w _ => hpart stk w, hsys, hinit,
+    fun stk w _ => hclosed stk w⟩
 
 end BusyBeaver.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH

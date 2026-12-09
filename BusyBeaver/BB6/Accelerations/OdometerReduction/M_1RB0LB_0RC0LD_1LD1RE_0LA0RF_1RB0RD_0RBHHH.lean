@@ -1977,7 +1977,7 @@ private theorem step_init_nontrivial :
 end Exploratory
 
 /-- `target` satisfies `HasOdometerReduction`. -/
-theorem has_odometer_reduction : HasOdometerReduction target := by
+private theorem has_odometer_reduction : HasOdometerReduction target := by
   rw [target_eq_target_tm]
   refine ⟨OdomTok, .leftOdom, state_R, 0, [0], [0], [1], odomWord, encOdom, cap, dec,
     (fun _ => []), drain, IsInOdomSystem, ?_, ?_, ?_, rfl, ?_, encOdom_non_surjective, rfl, ?_,
@@ -1993,5 +1993,17 @@ theorem has_odometer_reduction : HasOdometerReduction target := by
   · refine ⟨.L0, .L1, .L2, 2, [1, 0, 1, 0], [1, 0, 0],
       by decide, by decide, by decide, (fun _ => rfl), (fun _ => rfl), (fun _ => rfl),
       step_R_1010, step_R_100⟩
+
+
+/-- `target` satisfies `IsOdometerCryptid`. -/
+theorem is_odometer_cryptid : IsOdometerCryptid target := by
+  rcases has_odometer_reduction with
+    ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
+      drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
+      hrundec, hdrainne, hrundrain, h0, hpart, hsys, hinit, hclosed⟩
+  exact ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
+    drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
+    hrundec, hdrainne, hrundrain, h0, fun stk w _ => hpart stk w, hsys, hinit,
+    fun stk w _ => hclosed stk w⟩
 
 end BusyBeaver.M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH
