@@ -112,12 +112,16 @@ theorem halts_candidate_iff_not_riemannHypothesis :
     Halts ConjectureMachines.Riemann104.candidate ↔ ¬ RiemannHypothesis
 ```
 
-The [95-state reduction](../Riemann95.lean) has the same unconditional criterion:
+The [95-state reduction](../Riemann95.lean) and [80-state reduction](../Riemann80.lean) (`95 → 80`, `-15` states) have the same unconditional criterion:
 
 ```lean
 -- ConjectureMachines.Riemann95.Semantics
 theorem halts_candidate_iff_not_riemannHypothesis :
     Halts ConjectureMachines.Riemann95.candidate ↔ ¬ RiemannHypothesis
+
+-- ConjectureMachines.Riemann80.Semantics
+theorem halts_candidate_iff_not_riemannHypothesis :
+    Halts ConjectureMachines.Riemann80.candidate ↔ ¬ RiemannHypothesis
 ```
 
 The [proof guide](../ReductionSupport/Riemann95/README.md) explains the changed
@@ -371,11 +375,11 @@ Care is required when interpreting a Lean theorem of type `Halts M ↔ ZFInconsi
    Lean's type theory is proof-theoretically stronger than first-order $\mathrm{ZF}$. Using `Classical.choice` and Mathlib's cumulative hierarchy `ZFSet.{0} : Type 1`, [`Zf/Soundness.lean`](./Zf/Soundness.lean) proves `not_zfInconsistent : ¬ ZFInconsistent` inside Lean itself (and deduces `not_halts_zf393` and `not_halts_candidate`). Moreover, as noted by Elliot Glazer and formalized in Lean 4 by Mario Carneiro ([`digama0/ConZF`](https://github.com/digama0/ConZF), *"CIC + EM $\vdash$ Con(ZF): the consistency of ZF in type theory with excluded middle and no choice"*), Lean's Calculus of Inductive Constructions (`CIC`) plus Excluded Middle alone (or `¬¬ ∀ p : Prop, p ∨ ¬p`, via large elimination of `Acc`) proves $\operatorname{Con}(\mathrm{ZF})$ without `Classical.choice`, `propext`, or `Quot.sound`. Consequently, if `Classical.choice` (which yields Excluded Middle together with `propext` and `Quot.sound` by Diaconescu's theorem) or `not_zfInconsistent` is allowed, **any** provably non-halting machine—such as the 1-state machine `0R0 0R0` that moves right forever—vacuously satisfies the bare material biconditional `Halts M ↔ ZFInconsistent` (`False ↔ False`).
 2. **Zero-axiom specification & constructive proof-search equivalence (enforced by `comparator`):**
    To eliminate quotient axioms from the specification layer itself and rule out classical shortcuts through `Classical.choice`, `Classical.em`, or `not_zfInconsistent`:
-   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all thirteen `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All thirteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`, `Brocard23.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, and `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum` (54 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
+   - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all fifteen `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
+   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All fifteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `Riemann80.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `Brocard26.candidate_equivalent`, `Brocard23.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard26.Semantics.halts_candidate_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, and `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum` (60 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
    - **Forward completeness (`ZFInconsistent → Halts M`):** Given a finite derivation tree `d : ZFProvable (zfMem 0 0)`, structural induction extracts an explicit step count `s` and halting configuration `c` with `nSteps M s init = some c ∧ step M c = none` (no `by_contra` / unbounded search).
    - **Backward soundness (`Halts M → ZFInconsistent`):** Given `h : Halts M`, constructive induction along `StateTransition.evalInduction'` extracts the finite execution trace from `init` and decodes a valid `ZFProvable (zfMem 0 0)` derivation.
-   - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
+   - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/riemann_80_reduction.json`](../../comparator/riemann_80_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
 3. **Metamathematical scope — Lean's type theory, `PA`/`ZF` internalization, and `ZF`-independence:**
    Care must also be taken not to conflate a constructive Lean theorem `Halts M ↔ ZFInconsistent` with a formal proof of $\mathrm{ZF}$-independence:
    - **Strength of constructive Lean (`CIC` vs. `PA`/`ZF`):** Even without `Classical.choice` or Excluded Middle, Lean's Calculus of Inductive Constructions provides constructions absent from first-order $\mathrm{PA}$ and $\mathrm{ZF}$—an impredicative `Prop`, inductive families (`ZFProvable`, `Acc`, `PSet`), and a predicative universe hierarchy `Type u` (already strong enough to validate Zermelo set theory, and whether axiom-free `CIC` itself proves $\operatorname{Con}(\mathrm{ZF})$ remains an open question; see [`digama0/ConZF`](https://github.com/digama0/ConZF)). An axiom check in Lean therefore blocks classical `Con(ZF)` shortcuts, rather than restricting reasoning to $\mathrm{PA}$ or $\mathrm{ZF}$.
@@ -674,11 +678,13 @@ with `candidate = erdosTernary14` and `reference = erdosTernary15`.
    `halts_erdosTernary15_iff_not_erdosTernary` (`Classical.choice` through `Nat.digits`, and
    Markov's Principle via `not_forall`, as in Section 7).
 
-## 9. A 27-State Brocard Machine ([`Brocard27.lean`](./Brocard27.lean))
+## 9. Brocard Machines: `brocard_27` and `brocard_26` ([`Brocard27.lean`](./Brocard27.lean), [`Brocard26.lean`](./Brocard26.lean))
 
 In [`Cryptids/Brocard27.lean`](../Brocard27.lean) and [`Cryptids/Semantics/Brocard27.lean`](./Brocard27.lean),
 we formalize a new 27-state binary Turing machine for Brocard's problem (`brocard_27`, Daniel Veljjanoski with
-Claude (Anthropic) as assistant, November 2026):
+Claude (Anthropic) as assistant, November 2026), and in [`Cryptids/Brocard26.lean`](../Brocard26.lean)
+and [`Cryptids/Semantics/Brocard26.lean`](./Brocard26.lean) we formalize its 26-state compression
+(`brocard_26`, `27 → 26` states, Raidh Shaaz Waleed, 2026):
 
 ```lean
 theorem halts_brocard27_iff_exists_tri :
@@ -711,8 +717,18 @@ with `V n = n.factorial / 8` and `IsTri x ↔ ∃ k, x = 1 + 2 + ⋯ + k`.
    constructive), which gives `halts_brocard27_iff_exists_square` without `Classical.choice`;
    `halts_brocard27_iff_not_brocard` uses Markov's Principle via `by_contra` (as with `not_forall`
    in Section 7).
+3. **26-State Reduction (`Brocard26.lean`, `Semantics/Brocard26.lean`)**: Eliminates merge state
+   `X` (`27 → 26` states) by routing `EN(0)` to `M1` (`0R22`), bouncing `M1(1) → M2(0) → Bs` across
+   the template `B`, and letting `Bs(0) = 1L10` (`TLs`) serve both multiplication merge and
+   suppressed-success recovery (`(a + 1) % 4 ∈ {2, 3}`). Constructive induction on `a + 2 - S`
+   (`retest_loop`, `chunk_loop_from`) proves that every suppressed re-test strictly increases chunk
+   size `S` and terminates in `roundCfg n a`, while `start` verifies the 70-step zero-extra-state
+   blank-tape bootstrap (`TLx(0) = 1L2`, `M1(0) = 1L3`, `51/51` active cells visited by step
+   `1,460`). This gives zero-axiom `Brocard26.candidate_fewer_states` (`[]`), constructive
+   `Brocard26.candidate_equivalent` and `Brocard26.Semantics.halts_candidate_iff_exists_square`
+   (`["propext", "Quot.sound"]`), and `Brocard26.Semantics.halts_candidate_iff_not_brocard`.
 
-3. **23-state reduction (`Brocard23.lean`, `Semantics/Brocard23.lean`)**: `brocard_23`
+4. **23-state reduction (`Brocard23.lean`, `Semantics/Brocard23.lean`)**: `brocard_23`
    (Alex Gu, December 2026, obtained with an internal agent harness using Claude Opus 5.5;
    [`artifacts/brocard_23/`](../../artifacts/brocard_23/README.md)) is a `23`-state machine with
    `Brocard23.candidate_fewer_states` (`23 < 27`, zero axioms) and the constructive equivalence
@@ -1001,7 +1017,42 @@ theorem halts_oppermann21_iff_not_oppermann :
 
 ---
 
-## 16. Pascal Ochem's 24-State Odd Perfect Number Machine ([`OddPerfect24.lean`](./OddPerfect24.lean))
+## 16. An 18-State Catalan–Mersenne Machine ([`CatalanMersenne18.lean`](./CatalanMersenne18.lean))
+
+In [`Cryptids/CatalanMersenne18.lean`](../CatalanMersenne18.lean) and [`Cryptids/Semantics/CatalanMersenne18.lean`](./CatalanMersenne18.lean),
+we formalize a new 18-state binary Turing machine for the Catalan–Mersenne conjecture (`catalan_mersenne_18`):
+
+```lean
+theorem halts_catalanMersenne18_iff :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ IsPrime (catalanMersenne n)
+
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ (catalanMersenne n).Prime
+
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture
+```
+
+with `catalanMersenne 0 = 2`, `catalanMersenne (n + 1) = 2 ^ catalanMersenne n - 1` (`Cryptids/Propositions.lean`),
+and `IsPrime` the predicate of `Cryptids/Goldbach21.lean`.
+
+1. **Machine (`CatalanMersenne18.lean`)**: Started in state `0` on the blank tape, a 3-step zero-state
+   self-boot writes `11` and enters `entryCfg 2 B0 B0 = stageCfg 0` (`boot_3`). States `5..17` form a
+   13-state single-zero-safe trial-division primality kernel (saving one state over `goldbach_19`'s
+   14-state kernel by leaving the internal zero unfilled on `5(0) → 0L14` and folding the two-step
+   advance into `7(0) → 1R7, 7(1) → 1R8`): for any `p ≥ 2` flanked by zeros, `kernel_prime` reaches
+   `primeExitCfg p L R` when `IsPrime p` and `kernel_composite` halts at the unique undefined transition
+   `(14, 0)` when `¬ IsPrime p`. States `0..4` form a 5-state `p ↦ 2 ^ p - 1` outer engine iterating
+   `y ↦ 2 * y + 1` for `p` rounds (`1^k 0 1^y ↦ 1^(k - 1) 0 1^(2 * y + 1)`) before `2(0) → 0R14`
+   re-enters the primality kernel on `c (n + 1) = 2 ^ (c n) - 1` (`primeExit_to_next`). Together with
+   `catalanMersenne_ge_two`, this yields `halts_catalanMersenne18_iff` using only `propext` and `Quot.sound`.
+2. **Semantics (`Semantics/CatalanMersenne18.lean`)**: `Goldbach21.Semantics.isPrime_iff_prime` gives
+   `halts_catalanMersenne18_iff_exists_composite` constructively (zero `Classical.choice`);
+   `halts_catalanMersenne18_iff_not_catalanMersenne` follows via Markov's Principle (`by_contra`).
+
+---
+
+## 17. Pascal Ochem's 24-State Odd Perfect Number Machine ([`OddPerfect24.lean`](./OddPerfect24.lean))
 
 In [`Cryptids/OddPerfect24.lean`](../OddPerfect24.lean) and [`Cryptids/Semantics/OddPerfect24.lean`](./OddPerfect24.lean),
 we formalize the 24-state binary Turing machine for the odd perfect number conjecture found by

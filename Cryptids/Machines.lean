@@ -314,6 +314,9 @@ namespace Machines
 /-- Rows of `riemann95`. -/ def riemann95Rows : List (List (Option (Fin 2 × Dir × Fin 95))) :=
   load_machine_rows% "artifacts/riemann_95/machine.txt"
 /-- 95-state RH candidate. -/ def riemann95 : Machine 95 2 := Machine.ofRows riemann95Rows
+/-- Rows of `riemann80`. -/ def riemann80Rows : List (List (Option (Fin 2 × Dir × Fin 80))) :=
+  load_machine_rows% "artifacts/riemann_80/machine.txt"
+/-- 80-state RH candidate. -/ def riemann80 : Machine 80 2 := Machine.ofRows riemann80Rows
 /-- Rows of `erdosTernary15`. -/
 def erdosTernary15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "baselines/tables/erdos_ternary_15.txt"
@@ -329,6 +332,11 @@ def brocard27Rows : List (List (Option (Fin 2 × Dir × Fin 27))) :=
   load_machine_rows% "artifacts/brocard_27/machine.txt"
 /-- 27-state Brocard machine. -/
 def brocard27 : Machine 27 2 := Machine.ofRows brocard27Rows
+/-- Rows of `brocard26`. -/
+def brocard26Rows : List (List (Option (Fin 2 × Dir × Fin 26))) :=
+  load_machine_rows% "artifacts/brocard_26/machine.txt"
+/-- 26-state Brocard candidate machine. -/
+def brocard26 : Machine 26 2 := Machine.ofRows brocard26Rows
 /-- Rows of `brocard23`. -/
 def brocard23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
   load_machine_rows% "artifacts/brocard_23/machine.txt"
@@ -384,6 +392,11 @@ def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
   load_machine_rows% "artifacts/lemoine_25/machine.txt"
 /-- 25-state Lemoine machine. -/
 def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
+/-- Rows of `catalanMersenne18`. -/
+def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
+/-- 18-state Catalan–Mersenne machine. -/
+def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"

@@ -9,21 +9,24 @@ project:
     states, including Andrew Wade's August 2026 machine zf_393, Wade's August
     2025 432-state machine zf_432, and zf_173 reducing James Chang's 192-state
     ZF192 from 192 -> 173 states), and the Riemann Hypothesis (120 -> 104 -> 95
-    states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
+    -> 80 states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
-    erdos_ternary_14), Brocard's problem (27 -> 23 states: brocard_27,
-    November 2026, and the 23-state machine brocard_23), Tao's Weak Collatz Conjecture
+    erdos_ternary_14), Brocard's problem (27 -> 26 -> 23 states: brocard_27,
+    November 2026, its 26-state compression brocard_26, and the 23-state
+    machine brocard_23), Tao's Weak Collatz Conjecture
     (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
     legendre_20, November and December 2026),
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
     November 2026), Oppermann's conjecture (new 22- and 21-state machines
-    oppermann_22 and oppermann_21, November and December 2026), and the odd
-    perfect number conjecture (Pascal Ochem's 24-state machine odd_perfect_24,
-    November 2026),
+    oppermann_22 and oppermann_21, November and December 2026), Lemoine's
+    conjecture (a 25-state machine lemoine_25, December 2026), the
+    Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
+    December 2026), and the odd perfect number conjecture (Pascal Ochem's
+    24-state machine odd_perfect_24, November 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -256,6 +259,18 @@ sources:
       New machine (artifacts/brocard_27/machine.txt) and first Lean 4 proofs that it halts
       iff n! + 1 is a perfect square for some n > 7 (Cryptids/Brocard27.lean,
       Cryptids/Semantics/Brocard27.lean).
+  - title: "26-state Brocard Turing machine state reduction (brocard_26)"
+    authors:
+      - "Raidh Shaaz Waleed"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Reduces brocard_27 from 27 to 26 states (artifacts/brocard_26/machine.txt) by
+      merging merge state X into Bs via EN(0) -> M1(1) -> M2(0) -> Bs, proving constructive
+      termination of suppressed-success re-tests (Bs(0) = 1L10) and a 70-step zero-extra-state
+      blank-tape bootstrap (51/51 active transitions visited by step 1,460), with zero-axiom
+      state-count comparison and constructive halting equivalence (Cryptids/Brocard26.lean,
+      Cryptids/Semantics/Brocard26.lean).
   - title: "23-state Brocard Turing machine (brocard_23)"
     authors:
       - "Alex Gu"
@@ -505,29 +520,30 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all thirteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all fifteen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All thirteen
+    zero axioms ([], audited via comparator/zero_axioms.json). All fifteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
-    riemann_104, riemann_95, erdos_ternary_14, weak_collatz_41,
-    weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15,
-    brocard_23), all four ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173,
-    zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27 and brocard_23
-    square equivalences, the weak_collatz_75, weak_collatz_41, weak_collatz_27,
-    weak_collatz_17, weak_collatz_16, and weak_collatz_15 nontrivial-cycle and
-    Böhm-Sontacchi Diophantine equivalences, the legendre_21 gap equivalence,
-    the kurepa_19 divisibility equivalence, the oppermann_22 gap equivalence,
-    the legendre_20 and oppermann_21 gap equivalences, the lemoine_25
-    counterexample equivalence, and the odd_perfect_24 divisor-sum equivalence
-    (54 theorems total) are proved constructively using at most
+    riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23,
+    weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
+    weak_collatz_15), all four ZF machine-to-proof-search equivalences (zf_393,
+    zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
+    brocard_26, and brocard_23 square equivalences, the weak_collatz_75,
+    weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
+    weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
+    the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
+    oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
+    equivalences, the lemoine_25 counterexample equivalence, the
+    catalan_mersenne_18 composite equivalence, and the odd_perfect_24 divisor-sum
+    equivalence (60 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
     Cryptids/Semantics/PA/), unconditional ZF non-halting in Mathlib's
     ZFSet.{0} (Cryptids/Semantics/Zf/Soundness.lean), negated-Pi_1^0 Goldbach
     semantics (Cryptids/Semantics/Goldbach.lean), and complex-analytic Riemann
-    Hypothesis semantics for riemann_744, riemann_120, riemann_104, and
-    riemann_95 are all proved with zero sorrys. The 15-state machine
+    Hypothesis semantics for riemann_744, riemann_120, riemann_104, riemann_95,
+    and riemann_80 are all proved with zero sorrys. The 15-state machine
     erdos_ternary_15 satisfies Halts erdosTernary15 <-> ∃ n, 8 < n ∧ 2 ∉ pw n
     constructively (Cryptids/ErdosTernary15.lean, pw = base-3 digits of 2^n by
     repeated doubling) and Halts erdosTernary15 <-> ¬ ErdosTernaryConjecture via
@@ -536,10 +552,12 @@ status:
     hence Halts candidate <-> Halts reference against erdos_ternary_15 constructively
     (Cryptids/ErdosTernary14.lean), and Halts candidate <-> ¬
     ErdosTernaryConjecture (Cryptids/Semantics/ErdosTernary14.lean). The 27-state
-    machine brocard_27 satisfies Halts brocard27 <-> ∃ n, 8 ≤ n ∧ IsTri (n! / 8) and
-    Halts brocard27 <-> ∃ n, 7 < n ∧ IsSquare (n! + 1) constructively
-    (Cryptids/Brocard27.lean, Cryptids/Semantics/Brocard27.lean), and
-    Halts brocard27 <-> ¬ BrocardConjecture with Markov's Principle. The
+    machine brocard_27 and its 26-state compression brocard_26 satisfy
+    Halts M <-> ∃ n, 8 ≤ n ∧ IsTri (n! / 8) and Halts M <-> ∃ n, 7 < n ∧
+    IsSquare (n! + 1) constructively (Cryptids/Brocard27.lean,
+    Cryptids/Semantics/Brocard27.lean, Cryptids/Brocard26.lean,
+    Cryptids/Semantics/Brocard26.lean), and Halts M <-> ¬ BrocardConjecture
+    with Markov's Principle. The
     75-state, 41-state, 27-state, 17-state, 16-state, and 15-state Weak Collatz
     machines (weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
     weak_collatz_16, weak_collatz_15) constructively satisfy halting equivalence
@@ -565,7 +583,10 @@ status:
     The 25-state machine lemoine_25 satisfies Halts lemoine25 <-> ∃ n, 7 ≤ n ∧ Odd n ∧
     ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q constructively (Cryptids/Lemoine25.lean,
     Cryptids/Semantics/Lemoine25.lean), and Halts lemoine25 <-> ¬ LemoineConjecture with
-    Markov's Principle.
+    Markov's Principle. The 18-state machine catalan_mersenne_18 satisfies Halts
+    catalanMersenne18 <-> ∃ n, ¬ (catalanMersenne n).Prime constructively
+    (Cryptids/CatalanMersenne18.lean, Cryptids/Semantics/CatalanMersenne18.lean), and
+    Halts catalanMersenne18 <-> ¬ CatalanMersenneConjecture with Markov's Principle.
     The 24-state machine odd_perfect_24 satisfies Halts oddPerfect24 <-> ∃ n, Odd n ∧
     divisorSumBelow n n = n constructively (Cryptids/OddPerfect24.lean,
     Cryptids/Semantics/OddPerfect24.lean), Halts oddPerfect24 <-> ∃ n, Odd n ∧
@@ -768,6 +789,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/riemann_95.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Riemann80.candidate_equivalent"
+      file: "Cryptids/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/riemann_80_reduction.json"
+    - declaration: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      file: "Cryptids/Semantics/Riemann80.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/riemann_80.json"
     - declaration: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"
       file: "Cryptids/Semantics/ErdosTernary15.lean"
       sorry_count: 0
@@ -803,6 +839,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/brocard_27.json"
+    - declaration: "ConjectureMachines.Brocard26.candidate_fewer_states"
+      file: "Cryptids/Brocard26.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Brocard26.candidate_equivalent"
+      file: "Cryptids/Brocard26.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_26_reduction.json"
+    - declaration: "ConjectureMachines.Brocard26.Semantics.halts_candidate_iff_exists_square"
+      file: "Cryptids/Semantics/Brocard26.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Brocard26.Semantics.halts_candidate_iff_not_brocard"
+      file: "Cryptids/Semantics/Brocard26.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/brocard_26.json"
     - declaration: "ConjectureMachines.Brocard23.candidate_fewer_states"
       file: "Cryptids/Brocard23.lean"
       sorry_count: 0
@@ -1023,6 +1079,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/lemoine_25.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_18.json"
     - declaration: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
       file: "Cryptids/Semantics/OddPerfect24.lean"
       sorry_count: 0
@@ -1104,6 +1170,9 @@ automation:
     brocard_27, legendre_21, kurepa_19, oppermann_22, legendre_20, and oppermann_21 machines and proofs, were written by Daniel Veljjanoski with Claude
     (Anthropic) as assistant. The 12-state primality core of legendre_20 and
     oppermann_21 is a variant of the primality kernel of Teruhashisama's goldbach_19.
+    The 26-state Brocard reduction brocard_26 and its Lean 4 proofs
+    (Cryptids/Brocard26.lean, Cryptids/Semantics/Brocard26.lean) were constructed and formalized
+    by Raidh Shaaz Waleed with AI assistance in Antigravity.
     The odd_perfect_24 machine was found by GPT 6.2 Astra and published by Pascal Ochem;
     its proofs here were written by Daniel Veljjanoski with Claude (Anthropic) as assistant.
 
@@ -1281,6 +1350,18 @@ alignment:
       lean: "ConjectureMachines.Riemann95.Semantics.halts_candidate_iff_not_riemannHypothesis"
       module: "Cryptids.Semantics.Riemann95"
       status: "proved"
+    - source: "riemann_80 < riemann_95 state reduction"
+      lean: "ConjectureMachines.Riemann80.candidate_fewer_states"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> riemann_95 halting equivalence"
+      lean: "ConjectureMachines.Riemann80.candidate_equivalent"
+      module: "Cryptids.Riemann80"
+      status: "proved"
+    - source: "riemann_80 <-> ¬ RiemannHypothesis"
+      lean: "ConjectureMachines.Riemann80.Semantics.halts_candidate_iff_not_riemannHypothesis"
+      module: "Cryptids.Semantics.Riemann80"
+      status: "proved"
     - source: "erdos_ternary_15 <-> ∃ n > 8, 2 ∉ Nat.digits 3 (2 ^ n)"
       lean: "ConjectureMachines.ErdosTernary15.halts_erdosTernary15_iff_exists_counterexample"
       module: "Cryptids.Semantics.ErdosTernary15"
@@ -1312,6 +1393,22 @@ alignment:
     - source: "brocard_27 <-> ¬ BrocardConjecture"
       lean: "ConjectureMachines.Brocard27.halts_brocard27_iff_not_brocard"
       module: "Cryptids.Semantics.Brocard27"
+      status: "proved"
+    - source: "brocard_26 < brocard_27 state reduction"
+      lean: "ConjectureMachines.Brocard26.candidate_fewer_states"
+      module: "Cryptids.Brocard26"
+      status: "proved"
+    - source: "brocard_26 <-> brocard_27 halting equivalence"
+      lean: "ConjectureMachines.Brocard26.candidate_equivalent"
+      module: "Cryptids.Brocard26"
+      status: "proved"
+    - source: "brocard_26 <-> ∃ n > 7, IsSquare (n! + 1)"
+      lean: "ConjectureMachines.Brocard26.Semantics.halts_candidate_iff_exists_square"
+      module: "Cryptids.Semantics.Brocard26"
+      status: "proved"
+    - source: "brocard_26 <-> ¬ BrocardConjecture"
+      lean: "ConjectureMachines.Brocard26.Semantics.halts_candidate_iff_not_brocard"
+      module: "Cryptids.Semantics.Brocard26"
       status: "proved"
     - source: "weak_collatz_75 <-> nontrivial Terras cycle"
       lean: "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle"
@@ -1456,6 +1553,18 @@ alignment:
     - source: "lemoine_25 <-> ¬ LemoineConjecture"
       lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
       module: "Cryptids.Semantics.Lemoine25"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ IsPrime (catalanMersenne n)"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff"
+      module: "Cryptids.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ (catalanMersenne n).Prime"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      module: "Cryptids.Semantics.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ¬ CatalanMersenneConjecture"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      module: "Cryptids.Semantics.CatalanMersenne18"
       status: "proved"
     - source: "odd_perfect_24 <-> ∃ n odd, sig n n = n (sig n m: the sum of the divisors d < m of n)"
       lean: "ConjectureMachines.OddPerfect24.halts_iff_exists_sig"

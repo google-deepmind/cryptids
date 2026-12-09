@@ -26,9 +26,11 @@ order = [
   "Cryptids.Semantics.Riemann",
   "Cryptids.Semantics.Riemann120",
   "Cryptids.Semantics.Riemann95",
+  "Cryptids.Semantics.Riemann80",
   "Cryptids.Semantics.ErdosTernary15",
   "Cryptids.Semantics.ErdosTernary14",
   "Cryptids.Semantics.Brocard27",
+  "Cryptids.Semantics.Brocard26",
   "Cryptids.Semantics.Brocard23",
   "Cryptids.Semantics.WeakCollatz75",
   "Cryptids.Semantics.WeakCollatz41",
@@ -42,6 +44,7 @@ order = [
   "Cryptids.Semantics.Legendre20",
   "Cryptids.Semantics.Oppermann21",
   "Cryptids.Semantics.Lemoine25",
+  "Cryptids.Semantics.CatalanMersenne18",
   "Cryptids.Semantics.OddPerfect24",
   # Cryptids.Semantics.Zf
   "Cryptids.Semantics.Zf.Boot",
@@ -185,6 +188,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.ErdosTernary15",
   "Cryptids.ErdosTernary14",
   "Cryptids.Brocard27",
+  "Cryptids.Brocard26",
   "Cryptids.Brocard23",
   "Cryptids.WeakCollatz75",
   "Cryptids.WeakCollatz41",
@@ -199,6 +203,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.Legendre20",
   "Cryptids.Oppermann21",
   "Cryptids.Lemoine25",
+  "Cryptids.CatalanMersenne18",
   "Cryptids.OddPerfect24",
 ]
 
