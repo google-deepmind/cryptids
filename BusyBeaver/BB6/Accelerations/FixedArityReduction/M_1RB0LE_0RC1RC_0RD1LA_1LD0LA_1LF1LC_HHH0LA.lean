@@ -76,8 +76,8 @@ non-halting; strong `IsDoesNotHalt` candidate.
 
 *Simulated horizon:* $1.5\times10^{72}$ raw $D$-visits (exact)
 
-*Why it is hard:* shares the exact orbit of #568 from $D(11,0,1,0)$; busycoq `Eqv_RegularPairs.v`
-proves #568 ≡ #623
+*Why it is hard:* shares the exact orbit of `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` from $D(11,0,1,0)$; busycoq `Eqv_RegularPairs.v`
+proves `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---1LC` ≡ `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

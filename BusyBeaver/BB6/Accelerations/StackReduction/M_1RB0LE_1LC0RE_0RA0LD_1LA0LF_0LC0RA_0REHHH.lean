@@ -1521,11 +1521,5 @@ private theorem counterexample_validStack223_M0_three_eq3_cons_halts
   obtain ⟨cfg', h3, hhalt⟩ := D_head_ge2_halts 2 a₁' b₁ L'
     ((0, 0) :: tailAsRight ((0, 3) :: (d₂, b₂) :: R''))
   exact ⟨cfg', stepPlus_trans (stepPlus_trans h1 h2) h3, hhalt⟩
-/-- Compatibility corollary retaining `IsStackCryptid` for this upgraded stack reduction. -/
-theorem is_stack_cryptid : IsStackCryptid target :=
-  let ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨mg, Lg, Rg, hre, _, _⟩, _, hcl⟩ := has_stack_reduction
-  ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨eval mg Lg Rg, hre, h12 mg Lg Rg⟩, hcl⟩
 
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH

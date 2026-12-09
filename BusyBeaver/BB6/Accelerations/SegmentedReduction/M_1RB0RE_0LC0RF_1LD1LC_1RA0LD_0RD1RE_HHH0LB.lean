@@ -11,10 +11,10 @@ public import BusyBeaver.Stack
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Holdout `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` (#793)
+# Busy Beaver Holdout `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`
 
 Formal `IsSegmentedCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout
-`1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` (bbchallenge holdout #793).
+`1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`.
 -/
 
 @[expose] public section
@@ -65,7 +65,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Five head modes of Holdout `#793` (`1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`). -/
+/-- Five head modes of `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`. -/
 inductive SegMode where
   | mAR
   | mER0

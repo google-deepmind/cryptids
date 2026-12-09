@@ -14,7 +14,7 @@ import BusyBeaver.BB6.Pomme.NonHalt
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver machine `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---`, known on the
 [bbchallenge Wiki](https://wiki.bbchallenge.org/wiki/1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---)
-as the **Pomme / Baker machine** (former holdout #613/#529, `suspect_14`).
+as the **Pomme / Baker machine** (former `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`/`1RB1RF_1LC1RE_---0LD_1LE0LD_1RA0RF_0RE0LB`, `suspect_14`).
 
 **Resolution Status (Resolved Non-Halting)**: This machine has been **resolved as non-halting** on
 the [bbchallenge Wiki](https://wiki.bbchallenge.org/wiki/1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---)

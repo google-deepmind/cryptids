@@ -45,11 +45,11 @@ Start: D([3], [0]), reached after 23 raw TM steps
 *Verdict (heuristic, from exact accelerated simulation of the certified rules):* probviously
 non-halting.
 
-*Hazard:* as #660/#680
+*Hazard:* as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`/`1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB`
 
 *Simulated horizon:* family-level
 
-*Why it is hard:* E1 pair of #680 (different seed)
+*Why it is hard:* E1 pair of `1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB` (different seed)
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

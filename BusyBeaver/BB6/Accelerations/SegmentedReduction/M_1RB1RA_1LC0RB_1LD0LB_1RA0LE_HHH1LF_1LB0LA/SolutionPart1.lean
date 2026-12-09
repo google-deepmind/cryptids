@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA.SolutionPart0
 
 /-!
-# Blank-Tape Initial Reachability (`SolutionPart1`) for `797:#276 / 608:#204`
+# Blank-Tape Initial Reachability (`SolutionPart1`) for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`
 
 Self-contained cost-free `C`-hub + `drain_4` stepper importing `SolutionPart0`, proving:
 - `s₀ : SegState := (.odd, 186, sideToBits initTail225)` (`a = 373`, `tail.length = 65`,

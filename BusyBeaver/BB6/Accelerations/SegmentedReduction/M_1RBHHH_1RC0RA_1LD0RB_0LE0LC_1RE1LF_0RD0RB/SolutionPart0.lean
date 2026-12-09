@@ -12,7 +12,7 @@ public import BusyBeaver.Calculi.Counter
 /-!
 # Core Atomic Transducer & `List.rec` Zero-Sweep for `E1=290` (`SolutionPart0`)
 
-Self-contained baseline module for `797:#290 / 608:#217`
+Self-contained baseline module for `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`
 (`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`,
 `m_1rb0le_0rc0ra_1lc1rd_0lb0le_1la0lf_1lehhh`).
 
@@ -32,7 +32,7 @@ namespace BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
 
 /-! ## 1. Canonical Machine & Atomic Bit-Stack Transducer -/
 
-/-- Transition table for `797:#290 / 608:#217` (`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`). -/
+/-- Transition table for `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` (`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`). -/
 def tm290 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.left)
@@ -345,7 +345,7 @@ theorem sweep_C0_zeros (zs l r : List Bool) (hz : ∀ b ∈ zs, b = false) :
     simpa [List.length_cons, repTrue, repTrue_append_true] using hres
 
 
-/-! ## 4. Exact Mirrored `TableIso` Transport (`#290 → #513`) -/
+/-! ## 4. Exact Mirrored `TableIso` Transport (`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` → `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB`) -/
 
 def tm513 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)

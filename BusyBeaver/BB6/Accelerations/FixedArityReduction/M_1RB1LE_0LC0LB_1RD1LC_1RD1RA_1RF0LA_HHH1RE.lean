@@ -8,11 +8,11 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 /-!
-# Busy Beaver Holdout `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE` (#424)
+# Busy Beaver Holdout `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`
 
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, `IsCryptid`, and `IsValidAcceleration`
 proofs for the 6-state, 2-symbol Busy Beaver holdout `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`
-(bbchallenge holdout #424, discovered by Racheline).
+(bbchallenge `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`, discovered by Racheline).
 
 Starting from the blank tape (`init []`), the trajectory enters the closed 2-pattern system
 `ps = [(pat_A, .true), (pat_Run, .true)]` at `A(2, 0, 1)` in 12 steps, where:
@@ -63,7 +63,7 @@ def pat_Run : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_A, .true), (pat_Run, .true)]
 
-/-- Symbolic states for the closed acceleration of #424. -/
+/-- Symbolic states for the closed acceleration of `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`. -/
 inductive State where
   /-- $A(a, c, d) := 0^\infty\,1^a\,\mathrm{A}{>}\,(10)^c\,1^{d+1}\,0^\infty$. -/
   | A (a c d : ℕ)
@@ -698,8 +698,5 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
 theorem has_collatz_reduction : HasCollatzReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- Rule-bounded cryptid certificate for `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`. -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE

@@ -24,7 +24,7 @@ trial).
 
 *Verdict (heuristic; community analysis, see the wiki page):* probviously **halting** (wiki,
 Racheline 2024-11-23: expected halt at $\approx 10^{10^{38.1}}$ steps, far beyond any simulation);
-the wiki treats the four start states #85/#285/#490/#500 as one cryptid.
+the wiki treats the four start states `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA`/`1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---`/`1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---`/`1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---` as one cryptid.
 
 *Hazard:* community estimate, not re-measured here: per empty-left-side reset, probability
 $\approx 3^{-80}$–$3^{-87}$ of entering one of the $2^{13}\cdot 3^{15}$ shortest halting residue

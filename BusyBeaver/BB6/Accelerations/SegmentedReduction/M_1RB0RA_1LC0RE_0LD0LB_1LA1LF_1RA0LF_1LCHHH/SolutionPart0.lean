@@ -12,7 +12,7 @@ public import BusyBeaver.Calculi.Counter
 /-!
 # Shared Self-Contained `E1=172` Core (`SolutionPart0`)
 
-Self-contained baseline module for `797:#172 / 608:#126` (`1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---`,
+Self-contained baseline module for `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` (`1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---`,
 anchor of the `E1=172` quartet; zero `BusyBeaverShared` imports, `public public import BusyBeaver.Defs
 public import BusyBeaver.Basic
 public import BusyBeaver.Calculi.Counter
@@ -42,7 +42,7 @@ namespace BusyBeaver.M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH
 
 /-! ## 1. Transition Tables & Verified `TableIso` Map -/
 
-/-- `797:#207 / 608:#154` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
 def tm207 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 1 Dir.right)
@@ -57,7 +57,7 @@ def tm207 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 4, Stmt.write 1 Dir.right)
   | 5, 1 => none
 
-/-- `797:#172 / 608:#126` (`1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---`). -/
+/-- `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---`. -/
 def tm172 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 0, Stmt.write 0 Dir.right)
@@ -72,7 +72,7 @@ def tm172 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 2, Stmt.write 1 Dir.left)
   | 5, 1 => none
 
-/-- State permutation `#207 → #172` (`DABECF`, paired with L/R mirror `f = true`). -/
+/-- State permutation `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` → `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` (`DABECF`, paired with L/R mirror `f = true`). -/
 def sigma207To172 : Fin 6 → Fin 6
   | 0 => 3 | 1 => 0 | 2 => 1 | 3 => 4 | 4 => 2 | 5 => 5
 
@@ -267,7 +267,7 @@ theorem checkWin_sound {M : Machine (Fin 2) (Fin 6)} {bL bR : Bool} {l r : ListB
       have h2 := checkWin_sound hL hR n q₁ dR₁ ls₁ rs₁ q' dR' ls' rs' h
       exact ReachesIn.step_left h1 h2
 
-/-! ## 3. Unconditional 28-Arm `stepBase` Core on `#207` -/
+/-! ## 3. Unconditional 28-Arm `stepBase` Core on `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` -/
 
 /-- Directed head modes on `tm207` (`mFwdA` = state `3` left, `mFwdB` = state `1` left,
 `mRetC` = state `2` right, `mRetD` = state `4` right, `mRetF` = state `5` right). -/
@@ -1005,12 +1005,12 @@ theorem stepBase_none :
         | succ _ => simp [stepBase] at h
     | _ => simp [stepBase] at h
 
-/-! ## 4. Kernel-Verified Blank-Tape Entry Proof for `797:#172 / 608:#126` -/
+/-! ## 4. Kernel-Verified Blank-Tape Entry Proof for `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` -/
 
 private theorem init_eq_evalWin :
     (init ([] : List (Fin 2)) : Cfg (Fin 2) (Fin 6)) = evalWin default default 0 true [] [] := rfl
 
-/-- `797:#172 / 608:#126` enters `conj(⟨.mFwdB, .nil, .tP 2 .nil⟩)` in `6` steps. -/
+/-- `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` enters `conj(⟨.mFwdB, .nil, .tP 2 .nil⟩)` in `6` steps. -/
 theorem entry_172 :
     ReachesIn tm172 6 (init ([] : List (Fin 2)))
       (Counter.conjCfg sigma207To172 true (encodeBase ⟨.mFwdB, .nil, .tP 2 .nil⟩)) := by

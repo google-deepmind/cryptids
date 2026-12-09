@@ -14,7 +14,7 @@ Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` pr
 6-state, 2-symbol Busy Beaver holdout
 `1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE`
 (see <https://wiki.bbchallenge.org/wiki/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE>)
-(`cryptid_19`, holdout #163, `suspect_83`, **The Sheep Machine**).
+(`cryptid_19`, `1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE`, `suspect_83`, **The Sheep Machine**).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family
 $$P(m, k) := 0^\infty\,1^m\,\mathrm{E}{>}\,1\,1^k\,0^\infty$$

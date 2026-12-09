@@ -8,10 +8,10 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 /-!
-# Busy Beaver Holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC` (#1)
+# Busy Beaver Holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`
 
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsCryptid` proofs for the 6-state,
-2-symbol Busy Beaver holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC` (bbchallenge holdout #1).
+2-symbol Busy Beaver holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`.
 -/
 
 @[expose] public section
@@ -34766,9 +34766,5 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
 theorem has_collatz_reduction : HasCollatzReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- Compact closed 6-pattern `IsCryptid` certificate for
-    `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`. -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC

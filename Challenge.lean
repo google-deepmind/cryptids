@@ -32,7 +32,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `permitted_axioms = ["propext", "Quot.sound"]`):**
   All fifteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
   `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `WeakCollatz41`,
-  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF machine-to-proof-search equivalences
+  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF
+  machine-to-proof-search equivalences
   (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
   `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
   `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), first-order Peano Arithmetic (`PA`)
@@ -48,8 +49,10 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
   `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
   equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
-  `Oppermann21.halts_oppermann21_iff_exists_gap`, and the `lemoine_25` equivalence
-  `Lemoine25.halts_lemoine25_iff_exists_counterexample`
+  `Oppermann21.halts_oppermann21_iff_exists_gap`, the `lemoine_25` equivalence
+  `Lemoine25.halts_lemoine25_iff_exists_counterexample`, the `catalan_mersenne_18` equivalence
+  `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, and the `odd_perfect_24`
+  equivalence `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -57,7 +60,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 96 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 101 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
@@ -67,8 +70,10 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
   `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
   `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
-  `¬ OppermannConjecture`, and the `lemoine_25` equivalence with `¬ LemoineConjecture`
-  (Markov's Principle).
+  `¬ OppermannConjecture`, the `lemoine_25` equivalence with `¬ LemoineConjecture`, the
+  `catalan_mersenne_18` equivalence with `¬ CatalanMersenneConjecture`, and the `odd_perfect_24`
+  equivalences with `∃ n, Odd n ∧ Nat.Perfect n` (`Nat.Perfect` uses `Classical.choice`) and with
+  `¬ OddPerfectConjecture` (Markov's Principle).
 -/
 
 meta section
@@ -435,6 +440,11 @@ def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
   load_machine_rows% "artifacts/lemoine_25/machine.txt"
 /-- 25-state Lemoine machine. -/
 def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
+/-- Rows of `catalanMersenne18`. -/
+def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
+/-- 18-state Catalan–Mersenne machine. -/
+def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
@@ -450,6 +460,11 @@ def oppermann21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/oppermann_21/machine.txt"
 /-- 21-state Oppermann machine. -/
 def oppermann21 : Machine 21 2 := Machine.ofRows oppermann21Rows
+/-- Rows of `oddPerfect24`. -/
+def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
+  load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
+/-- 24-state odd perfect number machine. -/
+def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -975,6 +990,29 @@ as `p + 2 * q` with `p` and `q` prime. -/
 def LemoineConjecture : Prop :=
   ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
 
+/-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
+def catalanMersenne : ℕ → ℕ
+  | 0 => 2
+  | n + 1 => 2 ^ catalanMersenne n - 1
+
+/-- **Catalan–Mersenne conjecture** (Eugène Catalan, 1876): every term of the Catalan–Mersenne
+sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1` is prime (`2, 3, 7, 127, 2 ^ 127 - 1, …`).
+Whether `c 5 = 2 ^ (2 ^ 127 - 1) - 1` is prime is open. -/
+def CatalanMersenneConjecture : Prop :=
+  ∀ n : ℕ, (catalanMersenne n).Prime
+
+/-- The sum of the divisors `d` of `n` with `d < m`, by recursion on `m` (the term `d = 0` adds
+`0`). `divisorSumBelow n n` is the sum of the proper divisors of `n`; unlike Mathlib's
+`Nat.properDivisors`, this definition does not depend on `Classical.choice`. -/
+def divisorSumBelow (n : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | m + 1 => divisorSumBelow n m + if m ∣ n then m else 0
+
+/-- **Odd perfect number conjecture**: every perfect number is even, i.e. there is no odd `n`
+whose proper divisors add up to `n` (`Nat.Perfect`). -/
+def OddPerfectConjecture : Prop :=
+  ∀ n : ℕ, Nat.Perfect n → Even n
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1394,5 +1432,26 @@ theorem halts_lemoine25_iff_exists_counterexample :
 theorem halts_lemoine25_iff_not_lemoine :
     ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture := by sorry
 end Lemoine25
+
+namespace CatalanMersenne18
+/-- 18-state Catalan–Mersenne machine (`catalan_mersenne_18`). -/
+abbrev catalanMersenne18 : Machine 18 2 := Machines.catalanMersenne18
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔
+      ∃ n : ℕ, ¬ (catalanMersenne n).Prime := by sorry
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture := by sorry
+end CatalanMersenne18
+
+namespace OddPerfect24
+/-- 24-state odd perfect number machine (`odd_perfect_24`, Pascal Ochem 2026). -/
+abbrev oddPerfect24 : Machine 24 2 := Machines.oddPerfect24
+theorem halts_oddPerfect24_iff_exists_divisorSum :
+    ConjectureMachines.Halts oddPerfect24 ↔ ∃ n : ℕ, Odd n ∧ divisorSumBelow n n = n := by sorry
+theorem halts_oddPerfect24_iff_exists_odd_perfect :
+    ConjectureMachines.Halts oddPerfect24 ↔ ∃ n : ℕ, Odd n ∧ Nat.Perfect n := by sorry
+theorem halts_oddPerfect24_iff_not_oddPerfect :
+    ConjectureMachines.Halts oddPerfect24 ↔ ¬ OddPerfectConjecture := by sorry
+end OddPerfect24
 
 end ConjectureMachines

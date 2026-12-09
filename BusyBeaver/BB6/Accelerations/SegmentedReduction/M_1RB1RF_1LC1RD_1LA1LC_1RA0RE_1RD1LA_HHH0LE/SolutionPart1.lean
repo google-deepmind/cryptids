@@ -14,7 +14,7 @@ public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RF_1LC1RD_1L
 # Busy Beaver Machine `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`: Initial Reachability (`SolutionPart1`)
 
 Self-contained cost-free RLE + pump stepper proving `valid_s₀ : ValidSeg s₀` and
-`init_reaches_segmented_system_tm : (init []) [tm]⊢⁺ evalCfg s₀` for `797:#200 / 608:#148`
+`init_reaches_segmented_system_tm : (init []) [tm]⊢⁺ evalCfg s₀` for `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`
 at `m = 127` macro steps (`a = 1872 = 2 * 936`, `tail.length = 117`, `10 * 117 + 400 = 1570 ≤ 1872`).
 -/
 

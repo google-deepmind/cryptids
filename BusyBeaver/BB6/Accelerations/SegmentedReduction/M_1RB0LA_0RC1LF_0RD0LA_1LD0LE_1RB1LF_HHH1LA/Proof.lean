@@ -63,7 +63,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Two segmented head modes for `797:#231 / 778:#222` (`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`). -/
+/-- Two segmented head modes for `1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`. -/
 inductive SegMode where
   | mA
   | mF

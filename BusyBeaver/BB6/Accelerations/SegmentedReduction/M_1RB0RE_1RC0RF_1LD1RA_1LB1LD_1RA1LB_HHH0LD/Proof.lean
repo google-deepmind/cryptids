@@ -80,7 +80,7 @@ private theorem tm_halt_to_target (n : ℕ) (c₁ ch : Cfg (Fin 2) (Fin 6))
   exact tm_halt_to_tm324 n c₁ ch hpos h1_5 hms hnone
 
 /-- Every valid segmented state on `#324` advances in `≥ 1` steps to a valid segmented state or halts,
-transferred from `#200`'s `wall_bounce_sound` via `tm_multiStep_to_target` and `tm_halt_to_target`. -/
+transferred from `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`'s `wall_bounce_sound` via `tm_multiStep_to_target` and `tm_halt_to_target`. -/
 theorem segmented_step_sound (s : SegState) (hv : ValidSeg s) :
     ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) := by

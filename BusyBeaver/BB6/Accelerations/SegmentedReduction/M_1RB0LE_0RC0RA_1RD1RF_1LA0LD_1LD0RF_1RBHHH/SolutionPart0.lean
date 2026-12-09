@@ -19,7 +19,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack` only, `-DautoImplicit=false`, zero warnings, zero `sorry`).
 
 Provides:
-1. Canonical core `tm207` (`797:#207 / 608:#154`) and target machine `tm491` (`797:#491 / 608:#370`),
+1. Canonical core `tm207` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`) and target machine `tm491` (`1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---`),
    with exact kernel-verified `TableIso` map `tableIso_207_to_491` (`sigma207To491`, `flip = false`)
    plus `reachesIn_conj_of_tableIso` / `reachesPlus_conj_of_tableIso` /
    `step_isNone_conj_of_tableIso` transport lemmas via `BusyBeaver.Counter`.
@@ -28,7 +28,7 @@ Provides:
 3. Unconditional 28-arm coalesced word-run core (`Mode`, `Side`, `BaseState`, `stepBase`,
    `encodeSide`, `encodeBase`) with full soundness (`stepBase_sound`, `stepBase_reachesPlus`,
    `stepBase_none`) for ALL `s : BaseState` (no `ValidState` preconditions needed).
-4. Kernel-verified blank-tape entry proof `entry_491` showing `tm491` (`797:#491 / 608:#370`)
+4. Kernel-verified blank-tape entry proof `entry_491` showing `tm491` (`1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---`)
    enters `Counter.conjCfg sigma207To491 false (encodeBase ⟨.mFwdB, .nil, .tP 1 .nil⟩)` in `3`
    raw steps.
 -/
@@ -41,7 +41,7 @@ namespace BusyBeaver.M_1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RBHHH
 
 /-! ## 1. Core Machine Tables & Verified `TableIso` Map (`tm207` to `tm491`) -/
 
-/-- `797:#207 / 608:#154` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
 def tm207 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 1 Dir.right)
@@ -56,7 +56,7 @@ def tm207 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 4, Stmt.write 1 Dir.right)
   | 5, 1 => none
 
-/-- `797:#491 / 608:#370` (`1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---`). -/
+/-- `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---`. -/
 def tm491 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.left)
@@ -71,7 +71,7 @@ def tm491 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 5, 1 => none
 
-/-- State permutation `#207 → #491` (`CDAEBF`, paired with `f = false`). -/
+/-- State permutation `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` → `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` (`CDAEBF`, paired with `f = false`). -/
 def sigma207To491 : Fin 6 → Fin 6
   | 0 => 2 | 1 => 3 | 2 => 0 | 3 => 4 | 4 => 1 | 5 => 5
 
@@ -266,7 +266,7 @@ theorem checkWin_sound {M : Machine (Fin 2) (Fin 6)} {bL bR : Bool} {l r : ListB
       have h2 := checkWin_sound hL hR n q₁ dR₁ ls₁ rs₁ q' dR' ls' rs' h
       exact ReachesIn.step_left h1 h2
 
-/-! ## 3. Unconditional 28-Arm `stepBase` Core on `#207` -/
+/-! ## 3. Unconditional 28-Arm `stepBase` Core on `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` -/
 
 /-- Directed head modes on `tm207` (`mFwdA` = state `3` left, `mFwdB` = state `1` left,
 `mRetC` = state `2` right, `mRetD` = state `4` right, `mRetF` = state `5` right). -/
@@ -1009,7 +1009,7 @@ theorem stepBase_none :
 private theorem init_eq_evalWin :
     (init ([] : List (Fin 2)) : Cfg (Fin 2) (Fin 6)) = evalWin default default 0 true [] [] := rfl
 
-/-- `797:#491 / 608:#370` enters `conj(⟨.mFwdB, .nil, .tP 1 .nil⟩)` in `3` steps. -/
+/-- `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` enters `conj(⟨.mFwdB, .nil, .tP 1 .nil⟩)` in `3` steps. -/
 theorem entry_491 :
     ReachesIn tm491 3 (init ([] : List (Fin 2)))
       (Counter.conjCfg sigma207To491 false (encodeBase ⟨.mFwdB, .nil, .tP 1 .nil⟩)) := by

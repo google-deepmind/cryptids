@@ -47,14 +47,14 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #374 (797:#374 / 608:#282, 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---)
--- derived_from: suspects/partial/accelerated/m_1rb0lc_1lc0rb_0le1ld_1lb1la_0ra1lf_0lahhh/has_queried_acceleration.lean, mirrored E1 conjugate from holdout #114
+-- `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` (1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---, 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---)
+-- derived_from: suspects/partial/accelerated/m_1rb0lc_1lc0rb_0le1ld_1lb1la_0ra1lf_0lahhh/has_queried_acceleration.lean, mirrored E1 conjugate from `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD`
 
 open BusyBeaver
 
 local notation "zB" => ListBlank (Fin 2)
 
-/-- E1 state-conjugation mapping from anchor `#114` states `(A,B,C,D,E,F)` to `#374` `(B,C,E,A,F,D)` (with spatial mirror left ↔ right). -/
+/-- E1 state-conjugation mapping from anchor `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` states `(A,B,C,D,E,F)` to `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` `(B,C,E,A,F,D)` (with spatial mirror left ↔ right). -/
 abbrev sA : Fin 6 := 1
 abbrev sB : Fin 6 := 2
 abbrev sC : Fin 6 := 4
@@ -68,7 +68,7 @@ private theorem fin2_cases (b : Fin 2) : b = 0 ∨ b = 1 := by
   · exact Or.inr rfl
   · omega
 
-/-- Five left-entering control states `{sA, sB, sD, sE, sF}` (`{B, C, A, F, D}` in `#374`) for finite-box excursions. -/
+/-- Five left-entering control states `{sA, sB, sD, sE, sF}` (`{B, C, A, F, D}` in `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`) for finite-box excursions. -/
 inductive Q5 where
   | A | B | D | E | F
   deriving DecidableEq
@@ -80,7 +80,7 @@ def qToFin : Q5 → Fin 6
   | .E => sE
   | .F => sF
 
-/-- Maximum consecutive leading `0`s directly behind the left-moving head for each `#374` TM state. -/
+/-- Maximum consecutive leading `0`s directly behind the left-moving head for each `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` TM state. -/
 def cap (q : Fin 6) : ℕ :=
   match q.val with
   | 0 => 1
@@ -1843,7 +1843,7 @@ private theorem left_pairs_exit : ∀ (rem q : ℕ) (u : List (Fin 2)) (r : zB),
       · have ih := left_pairs_exit rem (q + 1) (0 :: t') r (by simp at hlu' ⊢; omega)
         exact boxGoal_of_star (reachesStar_trans hstep hreach) ih
 
-/-- From blank right-side mirror tape `(u +> r) {{sA}}> default`, `#374` always halts or exits
+/-- From blank right-side mirror tape `(u +> r) {{sA}}> default`, `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` always halts or exits
     left past `u` with a valid right tape (`z ≤ cap q'`, `q' = sC → 1 ≤ z'`). -/
 private theorem left_box_exits (u : List (Fin 2)) (r : zB) :
     BoxGoal r ((u +> r) {{sA}}> default) := by

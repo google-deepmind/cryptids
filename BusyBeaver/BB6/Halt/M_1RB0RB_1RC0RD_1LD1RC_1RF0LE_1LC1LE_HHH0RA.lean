@@ -33,7 +33,7 @@ def F : Fin 6 := 5
 
 
 -- ============================================================================
--- Section 5: Base Lemmas & Shift Rules for Holdout #476 (TM39)
+-- Section 5: Base Lemmas & Shift Rules for `1RB0RB_1RC0RD_1LD1RC_1RF0LE_1LC1LE_---0RA` (TM39)
 -- ============================================================================
 
 

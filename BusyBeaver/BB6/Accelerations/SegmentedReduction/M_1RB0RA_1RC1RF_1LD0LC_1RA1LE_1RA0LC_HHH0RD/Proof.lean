@@ -46,8 +46,8 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #582 (797:#582 / 608:#438, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD)
--- derived_from: suspects/partial/accelerated/m_1rb0ra_1rc1rf_1ld0lc_1ra1le_1ra0lc_hhh0rd/has_queried_acceleration.lean (cl/1021910754), from holdout #91 (cl/1025478249)
+-- `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` (1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD)
+-- derived_from: suspects/partial/accelerated/m_1rb0ra_1rc1rf_1ld0lc_1ra1le_1ra0lc_hhh0rd/has_queried_acceleration.lean (cl/1021910754), from `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` (cl/1025478249)
 
 
 open WordRunStack
@@ -65,7 +65,7 @@ private def of91 : Fin 6 → Fin 6
   | 4 => 3
   | 5 => stF
 
-/-- Three outer checkpoint modes of BB(6) Holdout 797:#582 (608:#438)
+/-- Three outer checkpoint modes of BB(6) Holdout 797:`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` (608:`1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---`)
     (`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`). -/
 inductive SegMode where
   | D0

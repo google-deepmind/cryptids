@@ -13,7 +13,7 @@ public import BusyBeaver.Bridge
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD`
 ([bbchallenge Wiki](https://wiki.bbchallenge.org/wiki/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD),
-holdout #130, `suspect_122`, analyzed by Polygon).
+`1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD`, `suspect_122`, analyzed by Polygon).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family
 $$E(q, a, b, c) := 0^\infty\,\mathrm{E}{>}\,0\,0^q\,1^a\,0\,1^b\,0\,1^c\,0^\infty \quad (q < 2)$$

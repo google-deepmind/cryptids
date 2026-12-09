@@ -50,11 +50,11 @@ $C_{\mathrm{HL}}(3, [0])$.
 *Verdict (heuristic, from exact accelerated simulation of the certified rules):* probviously
 non-halting.
 
-*Hazard:* as #660
+*Hazard:* as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`
 
 *Simulated horizon:* family-level
 
-*Why it is hard:* E1 pair of #480
+*Why it is hard:* E1 pair of `1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

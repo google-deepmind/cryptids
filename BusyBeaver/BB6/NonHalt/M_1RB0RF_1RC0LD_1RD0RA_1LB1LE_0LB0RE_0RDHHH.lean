@@ -57,8 +57,8 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 /-!
-797:#789 / 778:#770 / 740:#732 / 663:#655 / 623:#615 / 608:#600
-(E1 mirror sibling of 797:#239 `1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---`).
+1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---
+(E1 mirror sibling of 797:`1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---` `1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---`).
 
 Stage-1 pure-kernel non-halting proof via mirror-isomorphism transport (`isoCfg`: state swap
 `A ↔ D` + tape reversal `L ↔ R`) to the E1 sibling `tm239`, combined with the symbolic

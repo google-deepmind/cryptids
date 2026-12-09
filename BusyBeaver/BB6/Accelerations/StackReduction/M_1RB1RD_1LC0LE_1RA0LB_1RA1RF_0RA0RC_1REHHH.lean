@@ -27,18 +27,18 @@ specific to this start state.
 
 ## Hardness
 
-*Hardness class:* Wiki stack — trigger **as #85 (same table, started from its state `C`)**, growth
-as #85, shield as #85.
+*Hardness class:* Wiki stack — trigger **as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (same table, started from its state `C`)**, growth
+as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA`, shield as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA`.
 
 *Verdict (heuristic; community analysis, see the wiki page):* same dynamics as
-`1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (#85) (wiki: "when the TM starts on any starting state,
+`1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (wiki: "when the TM starts on any starting state,
 it exhibits the same probviously halting behaviour").
 
-*Hazard:* as #85 (community estimate)
+*Hazard:* as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (community estimate)
 
-*Simulated horizon:* as #85
+*Simulated horizon:* as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA`
 
-*Why it is hard:* the proof is the state relabelling of the #85 proof with its own blank-tape entry
+*Why it is hard:* the proof is the state relabelling of the `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` proof with its own blank-tape entry
 (12 raw steps)
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
@@ -59,10 +59,10 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-/-- State bijection from #85 (`1RB---_...`) to #285 (`1RB1RD_...`). -/
+/-- State bijection from `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (`1RB---_...`) to `1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---` (`1RB1RD_...`). -/
 def f : Fin 6 → Fin 6 := ![5, 4, 0, 1, 2, 3]
 
-/-- Transition table isomorphism between #85 and #285 under state relabelling `f`. -/
+/-- Transition table isomorphism between `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` and `1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---` under state relabelling `f`. -/
 theorem hM : ∀ (q : Fin 6) (a : Fin 2),
     target (f q) a =
       (M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.target q a).map fun ⟨q', Stmt.write b d⟩ =>
@@ -70,7 +70,7 @@ theorem hM : ∀ (q : Fin 6) (a : Fin 2),
   intro q a
   fin_cases q <;> fin_cases a <;> rfl
 
-/-- Transport the closed pair-stack system of #85 to `target` along `f`. -/
+/-- Transport the closed pair-stack system of `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` to `target` along `f`. -/
 def closedStackSystem : ClosedStackSystem target :=
   M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.closedStackSystem.relabel f hM
 

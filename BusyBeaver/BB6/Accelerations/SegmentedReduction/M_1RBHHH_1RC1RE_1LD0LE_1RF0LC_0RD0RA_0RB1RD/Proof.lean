@@ -48,18 +48,18 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 /-!
-E1 mirror-conjugation transport of BB(6) holdout `797:#672 / 608:#507`
+E1 mirror-conjugation transport of BB(6) holdout `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`
 (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`, cl/1032552111, E1 group 108)
-to `797:#392 / 608:#297` (`1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`).
+to `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`.
 
 Exact table isomorphism (`mirror = true`, `Dir.left ↔ Dir.right`):
-`perm672` (`#672 → #392`): `A↦C (0↦2), B↦D (1↦3), C↦F (2↦5), D↦B (3↦1), E↦E (4↦4), F↦A (5↦0)`.
+`perm672` (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` → `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`): `A↦C (0↦2), B↦D (1↦3), C↦F (2↦5), D↦B (3↦1), E↦E (4↦4), F↦A (5↦0)`.
 The blank-tape start state `A (0)` of `target_tm` corresponds to state `F (5)` of `anchor_tm`.
-Under reflection, `#672`'s 3-region right half-tape becomes `#392`'s 3-region left half-tape
-(`segsL`), and `#672`'s blank left half-tape becomes `#392`'s blank right half-tape (`segsR`).
+Under reflection, `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`'s 3-region right half-tape becomes `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`'s 3-region left half-tape
+(`segsL`), and `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`'s blank left half-tape becomes `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`'s blank right half-tape (`segsR`).
 -/
 
-/-- Anchor transition table `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`797:#672 / 608:#507`). -/
+/-- Anchor transition table `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`). -/
 def anchor_tm : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.right)
@@ -4287,7 +4287,7 @@ theorem anchor_segmented_step_sound (s : SegState) (hv : ValidSeg s) :
       simp only [ValidSeg, clsC, spanR] at hbound hspO ⊢
       omega
 
-/-! ### 7. E1 Mirror-Conjugation, Initial Reachability (`797:#392`), Global Closure & Goal Theorem -/
+/-! ### 7. E1 Mirror-Conjugation, Initial Reachability (`797:`1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`), Global Closure & Goal Theorem -/
 
 /-- Flip tape head movement direction (`left ↔ right`). -/
 def flipDir : Dir → Dir
@@ -4302,7 +4302,7 @@ def flipStmt : Stmt (Fin 2) → Stmt (Fin 2)
 def flipTape (T : Tape (Fin 2)) : Tape (Fin 2) :=
   ⟨T.head, T.right, T.left⟩
 
-/-- State bijection from anchor `797:#672` (`anchor_tm`) to target `797:#392` (`target_tm`). -/
+/-- State bijection from anchor `797:`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`anchor_tm`) to target `797:`1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` (`target_tm`). -/
 def perm672 : Fin 6 → Fin 6
   | 0 => 2
   | 1 => 3

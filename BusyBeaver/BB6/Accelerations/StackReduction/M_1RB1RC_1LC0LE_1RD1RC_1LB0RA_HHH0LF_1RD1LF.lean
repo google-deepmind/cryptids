@@ -64,11 +64,11 @@ positive either halts or returns to the main system (`rule_C_zero_zero_cons`).
 *Verdict (heuristic, from exact accelerated simulation of the certified rules):* probviously
 non-halting.
 
-*Hazard:* as #660; E3 macro twin of #659
+*Hazard:* as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`; E3 macro twin of `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`
 
 *Simulated horizon:* family-level
 
-*Why it is hard:* see #660
+*Why it is hard:* see `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

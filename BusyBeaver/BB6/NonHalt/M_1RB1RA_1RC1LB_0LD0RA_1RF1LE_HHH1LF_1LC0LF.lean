@@ -171,7 +171,7 @@ theorem entry_756_part4 : (Bodd 9 [(2, 61)] 18 []) [tm]⊢⁺ Beq 5 [(2, 33), (1
 theorem entry_756 : c0_756 [tm]⊢⁺ Beq 5 [(2, 33), (118, 275)] :=
   sp_trans entry_756_part1 (sp_trans entry_756_part2 (sp_trans entry_756_part3 entry_756_part4))
 
--- E1 Table Isomorphism Bridge from `target_tm` (#756) to `tm` (#240)
+-- E1 Table Isomorphism Bridge from `target_tm` to `tm`
 def sigma756 : Fin 6 → Fin 6
   | 0 => 3
   | 1 => 4

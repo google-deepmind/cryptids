@@ -46,7 +46,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #468 (797:#468 / 608:#353, 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC)
+-- `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` (1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC, 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC)
 -- E1 twin of 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA (mirror = false,
 -- sigma sibling->anchor: {'A': 'F', 'B': 'C', 'C': 'D', 'D': 'E', 'E': 'A', 'F': 'B'}).
 

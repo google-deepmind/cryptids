@@ -64,7 +64,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Six head modes of Holdout `#729` (`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---`). -/
+/-- Six head modes of `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---`. -/
 inductive SegMode where
   | mAL
   | mB0
@@ -216,7 +216,7 @@ theorem segsR_nowhere_dense : IsNowhereDenseHalf ValidSeg segsR :=
   WordRunStack.isNowhereDenseHalf_of_noFactor ValidSeg segsR [0, 1, 0]
     (fun ⟨_, _, R⟩ _ => by rw [evalSegmentedHalf_segsR]; exact noFactor_010_encRight R)
 
-/-- Canonical mode enumeration for Holdout `#729`. -/
+/-- Canonical mode enumeration for `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---`. -/
 def modes : List SegMode := [.mAL, .mB0, .mD0, .mD1, .mCL, .mCL1]
 
 private theorem zWord_ne_nil (k : ℕ) : zWord k ≠ [] := by
