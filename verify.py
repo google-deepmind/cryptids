@@ -600,6 +600,24 @@ LEMOINE_25 = {
 }
 
 
+# A new machine with no reference, checked like `brocard_27`.
+CATALAN_MERSENNE_18 = {
+    "id": "catalan_mersenne_18",
+    "path": "artifacts/catalan_mersenne_18",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "catalanMersenne18",
+    "proof_path": "Cryptids/CatalanMersenne18.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 18,
+    "machine_sha256": (
+        "0b47aae8523036f40aec5708d6291436a3095ba06a262953bac58fdcd7015d7a"
+    ),
+    "table_file_sha256": (
+        "0b47aae8523036f40aec5708d6291436a3095ba06a262953bac58fdcd7015d7a"
+    ),
+}
+
+
 @dataclasses.dataclass(frozen=True)
 class Transition:
   write: int
@@ -3233,6 +3251,87 @@ def verify_goldbach_19(
   }
 
 
+def verify_catalan_mersenne_18(
+    machine: Machine, steps: int
+) -> dict[str, object]:
+  """Runs catalan_mersenne_18 from blank tape and verifies 3-step boot, stages, and planted halts."""
+  tape: dict[int, int] = {}
+  head = 0
+  state = 0
+  visited_states = {0}
+  visited_edges: set[tuple[int, int]] = set()
+  entries: list[tuple[int, int]] = []
+  primes_confirmed: list[tuple[int, int]] = []
+
+  for step in range(steps):
+    sym = tape.get(head, 0)
+    visited_edges.add((state, sym))
+    if state == 14 and sym == 1:
+      ones = sorted(k for k, v in tape.items() if v == 1)
+      if ones and ones[0] == head and len(ones) == ones[-1] - ones[0] + 1:
+        entries.append((step, len(ones)))
+    if state == 8 and sym == 0:
+      ones = sorted(k for k, v in tape.items() if v == 1)
+      assert ones and ones[-1] + 1 == head and len(ones) == ones[-1] - ones[0] + 1
+      primes_confirmed.append((step, len(ones)))
+    tr = machine.table[state][sym]
+    assert tr is not None and tr.next_state is not None, (
+        f"catalan_mersenne_18 unexpectedly halted at step {step}"
+    )
+    if tr.write == 0:
+      tape.pop(head, None)
+    else:
+      tape[head] = 1
+    head += tr.direction
+    state = tr.next_state
+    visited_states.add(state)
+
+  expected_entries = [(3, 2), (17, 3), (73, 7), (11009, 127)]
+  expected_primes = [(5, 2), (34, 3), (318, 7)]
+  assert entries[: len(expected_entries)] == expected_entries, (
+      f"catalan_mersenne_18 entry mismatch: {entries}"
+  )
+  assert primes_confirmed[: len(expected_primes)] == expected_primes, (
+      f"catalan_mersenne_18 prime confirmation mismatch: {primes_confirmed}"
+  )
+  assert len(visited_states) == 18, (
+      f"catalan_mersenne_18 visited {len(visited_states)}/18 states"
+  )
+  assert len(visited_edges) == 34, (
+      f"catalan_mersenne_18 visited {len(visited_edges)}/34 active transitions"
+  )
+
+  # Verify planted composites halt at (14, 0).
+  for comp_n in (4, 6, 8, 9, 10, 15):
+    ptape: dict[int, int] = {i: 1 for i in range(comp_n)}
+    phead, pstate = 0, 14
+    halted = False
+    for _ in range(100_000):
+      psym = ptape.get(phead, 0)
+      ptr = machine.table[pstate][psym]
+      if ptr is None or ptr.next_state is None:
+        assert pstate == 14 and psym == 0
+        halted = True
+        break
+      if ptr.write:
+        ptape[phead] = 1
+      else:
+        ptape.pop(phead, None)
+      phead += ptr.direction
+      pstate = ptr.next_state
+    assert halted, f"catalan_mersenne_18 did not halt on composite {comp_n}"
+
+  return {
+      "steps_simulated": steps,
+      "boot_step": 3,
+      "entries": entries,
+      "primes_confirmed": primes_confirmed,
+      "visited_states": len(visited_states),
+      "visited_edges": len(visited_edges),
+      "planted_composites_halt": True,
+  }
+
+
 def run_verification(
     steps: int = 250_000, verbose: bool = True
 ) -> dict[str, object]:
@@ -3875,6 +3974,46 @@ def run_verification(
         f" {lemoine_sim['events_verified']} pair events verified on the blank tape"
         f" ({lemoine_sim['steps_simulated']:,} steps, up to odd n={lemoine_sim['last_odd']});"
         " planted counterexamples halt in q2"
+    )
+
+  # Catalan-Mersenne: table, SHA-256, Lean definitions, and simulation.
+  cmspec = CATALAN_MERSENNE_18
+  cm_text = (ROOT / str(cmspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(cm_text.encode("utf-8")) == cmspec["table_file_sha256"], (
+      "catalan_mersenne_18 table file SHA-256 mismatch"
+  )
+  cmm = parse_canonical_machine(cm_text)
+  assert cmm.states == cmspec["states"], (
+      f"catalan_mersenne_18 state count mismatch: {cmm.states}"
+  )
+  assert cmm.sha256 == cmspec["machine_sha256"], (
+      f"catalan_mersenne_18 machine SHA-256 mismatch: {cmm.sha256}"
+  )
+  for lean_path in (cmspec["lean_file"], cmspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(cmspec["lean_def"]),
+            expected_table_path=f"{cmspec['path']}/machine.txt",
+        ).table
+        == cmm.table
+    ), f"{lean_path} catalan_mersenne_18 table mismatch"
+  assert "theorem halts_catalanMersenne18_iff_exists_composite" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  cm_sim = verify_catalan_mersenne_18(cmm, steps)
+  report["candidates"]["catalan_mersenne_18"] = {
+      "states": cmm.states,
+      "machine_sha256": cmm.sha256,
+  }
+  report["simulations"]["catalan_mersenne_18"] = cm_sim
+  if verbose:
+    print(
+        f"[PASS] Catalan-Mersenne 18 ({cmm.states} states, SHA-256"
+        f" {cmm.sha256[:16]}...): 3-step boot + stages c_0=2, c_1=3, c_2=7,"
+        f" c_3=127 verified ({cm_sim['steps_simulated']:,} steps,"
+        f" {cm_sim['visited_edges']}/34 active edges); planted composites halt"
+        " at (14, 0)"
     )
 
   # 5. Concrete blank-tape lockstep simulations

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.CatalanMersenne18",
+  "theorem_names": [
+    "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite",
+    "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

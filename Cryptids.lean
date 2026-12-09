@@ -59,6 +59,8 @@ public import Cryptids.Oppermann21
 public import Cryptids.Semantics.Oppermann21
 public import Cryptids.Lemoine25
 public import Cryptids.Semantics.Lemoine25
+public import Cryptids.CatalanMersenne18
+public import Cryptids.Semantics.CatalanMersenne18
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -71,7 +73,8 @@ and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 �
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), a 19-state machine
 for **Kurepa's left factorial conjecture** (`kurepa_19`), 22- and 21-state machines for
 **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's
-conjecture** (`lemoine_25`), as well as complete Lean 4 formalizations of all publicly known
+conjecture** (`lemoine_25`), an 18-state machine for the **Catalan–Mersenne conjecture**
+(`catalan_mersenne_18`), as well as complete Lean 4 formalizations of all publicly known
 baseline machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
@@ -205,6 +208,13 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `goldbach_19`, with constructive proofs of `Halts lemoine25 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`
   and `ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample`, and
   `ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine`.
+- `Cryptids.CatalanMersenne18`, `Cryptids.Semantics.CatalanMersenne18` — An 18-state machine for
+  the Catalan–Mersenne conjecture (`catalanMersenne18`), pairing a 13-state single-zero-safe
+  primality kernel with a 5-state `p ↦ 2 ^ p - 1` outer engine and 3-step blank-tape self-boot,
+  with constructive proofs of `Halts catalanMersenne18 ↔ ∃ n, ¬ IsPrime (catalanMersenne n)` and
+  `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite` (the same
+  with `Nat.Prime`), and
+  `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).

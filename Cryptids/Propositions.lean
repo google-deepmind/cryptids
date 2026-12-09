@@ -790,4 +790,17 @@ def OppermannConjecture : Prop :=
 def LemoineConjecture : Prop :=
   ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
 
+/-! ## 12. Catalan–Mersenne Conjecture -/
+
+/-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
+def catalanMersenne : ℕ → ℕ
+  | 0 => 2
+  | n + 1 => 2 ^ catalanMersenne n - 1
+
+/-- **Catalan–Mersenne conjecture** (Eugène Catalan, 1876): every term of the Catalan–Mersenne
+sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1` is prime (`2, 3, 7, 127, 2 ^ 127 - 1, …`).
+Whether `c 5 = 2 ^ (2 ^ 127 - 1) - 1` is prime is open. -/
+def CatalanMersenneConjecture : Prop :=
+  ∀ n : ℕ, (catalanMersenne n).Prime
+
 end ConjectureMachines

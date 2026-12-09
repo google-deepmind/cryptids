@@ -376,7 +376,7 @@ Care is required when interpreting a Lean theorem of type `Halts M ↔ ZFInconsi
 2. **Zero-axiom specification & constructive proof-search equivalence (enforced by `comparator`):**
    To eliminate quotient axioms from the specification layer itself and rule out classical shortcuts through `Classical.choice`, `Classical.em`, or `not_zfInconsistent`:
    - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all fifteen `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All fifteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `Riemann80.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `Brocard26.candidate_equivalent`, `Brocard23.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard26.Semantics.halts_candidate_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, and `Lemoine25.halts_lemoine25_iff_exists_counterexample` (58 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
+   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All fifteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `Riemann80.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `Brocard26.candidate_equivalent`, `Brocard23.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard26.Semantics.halts_candidate_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, and `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite` (59 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
    - **Forward completeness (`ZFInconsistent → Halts M`):** Given a finite derivation tree `d : ZFProvable (zfMem 0 0)`, structural induction extracts an explicit step count `s` and halting configuration `c` with `nSteps M s init = some c ∧ step M c = none` (no `by_contra` / unbounded search).
    - **Backward soundness (`Halts M → ZFInconsistent`):** Given `h : Halts M`, constructive induction along `StateTransition.evalInduction'` extracts the finite execution trace from `init` and decodes a valid `ZFProvable (zfMem 0 0)` derivation.
    - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/riemann_80_reduction.json`](../../comparator/riemann_80_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
@@ -1014,3 +1014,38 @@ theorem halts_oppermann21_iff_not_oppermann :
    state primality with Mathlib's `Nat.Prime`, decided by `decPrime`, and `Nat.pow_two` gives the
    two gap equivalences without `Classical.choice`; the `¬ LegendreConjecture` and
    `¬ OppermannConjecture` equivalences use Markov's Principle via `by_contra` (as in Section 9).
+
+---
+
+## 16. An 18-State Catalan–Mersenne Machine ([`CatalanMersenne18.lean`](./CatalanMersenne18.lean))
+
+In [`Cryptids/CatalanMersenne18.lean`](../CatalanMersenne18.lean) and [`Cryptids/Semantics/CatalanMersenne18.lean`](./CatalanMersenne18.lean),
+we formalize a new 18-state binary Turing machine for the Catalan–Mersenne conjecture (`catalan_mersenne_18`):
+
+```lean
+theorem halts_catalanMersenne18_iff :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ IsPrime (catalanMersenne n)
+
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ∃ n : ℕ, ¬ (catalanMersenne n).Prime
+
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture
+```
+
+with `catalanMersenne 0 = 2`, `catalanMersenne (n + 1) = 2 ^ catalanMersenne n - 1` (`Cryptids/Propositions.lean`),
+and `IsPrime` the predicate of `Cryptids/Goldbach21.lean`.
+
+1. **Machine (`CatalanMersenne18.lean`)**: Started in state `0` on the blank tape, a 3-step zero-state
+   self-boot writes `11` and enters `entryCfg 2 B0 B0 = stageCfg 0` (`boot_3`). States `5..17` form a
+   13-state single-zero-safe trial-division primality kernel (saving one state over `goldbach_19`'s
+   14-state kernel by leaving the internal zero unfilled on `5(0) → 0L14` and folding the two-step
+   advance into `7(0) → 1R7, 7(1) → 1R8`): for any `p ≥ 2` flanked by zeros, `kernel_prime` reaches
+   `primeExitCfg p L R` when `IsPrime p` and `kernel_composite` halts at the unique undefined transition
+   `(14, 0)` when `¬ IsPrime p`. States `0..4` form a 5-state `p ↦ 2 ^ p - 1` outer engine iterating
+   `y ↦ 2 * y + 1` for `p` rounds (`1^k 0 1^y ↦ 1^(k - 1) 0 1^(2 * y + 1)`) before `2(0) → 0R14`
+   re-enters the primality kernel on `c (n + 1) = 2 ^ (c n) - 1` (`primeExit_to_next`). Together with
+   `catalanMersenne_ge_two`, this yields `halts_catalanMersenne18_iff` using only `propext` and `Quot.sound`.
+2. **Semantics (`Semantics/CatalanMersenne18.lean`)**: `Goldbach21.Semantics.isPrime_iff_prime` gives
+   `halts_catalanMersenne18_iff_exists_composite` constructively (zero `Classical.choice`);
+   `halts_catalanMersenne18_iff_not_catalanMersenne` follows via Markov's Principle (`by_contra`).

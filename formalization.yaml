@@ -21,8 +21,11 @@ project:
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
     legendre_20, November and December 2026),
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
-    November 2026), and Oppermann's conjecture (new 22- and 21-state machines
-    oppermann_22 and oppermann_21, November and December 2026),
+    November 2026), Oppermann's conjecture (new 22- and 21-state machines
+    oppermann_22 and oppermann_21, November and December 2026), Lemoine's
+    conjecture (a 25-state machine lemoine_25, December 2026), and the
+    Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
+    December 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -463,8 +466,9 @@ status:
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
-    equivalences, and the lemoine_25 counterexample equivalence (58 theorems
-    total) are proved constructively using at most
+    equivalences, the lemoine_25 counterexample equivalence, and the
+    catalan_mersenne_18 composite equivalence (59 theorems total) are proved
+    constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -512,7 +516,10 @@ status:
     The 25-state machine lemoine_25 satisfies Halts lemoine25 <-> ∃ n, 7 ≤ n ∧ Odd n ∧
     ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q constructively (Cryptids/Lemoine25.lean,
     Cryptids/Semantics/Lemoine25.lean), and Halts lemoine25 <-> ¬ LemoineConjecture with
-    Markov's Principle.
+    Markov's Principle. The 18-state machine catalan_mersenne_18 satisfies Halts
+    catalanMersenne18 <-> ∃ n, ¬ (catalanMersenne n).Prime constructively
+    (Cryptids/CatalanMersenne18.lean, Cryptids/Semantics/CatalanMersenne18.lean), and
+    Halts catalanMersenne18 <-> ¬ CatalanMersenneConjecture with Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -1000,6 +1007,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/lemoine_25.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      file: "Cryptids/Semantics/CatalanMersenne18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_18.json"
 
 automation:
   methods:
@@ -1445,6 +1462,18 @@ alignment:
     - source: "lemoine_25 <-> ¬ LemoineConjecture"
       lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
       module: "Cryptids.Semantics.Lemoine25"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ IsPrime (catalanMersenne n)"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff"
+      module: "Cryptids.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ∃ n, ¬ (catalanMersenne n).Prime"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
+      module: "Cryptids.Semantics.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_18 <-> ¬ CatalanMersenneConjecture"
+      lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+      module: "Cryptids.Semantics.CatalanMersenne18"
       status: "proved"
 
 acknowledgements: >-

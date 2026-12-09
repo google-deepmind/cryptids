@@ -32,7 +32,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `permitted_axioms = ["propext", "Quot.sound"]`):**
   All fifteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
   `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `WeakCollatz41`,
-  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF machine-to-proof-search equivalences
+  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF
+  machine-to-proof-search equivalences
   (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
   `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
   `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), first-order Peano Arithmetic (`PA`)
@@ -48,8 +49,9 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
   `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
   equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
-  `Oppermann21.halts_oppermann21_iff_exists_gap`, and the `lemoine_25` equivalence
-  `Lemoine25.halts_lemoine25_iff_exists_counterexample`
+  `Oppermann21.halts_oppermann21_iff_exists_gap`, the `lemoine_25` equivalence
+  `Lemoine25.halts_lemoine25_iff_exists_counterexample`, and the `catalan_mersenne_18`
+  equivalence `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -57,7 +59,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 96 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 98 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
@@ -67,7 +69,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
   `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
   `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
-  `¬ OppermannConjecture`, and the `lemoine_25` equivalence with `¬ LemoineConjecture`
+  `¬ OppermannConjecture`, the `lemoine_25` equivalence with `¬ LemoineConjecture`, and the
+  `catalan_mersenne_18` equivalence with `¬ CatalanMersenneConjecture`
   (Markov's Principle).
 -/
 
@@ -435,6 +438,11 @@ def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
   load_machine_rows% "artifacts/lemoine_25/machine.txt"
 /-- 25-state Lemoine machine. -/
 def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
+/-- Rows of `catalanMersenne18`. -/
+def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
+/-- 18-state Catalan–Mersenne machine. -/
+def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
@@ -975,6 +983,17 @@ as `p + 2 * q` with `p` and `q` prime. -/
 def LemoineConjecture : Prop :=
   ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
 
+/-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
+def catalanMersenne : ℕ → ℕ
+  | 0 => 2
+  | n + 1 => 2 ^ catalanMersenne n - 1
+
+/-- **Catalan–Mersenne conjecture** (Eugène Catalan, 1876): every term of the Catalan–Mersenne
+sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1` is prime (`2, 3, 7, 127, 2 ^ 127 - 1, …`).
+Whether `c 5 = 2 ^ (2 ^ 127 - 1) - 1` is prime is open. -/
+def CatalanMersenneConjecture : Prop :=
+  ∀ n : ℕ, (catalanMersenne n).Prime
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1394,5 +1413,15 @@ theorem halts_lemoine25_iff_exists_counterexample :
 theorem halts_lemoine25_iff_not_lemoine :
     ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture := by sorry
 end Lemoine25
+
+namespace CatalanMersenne18
+/-- 18-state Catalan–Mersenne machine (`catalan_mersenne_18`). -/
+abbrev catalanMersenne18 : Machine 18 2 := Machines.catalanMersenne18
+theorem halts_catalanMersenne18_iff_exists_composite :
+    ConjectureMachines.Halts catalanMersenne18 ↔
+      ∃ n : ℕ, ¬ (catalanMersenne n).Prime := by sorry
+theorem halts_catalanMersenne18_iff_not_catalanMersenne :
+    ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture := by sorry
+end CatalanMersenne18
 
 end ConjectureMachines

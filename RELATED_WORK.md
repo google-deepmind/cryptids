@@ -27,6 +27,7 @@ Community records for conjecture-checking and ZFC-independent Turing machines ar
 - **Kurepa's left factorial conjecture (`kurepa_19`):** a new 19-state machine (Nov 2026) with Lean 4 semantics proofs, after Charlie Reams's 38-state machine (Oct 2026).
 - **Oppermann's conjecture (`oppermann_22`):** a new 22-state machine (Nov 2026) with Lean 4 semantics proofs, built on the primality test of `goldbach_21`, after Joseph Jabbour and Ralph Razzouk's 28-state machine (Sep 2026) and Charlie Reams's 45-state machine (Nov 2026). A 21-state machine (`oppermann_21`, Dec 2026) keeps its block logic around the same 12-state core as `legendre_20`.
 - **Lemoine's conjecture (`lemoine_25`):** a 25-state machine (Dec 2026) with Lean 4 semantics proofs, built on the 14-state primality kernel of `goldbach_19`, after Charlie Reams's 54-state machine (Nov 2026).
+- **Catalan–Mersenne conjecture (`catalan_mersenne_18`):** a new 18-state machine (Dec 2026) with Lean 4 semantics proofs, compressing `goldbach_19`'s trial-division primality kernel to 13 states paired with a 5-state `p ↦ 2^p - 1` outer engine and a 3-step zero-state blank-tape self-boot.
 
 ### 1. Goldbach's Conjecture (`goldbach`)
 
@@ -153,3 +154,11 @@ Searches odd integers `n ≥ 7` along candidate decompositions `p + 2q = n` (`1 
 | :--- | :--- | :--- | :--- | :--- |
 | 2026 | Charlie Reams ([`calr3/tinycryptids`](https://github.com/calr3/tinycryptids/tree/main/lemoine) `lemoine/`, Nov 2026) | `54` | Hand design reduced by exact SAT state merging | Lean 4 proof in `tinycryptids` (`TM.Lemoine.M54.halts_iff`) |
 | 2026 | Anas Elghoudane, with Gemini as assistant (`lemoine_25`) | `25` | 14-state single-zero-safe primality kernel of `goldbach_19` (`states 0..13` under `0 ↔ 7` permutation) with a 4-state composite controller and shared left-rewind (`(p, q) → (p - 2, q + 1)`, halting in 2 steps at `(2, 0)` when `p = 1`) and 5-state double-prime advance (`(p, q) → (p + 2q - 2, 2)`), with 74-step blank-tape boot to `(3, 2)` | Lean 4 proofs ([`Cryptids/Lemoine25.lean`](Cryptids/Lemoine25.lean), [`Cryptids/Semantics/Lemoine25.lean`](Cryptids/Semantics/Lemoine25.lean)) |
+
+### 11. Catalan–Mersenne Conjecture (`catalan_mersenne`)
+
+Tests every term of the Catalan–Mersenne sequence `c_0 = 2`, `c_{n+1} = 2^{c_n} - 1` (`2, 3, 7, 127, 2^{127} - 1, …`) for primality and halts if and only if Eugène Catalan's 1876 conjecture is false: some term `c_n` is composite.
+
+| Year | Authors / Source | States (`(Q, 2)`) | Construction / Reduction Method | Formal Proof |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026 | This repository (`catalan_mersenne_18`) | `18` | 13-state single-zero-safe trial-division primality kernel (compressing `goldbach_19`'s 14-state kernel by leaving the internal zero unfilled on `5(0) → 0L14` and folding the two-step advance into `7(0) → 1R7, 7(1) → 1R8`) paired with a 5-state `p ↦ 2^p - 1` outer engine iterating `y ↦ 2y + 1` in `p` rounds and a 3-step zero-state blank-tape self-boot; `34/34` active transitions visited and a unique halting cell `(14, 0)` | Lean 4 proofs ([`Cryptids/CatalanMersenne18.lean`](Cryptids/CatalanMersenne18.lean), [`Cryptids/Semantics/CatalanMersenne18.lean`](Cryptids/Semantics/CatalanMersenne18.lean)) |
