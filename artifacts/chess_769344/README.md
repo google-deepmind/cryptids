@@ -39,9 +39,9 @@ lake build ChessChallenge
 lake comparator --config comparator/chess_769344.json
 ```
 
-`ChessChallenge` uses the upstream challenge execution model, the frozen rule
-definitions, and the same compact executable transition source. The public
-solution theorem and the tape bridge are outside the challenge imports.
+`ChessChallenge` states the target against the public generated machine and the
+frozen chess rules. It shares the machine and halting definitions with the solution.
+The public solution theorem and the tape bridge are outside the challenge imports.
 The independent identity check is the full transition-stream digest from the
 [sealed fork result](https://github.com/bocowgill/cryptids/actions/runs/39830779431).
 
