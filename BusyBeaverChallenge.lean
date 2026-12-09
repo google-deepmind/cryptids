@@ -11252,9 +11252,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH
 
@@ -11318,9 +11315,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH
 
@@ -11503,9 +11497,6 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE
 
@@ -11562,9 +11553,6 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH
 
@@ -11633,9 +11621,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF
 
@@ -11699,9 +11684,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA
 
@@ -11770,9 +11752,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA
 
@@ -11829,9 +11808,6 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH
 
@@ -11900,9 +11876,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD
 
@@ -11971,9 +11944,6 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE
 
@@ -12511,9 +12481,6 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
 
 def modes : List SegMode := [.Fwd, .RetF, .RetB]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE
 
@@ -12595,9 +12562,6 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
 
 def modes : List SegMode := [.Fwd, .RetF, .RetB]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC
 
@@ -12726,9 +12690,6 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mCL, .mDL0, .mDL1, .mAR, .mBR]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE
 
@@ -12857,9 +12818,6 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mBR, .mER0, .mER1, .mDL, .mAL]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC
 
@@ -12988,9 +12946,6 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mAR, .mER0, .mER1, .mCL, .mDL]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
 theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
 end BusyBeaver.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB
 

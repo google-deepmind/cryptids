@@ -715,7 +715,7 @@ private theorem segmented_system_closed (s : SegState) (_ : ValidSeg s) :
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) :=
   segmented_step_sound s.1 s.2.1 s.2.2
 /-- Explicit `IsClosedSegmentedSystem` witness for `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`. -/
-theorem is_closed_segmented_system :
+private theorem is_closed_segmented_system :
     IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
   rw [target_eq_target_tm]
   exact ⟨by decide, by decide, fun m => by cases m <;> simp [modes],

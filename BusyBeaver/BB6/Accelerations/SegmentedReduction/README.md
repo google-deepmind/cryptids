@@ -74,7 +74,7 @@ Segmented reductions have enabled us to prove the non-halting of previously open
 
 ## Contents
 
-This directory holds **`184` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed dynamic schemas over partitioned half-tapes (`IsClosedSegmentedSystem`, `IsSegmentedCryptid`) composed of register, word-run, finite-word, and bounded gadget (`w.length ≤ 16`) regions defined in [`BusyBeaver/Defs/Segmented.lean`](../../../Defs/Segmented.lean). All `184` modules export both their concrete `is_closed_segmented_system` theorem and `is_segmented_cryptid`.
+This directory holds **`184` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed dynamic schemas over partitioned half-tapes (`IsSegmentedCryptid`) composed of register, word-run, finite-word, and bounded gadget (`w.length ≤ 16`) regions defined in [`BusyBeaver/Defs/Segmented.lean`](../../../Defs/Segmented.lean). All `184` modules export `is_segmented_cryptid`.
 
 ## Machines (184 Total: 4 Wiki, 180 Ours)
 

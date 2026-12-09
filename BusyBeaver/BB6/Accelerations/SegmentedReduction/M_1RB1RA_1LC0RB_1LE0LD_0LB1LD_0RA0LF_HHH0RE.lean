@@ -1357,7 +1357,7 @@ private theorem segs_wf (s : SegState) (_ : ValidSeg s) :
 def modes : List SegMode := [.mCL, .mDL0, .mDL1, .mAR, .mBR]
 
 /-- Explicit `IsClosedSegmentedSystem` witness for `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE`. -/
-theorem is_closed_segmented_system :
+private theorem is_closed_segmented_system :
     IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
   rw [target_eq_target_tm]
   refine ⟨by decide, by decide, fun m => by cases m <;> simp [modes],
