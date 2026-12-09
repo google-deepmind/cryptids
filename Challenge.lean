@@ -42,7 +42,9 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
   equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
   `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
-  `Oppermann22.halts_oppermann22_iff_exists_gap`, and the `lemoine_25` equivalence
+  `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
+  equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
+  `Oppermann21.halts_oppermann21_iff_exists_gap`, and the `lemoine_25` equivalence
   `Lemoine25.halts_lemoine25_iff_exists_counterexample`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
@@ -51,17 +53,17 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 70 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 89 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
   also uses Markov's Principle), the `brocard_27` and `brocard_23` equivalences with
   `¬ BrocardConjecture`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
-  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21`
-  equivalence with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
-  `¬ KurepaConjecture`, the `oppermann_22` equivalence with `¬ OppermannConjecture`, and the
-  `lemoine_25` equivalence with `¬ LemoineConjecture`
+  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
+  `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
+  `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
+  `¬ OppermannConjecture`, and the `lemoine_25` equivalence with `¬ LemoineConjecture`
   (Markov's Principle).
 -/
 
@@ -426,6 +428,16 @@ def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
 /-- 173-state ZF candidate. -/
 def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
+/-- Rows of `legendre20`. -/
+def legendre20Rows : List (List (Option (Fin 2 × Dir × Fin 20))) :=
+  load_machine_rows% "artifacts/legendre_20/machine.txt"
+/-- 20-state Legendre machine. -/
+def legendre20 : Machine 20 2 := Machine.ofRows legendre20Rows
+/-- Rows of `oppermann21`. -/
+def oppermann21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/oppermann_21/machine.txt"
+/-- 21-state Oppermann machine. -/
+def oppermann21 : Machine 21 2 := Machine.ofRows oppermann21Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -1307,6 +1319,30 @@ theorem halts_oppermann22_iff_exists_gap :
 theorem halts_oppermann22_iff_not_oppermann :
     ConjectureMachines.Halts oppermann22 ↔ ¬ OppermannConjecture := by sorry
 end Oppermann22
+
+namespace Legendre20
+/-- 20-state Legendre machine (`legendre_20`, Veljjanoski 2026; primality core adapted from
+Teruhashisama's `goldbach_19`). -/
+abbrev legendre20 : Machine 20 2 := Machines.legendre20
+theorem halts_legendre20_iff_exists_gap :
+    ConjectureMachines.Halts legendre20 ↔
+      ∃ n : ℕ, 1 ≤ n ∧ ∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < (n + 1) ^ 2) := by sorry
+theorem halts_legendre20_iff_not_legendre :
+    ConjectureMachines.Halts legendre20 ↔ ¬ LegendreConjecture := by sorry
+end Legendre20
+
+namespace Oppermann21
+/-- 21-state Oppermann machine (`oppermann_21`, Veljjanoski 2026; primality core adapted from
+Teruhashisama's `goldbach_19`). -/
+abbrev oppermann21 : Machine 21 2 := Machines.oppermann21
+theorem halts_oppermann21_iff_exists_gap :
+    ConjectureMachines.Halts oppermann21 ↔
+      ∃ n : ℕ, 2 ≤ n ∧
+        ((∀ p : ℕ, p.Prime → ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨
+         (∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < n ^ 2 + n))) := by sorry
+theorem halts_oppermann21_iff_not_oppermann :
+    ConjectureMachines.Halts oppermann21 ↔ ¬ OppermannConjecture := by sorry
+end Oppermann21
 
 namespace Lemoine25
 /-- 25-state Lemoine machine (`lemoine_25`). -/

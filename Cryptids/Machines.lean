@@ -389,6 +389,16 @@ def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
 /-- 173-state ZF candidate. -/
 def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
+/-- Rows of `legendre20`. -/
+def legendre20Rows : List (List (Option (Fin 2 × Dir × Fin 20))) :=
+  load_machine_rows% "artifacts/legendre_20/machine.txt"
+/-- 20-state Legendre machine. -/
+def legendre20 : Machine 20 2 := Machine.ofRows legendre20Rows
+/-- Rows of `oppermann21`. -/
+def oppermann21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/oppermann_21/machine.txt"
+/-- 21-state Oppermann machine. -/
+def oppermann21 : Machine 21 2 := Machine.ofRows oppermann21Rows
 end Machines
 
 attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff
