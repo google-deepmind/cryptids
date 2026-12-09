@@ -47,7 +47,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-/-- Nullary head modes at the left tape boundary (`L = []`) for `797:#180 / 608:#132` (`E1=180` pair `797:[180, 192]`). -/
+/-- Nullary head modes at the left tape boundary (`L = []`) for `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` (`E1=180` pair `797:[180, 192]`). -/
 inductive SegMode
   | mAR
   | mDL

@@ -19,8 +19,8 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack` only, `-DautoImplicit=false`, zero warnings, zero `sorry`).
 
 Provides:
-1. Canonical core transition table `tm207` (`797:#207 / 608:#154`) and target sibling `tm613`
-   (`797:#613 / 608:#463`), with the exact kernel-verified mirrored `TableIso` witness
+1. Canonical core transition table `tm207` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`) and target sibling `tm613`
+   (`1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`), with the exact kernel-verified mirrored `TableIso` witness
    `sigma207To613` (`EBCADF`, `flip = true`, `tableIso_207_to_613`), plus `ReachesIn` /
    `ReachesPlus` / `step_isNone` transport lemmas via `BusyBeaver.Counter`.
 2. Parameterized finite-window stepper (`stepWin`, `multiStepWin`, `checkWin`, `checkWin_sound`)
@@ -40,7 +40,7 @@ namespace BusyBeaver.M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH
 
 /-! ## 1. Core `tm207` / Target `tm613` Tables & Verified `TableIso` Map -/
 
-/-- `797:#207 / 608:#154` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
 def tm207 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 1 Dir.right)
@@ -55,7 +55,7 @@ def tm207 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 4, Stmt.write 1 Dir.right)
   | 5, 1 => none
 
-/-- `797:#613 / 608:#463` (`1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`). -/
+/-- `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`. -/
 def tm613 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 0 Dir.left)
@@ -70,7 +70,7 @@ def tm613 : Machine (Fin 2) (Fin 6)
   | 5, 0 => some (some 3, Stmt.write 1 Dir.left)
   | 5, 1 => none
 
-/-- State permutation `#207 → #613` (`EBCADF`, paired with L/R mirror `f = true`). -/
+/-- State permutation `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` → `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` (`EBCADF`, paired with L/R mirror `f = true`). -/
 def sigma207To613 : Fin 6 → Fin 6
   | 0 => 4 | 1 => 1 | 2 => 2 | 3 => 0 | 4 => 3 | 5 => 5
 
@@ -265,7 +265,7 @@ theorem checkWin_sound {M : Machine (Fin 2) (Fin 6)} {bL bR : Bool} {l r : ListB
       have h2 := checkWin_sound hL hR n q₁ dR₁ ls₁ rs₁ q' dR' ls' rs' h
       exact ReachesIn.step_left h1 h2
 
-/-! ## 3. Unconditional 28-Arm `stepBase` Core on `#207` -/
+/-! ## 3. Unconditional 28-Arm `stepBase` Core on `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` -/
 
 /-- Directed head modes on `tm207` (`mFwdA` = state `3` left, `mFwdB` = state `1` left,
 `mRetC` = state `2` right, `mRetD` = state `4` right, `mRetF` = state `5` right). -/
@@ -1003,12 +1003,12 @@ theorem stepBase_none :
         | succ _ => simp [stepBase] at h
     | _ => simp [stepBase] at h
 
-/-! ## 4. Kernel-Verified Blank-Tape Entry Proof for `tm613` (`797:#613 / 608:#463`) -/
+/-! ## 4. Kernel-Verified Blank-Tape Entry Proof for `tm613` (`1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`) -/
 
 private theorem init_eq_evalWin :
     (init ([] : List (Fin 2)) : Cfg (Fin 2) (Fin 6)) = evalWin default default 0 true [] [] := rfl
 
-/-- `797:#613 / 608:#463` enters `conj(⟨.mFwdB, .nil, .tP 3 .nil⟩)` in `15` steps. -/
+/-- `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` enters `conj(⟨.mFwdB, .nil, .tP 3 .nil⟩)` in `15` steps. -/
 theorem entry_613 :
     ReachesIn tm613 15 (init ([] : List (Fin 2)))
       (Counter.conjCfg sigma207To613 true (encodeBase ⟨.mFwdB, .nil, .tP 3 .nil⟩)) := by

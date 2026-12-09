@@ -542,7 +542,7 @@ theorem sol_is_halt (_ : True) : IsHalt target_tm := by
 end Solution
 
 /--
-Halting theorem for Suspect 158 (Holdout #707):
+Halting theorem for Suspect 158:
 The machine halts when started on the blank tape.
 -/
 theorem is_halt : IsHalt target := (Solution.sol_is_halt True.intro)

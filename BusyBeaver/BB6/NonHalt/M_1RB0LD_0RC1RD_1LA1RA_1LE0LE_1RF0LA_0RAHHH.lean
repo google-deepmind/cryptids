@@ -63,7 +63,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 /-!
-Holdout #510 (797:#510 / 608:#385, `1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`).
+`1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---` (1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, `1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`).
 derived_from:
   suspects/partial/accelerated/
     m_1rb0ld_0rc1rd_1la1ra_1le0le_1rf0la_0rahhh/has_queried_acceleration.lean

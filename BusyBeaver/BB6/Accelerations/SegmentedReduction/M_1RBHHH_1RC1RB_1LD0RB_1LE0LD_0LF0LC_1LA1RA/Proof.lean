@@ -68,7 +68,7 @@ local macro "step1" : tactic =>
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Three outer checkpoint modes of BB(6) Holdout 797:#669 (608:#504)
+/-- Three outer checkpoint modes of BB(6) Holdout 797:`1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` (608:`1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`)
     (`1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA`,
     `m_1rbhhh_1rc1rb_1ld0rb_1le0ld_0lf0lc_1la1ra`). -/
 inductive SegMode where

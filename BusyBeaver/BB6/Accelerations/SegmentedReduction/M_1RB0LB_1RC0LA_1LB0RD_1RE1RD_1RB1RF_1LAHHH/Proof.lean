@@ -47,7 +47,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
-/-- Nullary head modes at the left tape boundary (`L = []`) for holdout `797:#494 / 608:#373` (`1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---`, `E1=225`). -/
+/-- Nullary head modes at the left tape boundary (`L = []`) for holdout `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` (`1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---`, `E1=225`). -/
 inductive SegMode
   | mA00
   | mC00

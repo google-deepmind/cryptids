@@ -60,7 +60,7 @@ non-halting.
 
 *Simulated horizon:* $10^{16}$ TM steps
 
-*Why it is hard:* structural sibling of #183 on `D1(a, b, w)`; boundary coincidence
+*Why it is hard:* structural sibling of `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE` on `D1(a, b, w)`; boundary coincidence
 $w_{\text{rem}} = 2a+7$ in the even-source branch
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.

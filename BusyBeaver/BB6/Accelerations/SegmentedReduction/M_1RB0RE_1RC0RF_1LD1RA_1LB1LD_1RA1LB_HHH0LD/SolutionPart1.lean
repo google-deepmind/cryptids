@@ -13,7 +13,7 @@ public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RC0RF_1L
 /-!
 # Busy Beaver Machine `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`: Initial Reachability Engine
 
-Self-contained cost-free RLE + pump stepper for `797:#324 / 608:#241`, proving
+Self-contained cost-free RLE + pump stepper for `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`, proving
 `(init []) [tm324]⊢⁺ encInitCfg s` for any state `s` reached by `stepInitN (n + 1) initStart = some s`.
 -/
 

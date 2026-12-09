@@ -68,10 +68,10 @@ local macro "step1" : tactic =>
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1))
 
--- Holdout #29 (797:#29 / 608:#20, 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC)
--- derived_from: suspects/partial/accelerated/m_1rb1ld_1lchhh_1re0ld_1lc1ld_1rf0re_1ra0rc/has_queried_acceleration.lean, from holdout #259 (cl/1023567917) and holdout #390 (cl/1023648525)
+-- `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC, 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC)
+-- derived_from: suspects/partial/accelerated/m_1rb1ld_1lchhh_1re0ld_1lc1ld_1rf0re_1ra0rc/has_queried_acceleration.lean, from `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` (cl/1023567917) and `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` (cl/1023648525)
 
-/-- Three outer checkpoint modes of BB(6) Holdout 797:#29 (608:#20)
+/-- Three outer checkpoint modes of BB(6) Holdout 797:`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` (608:`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`)
     (`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`). -/
 inductive SegMode where
   | mEL0

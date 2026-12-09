@@ -118,7 +118,7 @@ theorem z07 (l : zF) (n : Nat) (s : zB) : (l ^ (1 + n)) +> s = l +> ((l ^ n) +> 
 theorem z09 (l : zF) (n : Nat) (s : zB) : (l ^ n) +> (l +> s) = (l ^ (1 + n)) +> s := by
   rw [zLp_shift, append_assoc]
 
--- State aliases mapping TM1 (A..F) to #687 (TM2)
+-- State aliases mapping TM1 (A..F) to `1RB0RD_0RC0LB_0RD1RD_1LE1RA_1RC1LF_---1LA` (TM2)
 abbrev qA : Fin 6 := 4
 abbrev qB : Fin 6 := 2
 abbrev qC : Fin 6 := 3

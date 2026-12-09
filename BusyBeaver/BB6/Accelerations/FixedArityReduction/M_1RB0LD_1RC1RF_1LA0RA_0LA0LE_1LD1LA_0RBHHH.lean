@@ -13,7 +13,7 @@ public import BusyBeaver.Bridge
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---`
 (<https://wiki.bbchallenge.org/wiki/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB--->,
-`cryptid_8`, holdout #661, `suspect_95`).
+`cryptid_8`, `1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---`, `suspect_95`).
 
 ## Collatz-like Acceleration Rules
 

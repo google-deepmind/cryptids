@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Shared Dominant-Wall Core (`SolutionPart0`) for `797:#276 / 608:#204`
+# Shared Dominant-Wall Core (`SolutionPart0`) for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`
 
 Machine: `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` (`m_1rb1ra_1lc0rb_1ld0lb_1ra0le_hhh1lf_1lb0la`).
 Exports:
@@ -36,7 +36,7 @@ open BusyBeaver
 
 abbrev zB := ListBlank (Fin 2)
 
-/-- Transition table for `797:#276 / 608:#204` (`1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`). -/
+/-- Transition table for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`. -/
 def tm : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 0, Stmt.write 1 Dir.right)

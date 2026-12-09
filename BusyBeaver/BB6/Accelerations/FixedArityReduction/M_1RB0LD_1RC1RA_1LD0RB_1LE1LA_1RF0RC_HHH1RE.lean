@@ -12,7 +12,7 @@ public import BusyBeaver.Bridge
 
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE`
-(`cryptid_17`, holdout #710, `suspect_54`; see
+(`cryptid_17`, `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE`, `suspect_54`; see
 <https://wiki.bbchallenge.org/wiki/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE>).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family

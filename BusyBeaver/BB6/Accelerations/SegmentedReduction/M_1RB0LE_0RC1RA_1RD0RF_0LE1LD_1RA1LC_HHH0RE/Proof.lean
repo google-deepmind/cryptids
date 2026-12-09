@@ -63,7 +63,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Nullary head modes of Holdout `#730` (`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`). -/
+/-- Nullary head modes of `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`. -/
 inductive SegMode where
   | mBR
   | mCR

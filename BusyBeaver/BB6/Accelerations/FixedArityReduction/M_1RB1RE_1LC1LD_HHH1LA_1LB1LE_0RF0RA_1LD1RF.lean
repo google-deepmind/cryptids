@@ -13,7 +13,7 @@ public import BusyBeaver.Bridge
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF`
 (<https://wiki.bbchallenge.org/wiki/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF>,
-**HydraShift6**, `cryptid_12`, holdout #545, `suspect_85`).
+**HydraShift6**, `cryptid_12`, `1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF`, `suspect_85`).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family
 $$A(m, n) := 0^\infty\,1^{m+1}\,(01)^n\,0\,\mathrm{A}{>}\,0^\infty$$

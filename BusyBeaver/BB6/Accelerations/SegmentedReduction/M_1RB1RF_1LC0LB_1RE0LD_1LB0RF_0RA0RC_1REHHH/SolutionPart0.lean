@@ -10,9 +10,9 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Calculi.Counter
 
 /-!
-# Self-Contained `797:#207 / 608:#154` Core (`SolutionPart0`)
+# Self-Contained `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` Core (`SolutionPart0`)
 
-Self-contained baseline module for `797:#207 / 608:#154` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`,
+Self-contained baseline module for `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`,
 canonical core of the `E1=172` quartet `797:[172, 207, 491, 613]`; zero `BusyBeaverShared` imports,
 `public public import BusyBeaver.Defs
 public import BusyBeaver.Basic
@@ -39,7 +39,7 @@ namespace BusyBeaver.M_1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1REHHH
 
 /-! ## 1. Canonical Machine Table (`tm207`) -/
 
-/-- `797:#207 / 608:#154` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` (`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`, canonical core). -/
 def tm207 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 1 Dir.right)
@@ -214,7 +214,7 @@ theorem checkWin_sound {M : Machine (Fin 2) (Fin 6)} {bL bR : Bool} {l r : ListB
       have h2 := checkWin_sound hL hR n q₁ dR₁ ls₁ rs₁ q' dR' ls' rs' h
       exact ReachesIn.step_left h1 h2
 
-/-! ## 3. Unconditional 28-Arm `stepBase` Core on `#207` -/
+/-! ## 3. Unconditional 28-Arm `stepBase` Core on `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` -/
 
 /-- Directed head modes on `tm207` (`mFwdA` = state `3` left, `mFwdB` = state `1` left,
 `mRetC` = state `2` right, `mRetD` = state `4` right, `mRetF` = state `5` right). -/
@@ -957,7 +957,7 @@ theorem stepBase_none :
 private theorem init_eq_evalWin :
     (init ([] : List (Fin 2)) : Cfg (Fin 2) (Fin 6)) = evalWin default default 0 true [] [] := rfl
 
-/-- `797:#207 / 608:#154` enters `⟨.mFwdB, .nil, .tP 0 .nil⟩` in `1` step. -/
+/-- `1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---` enters `⟨.mFwdB, .nil, .tP 0 .nil⟩` in `1` step. -/
 theorem entry_207 :
     ReachesIn tm207 1 (init ([] : List (Fin 2))) (encodeBase ⟨.mFwdB, .nil, .tP 0 .nil⟩) := by
   rw [init_eq_evalWin]

@@ -62,7 +62,7 @@ local macro "gstep" : tactic =>
       zero_cons_default, default_head, default_tail])
 local macro "execute" : tactic => `(tactic| repeat (any_goals (first | finish | gstep)))
 
-/-- Five non-halting directed control modes (`<A`, `<B`, `<C`, `<D`, `<E`) for Holdout `797:#600`.
+/-- Five non-halting directed control modes (`<A`, `<B`, `<C`, `<D`, `<E`) for Holdout `797:`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`.
     State `F` (`q = 5`) is eliminated by fusing `A1 -> F0 -> A` (2 steps) and exposing `A1 -> F1`
     (1 step) directly as a halting exit. -/
 inductive SegMode where

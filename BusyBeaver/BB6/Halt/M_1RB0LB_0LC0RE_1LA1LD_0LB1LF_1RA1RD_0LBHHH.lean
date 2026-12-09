@@ -40,7 +40,7 @@ def D : Fin 6 := 3
 def E : Fin 6 := 4
 def F : Fin 6 := 5
 -- ============================================================================
--- Section 5: Specific Turing Machine: Suspect 117 (Holdout #737)
+-- Section 5: Specific Turing Machine: Suspect 117
 -- ============================================================================
 set_option maxRecDepth 4000000
 

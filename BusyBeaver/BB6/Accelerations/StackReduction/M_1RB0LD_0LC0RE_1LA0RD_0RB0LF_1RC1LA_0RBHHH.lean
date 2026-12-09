@@ -1497,11 +1497,5 @@ private theorem counterexample_validStack278_stage3_P_ge2_halts
     P_step_0_rec ((a₃, b₃) :: L''') [] 0 rfl ((a + 2, b) :: R_tail) (by simp)
   have h4 := P_step_ge2 ((a₃, b₃) :: L''') [0, 1] a b R_tail
   exact ⟨_, stepPlus_trans (stepPlus_trans (stepPlus_trans h1 h2) h3) h4, F_halt_head_one _ _⟩
-/-- Compatibility corollary retaining `IsStackCryptid` for this upgraded stack reduction. -/
-theorem is_stack_cryptid : IsStackCryptid target :=
-  let ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨mg, Lg, Rg, hre, _, _⟩, _, hcl⟩ := has_stack_reduction
-  ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨eval mg Lg Rg, hre, h12 mg Lg Rg⟩, hcl⟩
 
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH

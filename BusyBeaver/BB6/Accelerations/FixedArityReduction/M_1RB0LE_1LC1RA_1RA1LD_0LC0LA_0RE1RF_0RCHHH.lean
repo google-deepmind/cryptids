@@ -11,7 +11,7 @@ public import BusyBeaver.Bridge
 # Busy Beaver Holdout `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---`
 
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
-6-state, 2-symbol Busy Beaver holdout #50 (`suspect_47`, listed on
+6-state, 2-symbol Busy Beaver `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---` (`suspect_47`, listed on
 [`User:RobinCodes/Next_Steps`](https://wiki.bbchallenge.org/wiki/User:RobinCodes/Next_Steps))
 `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---`.
 

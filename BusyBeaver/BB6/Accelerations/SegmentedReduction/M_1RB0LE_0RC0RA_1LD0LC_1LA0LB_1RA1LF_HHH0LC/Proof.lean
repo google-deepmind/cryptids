@@ -62,7 +62,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Five head modes of Holdout `#635` (`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`). -/
+/-- Five head modes of `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`. -/
 inductive SegMode where
   | mAR0
   | mB

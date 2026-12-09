@@ -14,7 +14,7 @@ Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` pr
 6-state, 2-symbol Busy Beaver holdout
 `1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC`
 (see <https://wiki.bbchallenge.org/wiki/Counter6>)
-(**Counter6**, `cryptid_11`, holdout `#125`, `suspect_91`).
+(**Counter6**, `cryptid_11`, `1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC`, `suspect_91`).
 
 Starting from the blank tape (`init []`), the trajectory reaches a closed system of 12 canonical
 configuration sub-families (`D7`, `D74`, `D75`, `D76`, `D77`, `D158`, `D160`, `D162`, `D230`,

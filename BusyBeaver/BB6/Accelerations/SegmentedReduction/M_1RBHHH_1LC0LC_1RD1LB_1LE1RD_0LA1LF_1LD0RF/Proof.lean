@@ -90,7 +90,7 @@ theorem bimp_spec {a b : Bool} (h : (!a || b) = true) (ha : a = true) : b = true
   rw [ha] at h
   exact h
 
-/-- Four head modes of `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` (`797:#605`). -/
+/-- Four head modes of `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` (`797:`1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF`). -/
 inductive SegMode where
   | mDR
   | mFR

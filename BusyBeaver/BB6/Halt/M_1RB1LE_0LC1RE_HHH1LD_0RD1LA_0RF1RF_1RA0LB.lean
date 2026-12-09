@@ -59,7 +59,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #123 (797:#123 / 608:#87, 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB)
+-- `1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB` (1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB, 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB)
 -- derived_from:
 --   suspects/partial/accelerated/
 --     m_1rb1le_0lc1re_hhh1ld_0rd1la_0rf1rf_1ra0lb/has_queried_acceleration.lean

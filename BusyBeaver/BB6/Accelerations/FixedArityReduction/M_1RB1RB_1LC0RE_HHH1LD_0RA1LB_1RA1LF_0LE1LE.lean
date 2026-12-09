@@ -51,7 +51,7 @@ non-halting.
 *Simulated horizon:* 200 eras (exact)
 
 *Why it is hard:* the 669-pattern CTL proof collapses to the 4-rule 2-counter hub `D(a, c)`:
-structural twin of #184 (different orbit)
+structural twin of `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` (different orbit)
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

@@ -370,7 +370,7 @@ private theorem stepL_state_sound (l : List OdomTok) (w : ListBlank (Fin 2)) :
   · have hz : cap l = 0 := by omega
     exact run_drain l w hz
 
-/-- Exact 1-mode accelerated Collatz-odometer transition function for Holdout `#524`. -/
+/-- Exact 1-mode accelerated Collatz-odometer transition function for `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---`. -/
 private def nextOdom (s : List OdomTok × ListBlank (Fin 2)) :
     Option (List OdomTok × ListBlank (Fin 2)) :=
   let l := s.1

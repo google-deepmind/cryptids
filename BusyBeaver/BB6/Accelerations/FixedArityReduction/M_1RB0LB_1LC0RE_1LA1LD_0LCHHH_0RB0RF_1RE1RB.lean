@@ -12,10 +12,10 @@ public import BusyBeaver.Bridge
 
 Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`
-(**cryptid_9**, holdout #245, `suspect_96`; see
+(**cryptid_9**, `1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`, `suspect_96`; see
 <https://wiki.bbchallenge.org/wiki/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB>, and exact
 left-right mirror image of `1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---` (**cryptid_8**, holdout
-#661, `suspect_95`)).
+`1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---`, `suspect_95`)).
 
 Starting from the blank tape (`init []`), the trajectory enters a 12-family Collatz-like system
 at $T_1(0, 1)$ in 22 raw TM steps (and reaches the primary hub $S_{0p}(0, 125, 3)$ in 7 macro

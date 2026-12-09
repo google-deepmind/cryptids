@@ -47,7 +47,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- BB(6) Holdout #111 (797:#152 / 608:#111)
+-- BB(6) `1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC` (1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC)
 -- derived_from: suspects/partial/accelerated/m_1rb0ra_1rc0rf_0rd1le_0lehhh_1lf1le_1ra0lc/has_queried_acceleration.lean
 
 local notation "zB" => ListBlank (Fin 2)
@@ -70,7 +70,7 @@ local macro "step1" : tactic =>
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Two outer checkpoint modes of BB(6) Holdout #111 (797:#152 / 608:#111)
+/-- Two outer checkpoint modes of BB(6) `1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC` (1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC)
     (`1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`). -/
 inductive SegMode where
   | mE0

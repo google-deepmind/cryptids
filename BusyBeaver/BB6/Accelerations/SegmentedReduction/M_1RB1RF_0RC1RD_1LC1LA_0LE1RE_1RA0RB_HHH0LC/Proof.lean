@@ -47,8 +47,8 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #780 (797:#780 / 608:#593, 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC)
--- derived_from: suspects/partial/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/potential_proof.lean, suspects/partial/accelerated/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/has_queried_acceleration.lean (cl/1018138277), from holdout #745 (suspects/official/m_1rb0la_1rchhh_0ld1rd_0rb0re_0rf0ld_1lf0la/is_segmented_cryptid.lean)
+-- `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` (1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC, 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC)
+-- derived_from: suspects/partial/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/potential_proof.lean, suspects/partial/accelerated/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/has_queried_acceleration.lean (cl/1018138277), from `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` (suspects/official/m_1rb0la_1rchhh_0ld1rd_0rb0re_0rf0ld_1lf0la/is_segmented_cryptid.lean)
 
 local notation "zB" => ListBlank (Fin 2)
 set_option maxHeartbeats 400000
@@ -66,7 +66,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Three right-boundary-aligned head modes of Holdout `#780` (`1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`). -/
+/-- Three right-boundary-aligned head modes of `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`. -/
 inductive SegMode where
   | mBR
   | mBR0

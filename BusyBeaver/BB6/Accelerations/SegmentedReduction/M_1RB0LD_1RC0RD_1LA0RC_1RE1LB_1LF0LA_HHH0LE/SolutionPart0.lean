@@ -65,7 +65,7 @@ local macro "execute" : tactic =>
 local macro "execute16" : tactic =>
   `(tactic| (execute; execute))
 
-/-- Four boundary-aligned head modes of Active Holdout `797:#312` (`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`). -/
+/-- Four boundary-aligned head modes of Active Holdout `797:`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`. -/
 inductive SegMode where
   | mBR
   | mCR

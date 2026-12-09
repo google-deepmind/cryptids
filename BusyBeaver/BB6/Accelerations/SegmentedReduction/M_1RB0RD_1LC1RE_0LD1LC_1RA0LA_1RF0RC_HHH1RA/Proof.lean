@@ -59,7 +59,7 @@ def D : Fin 6 := 3
 def E : Fin 6 := 4
 def F : Fin 6 := 5
 
-/-- Five separator modes of Holdout `#132` (`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`). -/
+/-- Five separator modes of `1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`. -/
 inductive SegMode where
   | mA
   | mB

@@ -57,9 +57,9 @@ attribute [local simp] BusyBeaver.pow_zero_list BusyBeaver.pow_succ_list
 
 local notation "zB" => ListBlank (Fin 2)
 
-/-! ### 0. E1 Mirror-Conjugation Anchor (`797:#672 / 608:#507`) & Transport Bridge -/
+/-! ### 0. E1 Mirror-Conjugation Anchor (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`) & Transport Bridge -/
 
-/-- Anchor transition table `797:#672 / 608:#507` (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`). -/
+/-- Anchor transition table `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`). -/
 def anchor_tm : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.right)
@@ -79,7 +79,7 @@ def flipDir : Dir → Dir
   | .left => .right
   | .right => .left
 
-/-- E1 state bijection mapping anchor (`#672`) states to target (`#236`) states:
+/-- E1 state bijection mapping anchor states to target states:
     `A ↦ D`, `B ↦ A`, `C ↦ B`, `D ↦ C`, `E ↦ E`, `F ↦ F`. -/
 def permState : Fin 6 → Fin 6
   | 0 => 3
@@ -179,7 +179,7 @@ def ValidSeg (s : SegState) : Prop :=
   | .pump => 12 * blockSpan s.2.2 + 500 ≤ s.2.1
 
 
-/-- Left segmented half-tape (3 distinct non-blank regions in every mode, mirror of `#672`'s right half-tape). -/
+/-- Left segmented half-tape (3 distinct non-blank regions in every mode, mirror of `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`'s right half-tape). -/
 def segsL (s : SegState) : List (SegRegionKind (Fin 2)) :=
   match s.1 with
   | .hub0 => [.reg [1, 0] s.2.1, .gadget [0], .wordRun (blocksToFrames s.2.2)]

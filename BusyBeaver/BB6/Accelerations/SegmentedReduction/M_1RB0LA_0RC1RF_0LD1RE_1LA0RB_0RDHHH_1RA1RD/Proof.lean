@@ -47,7 +47,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #114 (797:#114 / 608:#79, 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD)
+-- `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` (1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD, 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD)
 -- derived_from: suspects/partial/accelerated/m_1rb0la_0rc1rf_0ld1re_1la0rb_0rdhhh_1ra1rd/has_queried_acceleration.lean
 
 open BusyBeaver
@@ -1845,7 +1845,7 @@ private theorem left_pairs_exit : ∀ (rem q : ℕ) (u : List (Fin 2)) (r : zB),
       · have ih := left_pairs_exit rem (q + 1) (0 :: t') r (by simp at hlu' ⊢; omega)
         exact boxGoal_of_star (reachesStar_trans hstep hreach) ih
 
-/-- From blank left tape `default <{{sA}} (u +> r)`, `#114` always halts or exits right
+/-- From blank left tape `default <{{sA}} (u +> r)`, `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` always halts or exits right
     past `u` with a valid left tape (`z ≤ cap q'`, `q' = sC → 1 ≤ z'`). -/
 private theorem left_box_exits (u : List (Fin 2)) (r : zB) :
     BoxGoal r (default <{{sA}} (u +> r)) := by

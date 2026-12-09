@@ -46,7 +46,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #599 (797:#788 / 608:#599, 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA)
+-- `1RB---_1LC0RC_0LD0LC_1RE1RA_0RD1LF_0LE0LF` (1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA, 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA)
 -- derived_from: suspects/partial/guarded/m_1rb1ld_0rc1rc_1rd0re_0la0lf_0rfhhh_1ra1la/has_guarded_list_counter_reduction.lean (cl/1026895633)
 
 open WordRunStack

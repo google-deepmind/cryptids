@@ -109,7 +109,7 @@ theorem isNotHalt_of_invariant {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
   rcases h_init with ⟨c₀, ⟨n₀, _, hn₀⟩, hinv₀⟩
   exact BusyBeaver.Counter.does_not_halt_of_invariant Inv ⟨c₀, ⟨n₀, hn₀⟩, hinv₀⟩ h_step
 
--- Composite mode transitions for #303 (mirror of #559)
+-- Composite mode transitions for `1RB0RD_0LC0RA_1LA1LC_1RE0LF_0RA1RF_1LB---` (mirror of `1RB---_0RC0LD_1RD1RC_1LB0LE_1LF0RA_0LD1LA`)
 theorem tr_trans {c₁ c₂ c₃ : Cfg (Fin 2) (Fin 6)}
     (h₁ : c₁ [target_tm]⊢⁺ c₂) (h₂ : c₂ [target_tm]⊢⁺ c₃) : c₁ [target_tm]⊢⁺ c₃ :=
   stepPlus_stepStar_stepPlus h₁ (stepPlus_stepStar h₂)
@@ -216,7 +216,7 @@ theorem tr_R11_01011_B (X B_r : ListBlank (Fin 2)) :
   tr_trans (tr_R11_0101 (1 >> 0 >> 1 >> 0 >> X) (1 >> B_r))
     (tr_trans (tr_R11_1_B (1 >> 0 >> 1 >> 0 >> X) B_r) (tr_L10_B X (0 >> 0 >> 1 >> B_r)))
 
--- Closed two-stack grammar and inductive invariant for #303
+-- Closed two-stack grammar and inductive invariant for `1RB0RD_0LC0RA_1LA1LC_1RE0LF_0RA1RF_1LB---`
 inductive StackL : Nat → ListBlank (Fin 2) → Prop
   | bot10 : StackL 0 (1 >> 0 >> default)
   | pushA {a X} : StackL a X → StackL (a + 1) (0 >> 1 >> 0 >> X)

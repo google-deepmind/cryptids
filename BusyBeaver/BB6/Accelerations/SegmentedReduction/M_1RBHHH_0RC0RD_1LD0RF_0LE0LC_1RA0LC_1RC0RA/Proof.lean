@@ -46,8 +46,8 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #338 (797:#338 / 608:#251, 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA)
--- derived_from: suspects/partial/accelerated/m_1rbhhh_0rc0rd_1ld0rf_0le0lc_1ra0lc_1rc0ra/has_queried_acceleration.lean (cl/1018052770), from holdout #259
+-- `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` (1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA, 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA)
+-- derived_from: suspects/partial/accelerated/m_1rbhhh_0rc0rd_1ld0rf_0le0lc_1ra0lc_1rc0ra/has_queried_acceleration.lean (cl/1018052770), from `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF`
 
 
 open WordRunStack

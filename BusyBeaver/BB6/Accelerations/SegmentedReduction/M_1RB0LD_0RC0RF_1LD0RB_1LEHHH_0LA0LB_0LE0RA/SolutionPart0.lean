@@ -65,7 +65,7 @@ local macro "execute" : tactic =>
 local macro "execute32" : tactic =>
   `(tactic| (execute; execute; execute; execute))
 
-/-- Five head modes of Active Holdout `797:#739` (`1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA`). -/
+/-- Five head modes of Active Holdout `797:`1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA`. -/
 inductive SegMode where
   | mDL
   | mEL

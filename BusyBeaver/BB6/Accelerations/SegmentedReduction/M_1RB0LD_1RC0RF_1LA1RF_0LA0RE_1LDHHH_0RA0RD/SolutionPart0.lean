@@ -14,10 +14,10 @@ public import BusyBeaver.WordRunStack
 # Shared `part0` TM, Segmented Transducer, Left-DFA, & Pulse Bridge for `E1=31` (`SolutionPart0`)
 
 Conforms strictly to `SPEC.md §5` (Star-Topology Root Interface Contract) for `E1=31`:
-- Anchor `#31 / #21`: `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` (`tm31`, `start31`, 3 raw steps)
-- Sibling `#143 / #106`: `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (`tm143`, `start143`, 1 raw step)
-- Sibling `#247 / #182`: `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (`tm247`, `start247`, 1 raw step)
-- Sibling `#287 / #214`: `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`tm287`, `start287`, 2 raw steps)
+- Anchor `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` / `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB`: `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` (`tm31`, `start31`, 3 raw steps)
+- Sibling `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` / `1RB1RB_0LC0RE_1LD1LB_1RE1LF_1RC0RA_1LC---`: `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (`tm143`, `start143`, 1 raw step)
+- Sibling `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` / `1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF`: `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (`tm247`, `start247`, 1 raw step)
+- Sibling `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` / `1RB1RF_1RC1RA_1LD0LA_---0LE_0LF1LE_0RA0LC`: `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (`tm287`, `start287`, 2 raw steps)
 
 Exports (zero `sorry`, zero `native_decide`, zero warnings under `-DautoImplicit=false`):
 1. Exact transition tables `tm31`, `tm143`, `tm247`, `tm287` and exact `12/12` E1 conjugations.
@@ -39,7 +39,7 @@ namespace BusyBeaver.M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD
 
 /-! ## 1. Canonical Machine Tables (`E1=31` Quartet) -/
 
-/-- Anchor `797:#31 / 608:#21`: `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`. -/
+/-- Anchor `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`: `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`. -/
 def tm31 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 3, Stmt.write 0 Dir.left)

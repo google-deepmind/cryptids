@@ -12,7 +12,7 @@ public import BusyBeaver.Calculi.Counter
 /-!
 # Core Bit-Stack Transducer, `pushTrim`, `List.rec` Sweep & Global Density `D172` (`SolutionPart0`)
 
-Self-contained baseline module for `797:#232 / 608:#172`
+Self-contained baseline module for `1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`
 (`1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`,
 `m_1rb0re_1lc0ra_1ld0lc_0le0lb_1ra1rf_0lchhh`).
 
@@ -34,7 +34,7 @@ namespace BusyBeaver.M_1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LCHHH
 
 /-! ## 1. Canonical Machine & `pushTrim` Micro-Step Transducer -/
 
-/-- Transition table for `797:#232 / 608:#172` (`1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`). -/
+/-- Transition table for `1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`. -/
 def tm172 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.right)

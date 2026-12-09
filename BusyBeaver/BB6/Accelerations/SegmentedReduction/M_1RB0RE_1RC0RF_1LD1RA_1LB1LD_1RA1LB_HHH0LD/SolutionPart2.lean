@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD.SolutionPart0
 
 /-!
-# Two-Phase `GoodBuf` Wall-Bounce Closure (`SolutionPart2`) for `797:#200 / 608:#148`
+# Two-Phase `GoodBuf` Wall-Bounce Closure (`SolutionPart2`) for `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`
 
 Proves `wall_bounce_sound`: from any `cfgHub0 default (([1] ^ a) +> (tail +> default))` with `10 ≤ a`
 and arbitrary `tail : List (Fin 2)`, machine `tm` advances in `[tm]⊢⁺` to either a halting
@@ -1033,7 +1033,7 @@ private theorem phase1_right_walk (a S : ℕ) (ha : 10 ≤ a) (bound : List (Fin
 
 /-! ### 7. Main Exported Theorem: `wall_bounce_sound` -/
 
-/-- Universal Dominant-Wall Closure for `797:#200 / 608:#148` (invariant-agnostic). -/
+/-- Universal Dominant-Wall Closure for `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (invariant-agnostic). -/
 theorem wall_bounce_sound (a : ℕ) (tail : List (Fin 2)) (ha : 10 ≤ a) :
     ∃ cfg', ((cfgHub0 default ((([1] : List (Fin 2)) ^ a) +> (tail +> default))) [tm]⊢⁺ cfg') ∧
       ((∃ a' tail',

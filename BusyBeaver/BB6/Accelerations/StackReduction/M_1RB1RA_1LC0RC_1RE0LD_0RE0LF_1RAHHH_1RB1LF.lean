@@ -45,12 +45,12 @@ Start: A([2, 0], []), reached after 16 raw TM steps
 *Verdict (heuristic, from exact accelerated simulation of the certified rules):* probviously
 non-halting.
 
-*Hazard:* as #660 (same sandpile law); E3 macro twin of #209; busycoq `Eqv_*` merges #96 into this
+*Hazard:* as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` (same sandpile law); E3 macro twin of `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF`; busycoq `Eqv_*` merges `1RB0LE_0RC1RB_1LC1RD_1RF0LA_0RD1LE_1RB---` into this
 class
 
 *Simulated horizon:* family-level
 
-*Why it is hard:* see #660
+*Why it is hard:* see `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

@@ -102,7 +102,7 @@ $$
 ($10 \uparrow\uparrow k$, $N_7 \approx 2.86\times10^{771}$), shield none.
 
 *Verdict (heuristic, from exact accelerated simulation of the certified rules):* undecided type
-(second known after Racheline's #424).
+(second known after Racheline's `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`).
 
 *Hazard:* from $S_6(N_7)$: $P(\mathrm{HALT}) = 6.80\%$ vs.
 $P(\text{translated cycler } R_1(n)\mapsto R_1(n+5)) = 93.20\%$, decided at step $\sim 10^{771}$

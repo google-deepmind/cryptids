@@ -14,7 +14,7 @@ Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` pr
 6-state, 2-symbol Busy Beaver holdout
 `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE`
 (see <https://wiki.bbchallenge.org/wiki/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE>)
-(holdout #421, `suspect_13`, redirects to **BMO5**).
+(`1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE`, `suspect_13`, redirects to **BMO5**).
 
 Starting from the blank tape (`init []`), the trajectory reaches the three-family canonical
 configuration system
