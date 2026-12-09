@@ -318,6 +318,23 @@ CANDIDATES = [
         "source_format": "standard",
     },
     {
+        "id": "brocard_26",
+        "instance": "brocard_27",
+        "path": "artifacts/brocard_26",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "brocard26",
+        "proof_path": "Cryptids/Brocard26.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 26,
+        "baseline_states": 27,
+        "machine_sha256": (
+            "c8dcbf0f5cb26036357b671d970df1712e0972fa0dd47f616fee6253512a03ec"
+        ),
+        "table_file_sha256": (
+            "c8dcbf0f5cb26036357b671d970df1712e0972fa0dd47f616fee6253512a03ec"
+        ),
+    },
+    {
         "id": "weak_collatz_41",
         "instance": "weak_collatz_75",
         "path": "artifacts/weak_collatz_41",
@@ -1360,6 +1377,151 @@ def verify_brocard_27(machine: Machine, steps: int) -> dict[str, object]:
       "steps_simulated": total,
       "tests_verified": tests,
       "last_n": n,
+      "planted_square_halts": True,
+  }
+
+
+def verify_brocard_26(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the round layout, re-tests, and 51/51 edge coverage of `Cryptids/Brocard26.lean`.
+
+  `brocard_26` starts in state 0 (`TLx`) on the blank tape and reaches `testCfg 4 4` in 70
+  steps (`n = 4`, `B = 4! / 8 + 1 = 4`). Suppressed triangular rounds (`n = 4, 5, 7`, where
+  `n! / 8 ≡ 2` or `3 (mod 4)`) bounce via `Bs(0) = 1L10 -> TLs -> TLx` to re-test at strictly
+  larger chunk sizes before erasing the chunk block and advancing to `n + 1`; all 51 non-halting
+  transitions are visited by step 1,460.
+  """
+  assert machine.states == 26 and machine.symbols == 2
+  proof_text = (ROOT / "Cryptids/Brocard26.lean").read_text(encoding="utf-8")
+  assert "theorem halts_brocard26_iff_exists_tri" in proof_text
+  assert "theorem candidate_equivalent : Halts candidate ↔ Halts reference" in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `M0` (state 21) on `0` halts.
+  assert halting == [(21, 0)], f"brocard_26 halting entries: {halting}"
+
+  def run(
+      ones: set[int],
+      head: int,
+      state: int,
+      limit: int,
+      stop_state: int | None,
+      visited_edges: set[tuple[int, int]] | None = None,
+  ):
+    """Runs until `stop_state` is entered (after a step), a halt, or `limit` steps."""
+    for t in range(limit):
+      sym = int(head in ones)
+      tr = machine.table[state][sym]
+      if tr is None:
+        return "halt", state, head, t
+      if visited_edges is not None:
+        visited_edges.add((state, sym))
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      state = tr.next_state
+      if state == stop_state:
+        return "stop", state, head, t + 1
+    return "limit", state, head, limit
+
+  def factorial(n: int) -> int:
+    f = 1
+    for i in range(2, n + 1):
+      f *= i
+    return f
+
+  def test_tape(head: int, n: int) -> set[int]:
+    b = factorial(n) // 8 + 1
+    return {head + i for i in range(b)} | {head - 2 - i for i in range(n)}
+
+  # The start: 70 steps, no stop; it ends at the test of round 4.
+  ones: set[int] = set()
+  visited_edges: set[tuple[int, int]] = set()
+  status, state, head, total = run(ones, 0, 0, 70, None, visited_edges)
+  assert status == "limit" and state == 0, f"brocard_26 start: {status} in state {state}"
+  assert ones == test_tape(head, 4), "brocard_26 start: tape is not the test of round 4"
+
+  # Blank-tape rounds: n = 5, 6, ... as far as `steps` allows (allowing suppressed re-tests).
+  n, tests, retests = 4, 1, 0
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total, 0, visited_edges)
+    total += t
+    if status != "stop":
+      assert status == "limit", f"brocard_26 halted at step {total}"
+      break
+    if ones == test_tape(head, n + 1):
+      n += 1
+      tests += 1
+      if n == 5:
+        assert total == 532, f"brocard_26 test n=5 at step {total}"
+      elif n == 6:
+        assert total == 8632, f"brocard_26 test n=6 at step {total}"
+    else:
+      # Must be a suppressed-success re-test for a known Brocard solution n in {4, 5, 7}:
+      # tape is `test_tape(head, n)` plus a chunk block `1^S` separated by one zero
+      # (`Bs` filled the first of the two zeros after `B`, leaving `1^b 0 1^S`).
+      assert n in (4, 5, 7), f"brocard_26 unexpected re-test at n={n}, step {total}"
+      base = test_tape(head, n)
+      b = factorial(n) // 8 + 1
+      extra = ones - base
+      assert base.issubset(ones) and extra, (
+          f"brocard_26 malformed re-test tape at n={n}, step {total}"
+      )
+      chunk_len = len(extra)
+      expected_extra = {head + b + 1 + i for i in range(chunk_len)}
+      assert extra == expected_extra, (
+          f"brocard_26 re-test chunk layout mismatch at n={n}, step {total}"
+      )
+      retests += 1
+  if steps >= 8_700:
+    assert tests >= 3, f"brocard_26: only {tests} tests in {steps} steps"
+  if steps >= 1_460:
+    assert len(visited_edges) == 51, (
+        f"brocard_26 visited {len(visited_edges)}/51 non-halting transitions"
+    )
+
+  # Planted tests at a live round (eight cells of N): T_8 = 36 = 4 * 9.
+  def run_to_next_round(b: int):
+    cells = {i for i in range(b)} | {-2 - i for i in range(8)}
+    head, state, rem = 0, 0, 3_000_000
+    bounces = 0
+    while rem > 0:
+      status, state, head, t = run(cells, head, state, rem, 0)
+      rem -= t
+      if status != "stop":
+        return status, state, head, cells, bounces
+      # Check if we are in a re-test (still 8 ones on the left of `head - 1`).
+      if (head - 10) not in cells:
+        bounces += 1
+        continue
+      return "next", state, head, cells, bounces
+    return "limit", state, head, cells, bounces
+
+  status, state, _, _, _ = run_to_next_round(1 + 36)
+  assert (status, state) == ("halt", 21), f"brocard_26 planted square: {status} in {state}"
+  status, state, head, cells, bounces = run_to_next_round(2 + 36)
+  assert status == "next" and bounces == 0, f"brocard_26 planted non-square: {status}, {bounces}"
+  expected = {head + i for i in range(9 * 37 + 1)} | {head - 2 - i for i in range(9)}
+  assert cells == expected, "brocard_26 planted non-square: wrong next tape"
+  # A triangular value with residue 2: T_3 = 6. The gate (`M2` reading `0`) suppresses via re-test.
+  status, state, head, cells, bounces = run_to_next_round(1 + 6)
+  assert status == "next" and bounces >= 1, (
+      f"brocard_26 planted residue-2 triangular: {status}, bounces={bounces}"
+  )
+  expected = {head + i for i in range(9 * 6 + 1)} | {head - 2 - i for i in range(9)}
+  assert cells == expected, "brocard_26 planted residue-2 triangular: wrong next tape"
+  return {
+      "steps_simulated": total,
+      "boot_step": 70,
+      "tests_verified": tests,
+      "suppressed_retests": retests,
+      "last_n": n,
+      "visited_edges": len(visited_edges),
       "planted_square_halts": True,
   }
 
@@ -3095,6 +3257,7 @@ def run_verification(
   # 3. Verify all candidate tables, independent declarations, and Lean proof files.
   cand_machines: dict[str, Machine] = {}
   reference_specs = dict(PINNED_BASELINES)
+  reference_specs["brocard_27"] = BROCARD_27
   reference_specs["weak_collatz_75"] = WEAK_COLLATZ_75
   reference_specs.update({str(spec["id"]): spec for spec in CANDIDATES})
   for cspec in CANDIDATES:
@@ -3318,6 +3481,17 @@ def run_verification(
         f" {brocard_sim['tests_verified']} tests verified on the blank tape"
         f" ({brocard_sim['steps_simulated']:,} steps, up to n = {brocard_sim['last_n']});"
         " planted square halts in M0"
+    )
+
+  brocard26_sim = verify_brocard_26(cand_machines["brocard_26"], steps)
+  report["simulations"]["brocard_26"] = brocard26_sim
+  if verbose:
+    print(
+        f"[PASS] Brocard 26 simulation ({brocard26_sim['steps_simulated']:,} steps):"
+        f" boot at t={brocard26_sim['boot_step']} + {brocard26_sim['tests_verified']} tests"
+        f" verified up to n = {brocard26_sim['last_n']}"
+        f" ({brocard26_sim['suppressed_retests']} suppressed re-tests);"
+        f" {brocard26_sim['visited_edges']}/51 edges visited; planted square halts in M0"
     )
 
   # Brocard 23: table, SHA-256, Lean definitions, and simulation.
