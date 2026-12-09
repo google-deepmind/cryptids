@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.OddPerfect24",
+  "theorem_names": [
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -372,7 +372,7 @@ Care is required when interpreting a Lean theorem of type `Halts M ↔ ZFInconsi
 2. **Zero-axiom specification & constructive proof-search equivalence (enforced by `comparator`):**
    To eliminate quotient axioms from the specification layer itself and rule out classical shortcuts through `Classical.choice`, `Classical.em`, or `not_zfInconsistent`:
    - **Quotient-free, zero-axiom specification (`comparator/zero_axioms.json`, `permitted_axioms = []`):** `ConjectureMachines.ListBlank` represents half-tapes concretely as canonical blank-trimmed lists (`structure ListBlank (Γ : Type*) [Inhabited Γ] where ofTrimmed ::`, `Challenge.lean`, `Cryptids/Machines.lean`), so `ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `PAProvable`, all thirteen `candidate_fewer_states` theorems, and syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All thirteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`, `Brocard23.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, and `Lemoine25.halts_lemoine25_iff_exists_counterexample` (53 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
+   - **Constructive equivalences (`comparator/constructive.json`, `permitted_axioms = ["propext", "Quot.sound"]`):** **All thirteen** state-reduction halting equivalences (`Goldbach21.candidate_equivalent`, `Goldbach19.candidate_equivalent`, `Zf380.candidate_equivalent`, `Zf173.candidate_equivalent`, `Riemann104.candidate_equivalent`, `Riemann95.candidate_equivalent`, `ErdosTernary14.candidate_equivalent`, `WeakCollatz41.candidate_equivalent`, `WeakCollatz27.candidate_equivalent`, `WeakCollatz17.candidate_equivalent`, `WeakCollatz16.candidate_equivalent`, `WeakCollatz15.candidate_equivalent`, `Brocard23.candidate_equivalent`), **all four** ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`, `Zf173.Semantics.halts_candidate_iff_zfInconsistent`, `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), $\Sigma_1^0$ `PA` standard-model adequacy (`paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz{75,41,27,17,16,15}` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, and `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum` (54 theorems total) are proved **constructively in Lean** with **zero `Classical.choice`, zero Excluded Middle, and zero Markov's Principle**:
    - **Forward completeness (`ZFInconsistent → Halts M`):** Given a finite derivation tree `d : ZFProvable (zfMem 0 0)`, structural induction extracts an explicit step count `s` and halting configuration `c` with `nSteps M s init = some c ∧ step M c = none` (no `by_contra` / unbounded search).
    - **Backward soundness (`Halts M → ZFInconsistent`):** Given `h : Halts M`, constructive induction along `StateTransition.evalInduction'` extracts the finite execution trace from `init` and decodes a valid `ZFProvable (zfMem 0 0)` derivation.
    - **Comparator gate:** [`comparator/zero_axioms.json`](../../comparator/zero_axioms.json) (`[]`), [`comparator/constructive.json`](../../comparator/constructive.json), [`comparator/zf_380.json`](../../comparator/zf_380.json), [`comparator/zf_173_constructive.json`](../../comparator/zf_173_constructive.json), [`comparator/goldbach_21.json`](../../comparator/goldbach_21.json), [`comparator/goldbach_19_reduction.json`](../../comparator/goldbach_19_reduction.json), [`comparator/riemann_104.json`](../../comparator/riemann_104.json), [`comparator/riemann_95_reduction.json`](../../comparator/riemann_95_reduction.json), [`comparator/weak_collatz_41_reduction.json`](../../comparator/weak_collatz_41_reduction.json), [`comparator/weak_collatz_27_reduction.json`](../../comparator/weak_collatz_27_reduction.json), [`comparator/weak_collatz_17_reduction.json`](../../comparator/weak_collatz_17_reduction.json), [`comparator/weak_collatz_16_reduction.json`](../../comparator/weak_collatz_16_reduction.json), and [`comparator/weak_collatz_15_reduction.json`](../../comparator/weak_collatz_15_reduction.json) (`["propext", "Quot.sound"]`) enforce these axiom bounds in CI, automatically rejecting any proof that invokes `Classical.choice` (including `not_zfInconsistent` in [`Zf/Soundness.lean`](./Zf/Soundness.lean) or `Classical.em` + [`digama0/ConZF`](https://github.com/digama0/ConZF)).
@@ -998,3 +998,50 @@ theorem halts_oppermann21_iff_not_oppermann :
    state primality with Mathlib's `Nat.Prime`, decided by `decPrime`, and `Nat.pow_two` gives the
    two gap equivalences without `Classical.choice`; the `¬ LegendreConjecture` and
    `¬ OppermannConjecture` equivalences use Markov's Principle via `by_contra` (as in Section 9).
+
+---
+
+## 16. Pascal Ochem's 24-State Odd Perfect Number Machine ([`OddPerfect24.lean`](./OddPerfect24.lean))
+
+In [`Cryptids/OddPerfect24.lean`](../OddPerfect24.lean) and [`Cryptids/Semantics/OddPerfect24.lean`](./OddPerfect24.lean),
+we formalize the 24-state binary Turing machine for the odd perfect number conjecture found by
+GPT 6.2 Astra and published by Pascal Ochem (`odd_perfect_24`, November 2026). The proofs are by
+Daniel Veljjanoski with Claude (Anthropic) as assistant; the Lean proof published with the
+machine is [`OddPerfect24.lean`](https://www.lirmm.fr/~ochem/opn/OddPerfect24.lean), and Adam R Sophie
+has another ([`adamrsophie/OddPerfectNumber`](https://github.com/adamrsophie/OddPerfectNumber)).
+
+```lean
+theorem halts_iff_exists_sig :
+    ConjectureMachines.Halts oddPerfect24 ↔ ∃ n, Odd n ∧ sig n n = n
+
+theorem halts_oddPerfect24_iff_exists_divisorSum :
+    ConjectureMachines.Halts oddPerfect24 ↔ ∃ n : ℕ, Odd n ∧ divisorSumBelow n n = n
+
+theorem halts_oddPerfect24_iff_exists_odd_perfect :
+    ConjectureMachines.Halts oddPerfect24 ↔ ∃ n : ℕ, Odd n ∧ Nat.Perfect n
+
+theorem halts_oddPerfect24_iff_not_oddPerfect :
+    ConjectureMachines.Halts oddPerfect24 ↔ ¬ OddPerfectConjecture
+```
+
+with `divisorSumBelow n m` the sum of the divisors `d < m` of `n`, defined by recursion on `m`
+(`Cryptids/Propositions.lean`; `sig` is the same function in `Cryptids/OddPerfect24.lean`).
+
+1. **Machine (`OddPerfect24.lean`)**: At the start of trial `m` of the odd number `N` the tape is
+   `1^s 0 1^r 0 1^a 0 0 1^(m - 1)` (`trial`) with `s + r = N`, `a + m = N` and `s = sig N m`.
+   `walk_all` follows the walk, in which the hole of the last block moves one cell, cyclically
+   through `m` cells, for every cell of `1^a`; `choice_next` and `choice_charge` start trial
+   `m + 1` or the charge, as `m ∤ N` or `m ∣ N`; `charge_full` and `charge_part` move `m` units
+   from `1^r` to `1^s`, or stop at the first unit that finds `1^r` empty; `fail_halt`, `fail_v`,
+   `fail_a` and `restart` say that a failed charge halts exactly if `m = N` and `r = 0`, and
+   otherwise leads to the first trial of `N + 2`. `trials` chains the trials of one `N` and
+   `number` gives its outcome; the first `125` steps are run concretely (`start`), and `reach`
+   iterates over `N = 5, 7, …`. This gives `halts_iff_exists_sig` with `propext` and
+   `Quot.sound` only: `sig` is defined by recursion and not as a `Finset` sum, because `Finset`
+   intervals of `ℕ`, and with them Mathlib's `Nat.Perfect`, depend on `Classical.choice`
+   (through `Nat.instLocallyFiniteOrder`).
+2. **Semantics (`Semantics/OddPerfect24.lean`)**: `sig_eq_divisorSumBelow` gives
+   `halts_oddPerfect24_iff_exists_divisorSum` without `Classical.choice`; `perfect_iff_sig`
+   (`Nat.Perfect N ↔ sig N N = N` for `N > 0`) gives `halts_oddPerfect24_iff_exists_odd_perfect`,
+   and `halts_oddPerfect24_iff_not_oddPerfect` uses Markov's Principle via `by_contra` (as in
+   Section 9).

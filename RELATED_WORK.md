@@ -27,6 +27,7 @@ Community records for conjecture-checking and ZFC-independent Turing machines ar
 - **Kurepa's left factorial conjecture (`kurepa_19`):** a new 19-state machine (Nov 2026) with Lean 4 semantics proofs, after Charlie Reams's 38-state machine (Oct 2026).
 - **Oppermann's conjecture (`oppermann_22`):** a new 22-state machine (Nov 2026) with Lean 4 semantics proofs, built on the primality test of `goldbach_21`, after Joseph Jabbour and Ralph Razzouk's 28-state machine (Sep 2026) and Charlie Reams's 45-state machine (Nov 2026). A 21-state machine (`oppermann_21`, Dec 2026) keeps its block logic around the same 12-state core as `legendre_20`.
 - **Lemoine's conjecture (`lemoine_25`):** a 25-state machine (Dec 2026) with Lean 4 semantics proofs, built on the 14-state primality kernel of `goldbach_19`, after Charlie Reams's 54-state machine (Nov 2026).
+- **Odd perfect numbers (`odd_perfect_24`):** a 24-state machine found by GPT 6.2 Astra and published by Pascal Ochem (Nov 2026) with Lean 4 semantics proofs, after Joseph Jabbour and Ralph Razzouk's 29-state machine (Sep 2026) and Charlie Reams's 37-state machine (Oct 2026).
 
 ### 1. Goldbach's Conjecture (`goldbach`)
 
@@ -151,3 +152,13 @@ Searches odd integers `n ≥ 7` along candidate decompositions `p + 2q = n` (`1 
 | :--- | :--- | :--- | :--- | :--- |
 | 2026 | Charlie Reams ([`calr3/tinycryptids`](https://github.com/calr3/tinycryptids/tree/main/lemoine) `lemoine/`, Nov 2026) | `54` | Hand design reduced by exact SAT state merging | Lean 4 proof in `tinycryptids` (`TM.Lemoine.M54.halts_iff`) |
 | 2026 | Anas Elghoudane, with Gemini as assistant (`lemoine_25`) | `25` | 14-state single-zero-safe primality kernel of `goldbach_19` (`states 0..13` under `0 ↔ 7` permutation) with a 4-state composite controller and shared left-rewind (`(p, q) → (p - 2, q + 1)`, halting in 2 steps at `(2, 0)` when `p = 1`) and 5-state double-prime advance (`(p, q) → (p + 2q - 2, 2)`), with 74-step blank-tape boot to `(3, 2)` | Lean 4 proofs ([`Cryptids/Lemoine25.lean`](Cryptids/Lemoine25.lean), [`Cryptids/Semantics/Lemoine25.lean`](Cryptids/Semantics/Lemoine25.lean)) |
+
+### 11. Odd Perfect Numbers (`odd_perfect`)
+
+Tests odd numbers `n` for whether the proper divisors of `n` add up to `n`, and halts if and only if an odd perfect number exists.
+
+| Year | Authors / Source | States (`(Q, 2)`) | Construction / Reduction Method | Formal Proof |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026 | Joseph Jabbour and Ralph Razzouk ([`ralphrazzouk/busybeaver`](https://github.com/ralphrazzouk/busybeaver/tree/master/problems/oddperfect) `problems/oddperfect/`, Sep 2026) | `43` → `29` | Hand designs of 43, 34, 30 and 29 states (and compiler outputs of 121, 116 and 96 states): odd numbers only, a budget from which the proper divisors are subtracted | Lean 4 proofs with Mathlib in `busybeaver` (`BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect`) |
+| 2026 | Charlie Reams ([`calr3/tinycryptids`](https://github.com/calr3/tinycryptids/tree/main/oddperfect) `oddperfect/`, Oct 2026) | `50` → `37` | 50-state hand design reduced to 37 states by exact SAT state merging: the candidate divisor and the rest of `n` in two blocks, divisibility by a hole walking cyclically through the divisor's block, the divisor sum counted by a hole in a third block that saturates | Lean 4 proof in `tinycryptids` (`TM.OddPerfect.M37.halts_iff`) |
+| 2026 | GPT 6.2 Astra, published by Pascal Ochem ([`opn24.py`](https://www.lirmm.fr/~ochem/opn/opn24.py), Nov 2026) (`odd_perfect_24`) | `24` | The odd numbers `N = 5, 7, …` by the trials `m = 2, …, N`: a budget `1^s 0 1^r` of `N` units, a block `1^(N - m)`, and a field of `m` cells whose hole steps once for each cell of the block, cyclically, so it ends on its first cell exactly when `m ∣ N`; a divisor moves `m` units from `1^r` to `1^s`, and the machine halts when the budget is used up exactly at `m = N`; no state is used for the start only | Lean 4 proofs: published with the machine ([`OddPerfect24.lean`](https://www.lirmm.fr/~ochem/opn/OddPerfect24.lean)), by Adam R Sophie ([`adamrsophie/OddPerfectNumber`](https://github.com/adamrsophie/OddPerfectNumber)), and by Daniel Veljjanoski with Claude (Anthropic) as assistant ([`Cryptids/OddPerfect24.lean`](Cryptids/OddPerfect24.lean), [`Cryptids/Semantics/OddPerfect24.lean`](Cryptids/Semantics/OddPerfect24.lean)) |

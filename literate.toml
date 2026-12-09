@@ -42,6 +42,7 @@ order = [
   "Cryptids.Semantics.Legendre20",
   "Cryptids.Semantics.Oppermann21",
   "Cryptids.Semantics.Lemoine25",
+  "Cryptids.Semantics.OddPerfect24",
   # Cryptids.Semantics.Zf
   "Cryptids.Semantics.Zf.Boot",
   "Cryptids.Semantics.Zf.Gadgets",
@@ -198,6 +199,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.Legendre20",
   "Cryptids.Oppermann21",
   "Cryptids.Lemoine25",
+  "Cryptids.OddPerfect24",
 ]
 
 # Verso's dark mode leaves code tokens black on a dark background.

@@ -75,6 +75,10 @@ It independently:
    - Oppermann (21 states): the same check with the test event of `2` after 31 steps and
      the blocks of `Cryptids/Oppermann21.lean`; from a prepared tape a block in which no
      prime was seen halts in `X`.
+   - Odd perfect (24 states): the first 125 steps reach the first trial of `N = 5`, and at
+     every later trial start (`T` entered from `A`) the whole tape and the head are the
+     trial layout of `Cryptids/OddPerfect24.lean`; from prepared first trials of
+     `N = 3, ..., 40` the machine halts in `V` exactly for the perfect numbers `6` and `28`.
 """
 
 from __future__ import annotations
@@ -561,6 +565,24 @@ LEMOINE_25 = {
     ),
     "table_file_sha256": (
         "01f7c013d697e0294628970e349fbbf8f863939f0926dbabf780e865290dcce9"
+    ),
+}
+
+
+# A new machine with no reference, checked like `brocard_27`.
+ODD_PERFECT_24 = {
+    "id": "odd_perfect_24",
+    "path": "artifacts/odd_perfect_24",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "oddPerfect24",
+    "proof_path": "Cryptids/OddPerfect24.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 24,
+    "machine_sha256": (
+        "db44aeea24e1204ee0b7556e9f890d3aeaef470c319aa7ce6eba4dba5d8a78e5"
+    ),
+    "table_file_sha256": (
+        "db44aeea24e1204ee0b7556e9f890d3aeaef470c319aa7ce6eba4dba5d8a78e5"
     ),
 }
 
@@ -2922,6 +2944,165 @@ def extract_goldbach_chk0(
   }
 
 
+def verify_odd_perfect_24(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the trial layout of `Cryptids/OddPerfect24.lean`.
+
+  State numbers are those of `machine.txt`: `0` is `A`, `19` is `T` and `21` is `V`. After the
+  first 125 steps, a trial start is `T` entered from `A`. At the start of trial `m` of `N` the
+  tape is exactly `1^s 0 1^r 0 1^a 0 0 1^(m - 1)` with `s = sig N m` (the sum of the divisors
+  `d < m` of `N`), `r = N - s` and `a = N - m`, and the head is on the last cell of `1^a` (on
+  the zero before it when `a = 0`): `trial s r a 0 (m - 1)`. On the blank tape the first trial
+  start is trial `2` of `N = 5`, at step 125 (`start`); every later one is checked against the
+  model of `trials` and `restart`: trial `m + 1` follows if `m ∤ N`, or if `m ∣ N` and
+  `m ≤ r` (then `s + m`); otherwise the trials of `N` end, with a halt in state `21` (`V`) if
+  `m = N` and `r = 0`, else with trial `2` of `N + 2`. Then, from planted first trials of
+  every `N` with `3 ≤ N ≤ 40`, all trial starts are checked the same way, and the machine
+  halts in `V` exactly for the perfect numbers `6` and `28`, otherwise it reaches trial `2` of
+  `N + 2`. With the default `steps`, the blank-tape run uses every defined transition except
+  `U` on `1` and both cells of `W`: these run only when a charge fails before `m = N`, that
+  is for an abundant `N`, and the first odd abundant number is `945`. The planted runs
+  (abundant `12`, `18`, `20`, ...) use them.
+  """
+  proof_text = (ROOT / str(ODD_PERFECT_24["proof_path"])).read_text(encoding="utf-8")
+  assert "theorem halts_iff_exists_sig" in proof_text
+  assert (
+      "theorem start : nSteps oddPerfect24 125 init = some (trial 1 4 3 0 1)" in proof_text
+  )
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `V` (state 21) on `0` halts.
+  assert halting == [(21, 0)], f"odd_perfect_24 halting entries: {halting}"
+  a_state, t_state, v_state = 0, 19, 21
+
+  def run(
+      ones: set[int],
+      head: int,
+      state: int,
+      limit: int,
+      used: set[tuple[int, int]],
+      stop: bool = True,
+  ):
+    """Runs until the next trial start (after a step, if `stop`), a halt, or `limit` steps."""
+    for t in range(limit):
+      sym = int(head in ones)
+      tr = machine.table[state][sym]
+      if tr is None:
+        return "halt", state, head, t
+      used.add((state, sym))
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      previous, state = state, tr.next_state
+      if stop and state == t_state and previous == a_state:
+        return "trial", state, head, t + 1
+    return "limit", state, head, limit
+
+  def sig(n: int, m: int) -> int:
+    return sum(d for d in range(1, m) if n % d == 0)
+
+  def layout(first: int, s: int, r: int, a: int, m: int) -> set[int]:
+    cells = {first + i for i in range(s)}
+    cells |= {first + s + 1 + i for i in range(r)}
+    cells |= {first + s + r + 2 + i for i in range(a)}
+    cells |= {first + s + r + a + 4 + i for i in range(m - 1)}
+    return cells
+
+  def next_trial(n: int, m: int, s: int):
+    """The next trial start by the model, or `None` for a halt."""
+    r = n - s
+    if m < n and (n % m != 0 or m <= r):
+      return (n, m + 1, s + (m if n % m == 0 else 0))
+    if m == n and r == 0:
+      return None
+    return (n + 2, 2, 1)
+
+  def follow(ones, head, state, model, limit, used, end_n=None):
+    """Checks every trial start from the one of `model` on. Returns at the first trial
+    of `end_n`, at a halt, or after `limit` steps."""
+    total, count = 0, 0
+    while True:
+      n, m, s = model
+      assert s == sig(n, m), f"odd_perfect_24 model: s = {s} at N = {n}, m = {m}"
+      first = min(ones)
+      assert ones == layout(first, s, n - s, n - m, m), (
+          f"odd_perfect_24 trial {m} of N = {n}: tape mismatch after {total} steps"
+      )
+      assert head == first + 2 * n - m + 1, (
+          f"odd_perfect_24 trial {m} of N = {n}: head mismatch after {total} steps"
+      )
+      count += 1
+      if n == end_n:
+        return "trial", count, total, n
+      model = next_trial(n, m, s)
+      status, state, head, t = run(ones, head, state, limit - total, used)
+      total += t
+      if model is None:
+        assert (status, state) == ("halt", v_state), (
+            f"odd_perfect_24 N = {n}: the model halts, the machine gives {status} in {state}"
+        )
+        return "halt", count, total, n
+      if status != "trial":
+        assert status == "limit", f"odd_perfect_24 halted after {total} steps (N = {n})"
+        return "limit", count, total, n
+
+  # The start, then every trial start as far as `steps` allows.
+  ones: set[int] = set()
+  used: set[tuple[int, int]] = set()
+  # The start also passes from `A` to `T`; the first trial starts after exactly 125 steps.
+  status, state, head, total = run(ones, 0, 0, 125, used, stop=False)
+  assert (status, state, total) == ("limit", t_state, 125), (
+      f"odd_perfect_24 start: {status} in state {state} after {total} steps"
+  )
+  status, trials, rest, last_n = follow(ones, head, state, (5, 2, 1), steps - total, used)
+  total += rest
+  assert status == "limit", f"odd_perfect_24 blank tape: {status}"
+  defined = {
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is not None
+  }
+  if steps >= 250_000:
+    assert last_n >= 25, f"odd_perfect_24: only up to N = {last_n} in {steps} steps"
+    # The blank-tape run uses every defined transition but `U` on `1` and `W` (abundant N).
+    assert defined - used == {(20, 1), (22, 0), (22, 1)}, (
+        f"odd_perfect_24: transitions not used on the blank tape: {sorted(defined - used)}"
+    )
+
+  # Planted first trials of N = 3, ..., 40: halt exactly for the perfect numbers.
+  planted_used: set[tuple[int, int]] = set()
+  halts = []
+  for n in range(3, 41):
+    cells = layout(0, 1, n - 1, n - 2, 2)
+    p_status, _, _, _ = follow(
+        cells, 2 * n - 1, t_state, (n, 2, 1), 10_000_000, planted_used, end_n=n + 2
+    )
+    if p_status == "halt":
+      halts.append(n)
+    else:
+      assert p_status == "trial", f"odd_perfect_24 planted N = {n}: {p_status}"
+  assert halts == [6, 28], f"odd_perfect_24 planted: halts for {halts}"
+  # Together the runs use every defined transition.
+  assert used | planted_used == defined, (
+      f"odd_perfect_24: transitions never used: {sorted(defined - used - planted_used)}"
+  )
+  return {
+      "steps_simulated": total,
+      "trials_verified": trials,
+      "last_number": last_n,
+      "planted_halts": halts,
+      "transitions_used_blank": len(used),
+      "transitions_used_all": len(used | planted_used),
+      "transitions_defined": len(defined),
+  }
+
+
 def verify_goldbach_19(
     machine: Machine, steps: int
 ) -> dict[str, object]:
@@ -3632,6 +3813,44 @@ def run_verification(
         f" {lemoine_sim['events_verified']} pair events verified on the blank tape"
         f" ({lemoine_sim['steps_simulated']:,} steps, up to odd n={lemoine_sim['last_odd']});"
         " planted counterexamples halt in q2"
+    )
+
+  # Odd perfect: table, SHA-256, Lean definitions, and simulation.
+  pspec = ODD_PERFECT_24
+  opn_text = (ROOT / str(pspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(opn_text.encode("utf-8")) == pspec["table_file_sha256"], (
+      "odd_perfect_24 table file SHA-256 mismatch"
+  )
+  pm = parse_canonical_machine(opn_text)
+  assert pm.states == pspec["states"], f"odd_perfect_24 state count mismatch: {pm.states}"
+  assert pm.sha256 == pspec["machine_sha256"], (
+      f"odd_perfect_24 machine SHA-256 mismatch: {pm.sha256}"
+  )
+  for lean_path in (pspec["lean_file"], pspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(pspec["lean_def"]),
+            expected_table_path=f"{pspec['path']}/machine.txt",
+        ).table
+        == pm.table
+    ), f"{lean_path} odd_perfect_24 table mismatch"
+  assert "theorem halts_oddPerfect24_iff_exists_divisorSum" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  odd_perfect_sim = verify_odd_perfect_24(pm, steps)
+  report["candidates"]["odd_perfect_24"] = {
+      "states": pm.states,
+      "machine_sha256": pm.sha256,
+  }
+  report["simulations"]["odd_perfect_24"] = odd_perfect_sim
+  if verbose:
+    print(
+        f"[PASS] Odd perfect 24 ({pm.states} states, SHA-256 {pm.sha256[:16]}...):"
+        f" {odd_perfect_sim['trials_verified']} trial starts verified on the blank tape"
+        f" ({odd_perfect_sim['steps_simulated']:,} steps, up to N ="
+        f" {odd_perfect_sim['last_number']}); planted N = 3..40 halt in V exactly for"
+        f" {odd_perfect_sim['planted_halts']}"
     )
 
   # 5. Concrete blank-tape lockstep simulations

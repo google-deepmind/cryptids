@@ -54,7 +54,8 @@
     "ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap",
     "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap",
     "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap",
-    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample"
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
   ],
   "permitted_axioms": [
     "propext",

@@ -90,7 +90,10 @@
     "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap",
     "ConjectureMachines.Oppermann21.halts_oppermann21_iff_not_oppermann",
     "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
-    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
   ],
   "permitted_axioms": [
     "propext",
