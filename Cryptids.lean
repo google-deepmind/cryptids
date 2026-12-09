@@ -61,6 +61,8 @@ public import Cryptids.Lemoine25
 public import Cryptids.Semantics.Lemoine25
 public import Cryptids.CatalanMersenne18
 public import Cryptids.Semantics.CatalanMersenne18
+public import Cryptids.OddPerfect24
+public import Cryptids.Semantics.OddPerfect24
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -74,8 +76,9 @@ and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 �
 for **Kurepa's left factorial conjecture** (`kurepa_19`), 22- and 21-state machines for
 **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's
 conjecture** (`lemoine_25`), an 18-state machine for the **Catalan–Mersenne conjecture**
-(`catalan_mersenne_18`), as well as complete Lean 4 formalizations of all publicly known
-baseline machines
+(`catalan_mersenne_18`), Pascal Ochem's 24-state machine for the **odd perfect number conjecture**
+(`odd_perfect_24`), as well as complete Lean 4 formalizations of all publicly known baseline
+machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
 
@@ -215,6 +218,14 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite` (the same
   with `Nat.Prime`), and
   `ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne`.
+- `Cryptids.OddPerfect24`, `Cryptids.Semantics.OddPerfect24` — Pascal Ochem's 24-state machine
+  for odd perfect numbers (`oddPerfect24`), with constructive proofs of
+  `Halts oddPerfect24 ↔ ∃ n, Odd n ∧ sig n n = n` and
+  `ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`
+  (`Halts oddPerfect24 ↔ ∃ n, Odd n ∧ divisorSumBelow n n = n`), and with classical proofs
+  (`Classical.choice`) of
+  `ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect` (with Mathlib's
+  `Nat.Perfect`) and `ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).

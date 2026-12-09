@@ -51,6 +51,9 @@ constructions and halting proofs:
 9. **Lemoine's Conjecture** (`LemoineConjecture`):
    Every odd integer `n ≥ 7` can be written as `p + 2 * q` with `p` and `q` prime
    (`lemoine_25`).
+10. **Odd Perfect Number Conjecture** (`OddPerfectConjecture`):
+    Every perfect number is even (`odd_perfect_24`); `divisorSumBelow` is a choice-free sum of
+    divisors for the constructive form.
 -/
 
 @[expose] public section
@@ -802,5 +805,19 @@ sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1` is prime (`2, 3, 7, 127, 2 ^ 127
 Whether `c 5 = 2 ^ (2 ^ 127 - 1) - 1` is prime is open. -/
 def CatalanMersenneConjecture : Prop :=
   ∀ n : ℕ, (catalanMersenne n).Prime
+
+/-! ## 13. Odd Perfect Numbers -/
+
+/-- The sum of the divisors `d` of `n` with `d < m`, by recursion on `m` (the term `d = 0` adds
+`0`). `divisorSumBelow n n` is the sum of the proper divisors of `n`; unlike Mathlib's
+`Nat.properDivisors`, this definition does not depend on `Classical.choice`. -/
+def divisorSumBelow (n : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | m + 1 => divisorSumBelow n m + if m ∣ n then m else 0
+
+/-- **Odd perfect number conjecture**: every perfect number is even, i.e. there is no odd `n`
+whose proper divisors add up to `n` (`Nat.Perfect`). -/
+def OddPerfectConjecture : Prop :=
+  ∀ n : ℕ, Nat.Perfect n → Even n
 
 end ConjectureMachines

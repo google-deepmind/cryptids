@@ -99,7 +99,10 @@
     "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
     "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine",
     "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite",
-    "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
+    "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect",
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
   ],
   "permitted_axioms": [
     "propext",

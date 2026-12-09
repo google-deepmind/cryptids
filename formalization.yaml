@@ -23,9 +23,10 @@ project:
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
     November 2026), Oppermann's conjecture (new 22- and 21-state machines
     oppermann_22 and oppermann_21, November and December 2026), Lemoine's
-    conjecture (a 25-state machine lemoine_25, December 2026), and the
+    conjecture (a 25-state machine lemoine_25, December 2026), the
     Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
-    December 2026),
+    December 2026), and the odd perfect number conjecture (Pascal Ochem's
+    24-state machine odd_perfect_24, November 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -428,6 +429,54 @@ sources:
       halts iff some n >= 2 has no prime strictly between n^2 - n and n^2 or none
       strictly between n^2 and n^2 + n (Cryptids/Oppermann21.lean,
       Cryptids/Semantics/Oppermann21.lean).
+  - title: "Odd perfect numbers (busybeaver, problems/oddperfect)"
+    authors:
+      - "Joseph Jabbour"
+      - "Ralph Razzouk"
+    id: "https://github.com/ralphrazzouk/busybeaver/tree/master/problems/oddperfect"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 29-state, 2-symbol machine (after 43-, 34- and 30-state ones) with a Lean 4 proof
+      BBRank.OddPerfect29.halts_iff_exists_odd_natPerfect, published in September 2026;
+      an earlier machine for the conjecture. Not used by odd_perfect_24.
+  - title: "A Turing machine for the odd perfect number conjecture (tinycryptids, oddperfect_37)"
+    authors:
+      - "Charlie Reams"
+    id: "https://github.com/calr3/tinycryptids/tree/main/oddperfect"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 37-state, 2-symbol machine (reduced from a 50-state design) with a Lean proof
+      TM.OddPerfect.M37.halts_iff, published in October 2026; an earlier machine for the
+      conjecture. Not used by odd_perfect_24.
+  - title: "A 24-state Turing machine for the odd perfect number conjecture (odd_perfect_24)"
+    authors:
+      - "Pascal Ochem"
+    id: "https://www.lirmm.fr/~ochem/opn/opn24.py"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      The 24-state, 2-symbol machine odd_perfect_24
+      (1RO0LT_0RI0RC_0RD1RC_1RE1RD_0LG0LF_0LH1LF_0RE1LG_1RB1LH_0LK1RJ_1LS1RJ_0LL1LK_0LM1LL_1RN1LM_0RU0RO_0RP1RO_0RQ1RP_1RR1RQ_0LS0LK_0LA1LS_0RB1LT_0RV0RW_---1RX_1RX1RW_1LK1RX),
+      found by GPT 6.2 Astra and published by Pascal Ochem in November 2026 together
+      with a Lean proof (https://www.lirmm.fr/~ochem/opn/OddPerfect24.lean), and listed
+      on the bbchallenge wiki (Cryptids, revision 12206, 3 Dec 2026). Its table is
+      artifacts/odd_perfect_24/machine.txt and is formalized here in
+      Cryptids/OddPerfect24.lean.
+  - title: "Lean 4 formalization of the 24-state odd perfect number machine (odd_perfect_24)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Lean 4 proofs that odd_perfect_24 halts iff some odd n is the sum of its proper
+      divisors (Cryptids/OddPerfect24.lean, Cryptids/Semantics/OddPerfect24.lean), first
+      published in https://github.com/veljjanoski/odd-perfect-machine (November 2026) and
+      ported here, with a divisor sum defined by recursion for the constructive form.
 
 related_formalizations:
   - id: "https://github.com/lengyijun/goldbach_tm"
@@ -449,6 +498,24 @@ related_formalizations:
     note: >-
       Erdős Problem 406 (only finitely many powers of 2 use just the base-3
       digits 0 and 1) is a weaker form; ErdosTernaryConjecture implies it.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/PerfectNumbers.lean"
+    relationship: "independent"
+    note: >-
+      Formal Conjectures states the conjecture behind odd_perfect_24 as
+      PerfectNumbers.odd_perfect_number_conjecture (every n with Nat.Perfect n is
+      even), the same statement as OddPerfectConjecture.
+  - id: "https://www.lirmm.fr/~ochem/opn/OddPerfect24.lean"
+    relationship: "independent"
+    note: >-
+      The Lean proof published by Pascal Ochem with the machine odd_perfect_24. Our
+      Cryptids/OddPerfect24.lean and Cryptids/Semantics/OddPerfect24.lean are a
+      separate proof and do not use it.
+  - id: "https://github.com/adamrsophie/OddPerfectNumber"
+    relationship: "independent"
+    note: >-
+      Adam R Sophie's Lean proof for the same machine odd_perfect_24
+      (OddPerfect/TuringOPN.lean, November 2026). Our Cryptids/OddPerfect24.lean and
+      Cryptids/Semantics/OddPerfect24.lean are a separate proof and do not use it.
 
 status:
   scope: >-
@@ -466,9 +533,9 @@ status:
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
-    equivalences, the lemoine_25 counterexample equivalence, and the
-    catalan_mersenne_18 composite equivalence (59 theorems total) are proved
-    constructively using at most
+    equivalences, the lemoine_25 counterexample equivalence, the
+    catalan_mersenne_18 composite equivalence, and the odd_perfect_24 divisor-sum
+    equivalence (60 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -520,6 +587,11 @@ status:
     catalanMersenne18 <-> ∃ n, ¬ (catalanMersenne n).Prime constructively
     (Cryptids/CatalanMersenne18.lean, Cryptids/Semantics/CatalanMersenne18.lean), and
     Halts catalanMersenne18 <-> ¬ CatalanMersenneConjecture with Markov's Principle.
+    The 24-state machine odd_perfect_24 satisfies Halts oddPerfect24 <-> ∃ n, Odd n ∧
+    divisorSumBelow n n = n constructively (Cryptids/OddPerfect24.lean,
+    Cryptids/Semantics/OddPerfect24.lean), Halts oddPerfect24 <-> ∃ n, Odd n ∧
+    Nat.Perfect n with Mathlib's Nat.Perfect (which uses Classical.choice), and Halts
+    oddPerfect24 <-> ¬ OddPerfectConjecture with Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -1017,6 +1089,21 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/catalan_mersenne_18.json"
+    - declaration: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
+      file: "Cryptids/Semantics/OddPerfect24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect"
+      file: "Cryptids/Semantics/OddPerfect24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/odd_perfect_24.json"
+    - declaration: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
+      file: "Cryptids/Semantics/OddPerfect24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/odd_perfect_24.json"
 
 automation:
   methods:
@@ -1046,7 +1133,9 @@ automation:
         (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and of
         legendre_20 and oppermann_21 with their primality core (Cryptids/Core12.lean,
         Cryptids/Legendre20.lean, Cryptids/Semantics/Legendre20.lean,
-        Cryptids/Oppermann21.lean, Cryptids/Semantics/Oppermann21.lean).
+        Cryptids/Oppermann21.lean, Cryptids/Semantics/Oppermann21.lean), and for the
+        simulation checks and proofs of odd_perfect_24 (Cryptids/OddPerfect24.lean,
+        Cryptids/Semantics/OddPerfect24.lean).
     - method: "agent"
       models:
         - "Gemini 4 Neon"
@@ -1084,6 +1173,8 @@ automation:
     The 26-state Brocard reduction brocard_26 and its Lean 4 proofs
     (Cryptids/Brocard26.lean, Cryptids/Semantics/Brocard26.lean) were constructed and formalized
     by Raidh Shaaz Waleed with AI assistance in Antigravity.
+    The odd_perfect_24 machine was found by GPT 6.2 Astra and published by Pascal Ochem;
+    its proofs here were written by Daniel Veljjanoski with Claude (Anthropic) as assistant.
 
 fidelity:
   divergences: >-
@@ -1474,6 +1565,22 @@ alignment:
     - source: "catalan_mersenne_18 <-> ¬ CatalanMersenneConjecture"
       lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
       module: "Cryptids.Semantics.CatalanMersenne18"
+      status: "proved"
+    - source: "odd_perfect_24 <-> ∃ n odd, sig n n = n (sig n m: the sum of the divisors d < m of n)"
+      lean: "ConjectureMachines.OddPerfect24.halts_iff_exists_sig"
+      module: "Cryptids.OddPerfect24"
+      status: "proved"
+    - source: "odd_perfect_24 <-> ∃ n odd, the sum of the proper divisors of n is n"
+      lean: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
+      module: "Cryptids.Semantics.OddPerfect24"
+      status: "proved"
+    - source: "odd_perfect_24 <-> ∃ n odd, Nat.Perfect n"
+      lean: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect"
+      module: "Cryptids.Semantics.OddPerfect24"
+      status: "proved"
+    - source: "odd_perfect_24 <-> ¬ OddPerfectConjecture"
+      lean: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
+      module: "Cryptids.Semantics.OddPerfect24"
       status: "proved"
 
 acknowledgements: >-
