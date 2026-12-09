@@ -13,9 +13,7 @@ public import Cryptids.Chess.MachineBridge
 namespace ConjectureMachines.Semantics.ChessTableSeed
 
 /-- Halting is equivalent to the failure of at least one player's avoid-loss strategy. -/
-theorem halts_iff_not_draw :
-    Halts Machines.chess_table_seed ↔
-      ¬(_root_.Chess.WhiteCanAvoidLoss ∧ _root_.Chess.BlackCanAvoidLoss) :=
+theorem halts_iff_not_draw : statement :=
   (ChessTM.Machine.halts_toUpstream _).trans _root_.Chess.Optimisation.FieldTableSeed.halts_iff
 
 end ConjectureMachines.Semantics.ChessTableSeed

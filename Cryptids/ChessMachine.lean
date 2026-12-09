@@ -17,3 +17,12 @@ def chess_table_seed : Machine 769344 2 :=
   ⟨_root_.Chess.Optimisation.FieldTableSeed.machine.transition⟩
 
 end ConjectureMachines.Machines
+
+namespace ConjectureMachines.Semantics.ChessTableSeed
+
+/-- The exact claim checked by the proof and the comparator. -/
+def statement : Prop :=
+  Halts Machines.chess_table_seed ↔
+    ¬(_root_.Chess.WhiteCanAvoidLoss ∧ _root_.Chess.BlackCanAvoidLoss)
+
+end ConjectureMachines.Semantics.ChessTableSeed
