@@ -63,7 +63,7 @@ local macro "step1" : tactic => `(tactic| try (any_goals (first | finish | gstep
 local macro "execute" : tactic =>
   `(tactic| (step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1; step1))
 
-/-- Two boundary-aligned head modes of Holdout `#610` (`1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---`). -/
+/-- Two boundary-aligned head modes of `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---`. -/
 inductive SegMode where
   | mDL
   | mAR

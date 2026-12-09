@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA.SolutionPart0
 
 /-!
-# Structural-Induction Reflection & Dominant-Wall Bounce (`SolutionPart2`) for `797:#276 / 608:#204`
+# Structural-Induction Reflection & Dominant-Wall Bounce (`SolutionPart2`) for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`
 
 Proves `reflect_sound` over the closed 3-state subsystem `{B, C, D}` (`q ∈ {1, 2, 3}`) via outer
 `Nat` induction on `r ≥ runs1 L` and inner structural `List.rec` induction (`reflect_list_step`)
@@ -1235,7 +1235,7 @@ private theorem wb_boot_0_8 (L : zB) :
 
 /-! ### 6. Main Exported Theorems: `wall_bounce_sound` & `segmented_step_sound_tm` -/
 
-/-- Universal Dominant-Wall Closure for `797:#276 / 608:#204`. -/
+/-- Universal Dominant-Wall Closure for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`. -/
 theorem wall_bounce_sound (a : ℕ) (tail : List (Fin 2)) (ha : 40 ≤ a) :
     ∃ cfg', ((cfgHubC0 ((([1] : List (Fin 2)) ^ a) +> (tail +> default))) [tm]⊢⁺ cfg') ∧
       ((∃ a' tail',
@@ -1347,7 +1347,7 @@ theorem wall_bounce_sound (a : ℕ) (tail : List (Fin 2)) (ha : 40 ≤ a) :
       exact ⟨_, htot, Or.inl ⟨2 * (8 + 3 * q) + 3, (([0] : List (Fin 2)) ^ rem) ++ L',
         by omega, hw_out, rfl⟩⟩
 
-/-- Segmented-system step closure theorem for `797:#276 / 608:#204`. -/
+/-- Segmented-system step closure theorem for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`. -/
 theorem segmented_step_sound_tm (s : SegState) (hv : ValidSeg s) :
     ∃ cfg', ((evalCfg s) [tm]⊢⁺ cfg') ∧
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step tm cfg').isNone) := by

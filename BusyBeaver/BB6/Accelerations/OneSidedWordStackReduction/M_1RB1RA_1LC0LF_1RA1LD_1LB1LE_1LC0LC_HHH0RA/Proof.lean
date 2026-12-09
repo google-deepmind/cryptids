@@ -46,7 +46,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 /-!
-# Holdout `#149` (`797:#149 / 608:#109`, `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA`) — Official One-Sided Word-Stack Reduction
+# `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` (`1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA`) — Official One-Sided Word-Stack Reduction
 
 Standalone, self-contained pure-kernel `HasOneSidedWordStackReduction target_tm` (`Option B`)
 for E1 Group 69 (`E1-149`), with ZERO dependency on `PriorGuarded` and ZERO `set_option`:

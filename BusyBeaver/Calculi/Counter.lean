@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 Reusable symbolic execution, finite-window stepping, digit-stack carry cascade,
 run-compressed counter increment, and machine-conjugation infrastructure for
-Busy Beaver counter / odometer machines (`#166`, `#128`, `#737`, etc.).
+Busy Beaver counter / odometer machines (`1RB---_1LC1RE_1LA0LD_0RE1LC_1LC1RF_1RB0RD`, `1RB0RE_1LC1RF_---0LD_0LE1LB_1LF1LD_1RD0RA`, `1RB0LB_0LC0RE_1LA1LD_0LB1LF_1RA1RD_0LB---`, etc.).
 
 All declarations live in `namespace BusyBeaver.Counter` with `@[scoped simp]`
 attributes so that importing `BusyBeaver.Basic` (which re-exports

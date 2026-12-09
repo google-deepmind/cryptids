@@ -10,10 +10,10 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.Stack
 
 /-!
-# Busy Beaver Holdout `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA` (#543)
+# Busy Beaver Holdout `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`
 
 Formal `HasStackReduction` proof for the 6-state, 2-symbol Busy Beaver holdout
-`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA` (bbchallenge holdout #543).
+`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`.
 -/
 
 @[expose] public section
@@ -2628,7 +2628,7 @@ private theorem valid_stack_modes : IsValidStackModes encLeft encRight evalStack
   | FB_n_n => exact ⟨F, .id [], .id [], by decide, by decide, Or.inl (fun _ _ => rfl)⟩
 
 
-/-- Closed 2nd-order stack reduction for `#543`. -/
+/-- Closed 2nd-order stack reduction for `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`. -/
 theorem has_stack_reduction : HasStackReduction target := by
   rw [target_eq_target_tm]
   refine ⟨StackMode, 1, 0, encLeft, encRight, evalStackCfg, IsInStackSystem,

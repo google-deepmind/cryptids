@@ -12,7 +12,7 @@ public import BusyBeaver.Bridge
 
 We formalize a closed Collatz-like reduction (`HasCollatzReduction` and `IsValidAcceleration`) for
 the 6-state, 2-symbol Busy Beaver holdout `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`
-(holdout #688, `suspect_33`), listed on the bbchallenge Wiki at
+(`1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`, `suspect_33`), listed on the bbchallenge Wiki at
 <https://wiki.bbchallenge.org/wiki/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD>.
 
 ## Collatz-like Acceleration Rules
@@ -55,7 +55,7 @@ Steps* list).
 
 *Simulated horizon:* —
 
-*Why it is hard:* E1 pair of #116
+*Why it is hard:* E1 pair of `1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

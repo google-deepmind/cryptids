@@ -12,7 +12,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Shared Kernel-Verified Core for `E1=180` (`797:#192 / 608:#143` & `797:#180 / 608:#132`)
+# Shared Kernel-Verified Core for `E1=180` (`1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE` & `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE`)
 
 Self-contained `SolutionPart0` implementing:
 1. Exact 3-mode hub transducer `stepAtomic` (`Mode192`, `HState192`) and TM soundness on `tm192`.
@@ -32,7 +32,7 @@ open Mathlib Relation Nat Turing BusyBeaver
 
 namespace BusyBeaver.M_1RB0LB_0LC0RD_1LA1LB_0REHHH_0RF1RD_1RB1RE
 
-/-- Transition function of `797:#192 / 608:#143` (`1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE`). -/
+/-- Transition function of `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE`. -/
 def tm192 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 1, Stmt.write 0 Dir.left)
@@ -1480,7 +1480,7 @@ theorem validExt_r_density {s : HState192} (hs : ValidExt s) :
     omega
   · simp [mkMR, ones]
 
-/-! ## Blank-Tape Entry for `797:#192 / 608:#143` (12 raw steps) -/
+/-! ## Blank-Tape Entry for `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE` (12 raw steps) -/
 
 def s0_192 : HState192 := mkMR [true, false, false, true, false, false, true]
 

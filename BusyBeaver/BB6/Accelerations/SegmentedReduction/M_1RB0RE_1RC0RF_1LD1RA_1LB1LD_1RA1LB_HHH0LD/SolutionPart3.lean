@@ -11,10 +11,10 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD.SolutionPart0
 
 /-!
-# Universal 3-Step Micro-Gadget Bisimulation Transfer: `797:#200 → 797:#324`
+# Universal 3-Step Micro-Gadget Bisimulation Transfer: `797:`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` → 797:`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`
 
-Transfers ANY `⊢⁺` transition (and halting reachability) of `#200` whose endpoints have
-`q ∉ {some 4, some 5}` directly to `#324` via `mapCfg200To324`, in exact step count `n`
+Transfers ANY `⊢⁺` transition (and halting reachability) of `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` whose endpoints have
+`q ∉ {some 4, some 5}` directly to `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` via `mapCfg200To324`, in exact step count `n`
 (or `1` step on halting at `(0, 1)` facing `0`). Zero `sorry`, zero `Classical.em`.
 -/
 
@@ -25,7 +25,7 @@ open Mathlib Relation Nat Turing BusyBeaver
 namespace BusyBeaver.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD
 
 
-/-- Exact state bijection `(A, B, C, D, E, F) ↦ (B, C, D, A, E, F)` between `#200` and `#324`. -/
+/-- Exact state bijection `(A, B, C, D, E, F) ↦ (B, C, D, A, E, F)` between `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` and `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`. -/
 def sigma200To324 : Fin 6 → Fin 6
   | 0 => 1
   | 1 => 2
@@ -34,7 +34,7 @@ def sigma200To324 : Fin 6 → Fin 6
   | 4 => 4
   | 5 => 5
 
-/-- Map a `#200` configuration to its synchronized `#324` configuration (same tape, mapped state). -/
+/-- Map a `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` configuration to its synchronized `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` configuration (same tape, mapped state). -/
 def mapCfg200To324 (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) :=
   ⟨c.q.map sigma200To324, c.tape⟩
 

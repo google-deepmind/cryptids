@@ -1609,11 +1609,5 @@ theorem has_stack_reduction : HasStackReduction target :=
     init_reaches_stack_system,
     stack_transfer,
     stack_system_closed⟩
-/-- Compatibility corollary retaining `IsStackCryptid` for this upgraded stack reduction. -/
-theorem is_stack_cryptid : IsStackCryptid target :=
-  let ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨mg, Lg, Rg, hre, _, _⟩, _, hcl⟩ := has_stack_reduction
-  ⟨S, d, s, eL, eR, eval, I, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-    ⟨eval mg Lg Rg, hre, h12 mg Lg Rg⟩, hcl⟩
 
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH

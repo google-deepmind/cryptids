@@ -59,7 +59,7 @@ local macro "gstep" : tactic =>
       zero_cons_default, default_head, default_tail])
 local macro "execute" : tactic => `(tactic| repeat (any_goals (first | finish | gstep)))
 
-/-- Seven head modes of Holdout `#69` (`1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---`). -/
+/-- Seven head modes of `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---`. -/
 inductive TransducerMode where
   | mD
   | mD1

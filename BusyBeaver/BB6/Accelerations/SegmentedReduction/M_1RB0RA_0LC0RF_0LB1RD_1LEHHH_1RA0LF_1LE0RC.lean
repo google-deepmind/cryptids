@@ -10,10 +10,10 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC` (#536)
+# Busy Beaver Holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`
 
 Formal `IsClosedSegmentedSystem` and `IsSegmentedCryptid` proofs for the 6-state, 2-symbol
-Busy Beaver holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC` (bbchallenge holdout #536).
+Busy Beaver holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`.
 -/
 
 @[expose] public section
@@ -51,7 +51,7 @@ private theorem target_eq_target_tm : target = target_tm := by
 
 open WordRunStack
 
-/-- Three nullary separator modes for Holdout `#536`. -/
+/-- Three nullary separator modes for `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`. -/
 inductive SegMode where
   | Fwd
   | RetF
@@ -820,7 +820,7 @@ private theorem segmented_step_sound (m : SegMode) (L : List LFrame536) (R : Lis
               · exact SegStepOut.step trivial ⟨2 * (m + 1) + 8, by omega, drain_retB_f2_odd m lt R⟩
 
 
-/-- Canonical mode list for holdout #536. -/
+/-- Canonical mode list for `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`. -/
 def modes : List SegMode := [.Fwd, .RetF, .RetB]
 
 private theorem wordL_len (x : LFrame536) : 2 ≤ (wordL x).length := by

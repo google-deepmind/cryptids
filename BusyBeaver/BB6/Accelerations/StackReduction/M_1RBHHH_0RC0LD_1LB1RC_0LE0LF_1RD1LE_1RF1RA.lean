@@ -54,7 +54,7 @@ non-halting.
 
 *Simulated horizon:* family-level
 
-*Why it is hard:* see #549
+*Why it is hard:* see `1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF`
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

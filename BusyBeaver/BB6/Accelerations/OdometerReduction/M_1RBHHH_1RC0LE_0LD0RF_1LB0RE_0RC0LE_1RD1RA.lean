@@ -3116,15 +3116,4 @@ theorem has_odometer_reduction : HasOdometerReduction target := by
       by decide, by decide, by decide, (fun _ => rfl), (fun _ => rfl), (fun _ => rfl),
       step_R_1010, step_R_100⟩
 
-/-- `target` satisfies `IsOdometerCryptid` (compatibility corollary of `has_odometer_reduction`). -/
-theorem is_odometer_cryptid : IsOdometerCryptid target := by
-  rcases has_odometer_reduction with
-    ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
-      drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
-      hrundec, hdrainne, hrundrain, h0, hpart, hsys, hinit, hclosed⟩
-  exact ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
-    drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
-    hrundec, hdrainne, hrundrain, h0, fun stk w _ => hpart stk w, hsys, hinit,
-    fun stk w _ => hclosed stk w⟩
-
 end BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA

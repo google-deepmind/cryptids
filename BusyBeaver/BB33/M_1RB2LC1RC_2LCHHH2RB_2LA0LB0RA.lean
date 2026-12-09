@@ -12,10 +12,10 @@ public import BusyBeaver.Bridge
 @[expose] public section
 
 /-!
-# Busy Beaver Holdout `1RB2LC1RC_2LC---2RB_2LA0LB0RA` (Holdout #758)
+# Busy Beaver Holdout `1RB2LC1RC_2LC---2RB_2LA0LB0RA`
 
 This file formalizes the Collatz-like reduction for the 3-state, 3-symbol Busy Beaver holdout
-Turing machine `1RB2LC1RC_2LC---2RB_2LA0LB0RA` (Holdout #758, the probvious champion / halter
+Turing machine `1RB2LC1RC_2LC---2RB_2LA0LB0RA` (`1RB2LC1RC_2LC---2RB_2LA0LB0RA`, the probvious champion / halter
 analyzed by `@dyuan01` and `@LegionMammal978`).
 
 ## Canonical Configuration (`State`)

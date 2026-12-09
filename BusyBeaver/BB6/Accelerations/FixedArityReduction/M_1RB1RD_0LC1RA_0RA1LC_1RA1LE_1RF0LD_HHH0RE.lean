@@ -56,7 +56,7 @@ non-halting.
 
 *Simulated horizon:* $10^{16}$ TM steps
 
-*Why it is hard:* third sibling of #183/#352 with reset offset $+2$
+*Why it is hard:* third sibling of `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE`/`1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE` with reset offset $+2$
 
 See `BusyBeaver.BB6.Hardness` for the vocabulary and the full table.
 -/

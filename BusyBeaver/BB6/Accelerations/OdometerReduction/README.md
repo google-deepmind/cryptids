@@ -2,7 +2,7 @@
 
 In an odometer reduction, one side of the tape has no obvious structure, while the other side is a list of short words acting as a countdown. Just like an odometer running backwards, this countdown is decremented one unit at a time until it hits zero.
 
-The main example is [`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`](./M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean) (a macro-equivalent reflected variant of [BMO #11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad)), which we will use as a guiding example to explain what an odometer reduction is and how it can be found.
+The main example is [`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`](./M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean) (a macro-equivalent reflected variant of [BMO `1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF`](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad)), which we will use as a guiding example to explain what an odometer reduction is and how it can be found.
 
 If we run `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` from a blank tape, we observe the following:
 ```
@@ -106,7 +106,7 @@ Odometer reductions have enabled us to build higher-level accelerations directly
 
 ## Contents
 
-This directory collects **`21` odometer `BB(6)` holdout machines** (`1` Wiki and `20` novel reductions): `7` structural `HasOdometerReduction` reductions (`1` *BMO Problem 11* macro twin, `4` newly upstreamed open odometer reductions, and `2` upgraded from `IsOdometerCryptid` with `IsOdometerCryptid` retained as compatibility corollaries), `1` combined `HasOdometerReduction` + `IsValidAcceleration` (`HighLevelState`) open problem, and `6` open odometer-like `IsValidAcceleration` problems (`5` with `HighLevelState`). Eleven resolved odometer machines are excluded here and listed under [Lifts](#lifts-11-total-9-ishalt-2-isnothalt) below (their multi-shard pure-kernel proofs are omitted for repository size and CI limits).
+This directory collects **`21` odometer `BB(6)` holdout machines** (`1` Wiki and `20` novel reductions): `7` structural `HasOdometerReduction` reductions (`1` *BMO Problem 11* macro twin, `4` newly upstreamed open odometer reductions, and `2` upgraded to `HasOdometerReduction`), `1` combined `HasOdometerReduction` + `IsValidAcceleration` (`HighLevelState`) open problem, and `6` open odometer-like `IsValidAcceleration` problems (`5` with `HighLevelState`). Eleven resolved odometer machines are excluded here and listed under [Lifts](#lifts-11-total-9-ishalt-2-isnothalt) below (their multi-shard pure-kernel proofs are omitted for repository size and CI limits).
 
 ## Machines (21 Total: 1 Wiki, 20 Ours)
 
@@ -122,10 +122,10 @@ This directory collects **`21` odometer `BB(6)` holdout machines** (`1` Wiki and
 | `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD` | Ours (Novel) | `IsValidAcceleration` (`State`, `HighLevelState`) | $E_L, E_0 \to E_{L,\mathrm{HL}}(a, L, d, R)$ (from $E_L(1, \varepsilon, 1, \varepsilon)$) | [`M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean`](./M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean) |
 | `1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 2`) | [`M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH.lean`](./M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH.lean) |
 | `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 2`) | [`M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH.lean`](./M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH.lean) |
-| `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---` | Ours (Novel) | `HasOdometerReduction`, `IsOdometerCryptid` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean`](./M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean) |
+| `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean`](./M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean) |
 | `1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` | Ours (Novel) | `HasOdometerReduction` | Mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean`](./M_1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean) |
 | `1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` | Ours (Novel) | `HasOdometerReduction` | Mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean`](./M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean) |
-| `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA` | Ours (Novel) | `HasOdometerReduction`, `IsOdometerCryptid` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean`](./M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean) |
+| `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean`](./M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean) |
 | `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` | Ours (Novel) | `IsOdometerCryptid` | Mixed-radix odometer cryptid | [`M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean`](./M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean) |
 | `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` | Ours (Novel) | `IsOdometerCryptid` | Mixed-radix odometer cryptid | [`M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF.lean`](./M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF.lean) |
 | `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` | Ours (Novel) | `IsOdometerCryptid` | Mixed-radix odometer cryptid | [`M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.lean`](./M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.lean) |
@@ -142,15 +142,15 @@ Machines from this reduction class with resolved halting or non-halting proofs (
 | :--- | :---: | :--- | :--- | :--- |
 | `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE0RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
 | `1RB---_1RC0LC_0RD0LE_1LE1RF_0LB0RC_0RE1RA` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0RA---` | `IsHalt` | Standalone | [`busycoq`&nbsp;#39](https://github.com/ccz181078/busycoq/pull/39) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0RA---` | `IsHalt` | Standalone | [`busycoq`&nbsp;`1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC`](https://github.com/ccz181078/busycoq/pull/39) | Omitted&nbsp;(multi-shard) |
 | `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_1RA---` | `IsHalt` | Standalone | — | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#59](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#72](https://github.com/ccz181078/busycoq/pull/72) | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#73](https://github.com/ccz181078/busycoq/pull/73) | Omitted&nbsp;(multi-shard) |
-| `1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | Omitted&nbsp;(multi-shard) |
-| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;#55](https://github.com/ccz181078/busycoq/pull/55) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA`](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA`](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA`](https://github.com/ccz181078/busycoq/pull/59) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD`](https://github.com/ccz181078/busycoq/pull/72) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | `IsHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA`](https://github.com/ccz181078/busycoq/pull/73) | Omitted&nbsp;(multi-shard) |
+| `1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB0RA_1RC0RD_1LD1LE_1LF0LC_0LD---_1RA1LD`](https://github.com/ccz181078/busycoq/pull/44) | Omitted&nbsp;(multi-shard) |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---` | `IsNotHalt` | Direct&nbsp;(reduction) | [`busycoq`&nbsp;`1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---`](https://github.com/ccz181078/busycoq/pull/55) | Omitted&nbsp;(multi-shard) |
 
 ## Odometer Reduction Equations (7 Examples)
 

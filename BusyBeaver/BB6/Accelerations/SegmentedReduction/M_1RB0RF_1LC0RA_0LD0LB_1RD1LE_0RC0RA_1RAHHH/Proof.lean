@@ -56,8 +56,8 @@ private theorem tm550_eq_target : tm550 = target_tm := by
   | 0, 0 | 0, 1 | 1, 0 | 1, 1 | 2, 0 | 2, 1
   | 3, 0 | 3, 1 | 4, 0 | 4, 1 | 5, 0 | 5, 1 => rfl
 
-/-- Direct 1-hop start-free table isomorphism from core `tm290` (`797:#290 / 608:#217`)
-to `target_tm` (`797:#550 / 608:#417`). -/
+/-- Direct 1-hop start-free table isomorphism from core `tm290` (`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`)
+to `target_tm` (`1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---`). -/
 theorem tableIso_290_to_target :
     ∀ (q : Fin 6) (a : Fin 2),
       target_tm (sigma290To550 q) a = (tm290 q a).map (Counter.conjOut sigma290To550 true) := by

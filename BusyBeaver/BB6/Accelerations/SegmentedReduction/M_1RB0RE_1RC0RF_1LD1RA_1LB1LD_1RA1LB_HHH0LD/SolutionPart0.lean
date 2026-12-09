@@ -11,13 +11,13 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Shared Dominant-Wall Core (`SolutionPart0`) for `797:#324 / 608:#241` (via `#200` bisimulation)
+# Shared Dominant-Wall Core (`SolutionPart0`) for `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` (via `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` bisimulation)
 
-Target machine (`tm324`): `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` (`797:#324 / 608:#241`).
-Bisimilar anchor (`tm`): `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (`797:#200 / 608:#148`).
+Target machine (`tm324`): `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`.
+Bisimilar anchor (`tm`): `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`).
 Exports:
-- `tm`: anchor transition table (`797:#200 / 608:#148`),
-- `tm324`: target transition table (`797:#324 / 608:#241`, bridged to `target_tm` in `is_segmented_cryptid.lean`),
+- `tm`: anchor transition table (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`),
+- `tm324`: target transition table (`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`, bridged to `target_tm` in `is_segmented_cryptid.lean`),
 - `SegMode = {.even, .odd}` (2 strictly nullary constructors), `SegState = SegMode × ℕ × List (Fin 2)`,
 - `ValidSeg`: `10 * tail.length + 400 ≤ wallLen s`,
 - `segsL _ := []`, `segsR`: 2/3-region dominant-wall `[1, 1]^k` (+ `[1]` gadget for `.odd`) + `.wordRun`,
@@ -35,7 +35,7 @@ open BusyBeaver
 
 abbrev zB := ListBlank (Fin 2)
 
-/-- Transition table for anchor machine `797:#200 / 608:#148` (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`). -/
+/-- Transition table for anchor machine `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`). -/
 def tm : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 5, Stmt.write 1 Dir.right)
@@ -51,7 +51,7 @@ def tm : Machine (Fin 2) (Fin 6)
   | 5, 1 => some (some 4, Stmt.write 0 Dir.left)
 
 
-/-- Transition table for `797:#324 / 608:#241` (`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`). -/
+/-- Transition table for `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`. -/
 def tm324 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.right)
@@ -66,7 +66,7 @@ def tm324 : Machine (Fin 2) (Fin 6)
   | 5, 0 => none
   | 5, 1 => some (some 3, Stmt.write 0 Dir.left)
 
-/-- Canonical `#200` `hub0` configuration: state `A = 0` scanning `0`. -/
+/-- Canonical `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` `hub0` configuration: state `A = 0` scanning `0`. -/
 def cfgHub0 (l r : zB) : Cfg (Fin 2) (Fin 6) := ⟨some 0, ⟨0, l, r⟩⟩
 
 /-- Parity modes of the leading `1`-wall (`even` = `1^(2k)`, `odd` = `1^(2k+1)`). -/
@@ -117,11 +117,11 @@ def segsR (s : SegState) : List (SegRegionKind (Fin 2)) :=
   | .even => [.reg [1, 1] s.2.1, .wordRun (bitsToFrames s.2.2)]
   | .odd => [.gadget [1], .reg [1, 1] s.2.1, .wordRun (bitsToFrames s.2.2)]
 
-/-- Direct `#324` configuration evaluator on the blank-left boundary in state `B = 1` scanning `0`. -/
+/-- Direct `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` configuration evaluator on the blank-left boundary in state `B = 1` scanning `0`. -/
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   ⟨some 1, ⟨0, default, evalSegmentedHalf (segsR s)⟩⟩
 
-/-- Synchronized `#200` configuration evaluator in state `A = 0` scanning `0`. -/
+/-- Synchronized `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` configuration evaluator in state `A = 0` scanning `0`. -/
 def evalCfg200 (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   ⟨some 0, ⟨0, default, evalSegmentedHalf (segsR s)⟩⟩
 

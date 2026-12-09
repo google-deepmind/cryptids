@@ -64,7 +64,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 set_option maxRecDepth 4000
 
-/-- Canonical E1 donor machine `#762` (`1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF`). -/
+/-- Canonical E1 donor machine `1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF` (`1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF`). -/
 def tm762 : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 0, Stmt.write 0 Dir.left)

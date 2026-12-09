@@ -40,7 +40,7 @@ abbrev Side6 := ListBlank (Fin 2)
 abbrev Sym2 := Fin 2
 
 -- ============================================================================
--- 1. Machine Definitions (`Sk1Class2_v3.v:TM6, TM5, TM7` / #372, #557, #638)
+-- 1. Machine Definitions (`Sk1Class2_v3.v:TM6, TM5, TM7` / `1RB0RF_1RC0RB_1LD0RA_1LE0LD_1RB0LC_1LA---`, `1RB0RA_1LC0RE_1LD0LC_1RA0LB_1RA0RF_1LE---`, `1RB---_1LC0LA_1LD0LC_1RE0LB_1RF0RE_1LC0RD`)
 -- ============================================================================
 
 def tm372 : Machine (Fin 2) (Fin 6)

@@ -12,11 +12,11 @@ public import BusyBeaver.Bridge
 @[expose] public section
 
 /-!
-# Busy Beaver Holdout `1RB0LB0RC_2LC2LA1RA_1RA1LC---` (Holdout #153)
+# Busy Beaver Holdout `1RB0LB0RC_2LC2LA1RA_1RA1LC---`
 
 This file formalizes the Collatz-like reduction for the 3-state, 3-symbol Busy Beaver holdout
-Turing machine `1RB0LB0RC_2LC2LA1RA_1RA1LC---` (Holdout #153, the mirror-symmetric conjugate
-of holdout #758 analyzed by `@dyuan01` and `@LegionMammal978`).
+Turing machine `1RB0LB0RC_2LC2LA1RA_1RA1LC---` (`1RB0LB0RC_2LC2LA1RA_1RA1LC---`, the mirror-symmetric conjugate
+of `1RB2LC1RC_2LC---2RB_2LA0LB0RA` analyzed by `@dyuan01` and `@LegionMammal978`).
 
 ## Canonical Configuration (`State`)
 

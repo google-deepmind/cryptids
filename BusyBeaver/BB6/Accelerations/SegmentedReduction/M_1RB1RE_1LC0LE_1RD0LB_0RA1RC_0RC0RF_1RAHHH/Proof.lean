@@ -66,7 +66,7 @@ inductive SegMode where
 
 namespace Anchor672
 
-/-- Anchor transition function `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`797:#672 / 608:#507`). -/
+/-- Anchor transition function `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (`1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---`). -/
 def src_tm : Machine (Fin 2) (Fin 6)
   | 0, 0 => some (some 1, Stmt.write 1 Dir.right)
   | 0, 1 => some (some 4, Stmt.write 0 Dir.right)

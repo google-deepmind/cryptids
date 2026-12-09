@@ -927,7 +927,7 @@ private theorem drain_B1_full (k b : ℕ) (r : zB) :
 -- ============================================================================
 
 /--
-Recurrent configuration family for BB(6) Holdout `797:#771 / 608:#585`
+Recurrent configuration family for BB(6) Holdout `1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD`
 (`1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD`). -/
 inductive Inv : Cfg (Fin 2) (Fin 6) → Prop where
   | normal (d a : ℕ) (r : zB) :

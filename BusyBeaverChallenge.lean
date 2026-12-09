@@ -11336,7 +11336,6 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem has_odometer_reduction : HasOdometerReduction target := by sorry
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH
 
 namespace BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
@@ -11350,7 +11349,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH
 
@@ -11365,7 +11363,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH
 
@@ -11380,7 +11377,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH
 
@@ -11395,7 +11391,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH
 
@@ -11410,7 +11405,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH
 
@@ -11425,7 +11419,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH
 
@@ -11440,7 +11433,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH
 
@@ -11455,7 +11447,6 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_stack_cryptid : IsStackCryptid target := by sorry
 theorem has_stack_reduction : HasStackReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH
 
@@ -11998,7 +11989,6 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
 theorem has_odometer_reduction : HasOdometerReduction target := by sorry
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA
 
 namespace BusyBeaver.M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH
@@ -12113,7 +12103,6 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
 theorem has_collatz_reduction : HasCollatzReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
-theorem is_cryptid : IsCryptid target := by sorry
 end BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE
 
 namespace BusyBeaver.M_1RB0LE_0RCHHH_1RD0LA_1RE0RA_0LF1LD_1LC1RF
@@ -12428,7 +12417,6 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
 theorem has_collatz_reduction : HasCollatzReduction target := by sorry
-theorem is_cryptid : IsCryptid target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC
 
 namespace BusyBeaver.M_1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LDHHH_0LB1LA

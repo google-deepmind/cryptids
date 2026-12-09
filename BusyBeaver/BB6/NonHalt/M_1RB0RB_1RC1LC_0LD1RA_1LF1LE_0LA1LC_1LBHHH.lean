@@ -27,7 +27,7 @@ abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 end
 
 abbrev target_tm : Machine (Fin 2) (Fin 6) := target
--- Holdout #117: 1RB0RB_1RC1LC_0LD1RA_1LF1LE_0LA1LC_1LB---
+-- `1RB0RB_1RC1LC_0LD1RA_1LF1LE_0LA1LC_1LB---`: 1RB0RB_1RC1LC_0LD1RA_1LF1LE_0LA1LC_1LB---
 
 def A : Fin 6 := 0
 def B : Fin 6 := 1

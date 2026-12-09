@@ -47,7 +47,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
--- Holdout #663 (608-index 498, 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE)
+-- `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` (608-index 498, 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE)
 -- derived_from: suspects/partial/accelerated/m_1rb0ra_1lc0ra_0lf0ld_1lehhh_0lc0lb_1la0re/has_queried_acceleration.lean
 
 local notation "zB" => ListBlank (Fin 2)

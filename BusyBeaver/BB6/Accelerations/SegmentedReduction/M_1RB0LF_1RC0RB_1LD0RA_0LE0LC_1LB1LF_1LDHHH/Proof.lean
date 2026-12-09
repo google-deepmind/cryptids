@@ -56,7 +56,7 @@ private theorem tm_sib_eq_target : tm613 = target_tm := by
   | 0, 0 | 0, 1 | 1, 0 | 1, 1 | 2, 0 | 2, 1
   | 3, 0 | 3, 1 | 4, 0 | 4, 1 | 5, 0 | 5, 1 => rfl
 
-/-- Direct 1-hop start-free table isomorphism from core `tm207` (`797:#207`) to `target_tm` (`797:#613`). -/
+/-- Direct 1-hop start-free table isomorphism from core `tm207` (`797:`1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---`) to `target_tm` (`797:`1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`). -/
 theorem tableIso_207_to_target :
     ∀ (q : Fin 6) (a : Fin 2),
       target_tm (sigma207To613 q) a = (tm207 q a).map (Counter.conjOut sigma207To613 true) := by

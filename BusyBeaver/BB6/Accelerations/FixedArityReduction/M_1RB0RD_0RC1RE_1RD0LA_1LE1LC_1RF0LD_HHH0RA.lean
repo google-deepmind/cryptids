@@ -14,7 +14,7 @@ Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` pr
 6-state, 2-symbol Busy Beaver holdout
 `1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA`
 (see <https://wiki.bbchallenge.org/wiki/Lucy%27s_Moonlight>)
-(**Lucy's Moonlight**, `cryptid_5`, holdout `#750`, `suspect_86`).
+(**Lucy's Moonlight**, `cryptid_5`, `1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA`, `suspect_86`).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family
 $$C(c, b, a, d) := 0^\infty\,(10)^d\,(1110)^a\,1^b\,10\,(10)^c\,\mathrm{C}{>}\,0^\infty$$

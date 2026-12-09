@@ -14,7 +14,7 @@ Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` pr
 6-state, 2-symbol Busy Beaver holdout
 `1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`
 (see <https://wiki.bbchallenge.org/wiki/Space_Needle>)
-(**Space Needle** / **BMO6**, `cryptid_10`, holdout #486, `suspect_94`).
+(**Space Needle** / **BMO6**, `cryptid_10`, `1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`, `suspect_94`).
 
 Starting from the blank tape (`init []`), the trajectory reaches the canonical configuration family
 $$C(d, k, a, b) := 0^\infty\,1^k\,0\,1^{d+1}\,\mathrm{C}{>}\,1^a\,0\,1^b\,0^\infty$$
