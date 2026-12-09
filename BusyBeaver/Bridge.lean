@@ -94,6 +94,9 @@ instance (priority := high) instNeZeroTwo : @NeZero ℕ Zero.ofOfNat0 2 := Nat.i
 /-- Canonical `NeZero 3` instance for `(3, 3)` Turing machines. -/
 instance (priority := high) instNeZeroThree : @NeZero ℕ Zero.ofOfNat0 3 := Nat.instNeZeroSucc
 
+/-- Canonical `NeZero 5` instance for `(2, 5)` Turing machines. -/
+instance (priority := high) instNeZeroFive : @NeZero ℕ Zero.ofOfNat0 5 := Nat.instNeZeroSucc
+
 /-- Canonical `NeZero 6` instance for `(6, symbols)` Turing machines. -/
 instance (priority := high) instNeZeroSix : @NeZero ℕ Zero.ofOfNat0 6 := Nat.instNeZeroSucc
 
