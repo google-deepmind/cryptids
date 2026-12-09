@@ -48,6 +48,9 @@ constructions and halting proofs:
 8. **Oppermann's Conjecture** (`OppermannConjecture`):
    For every `n ≥ 2` there is a prime strictly between `n ^ 2 - n` and `n ^ 2` and one strictly
    between `n ^ 2` and `n ^ 2 + n` (`oppermann_22`).
+9. **Lemoine's Conjecture** (`LemoineConjecture`):
+   Every odd integer `n ≥ 7` can be written as `p + 2 * q` with `p` and `q` prime
+   (`lemoine_25`).
 -/
 
 @[expose] public section
@@ -780,7 +783,14 @@ def OppermannConjecture : Prop :=
     (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
     (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
 
-/-! ## 11. Catalan–Mersenne Conjecture -/
+/-! ## 11. Lemoine's Conjecture -/
+
+/-- **Lemoine's conjecture** (Emile Lemoine, 1895): every odd integer `n ≥ 7` can be written as
+`p + 2 * q` with `p` and `q` prime. -/
+def LemoineConjecture : Prop :=
+  ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
+
+/-! ## 12. Catalan–Mersenne Conjecture -/
 
 /-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
 def catalanMersenne : ℕ → ℕ

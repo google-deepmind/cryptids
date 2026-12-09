@@ -21,26 +21,37 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
 - **Zero-axiom gate (`comparator/zero_axioms.json`; `permitted_axioms = []`):**
   Specification definitions (`ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`,
   `reference`, `PAProvable`) are quotient-free and axiom-free (`ListBlank` stores a canonical
-  blank-trimmed `List Γ`), and all ten `candidate_fewer_states` theorems together with syntactic
-  `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
-- **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`, `zf_380.json`,
-  `riemann_104.json`, `riemann_95_reduction.json`, `weak_collatz_41_reduction.json`,
-  `weak_collatz_27_reduction.json`, `weak_collatz_17_reduction.json`,
-  `weak_collatz_16_reduction.json`, `weak_collatz_15_reduction.json`;
+  blank-trimmed `List Γ`), and all fifteen `candidate_fewer_states` theorems together with
+  syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
+- **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`,
+  `goldbach_19_reduction.json`, `zf_380.json`, `zf_173_constructive.json`, `riemann_104.json`,
+  `riemann_95_reduction.json`, `riemann_80_reduction.json`, `brocard_26_reduction.json`,
+  `brocard_23_reduction.json`, `weak_collatz_41_reduction.json`, `weak_collatz_27_reduction.json`,
+  `weak_collatz_17_reduction.json`, `weak_collatz_16_reduction.json`,
+  `weak_collatz_15_reduction.json`;
   `permitted_axioms = ["propext", "Quot.sound"]`):**
-  All ten state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
-  `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`),
-  all ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`,
-  `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
+  All fifteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
+  `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `WeakCollatz41`,
+  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF
+  machine-to-proof-search equivalences
+  (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
+  `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
   `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), first-order Peano Arithmetic (`PA`)
   consistency and $\Sigma_1^0$ standard-model adequacy (`Semantics.PA.not_paProvable_false`,
   `Semantics.PA.paHalts_holds_iff_halts`, `Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent`),
-  the `brocard_27` equivalence `Brocard27.halts_brocard27_iff_exists_square`, the
+  the `brocard_27`, `brocard_26`, and `brocard_23` equivalences
+  `Brocard27.halts_brocard27_iff_exists_square`,
+  `Brocard26.Semantics.halts_candidate_iff_exists_square`, and
+  `Brocard23.Semantics.halts_candidate_iff_exists_square`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
   and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
   equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
-  `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
-  `Oppermann22.halts_oppermann22_iff_exists_gap`
+  `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
+  `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
+  equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
+  `Oppermann21.halts_oppermann21_iff_exists_gap`, the `lemoine_25` equivalence
+  `Lemoine25.halts_lemoine25_iff_exists_counterexample`, and the `catalan_mersenne_18`
+  equivalence `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -48,15 +59,18 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 70 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 98 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
-  also uses Markov's Principle), the `brocard_27` equivalence with `¬ BrocardConjecture`, the
+  also uses Markov's Principle), the `brocard_27`, `brocard_26`, and `brocard_23` equivalences with
+  `¬ BrocardConjecture`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
-  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21`
-  equivalence with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
-  `¬ KurepaConjecture`, and the `oppermann_22` equivalence with `¬ OppermannConjecture`
+  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
+  `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
+  `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
+  `¬ OppermannConjecture`, the `lemoine_25` equivalence with `¬ LemoineConjecture`, and the
+  `catalan_mersenne_18` equivalence with `¬ CatalanMersenneConjecture`
   (Markov's Principle).
 -/
 
@@ -82,7 +96,9 @@ private def parseCellStx (numStates : Nat) (cell : String) : TermElabM (TSyntax 
     | _ => throwError "Malformed transition cell: {cell}"
 
 elab "load_machine_rows% " path:str : term <= expectedType? => do
-  let contents ← liftM (m := IO) (IO.FS.readFile path.getString)
+  let sourceFile := System.FilePath.mk (← readThe Lean.Core.Context).fileName
+  let sourceDir := sourceFile.parent.getD "."
+  let contents ← liftM (m := IO) (IO.FS.readFile (sourceDir / path.getString))
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
     if line.isEmpty then none else some line
@@ -344,6 +360,9 @@ namespace Machines
 /-- Rows of `riemann95`. -/ def riemann95Rows : List (List (Option (Fin 2 × Dir × Fin 95))) :=
   load_machine_rows% "artifacts/riemann_95/machine.txt"
 /-- 95-state RH candidate. -/ def riemann95 : Machine 95 2 := Machine.ofRows riemann95Rows
+/-- Rows of `riemann80`. -/ def riemann80Rows : List (List (Option (Fin 2 × Dir × Fin 80))) :=
+  load_machine_rows% "artifacts/riemann_80/machine.txt"
+/-- 80-state RH candidate. -/ def riemann80 : Machine 80 2 := Machine.ofRows riemann80Rows
 /-- Rows of `erdosTernary15`. -/
 def erdosTernary15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "baselines/tables/erdos_ternary_15.txt"
@@ -359,6 +378,16 @@ def brocard27Rows : List (List (Option (Fin 2 × Dir × Fin 27))) :=
   load_machine_rows% "artifacts/brocard_27/machine.txt"
 /-- 27-state Brocard machine. -/
 def brocard27 : Machine 27 2 := Machine.ofRows brocard27Rows
+/-- Rows of `brocard26`. -/
+def brocard26Rows : List (List (Option (Fin 2 × Dir × Fin 26))) :=
+  load_machine_rows% "artifacts/brocard_26/machine.txt"
+/-- 26-state Brocard candidate. -/
+def brocard26 : Machine 26 2 := Machine.ofRows brocard26Rows
+/-- Rows of `brocard23`. -/
+def brocard23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
+  load_machine_rows% "artifacts/brocard_23/machine.txt"
+/-- 23-state Brocard candidate. -/
+def brocard23 : Machine 23 2 := Machine.ofRows brocard23Rows
 /-- Rows of `weakCollatz75`. -/
 def weakCollatz75Rows : List (List (Option (Fin 2 × Dir × Fin 75))) :=
   load_machine_rows% "artifacts/weak_collatz_75/machine.txt"
@@ -404,6 +433,11 @@ def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"
 /-- 22-state Oppermann machine. -/
 def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+/-- Rows of `lemoine25`. -/
+def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
+  load_machine_rows% "artifacts/lemoine_25/machine.txt"
+/-- 25-state Lemoine machine. -/
+def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
 /-- Rows of `catalanMersenne18`. -/
 def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
   load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
@@ -414,6 +448,16 @@ def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
 /-- 173-state ZF candidate. -/
 def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
+/-- Rows of `legendre20`. -/
+def legendre20Rows : List (List (Option (Fin 2 × Dir × Fin 20))) :=
+  load_machine_rows% "artifacts/legendre_20/machine.txt"
+/-- 20-state Legendre machine. -/
+def legendre20 : Machine 20 2 := Machine.ofRows legendre20Rows
+/-- Rows of `oppermann21`. -/
+def oppermann21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/oppermann_21/machine.txt"
+/-- 21-state Oppermann machine. -/
+def oppermann21 : Machine 21 2 := Machine.ofRows oppermann21Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -934,6 +978,11 @@ def OppermannConjecture : Prop :=
     (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
     (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
 
+/-- **Lemoine's conjecture** (Emile Lemoine, 1895): every odd integer `n ≥ 7` can be written
+as `p + 2 * q` with `p` and `q` prime. -/
+def LemoineConjecture : Prop :=
+  ∀ n : ℕ, 7 ≤ n → Odd n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p + 2 * q
+
 /-- The Catalan–Mersenne sequence `c 0 = 2`, `c (n + 1) = 2 ^ (c n) - 1`. -/
 def catalanMersenne : ℕ → ℕ
   | 0 => 2
@@ -1098,6 +1147,19 @@ theorem halts_candidate_iff_not_riemannHypothesis :
 end Semantics
 end Riemann95
 
+namespace Riemann80
+/-- 95-state Riemann Hypothesis reference machine. -/
+abbrev reference : BundledMachine 2 := Machines.riemann95.bundle
+/-- 80-state Riemann Hypothesis candidate machine. -/
+abbrev candidate : BundledMachine 2 := Machines.riemann80.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_not_riemannHypothesis :
+    Halts candidate ↔ ¬ RiemannHypothesis := by sorry
+end Semantics
+end Riemann80
+
 namespace ErdosTernary15
 /-- 15-state Erdős ternary machine (`erdos_ternary_15`, Stérin & Woods 2021). -/
 abbrev erdosTernary15 : Machine 15 2 := Machines.erdosTernary15
@@ -1128,6 +1190,36 @@ theorem halts_brocard27_iff_exists_square :
 theorem halts_brocard27_iff_not_brocard :
     ConjectureMachines.Halts brocard27 ↔ ¬ BrocardConjecture := by sorry
 end Brocard27
+
+namespace Brocard26
+/-- 27-state Brocard reference machine (`brocard_27`). -/
+abbrev reference : BundledMachine 2 := Machines.brocard27.bundle
+/-- 26-state Brocard candidate machine (`brocard_26`). -/
+abbrev candidate : BundledMachine 2 := Machines.brocard26.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_square :
+    Halts candidate ↔ ∃ n : ℕ, 7 < n ∧ IsSquare (n.factorial + 1) := by sorry
+theorem halts_candidate_iff_not_brocard :
+    Halts candidate ↔ ¬ BrocardConjecture := by sorry
+end Semantics
+end Brocard26
+
+namespace Brocard23
+/-- 27-state Brocard reference machine (`brocard_27`). -/
+abbrev reference : BundledMachine 2 := Machines.brocard27.bundle
+/-- 23-state Brocard candidate machine (`brocard_23`). -/
+abbrev candidate : BundledMachine 2 := Machines.brocard23.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_square :
+    Halts candidate ↔ ∃ n : ℕ, 7 < n ∧ IsSquare (n.factorial + 1) := by sorry
+theorem halts_candidate_iff_not_brocard :
+    Halts candidate ↔ ¬ BrocardConjecture := by sorry
+end Semantics
+end Brocard23
 
 namespace WeakCollatz75
 /-- 75-state Weak Collatz machine (`weak_collatz_75`), improving on the unverified 124-state
@@ -1286,6 +1378,41 @@ theorem halts_oppermann22_iff_exists_gap :
 theorem halts_oppermann22_iff_not_oppermann :
     ConjectureMachines.Halts oppermann22 ↔ ¬ OppermannConjecture := by sorry
 end Oppermann22
+
+namespace Legendre20
+/-- 20-state Legendre machine (`legendre_20`, Veljjanoski 2026; primality core adapted from
+Teruhashisama's `goldbach_19`). -/
+abbrev legendre20 : Machine 20 2 := Machines.legendre20
+theorem halts_legendre20_iff_exists_gap :
+    ConjectureMachines.Halts legendre20 ↔
+      ∃ n : ℕ, 1 ≤ n ∧ ∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < (n + 1) ^ 2) := by sorry
+theorem halts_legendre20_iff_not_legendre :
+    ConjectureMachines.Halts legendre20 ↔ ¬ LegendreConjecture := by sorry
+end Legendre20
+
+namespace Oppermann21
+/-- 21-state Oppermann machine (`oppermann_21`, Veljjanoski 2026; primality core adapted from
+Teruhashisama's `goldbach_19`). -/
+abbrev oppermann21 : Machine 21 2 := Machines.oppermann21
+theorem halts_oppermann21_iff_exists_gap :
+    ConjectureMachines.Halts oppermann21 ↔
+      ∃ n : ℕ, 2 ≤ n ∧
+        ((∀ p : ℕ, p.Prime → ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨
+         (∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < n ^ 2 + n))) := by sorry
+theorem halts_oppermann21_iff_not_oppermann :
+    ConjectureMachines.Halts oppermann21 ↔ ¬ OppermannConjecture := by sorry
+end Oppermann21
+
+namespace Lemoine25
+/-- 25-state Lemoine machine (`lemoine_25`). -/
+abbrev lemoine25 : Machine 25 2 := Machines.lemoine25
+theorem halts_lemoine25_iff_exists_counterexample :
+    ConjectureMachines.Halts lemoine25 ↔
+      ∃ n : ℕ, 7 ≤ n ∧ Odd n ∧
+        ∀ p q : ℕ, p.Prime → q.Prime → n ≠ p + 2 * q := by sorry
+theorem halts_lemoine25_iff_not_lemoine :
+    ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture := by sorry
+end Lemoine25
 
 namespace CatalanMersenne18
 /-- 18-state Catalan–Mersenne machine (`catalan_mersenne_18`). -/

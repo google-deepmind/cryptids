@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Lemoine25",
+  "theorem_names": [
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
+    "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
