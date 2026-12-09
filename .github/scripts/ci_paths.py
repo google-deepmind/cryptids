@@ -54,6 +54,12 @@ CRYPTIDS_EXACT = (
     frozenset({
         "Cryptids.lean",
         "Challenge.lean",
+        "ChessChallenge.lean",
+        "docs/chess/m1/reference-v1.json",
+        "docs/chess/m1/source/Chess.lean.txt",
+        "scripts/RunChessM2.lean",
+        "scripts/chess_table_full_20261022/Export.lean",
+        "scripts/chess_table_full_20261022/check_export.py",
         "verify.py",
         ".github/workflows/lean_action_ci.yml",
     })

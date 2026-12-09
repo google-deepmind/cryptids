@@ -1,0 +1,6 @@
+{
+  "challenge_module": "ChessChallenge",
+  "solution_module": "Cryptids.Semantics.ChessTableSeed",
+  "theorem_names": ["ConjectureMachines.Semantics.ChessTableSeed.halts_iff_not_draw"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

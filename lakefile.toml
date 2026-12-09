@@ -37,3 +37,10 @@ name = "BusyBeaverChallenge"
 name = "ZfThirdParty"
 srcDir = "third_party/jamesyc_busybeaver"
 globs = ["ZfThirdParty.+"]
+
+[[lean_lib]]
+name = "ChessChallenge"
+
+[[lean_exe]]
+name = "chess_table_export"
+root = "scripts.chess_table_full_20261022.Export"
