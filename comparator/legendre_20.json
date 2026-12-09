@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Legendre20",
+  "theorem_names": [
+    "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap",
+    "ConjectureMachines.Legendre20.halts_legendre20_iff_not_legendre"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

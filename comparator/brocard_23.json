@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Brocard23",
+  "theorem_names": [
+    "ConjectureMachines.Brocard23.candidate_fewer_states",
+    "ConjectureMachines.Brocard23.candidate_equivalent",
+    "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_exists_square",
+    "ConjectureMachines.Brocard23.Semantics.halts_candidate_iff_not_brocard"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
