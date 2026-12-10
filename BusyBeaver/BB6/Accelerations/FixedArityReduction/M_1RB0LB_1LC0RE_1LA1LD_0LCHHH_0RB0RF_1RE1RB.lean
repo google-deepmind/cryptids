@@ -2342,7 +2342,7 @@ private theorem init_reaches_S0p : ReachesPlus target (init []) (cfg_S0p 0 125 3
   exact h6.trans (accel_T1_mod2 30)
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_S0p 0 125 3, init_reaches_S0p.to_star, mem_S0p_0 125 3⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, h_cond⟩

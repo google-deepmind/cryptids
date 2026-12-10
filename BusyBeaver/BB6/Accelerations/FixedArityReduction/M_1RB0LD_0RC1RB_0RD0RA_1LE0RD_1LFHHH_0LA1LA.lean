@@ -969,7 +969,7 @@ private theorem step_T_halt_ne2 (m : ℕ) (hm : m ≠ 2) :
   · exact step_T_ge5 d
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_P 4 0 11, init_reaches_P, in_ps_P 4 0 11⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩

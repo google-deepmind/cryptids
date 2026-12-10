@@ -679,7 +679,7 @@ private theorem of_in_ps : ∀ cfg, IsInPatternSet ps cfg → ∃ s, cfg = encod
   · exact ⟨.Run (v 0), rfl⟩
 
 /-- Level A closed pattern-set invariant for `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine is_valid_acceleration.isClosedPatternSet encode_in_ps of_in_ps ?_
   intro s hnext
   cases s with
