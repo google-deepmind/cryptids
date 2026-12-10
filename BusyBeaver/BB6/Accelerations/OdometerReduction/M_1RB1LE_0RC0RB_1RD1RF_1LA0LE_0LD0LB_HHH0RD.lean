@@ -29,11 +29,11 @@ mixed-radix bi-stack machine.
 * **Halting doorway:** `next` returns `none` on `.halt l r`, reached when the right-moving head
   encounters a zero-capacity boundary exposing the 3-bit pattern `010`.
 
-See [`artifacts/bb6_mixed_radix_bistack/README.md`][bmo-page]
-for a Beaver Mathematical Olympiad (BMO)-style exposition, empirical trajectory summary, and
+See [`artifacts/bb6_mixed_radix_bistack/README.md`][analysis-page]
+for the complete mathematical problem statement, mixed-radix structure, and
 independent verification commands.
 
-[bmo-page]: ../../../../artifacts/bb6_mixed_radix_bistack/README.md
+[analysis-page]: ../../../../artifacts/bb6_mixed_radix_bistack/README.md
 -/
 
 @[expose] public section
