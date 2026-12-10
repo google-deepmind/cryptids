@@ -3,6 +3,43 @@ version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["Cryptids", "Challenge"]
 
+# These tables are read during Lean elaboration. Declare the exact paths so
+# Lake rebuilds the consuming modules after a table edit and rejects missing
+# tables even with a warm cache. Update both libraries' needs for new tables.
+input_file = [
+  {name = "brocard_23", path = "artifacts/brocard_23/machine.txt", text = true},
+  {name = "brocard_26", path = "artifacts/brocard_26/machine.txt", text = true},
+  {name = "brocard_27", path = "artifacts/brocard_27/machine.txt", text = true},
+  {name = "catalan_mersenne_18", path = "artifacts/catalan_mersenne_18/machine.txt", text = true},
+  {name = "erdos_ternary_14", path = "artifacts/erdos_ternary_14/machine.txt", text = true},
+  {name = "goldbach_19", path = "artifacts/goldbach_19/machine.txt", text = true},
+  {name = "goldbach_21", path = "artifacts/goldbach_21/machine.txt", text = true},
+  {name = "kurepa_19", path = "artifacts/kurepa_19/machine.txt", text = true},
+  {name = "legendre_20", path = "artifacts/legendre_20/machine.txt", text = true},
+  {name = "legendre_21", path = "artifacts/legendre_21/machine.txt", text = true},
+  {name = "lemoine_25", path = "artifacts/lemoine_25/machine.txt", text = true},
+  {name = "odd_perfect_24", path = "artifacts/odd_perfect_24/machine.txt", text = true},
+  {name = "oppermann_21", path = "artifacts/oppermann_21/machine.txt", text = true},
+  {name = "oppermann_22", path = "artifacts/oppermann_22/machine.txt", text = true},
+  {name = "riemann_104", path = "artifacts/riemann_104/machine.txt", text = true},
+  {name = "riemann_80", path = "artifacts/riemann_80/machine.txt", text = true},
+  {name = "riemann_95", path = "artifacts/riemann_95/machine.txt", text = true},
+  {name = "weak_collatz_15", path = "artifacts/weak_collatz_15/machine.txt", text = true},
+  {name = "weak_collatz_16", path = "artifacts/weak_collatz_16/machine.txt", text = true},
+  {name = "weak_collatz_17", path = "artifacts/weak_collatz_17/machine.txt", text = true},
+  {name = "weak_collatz_27", path = "artifacts/weak_collatz_27/machine.txt", text = true},
+  {name = "weak_collatz_41", path = "artifacts/weak_collatz_41/machine.txt", text = true},
+  {name = "weak_collatz_75", path = "artifacts/weak_collatz_75/machine.txt", text = true},
+  {name = "zf_380", path = "artifacts/zf_380/machine.txt", text = true},
+  {name = "erdos_ternary_15", path = "baselines/tables/erdos_ternary_15.txt", text = true},
+  {name = "goldbach_25", path = "baselines/tables/goldbach_25.txt", text = true},
+  {name = "riemann_120", path = "baselines/tables/riemann_120.txt", text = true},
+  {name = "riemann_744", path = "baselines/tables/riemann_744.txt", text = true},
+  {name = "zf_393", path = "baselines/tables/zf_393.txt", text = true},
+  {name = "zf_432", path = "baselines/tables/zf_432.txt", text = true},
+  {name = "zf_173", path = "third_party/jamesyc_busybeaver/machine.txt", text = true},
+]
+
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -22,9 +59,25 @@ rev = "v4.35.0-rc4"
 
 [[lean_lib]]
 name = "Cryptids"
+needs = [
+  "brocard_23", "brocard_26", "brocard_27", "catalan_mersenne_18", "erdos_ternary_14",
+  "goldbach_19", "goldbach_21", "kurepa_19", "legendre_20", "legendre_21", "lemoine_25",
+  "odd_perfect_24", "oppermann_21", "oppermann_22", "riemann_104", "riemann_80", "riemann_95",
+  "weak_collatz_15", "weak_collatz_16", "weak_collatz_17", "weak_collatz_27", "weak_collatz_41",
+  "weak_collatz_75", "zf_380", "erdos_ternary_15", "goldbach_25", "riemann_120", "riemann_744",
+  "zf_393", "zf_432", "zf_173",
+]
 
 [[lean_lib]]
 name = "Challenge"
+needs = [
+  "brocard_23", "brocard_26", "brocard_27", "catalan_mersenne_18", "erdos_ternary_14",
+  "goldbach_19", "goldbach_21", "kurepa_19", "legendre_20", "legendre_21", "lemoine_25",
+  "odd_perfect_24", "oppermann_21", "oppermann_22", "riemann_104", "riemann_80", "riemann_95",
+  "weak_collatz_15", "weak_collatz_16", "weak_collatz_17", "weak_collatz_27", "weak_collatz_41",
+  "weak_collatz_75", "zf_380", "erdos_ternary_15", "goldbach_25", "riemann_120", "riemann_744",
+  "zf_393", "zf_432", "zf_173",
+]
 
 [[lean_lib]]
 name = "BusyBeaver"
