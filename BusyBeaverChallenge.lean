@@ -18455,7 +18455,7 @@ abbrev target : Machine (Fin 2) (Fin 6) :=
 
 /-! ## Pure Mixed-Radix Bi-Stack System -/
 
-/-- Computes `(d, 3 ^ d)` with `d = ⌈log_3(m)⌉` (taking `d = 0` for `m ≤ 1`). -/
+/-- Computes `(d, 3 ^ d)` with `d = ⌈log_3(n)⌉` (taking `d = 0` for `n ≤ 1`). -/
 def ceilLog3 (n : ℕ) : ℕ × ℕ :=
   if n ≤ 1 then
     (0, 1)
@@ -18941,7 +18941,9 @@ def stepTotBase : BaseState → BaseState
 
 def buildR : List ElemR → List RNode
   | [] => []
-  | e :: rest => mkRNode e (buildR rest) :: buildR rest
+  | e :: rest =>
+    let tail := buildR rest
+    mkRNode e tail :: tail
 
 def popFin (l : List (Fin 2)) : Fin 2 × List (Fin 2) :=
   List.casesOn l (0, []) fun b xs => (b, xs)
