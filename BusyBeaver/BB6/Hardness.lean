@@ -12,7 +12,7 @@ public import BusyBeaver.Basic
 This page records *why* the hardest BB(6) holdouts are hard, in the vocabulary the `bbchallenge`
 community uses for [Cryptids](https://wiki.bbchallenge.org/wiki/Cryptids) (Antihydra, Space Needle,
 Lucy's Moonlight), applied uniformly to the machines formalized in this repository. Every
-reduction cited here is kernel-verified (`HasCollatzReduction`, `HasStackReduction`,
+reduction cited here is kernel-verified (`HasFixedArityReduction`, `HasStackReduction`,
 `IsValidAcceleration`), and kernel-checked live-hazard witnesses
 (`highLevelNext s = none` / `next s = none`) and parametric halting residue classes across 22
 core machines (the 21 hard-core machines that have `IsValidAcceleration`, plus
@@ -68,43 +68,43 @@ has not been re-measured with the method of this page, so they carry no verdict 
   (ours): Problem 1; Tetrational
   Hydra-Reset (Racheline / ShiftOv6). Trigger RES + competing sinks; growth tetrational
   ($10 \uparrow\uparrow k$, $N_7 \approx 2.86\times10^{771}$); shield none. undecided type (second
-  known after Racheline's `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`). Status: cryptid; `HasCollatzReduction`; open (on the
+  known after Racheline's `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`). Status: cryptid; `HasFixedArityReduction`; open (on the
   2026-10-24 holdout list).
 * `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE`
   ([`1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE`](./Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.lean))
   (ours): Problem 2; Single-Base
   Exponential Cascade. Trigger EQ (shrinking target) with leaky parity shield; growth linear (mass
   $2k+c$, drift $+2$/cycle); shield leaky (odd-$c$ regime blocks the coincidence). probviously
-  non-halting. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  non-halting. Status: cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE`
   ([`1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE`](./Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.lean))
   (ours): Problem 2; Single-Base
   Exponential Cascade. Trigger EQ with leaky parity shield; growth linear ($2^n$ fuel bursts,
   intermittent resets); shield leaky. probviously non-halting. Status: cryptid;
-  `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE`
   ([`1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE`](./Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.lean))
   (ours): Problem 2; Single-Base
   Exponential Cascade. Trigger EQ with leaky parity shield; growth linear; shield leaky. probviously
-  non-halting. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  non-halting. Status: cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`
   ([`1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`](./Accelerations/FixedArityReduction/M_1RB1LF_0RC1RD_1LA1LD_1LE0RA_HHH1LC_0LA1LA.lean))
   (ours): Problem 4; Single-Base
   Exponential Cascade. Trigger EQ (2-wide window at turnaround); growth exponential
   ($\gamma\approx1.4246$ per era, base 3); shield none. probviously non-halting. Status:
-  cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`
   ([`1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`](./Accelerations/FixedArityReduction/M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.lean))
   (ours): Problem 4; Single-Base
   Exponential Cascade. Trigger EQ (2-wide window); growth exponential ($\gamma\approx1.4589$ per
-  era); shield none. probviously non-halting. Status: cryptid; `HasCollatzReduction`; open (on
+  era); shield none. probviously non-halting. Status: cryptid; `HasFixedArityReduction`; open (on
   the 2026-10-24 holdout list).
 * `1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA`
   ([`1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA`](./Accelerations/FixedArityReduction/M_1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_HHH1RA.lean))
   (ours): Problem 5; Tetrational
   Hydra-Reset (Racheline / ShiftOv6). Trigger EQ (rebound trap); growth exponential
   ($\gamma\approx1.9538$ per era); shield none. probviously non-halting. Status: cryptid;
-  `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 
 ### Shielded single-base exponential cascades
 
@@ -112,57 +112,57 @@ has not been re-measured with the method of this page, so they carry no verdict 
   ([`1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE`](./Accelerations/FixedArityReduction/M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.lean))
   (wiki): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential; shield see family. wiki rediscovery
-  (RobinCodes *Next Steps* list). Status: cryptid / stack cryptid; `HasCollatzReduction`;
+  (RobinCodes *Next Steps* list). Status: cryptid / stack cryptid; `HasFixedArityReduction`;
   open (on the 2026-10-24 holdout list).
 * `1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD`
   ([`1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD`](./Accelerations/FixedArityReduction/M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential (two-base: $2^n$ doubling then $4^n$
   quadrupling, $\times2.3917$ per launch); shield none. probviously non-halting. Status:
-  cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD`
   ([`1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD`](./Accelerations/FixedArityReduction/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential ($4^n$ inner cascades, $(4/3)^k$ sweeps);
   shield partial (odd-$a$ invariant kills 2 of 4 halting rules and 12 of 34 rules). probviously
-  non-halting. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  non-halting. Status: cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB`
   ([`1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB`](./Accelerations/FixedArityReduction/M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ ($2^n$ remainder coincidence); growth exponential ($\times1.4069$
   per cascade); shield partial ($a\ge1$ kills `rule_1_halt`). probviously non-halting. Status:
-  cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`
   ([`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`](./Accelerations/FixedArityReduction/M_1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_HHH0LA.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential (4-counter $3^n$ cascade); shield full
   (odd-$a_H$ parity shield blocks every `closes_H_mid` halt). probviously non-halting; strong
-  `IsDoesNotHalt` candidate. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24
+  `IsDoesNotHalt` candidate. Status: cryptid; `HasFixedArityReduction`; open (on the 2026-10-24
   holdout list).
 * `1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE`
   ([`1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE`](./Accelerations/FixedArityReduction/M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ (second-order coincidence); growth exponential ($2^n$ cascade);
   shield partial (even-$c$ parity shield blocks 99.8% of visits). probviously non-halting. Status:
-  cryptid; `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  cryptid; `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 * `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`
   ([`1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`](./Accelerations/FixedArityReduction/M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.lean))
   (wiki): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential; shield see family. wiki rediscovery
-  (RobinCodes *Next Steps* list). Status: cryptid / stack cryptid; `HasCollatzReduction`;
+  (RobinCodes *Next Steps* list). Status: cryptid / stack cryptid; `HasFixedArityReduction`;
   open (on the 2026-10-24 holdout list).
 * `1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`
   ([`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](./Accelerations/FixedArityReduction/M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential ($\times1.2402$ per step); shield none.
-  probviously non-halting. Status: cryptid; `HasCollatzReduction`; open (on the 2026-10-24
+  probviously non-halting. Status: cryptid; `HasFixedArityReduction`; open (on the 2026-10-24
   holdout list).
 * `1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA`
   ([`1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA`](./Accelerations/FixedArityReduction/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean))
   (ours): Cascade; Single-Base
   Exponential Cascade. Trigger EQ; growth exponential ($2^n$ cascade + base-$3/2$ underflow drain);
   shield partial (exact even-$c$ invariant). probviously non-halting. Status: cryptid;
-  `HasCollatzReduction`; open (on the 2026-10-24 holdout list).
+  `HasFixedArityReduction`; open (on the 2026-10-24 holdout list).
 
 ### Collatz-like stacked cryptids (S2-S5 and their siblings)
 
