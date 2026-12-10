@@ -15,6 +15,8 @@ on:
       - '!BusyBeaver/BB6/NonHalt/**'
       - '!BusyBeaver/BB6/Accelerations/*/M_*.lean'
       - '!BusyBeaver/BB33/M_*.lean'
+      - '!BusyBeaver/BB25/NonHalt/**'
+      - '!BusyBeaver/BB25/Accelerations/*/M_*.lean'
       - '!BusyBeaver/Calculi/**'
       - 'BusyBeaver/Calculi/Counter.lean'
       - '!BusyBeaver.lean'

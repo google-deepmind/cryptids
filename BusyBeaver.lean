@@ -562,6 +562,48 @@ public import BusyBeaver.BB33.M_1RB2LA1LA_2LA0RA2RC_HHH1RB2RA
 public import BusyBeaver.BB33.M_1RB2LC1RC_2LCHHH2RB_2LA0LB0RA
 public import BusyBeaver.BB33.M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA
 
+-- BB(2, 5) FixedArityReduction proofs
+public import BusyBeaver.BB25.Accelerations.FixedArityReduction.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB
+public import BusyBeaver.BB25.Accelerations.FixedArityReduction.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB
+public import BusyBeaver.BB25.Accelerations.FixedArityReduction.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB0LA
+
+-- BB(2, 5) SegmentedReduction proofs
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA4RA1LA3LA_0LA3RB3LB2RBHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LA4LA2RB_2LA3RAHHH0RA1LA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LA4LA2RB_2LA3RBHHH0RA1LA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LA4LA2RB_2LAHHH3LB1RA3RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LAHHH2LB_2LA4RA4RB0RB0LA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LB4LAHHH_2LA0RB1LA2RB0RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA3LBHHH2LB_2LA0LA4RB0RB1LA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RA4LA1RB4RB_1LB2LA3RAHHH0LB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RB3LA4LA1LA_2LB3RAHHH4RA1RB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2RB4LA2RA1LA_2LA4RA3LAHHH3RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3LA1LA2RB2RA_2LA4RA3LB1RAHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3LA3LB0RB0LA_2LA4RB1LB1RAHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3LB4LA0LBHHH_2LA0LA1RB0RA3RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3LBHHH4LA1RB_2LA4LA4LB3RB1RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3RA3RB4LA1LA_1LB2LA1LAHHH1RB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3RB1LA2LA3RA_1LB2RA4RB0LAHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3RB1LB2RAHHH_2LA2RB1LA4LB0RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB1LB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB3RBHHH4RA2RA_2LA2RA3LB4LB1LB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB4LA1RA1RB1LA_2LB3LAHHH4RA2RB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB4RB4RA1LA3LA_1LB2LA3RB2RBHHH
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH0RB0LA2RA_2LB2LA3RA4LB0LB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH3LB4RB0LA_2LB3LA3RB4RA0RA
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH4LB0LA4RA_2LB2LA3RA4LB0RB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB
+public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB
+
+-- BB(2, 5) NonHalt proofs
+public import BusyBeaver.BB25.NonHalt.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH
+
 
 -- BB(6) Halt proofs
 public import BusyBeaver.BB6.Halt.M_1RB0LB_0LC0RE_1LA1LD_0LB1LD_1RA0RF_1RAHHH
@@ -799,7 +841,7 @@ public import BusyBeaver.BB6.NonHalt.M_1RBHHH_1RC1RE_1LD0RC_0RE0LD_1LC0LF_1RA0RF
 Formal Lean 4 specifications and kernel-verified behavioral proofs (`IsHalt`, `IsNotHalt`,
 `IsClosedPatternSet`, `HasCollatzReduction`, `IsClosedStackPatternSet`,
 `HasStackedCollatzReduction`, `HasStackReduction`, `HasOdometerReduction`,
-`HasTransducerReduction`, `IsValidAcceleration`, `CollatzHalts`) for Busy Beaver holdout
-Turing machines (`BB(6)` and `BB(3, 3)`), connected to `ConjectureMachines.Machine` via
-`BusyBeaver.Bridge`.
+`HasTransducerReduction`, `IsWordRunCryptid`, `IsSegmentedCryptid`, `IsValidAcceleration`,
+`CollatzHalts`) for Busy Beaver holdout Turing machines (`BB(6)`, `BB(3, 3)`, and `BB(2, 5)`),
+connected to `ConjectureMachines.Machine` via `BusyBeaver.Bridge`.
 -/
