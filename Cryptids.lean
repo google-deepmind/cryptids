@@ -50,6 +50,8 @@ public import Cryptids.Legendre21
 public import Cryptids.Semantics.Legendre21
 public import Cryptids.Kurepa19
 public import Cryptids.Semantics.Kurepa19
+public import Cryptids.Kurepa18
+public import Cryptids.Semantics.Kurepa18
 public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
 public import Cryptids.Core12
@@ -188,6 +190,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `ConjectureMachines.Kurepa19.halts_kurepa19_iff_exists_dvd`
   (`Halts kurepa19 ↔ ∃ n, 2 < n ∧ n ∣ leftFactorial n`), and
   `ConjectureMachines.Kurepa19.halts_kurepa19_iff_not_kurepa`.
+- `Cryptids.Kurepa18`, `Cryptids.Semantics.Kurepa18` — An 18-state Kurepa machine (`kurepa18`,
+  `19 → 18` states) in which the multiplication and the wrap of the test share one walk back to
+  the start of `N`; constructive proofs of `candidate_equivalent`
+  (`Halts candidate ↔ Halts reference`) and `Semantics.halts_candidate_iff_exists_dvd`, and
+  `Semantics.halts_candidate_iff_not_kurepa`.
 - `Cryptids.Oppermann22`, `Cryptids.Semantics.Oppermann22` — A 22-state machine for Oppermann's
   conjecture (`oppermann22`), built on the primality test of `goldbach_21`, with constructive
   proofs of `Halts oppermann22 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
