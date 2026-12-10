@@ -1,0 +1,15 @@
+{
+  "challenge_module": "BusyBeaverChallenge",
+  "solution_module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD",
+  "theorem_names": [
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.is_valid_acceleration",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.isHalt_iff_acceleration",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.drain_mersenne_into_blank",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.halting_dbl_cone"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
