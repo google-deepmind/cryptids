@@ -640,6 +640,25 @@ ODD_PERFECT_24 = {
 }
 
 
+# A new machine with a reference (`lemoine_25`), checked like `lemoine_25` plus its own
+# pair simulation.
+LEMOINE_24 = {
+    "id": "lemoine_24",
+    "path": "artifacts/lemoine_24",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "lemoine24",
+    "proof_path": "Cryptids/Lemoine24.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 24,
+    "machine_sha256": (
+        "7f20d739ecaf2aa9b054488c0725a070a56762dd8902c2953ffd989eb5d394dd"
+    ),
+    "table_file_sha256": (
+        "7f20d739ecaf2aa9b054488c0725a070a56762dd8902c2953ffd989eb5d394dd"
+    ),
+}
+
+
 @dataclasses.dataclass(frozen=True)
 class Transition:
   write: int
@@ -3137,6 +3156,111 @@ def verify_lemoine_25(machine: Machine, steps: int) -> dict[str, object]:
   }
 
 
+def verify_lemoine_24(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the pair layout and transitions of `Cryptids/Lemoine24.lean`."""
+  proof_text = (ROOT / str(LEMOINE_24["proof_path"])).read_text(encoding="utf-8")
+  assert "theorem halts_lemoine24_iff" in proof_text
+  assert "theorem candidate_equivalent" in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  assert halting == [(21, 0)], f"lemoine_24 halting entries: {halting}"
+  q21 = 21
+
+  def is_prime(x: int) -> bool:
+    return x >= 2 and all(x % d for d in range(2, int(x**0.5) + 1))
+
+  def left_ok(a: int) -> bool:
+    return a % 2 == 1 and is_prime(a)
+
+  def right_ok(b: int) -> bool:
+    return b % 2 == 0 and is_prime(b // 2)
+
+  def layout(h: int, a: int, b: int) -> set[int]:
+    return {h + i for i in range(a + 1)} | {h + a + 2 + i for i in range(b + 1)}
+
+  def advance(a: int, b: int):
+    if a == 0:
+      return None
+    if left_ok(a) and right_ok(b):
+      return (a + b + 1, 1)
+    return (a - 1, b + 1)
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      state = tr.next_state
+      if (
+          state == q21
+          and head in ones
+          and all(x >= head for x in ones)
+          and len(ones) >= 2
+      ):
+        return "event", state, head, t + 1
+    return "limit", state, head, limit
+
+  ones: set[int] = set()
+  head, state, total, events = 0, 0, 0, 0
+  model: tuple[int, int] | None = (6, 1)
+  last_n = 0
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total)
+    total += t
+    if model is None:
+      assert status != "event", "lemoine_24: model halts, machine continues"
+      break
+    if status != "event":
+      assert status == "limit", f"lemoine_24 halted at step {total}"
+      break
+    a, b = model
+    assert ones == layout(head, a, b), (
+        f"lemoine_24 pair event {events} ({a}, {b}): tape mismatch at step {total}"
+    )
+    if events == 0:
+      assert total == 110, f"lemoine_24 boot event at step {total} != 110"
+    last_n = a + b
+    events += 1
+    model = advance(a, b)
+  if steps >= 250_000:
+    assert events >= 15 and last_n >= 13, f"lemoine_24: only {events} events / n={last_n}"
+
+  for b_ce in (7, 9, 13):
+    cells = layout(0, 0, b_ce)
+    status, state, _, t = run(cells, 0, q21, 100)
+    assert (status, state, t) == ("halt", 21, 10), (
+        f"lemoine_24 planted (0, {b_ce}) expected halt in state 21 after 10 steps,"
+        f" got {(status, state, t)}"
+    )
+  for pair, expected in [
+      ((9, 2), (8, 3)),
+      ((7, 4), (12, 1)),
+      ((4, 3), (3, 4)),
+      ((3, 4), (8, 1)),
+      ((5, 2), (4, 3)),
+  ]:
+    cells = layout(0, *pair)
+    status, state, h, _ = run(cells, 0, q21, 50_000)
+    assert status == "event" and cells == layout(h, *expected), (
+        f"lemoine_24 planted {pair} expected {expected}, got status={status}"
+    )
+  return {
+      "steps_simulated": total,
+      "events_verified": events,
+      "last_odd": last_n,
+      "planted_counterexamples_halt": True,
+  }
+
+
 def extract_goldbach_chk0(
     machine: Machine, steps: int, is_candidate: bool
 ) -> dict[str, object]:
@@ -4155,6 +4279,43 @@ def run_verification(
         f" {lemoine_sim['events_verified']} pair events verified on the blank tape"
         f" ({lemoine_sim['steps_simulated']:,} steps, up to odd n={lemoine_sim['last_odd']});"
         " planted counterexamples halt in q2"
+    )
+
+  # Lemoine 24: table, SHA-256, Lean definitions, and simulation.
+  l24spec = LEMOINE_24
+  l24_text = (ROOT / str(l24spec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(l24_text.encode("utf-8")) == l24spec["table_file_sha256"], (
+      "lemoine_24 table file SHA-256 mismatch"
+  )
+  l24m = parse_canonical_machine(l24_text)
+  assert l24m.states == l24spec["states"], f"lemoine_24 state count mismatch: {l24m.states}"
+  assert l24m.sha256 == l24spec["machine_sha256"], (
+      f"lemoine_24 machine SHA-256 mismatch: {l24m.sha256}"
+  )
+  for lean_path in (l24spec["lean_file"], l24spec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(l24spec["lean_def"]),
+            expected_table_path=f"{l24spec['path']}/machine.txt",
+        ).table
+        == l24m.table
+    ), f"{lean_path} lemoine_24 table mismatch"
+  assert "theorem halts_candidate_iff_exists_counterexample" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  lemoine24_sim = verify_lemoine_24(l24m, steps)
+  report["candidates"]["lemoine_24"] = {
+      "states": l24m.states,
+      "machine_sha256": l24m.sha256,
+  }
+  report["simulations"]["lemoine_24"] = lemoine24_sim
+  if verbose:
+    print(
+        f"[PASS] Lemoine 24 ({l24m.states} states, SHA-256 {l24m.sha256[:16]}...):"
+        f" {lemoine24_sim['events_verified']} pair events verified on the blank tape"
+        f" ({lemoine24_sim['steps_simulated']:,} steps, up to odd n={lemoine24_sim['last_odd']});"
+        " planted counterexamples halt in state 21"
     )
 
   # Catalan-Mersenne: table, SHA-256, Lean definitions, and simulation.

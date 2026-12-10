@@ -60,6 +60,9 @@
     "ConjectureMachines.Legendre20.halts_legendre20_iff_exists_gap",
     "ConjectureMachines.Oppermann21.halts_oppermann21_iff_exists_gap",
     "ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample",
+    "ConjectureMachines.Lemoine24.candidate_fewer_states",
+    "ConjectureMachines.Lemoine24.candidate_equivalent",
+    "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_exists_counterexample",
     "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite",
     "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
   ],

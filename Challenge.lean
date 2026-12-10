@@ -21,18 +21,18 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
 - **Zero-axiom gate (`comparator/zero_axioms.json`; `permitted_axioms = []`):**
   Specification definitions (`ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`,
   `reference`, `PAProvable`) are quotient-free and axiom-free (`ListBlank` stores a canonical
-  blank-trimmed `List Γ`), and all fifteen `candidate_fewer_states` theorems together with
+  blank-trimmed `List Γ`), and all sixteen `candidate_fewer_states` theorems together with
   syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
 - **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`,
   `goldbach_19_reduction.json`, `zf_380.json`, `zf_173_constructive.json`, `riemann_104.json`,
   `riemann_95_reduction.json`, `riemann_80_reduction.json`, `brocard_26_reduction.json`,
   `brocard_23_reduction.json`, `weak_collatz_41_reduction.json`, `weak_collatz_27_reduction.json`,
   `weak_collatz_17_reduction.json`, `weak_collatz_16_reduction.json`,
-  `weak_collatz_15_reduction.json`;
+  `weak_collatz_15_reduction.json`, `lemoine_24_reduction.json`;
   `permitted_axioms = ["propext", "Quot.sound"]`):**
-  All fifteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
+  All sixteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
   `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `WeakCollatz41`,
-  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`), all ZF
+  `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`, `Lemoine24`), all ZF
   machine-to-proof-search equivalences
   (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
   `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
@@ -49,10 +49,11 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `Kurepa19.halts_kurepa19_iff_exists_dvd`, the `oppermann_22` equivalence
   `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
   equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
-  `Oppermann21.halts_oppermann21_iff_exists_gap`, the `lemoine_25` equivalence
-  `Lemoine25.halts_lemoine25_iff_exists_counterexample`, the `catalan_mersenne_18` equivalence
-  `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, and the `odd_perfect_24`
-  equivalence `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`
+  `Oppermann21.halts_oppermann21_iff_exists_gap`, the `lemoine_25` and `lemoine_24` equivalences
+  `Lemoine25.halts_lemoine25_iff_exists_counterexample` and
+  `Lemoine24.Semantics.halts_candidate_iff_exists_counterexample`, the `catalan_mersenne_18`
+  equivalence `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, and the
+  `odd_perfect_24` equivalence `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -60,7 +61,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 101 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 105 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
@@ -70,7 +71,8 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
   `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
   `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
-  `¬ OppermannConjecture`, the `lemoine_25` equivalence with `¬ LemoineConjecture`, the
+  `¬ OppermannConjecture`, the `lemoine_25` and `lemoine_24` equivalences with
+  `¬ LemoineConjecture`, the
   `catalan_mersenne_18` equivalence with `¬ CatalanMersenneConjecture`, and the `odd_perfect_24`
   equivalences with `∃ n, Odd n ∧ Nat.Perfect n` (`Nat.Perfect` uses `Classical.choice`) and with
   `¬ OddPerfectConjecture` (Markov's Principle).
@@ -440,6 +442,11 @@ def lemoine25Rows : List (List (Option (Fin 2 × Dir × Fin 25))) :=
   load_machine_rows% "artifacts/lemoine_25/machine.txt"
 /-- 25-state Lemoine machine. -/
 def lemoine25 : Machine 25 2 := Machine.ofRows lemoine25Rows
+/-- Rows of `lemoine24`. -/
+def lemoine24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
+  load_machine_rows% "artifacts/lemoine_24/machine.txt"
+/-- 24-state Lemoine machine. -/
+def lemoine24 : Machine 24 2 := Machine.ofRows lemoine24Rows
 /-- Rows of `catalanMersenne18`. -/
 def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
   load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
@@ -1432,6 +1439,23 @@ theorem halts_lemoine25_iff_exists_counterexample :
 theorem halts_lemoine25_iff_not_lemoine :
     ConjectureMachines.Halts lemoine25 ↔ ¬ LemoineConjecture := by sorry
 end Lemoine25
+
+namespace Lemoine24
+/-- 25-state Lemoine reference machine (`lemoine_25`). -/
+abbrev reference : BundledMachine 2 := Machines.lemoine25.bundle
+/-- 24-state Lemoine candidate machine (`lemoine_24`). -/
+abbrev candidate : BundledMachine 2 := Machines.lemoine24.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_counterexample :
+    Halts candidate ↔
+      ∃ n : ℕ, 7 ≤ n ∧ Odd n ∧
+        ∀ p q : ℕ, p.Prime → q.Prime → n ≠ p + 2 * q := by sorry
+theorem halts_candidate_iff_not_lemoine :
+    Halts candidate ↔ ¬ LemoineConjecture := by sorry
+end Semantics
+end Lemoine24
 
 namespace CatalanMersenne18
 /-- 18-state Catalan–Mersenne machine (`catalan_mersenne_18`). -/

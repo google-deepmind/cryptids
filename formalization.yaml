@@ -23,7 +23,8 @@ project:
     Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
     November 2026), Oppermann's conjecture (new 22- and 21-state machines
     oppermann_22 and oppermann_21, November and December 2026), Lemoine's
-    conjecture (a 25-state machine lemoine_25, December 2026), the
+    conjecture (25 -> 24 states: a 25-state machine lemoine_25, December 2026,
+    and the 24-state machine lemoine_24), the
     Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
     December 2026), and the odd perfect number conjecture (Pascal Ochem's
     24-state machine odd_perfect_24, November 2026),
@@ -281,6 +282,17 @@ sources:
       by every appended cell, so the test of n!/8 runs inside the multiplication; constructive
       halting equivalence with brocard_27 and zero-axiom state-count comparison
       (Cryptids/Brocard23.lean, Cryptids/Semantics/Brocard23.lean).
+  - title: "24-state Lemoine Turing machine (lemoine_24)"
+    authors:
+      - "Alex Gu"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Obtained with an internal agent harness using Claude Opus 5.5. New 24-state machine
+      (artifacts/lemoine_24/machine.txt) on the counter-tape primality kernel of goldbach_21 with
+      divisor step 2: the left block passes exactly on odd primes and the right block exactly on
+      twice a prime; constructive halting equivalence with lemoine_25 and zero-axiom state-count
+      comparison (Cryptids/Lemoine24.lean, Cryptids/Semantics/Lemoine24.lean).
   - title: "On the existence of cycles of given length in integer sequences like x_{n+1} = x_n / 2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise"
     authors:
       - "Corrado Böhm"
@@ -520,22 +532,22 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all fifteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all sixteen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All fifteen
+    zero axioms ([], audited via comparator/zero_axioms.json). All sixteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
-    weak_collatz_15), all four ZF machine-to-proof-search equivalences (zf_393,
+    weak_collatz_15, lemoine_24), all four ZF machine-to-proof-search equivalences (zf_393,
     zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
     brocard_26, and brocard_23 square equivalences, the weak_collatz_75,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
-    equivalences, the lemoine_25 counterexample equivalence, the
+    equivalences, the lemoine_25 and lemoine_24 counterexample equivalences, the
     catalan_mersenne_18 composite equivalence, and the odd_perfect_24 divisor-sum
-    equivalence (60 theorems total) are proved constructively using at most
+    equivalence (63 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -583,7 +595,10 @@ status:
     The 25-state machine lemoine_25 satisfies Halts lemoine25 <-> ∃ n, 7 ≤ n ∧ Odd n ∧
     ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q constructively (Cryptids/Lemoine25.lean,
     Cryptids/Semantics/Lemoine25.lean), and Halts lemoine25 <-> ¬ LemoineConjecture with
-    Markov's Principle. The 18-state machine catalan_mersenne_18 satisfies Halts
+    Markov's Principle. The 24-state machine lemoine_24 satisfies Halts lemoine24 <->
+    Halts lemoine25 constructively (Cryptids/Lemoine24.lean), hence the same counterexample
+    equivalence constructively and Halts lemoine24 <-> ¬ LemoineConjecture with Markov's
+    Principle (Cryptids/Semantics/Lemoine24.lean). The 18-state machine catalan_mersenne_18 satisfies Halts
     catalanMersenne18 <-> ∃ n, ¬ (catalanMersenne n).Prime constructively
     (Cryptids/CatalanMersenne18.lean, Cryptids/Semantics/CatalanMersenne18.lean), and
     Halts catalanMersenne18 <-> ¬ CatalanMersenneConjecture with Markov's Principle.
@@ -1079,6 +1094,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/lemoine_25.json"
+    - declaration: "ConjectureMachines.Lemoine24.candidate_fewer_states"
+      file: "Cryptids/Lemoine24.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Lemoine24.candidate_equivalent"
+      file: "Cryptids/Lemoine24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/lemoine_24_reduction.json"
+    - declaration: "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_exists_counterexample"
+      file: "Cryptids/Semantics/Lemoine24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/lemoine_24.json"
+    - declaration: "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_not_lemoine"
+      file: "Cryptids/Semantics/Lemoine24.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/lemoine_24.json"
     - declaration: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite"
       file: "Cryptids/Semantics/CatalanMersenne18.lean"
       sorry_count: 0
@@ -1553,6 +1588,22 @@ alignment:
     - source: "lemoine_25 <-> ¬ LemoineConjecture"
       lean: "ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine"
       module: "Cryptids.Semantics.Lemoine25"
+      status: "proved"
+    - source: "lemoine_24 <-> ∃ w, ¬ HasLemoinePair (2 * w + 7)"
+      lean: "ConjectureMachines.Lemoine24.halts_lemoine24_iff"
+      module: "Cryptids.Lemoine24"
+      status: "proved"
+    - source: "lemoine_24 <-> lemoine_25"
+      lean: "ConjectureMachines.Lemoine24.candidate_equivalent"
+      module: "Cryptids.Lemoine24"
+      status: "proved"
+    - source: "lemoine_24 <-> ∃ n ≥ 7, Odd n ∧ ∀ p q, p.Prime -> q.Prime -> n ≠ p + 2 * q"
+      lean: "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_exists_counterexample"
+      module: "Cryptids.Semantics.Lemoine24"
+      status: "proved"
+    - source: "lemoine_24 <-> ¬ LemoineConjecture"
+      lean: "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_not_lemoine"
+      module: "Cryptids.Semantics.Lemoine24"
       status: "proved"
     - source: "catalan_mersenne_18 <-> ∃ n, ¬ IsPrime (catalanMersenne n)"
       lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff"
