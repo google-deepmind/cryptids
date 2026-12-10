@@ -13,8 +13,8 @@ omitted.
 
 | Subdirectory / File | Scope | Count | Link |
 | :--- | :--- | :---: | :--- |
-| [`Accelerations/FixedArityReduction/`](./Accelerations/FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`, `IsCryptid`) | `3` | [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md) |
-| [`Accelerations/SegmentedReduction/`](./Accelerations/SegmentedReduction/README.md) | Partitioned `≤ 3`-region segmented half-tape schemas (`IsSegmentedCryptid`) | `32` | [`SegmentedReduction/README.md`](./Accelerations/SegmentedReduction/README.md) |
+| [`Accelerations/FixedArityReduction/`](./Accelerations/FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`) | `3` | [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md) |
+| [`Accelerations/SegmentedReduction/`](./Accelerations/SegmentedReduction/README.md) | Partitioned `≤ 3`-region segmented half-tape schemas (`HasSegmentedReduction`) | `32` | [`SegmentedReduction/README.md`](./Accelerations/SegmentedReduction/README.md) |
 | [`NonHalt/`](./NonHalt/) | Kernel-verified non-halting holdouts (`IsNotHalt`) via `BusyBeaver.Calculi.RuleTableHalt` | `1` | See table below |
 
 ## Resolved `BB(2, 5)` Machines
@@ -28,14 +28,14 @@ omitted.
 1. ***Hydra* (`1RB3RB---3LA1RA_2LA3RA4LB0LB0LA`, Holdout `#30`)** — Analyzed by Daniel Yuan in
    April 2024 ([Wiki: `Hydra`](https://wiki.bbchallenge.org/wiki/Hydra)). Reaches
    `C(a, b) = 0^∞ A> 0 2 0^a 3^b 2 0^∞` at `C(3, 0)` in 20 steps with the classic Mahler-`3/2`
-   2-counter map (`IsClosedPatternSet`, `HasCollatzReduction`, `IsCryptid`, `IsValidAcceleration`).
+   2-counter map (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`).
 2. ***Suspect 52* (`1RB3LA1LA1RA1RA_2LB2RA---4RB1LB`, Holdout `#05`) & Near-Twin (`#04`)** —
    *Suspect 52* ([Wiki](https://wiki.bbchallenge.org/wiki/1RB3LA1LA1RA1RA_2LB2RA---4RB1LB)) reduces
    to 2-counter state `A(x + 1, b, c)` governed by the exponential thresholds
-   $B_k = 2^{k+1} - k - 7$ and $S_k = 2^{k+1} - 2k - 10$ (`IsValidAcceleration`, `IsCryptid`); its
+   $B_k = 2^{k+1} - k - 7$ and $S_k = 2^{k+1} - 2k - 10$ (`IsValidAcceleration`); its
    single-cell neighbor `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB` (`#04`) admits a 5-pattern Level A
-   closure (`IsClosedPatternSet`, `HasCollatzReduction`, `IsCryptid`).
+   closure (`IsClosedPatternSet`, `HasCollatzReduction`).
 3. ***Bonus Cryptid* (`1RB3RB---3LA1RA_2LA3RA4LB0LB1LB`, Holdout `#29`) & Segmented Family** —
    Neighbor of *Hydra* (`B4 = 1LB` vs `0LA`; [Wiki: `Bonus_Cryptid`](https://wiki.bbchallenge.org/wiki/Bonus_Cryptid))
-   and 31 novel segmented-reduction proofs (`IsSegmentedCryptid`), including the two exact conjugate
+   and 31 novel segmented-reduction proofs (`HasSegmentedReduction`), including the two exact conjugate
    pairs `#16`/`#28` and `#19`/`#23`.

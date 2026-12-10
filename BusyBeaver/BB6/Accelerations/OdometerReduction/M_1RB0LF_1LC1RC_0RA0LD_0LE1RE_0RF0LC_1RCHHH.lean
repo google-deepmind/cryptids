@@ -8,7 +8,7 @@ public import BusyBeaver.Bridge
 import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH.Proof
 
 /-!
-# Busy Beaver Machine `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` — `IsOdometerCryptid`
+# Busy Beaver Machine `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` — `HasOdometerReduction`
 -/
 
 @[expose] public section
@@ -31,8 +31,8 @@ private theorem target_eq_target_tm : target = target_tm := by
   | 0, 0 | 0, 1 | 1, 0 | 1, 1 | 2, 0 | 2, 1
   | 3, 0 | 3, 1 | 4, 0 | 4, 1 | 5, 0 | 5, 1 => rfl
 
-/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` admits a verified `IsOdometerCryptid`. -/
-theorem is_odometer_cryptid : IsOdometerCryptid target :=
-  target_eq_target_tm ▸ is_odometer_cryptid_tm
+/-- `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` admits a verified `HasOdometerReduction`. -/
+theorem has_odometer_reduction : HasOdometerReduction target :=
+  target_eq_target_tm ▸ has_odometer_reduction_tm
 
 end BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH

@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB3LA1LA1RA1RA_2LB2RA---4RB1LB`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, `IsCryptid`, and `IsValidAcceleration`
+Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration`
 proofs for the 2-state, 5-symbol Busy Beaver holdout `1RB3LA1LA1RA1RA_2LB2RA---4RB1LB`
 (see <https://wiki.bbchallenge.org/wiki/1RB3LA1LA1RA1RA_2LB2RA---4RB1LB>).
 
@@ -4459,7 +4459,7 @@ theorem is_valid_acceleration : IsValidAcceleration target start encode next := 
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start :=
   is_valid_acceleration.isHalt_iff
 
-/-! ## Level A: Closed `TapePatternSet` (`HasCollatzReduction`, `IsCryptid`) -/
+/-! ## Level A: Closed `TapePatternSet` (`HasCollatzReduction`) -/
 
 /-- Tape pattern for $A(x + 1, b, 1)$. -/
 def pat_A1 : TapePattern (Fin 5) (Fin 2) :=
@@ -4516,8 +4516,5 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
 theorem has_collatz_reduction : HasCollatzReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- `target` admits a compact closed `TapePatternSet` cryptid certificate (`ps.length ≤ 16`). -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB

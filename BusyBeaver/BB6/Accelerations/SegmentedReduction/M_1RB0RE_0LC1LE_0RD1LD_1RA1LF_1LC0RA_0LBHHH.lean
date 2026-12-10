@@ -8,7 +8,7 @@ public import BusyBeaver.Bridge
 import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH.Proof
 
 /-!
-# Busy Beaver Machine `1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---` — `IsSegmentedCryptid`
+# Busy Beaver Machine `1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---` — `HasSegmentedReduction`
 -/
 
 @[expose] public section
@@ -32,8 +32,8 @@ private theorem target_eq_target_tm : target = target_tm := by
   | 3, 0 | 3, 1 | 4, 0 | 4, 1 | 5, 0 | 5, 1 => rfl
 
 /-- `1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---` admits a verified
-`IsSegmentedCryptid`. -/
-theorem is_segmented_cryptid : IsSegmentedCryptid target :=
-  target_eq_target_tm ▸ is_segmented_cryptid_tm
+`HasSegmentedReduction`. -/
+theorem has_segmented_reduction : HasSegmentedReduction target :=
+  target_eq_target_tm ▸ has_segmented_reduction_tm
 
 end BusyBeaver.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH

@@ -17,7 +17,7 @@ import Mathlib.Tactic.Zify
 /-!
 # Busy Beaver Holdout `1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD`
 
-Formal `IsWordRunCryptid` proof for the 6-state, 2-symbol Busy Beaver holdout
+Formal `HasWordRunReduction` proof for the 6-state, 2-symbol Busy Beaver holdout
 `1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD`.
 -/
 
@@ -1881,7 +1881,7 @@ end
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by
+theorem has_word_run_reduction : HasWordRunReduction target := by
   rw [target_eq_target_tm]
   refine ⟨WordMode, TokL, TokR, 0, 0, specL, specR, ValidState, evalCfg, stepMacro,
     by decide, by decide, by decide, by decide,

@@ -13,9 +13,9 @@ public import BusyBeaver.WordRunStack
 @[expose] public section
 
 /-!
-# Busy Beaver Machine `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` (`IsSegmentedCryptid`)
+# Busy Beaver Machine `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` (`HasSegmentedReduction`)
 
-Formal `IsClosedSegmentedSystem` and `IsSegmentedCryptid` proofs for
+Formal `IsClosedSegmentedSystem` and `HasSegmentedReduction` proofs for
 `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` (`target`).
 -/
 
@@ -715,7 +715,7 @@ private theorem segmented_system_closed (s : SegState) (_ : ValidSeg s) :
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone) :=
   segmented_step_sound s.1 s.2.1 s.2.2
 /-- Explicit `IsClosedSegmentedSystem` witness for `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`. -/
-theorem is_closed_segmented_system :
+private theorem is_closed_segmented_system :
     IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
   rw [target_eq_target_tm]
   exact ⟨by decide, by decide, fun m => by cases m <;> simp [modes],
@@ -727,7 +727,7 @@ theorem is_closed_segmented_system :
     segmented_system_closed⟩
 
 /-- Segmented cryptid certificate for `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`. -/
-theorem is_segmented_cryptid : IsSegmentedCryptid target :=
+theorem has_segmented_reduction : HasSegmentedReduction target :=
   ⟨SegState, SegMode, modes, ValidSeg, modeOf, segsL, segsR, evalCfg, is_closed_segmented_system⟩
 
 end BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH

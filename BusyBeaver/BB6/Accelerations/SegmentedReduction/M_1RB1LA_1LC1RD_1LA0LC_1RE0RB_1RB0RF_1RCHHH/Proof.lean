@@ -12,7 +12,7 @@ public import BusyBeaver.WordRunStack
 public import BusyBeaver.Calculi.ProofKit
 
 /-!
-# Busy Beaver Machine `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`, `BusyBeaver.ProofKit`
 and defines `target_tm` for `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---`. Do not modify the trusted
@@ -1175,7 +1175,7 @@ theorem init_inv_mode0 : ∃ c, ((init []) [target_tm]⊢⁺ c) ∧ Inv c := by
   refine ⟨Conf [false, false] (rdata [true]), h1, ?_⟩
   exact Inv.mode0 [false, false] [true] (by decide) (by decide) (by decide)
 
-/-! ## `IsSegmentedCryptid` Witness Packaging -/
+/-! ## `HasSegmentedReduction` Witness Packaging -/
 
 inductive SegMode where
   | mode0
@@ -1369,7 +1369,7 @@ theorem segmented_system_closed (s : SegState) (h : ValidSeg s) :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState
     SegMode
     ValidSeg

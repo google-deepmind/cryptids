@@ -424,7 +424,7 @@ theorem walkWordLeft {Γ Λ : Type*} [DecidableEq Γ] [DecidableEq Λ]
       exact Counter.multiStep_trans M _ _ _ s (s * k) h1 h2
 
 /-!
-### Segmented `oWord`/`oneWord`/`encOne` & `IsSegmentedCryptid` Bridges
+### Segmented `oWord`/`oneWord`/`encOne` & `HasSegmentedReduction` Bridges
 -/
 
 /-- Non-empty `1`-run `1^(d+1)` defined by structural recursion. -/
@@ -681,7 +681,7 @@ theorem pairRegions_wellFormed {Γ : Type*} [Nonempty Γ] (rs : List (SegRegionK
   refine ⟨by simp [pairRegions], ?_⟩
   simpa [pairRegions] using pairBits_wellFormed (rs.flatMap evalSegRegion)
 
-/-- Bridge from google3 `IsSegmentedCryptid` components to `BusyBeaver.IsSegmentedCryptid`,
+/-- Bridge from google3 `HasSegmentedReduction` components to `BusyBeaver.HasSegmentedReduction`,
     preserving `evalSegmentedHalf` while normalizing regions via `pairRegions` for `WellFormed`. -/
 theorem isSegmentedCryptid_of_google3 {k : ℕ} {Λ : Type*} [Inhabited Λ]
     {M : Machine (Fin (k + 2)) Λ}
@@ -718,7 +718,7 @@ theorem isSegmentedCryptid_of_google3 {k : ℕ} {Λ : Type*} [Inhabited Λ]
     (hclosed : ∀ s, ValidSeg s →
       ∃ cfg', ReachesPlus M (evalCfg s) cfg' ∧
         ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step M cfg').isNone)) :
-    IsSegmentedCryptid M := by
+    HasSegmentedReduction M := by
   rcases hmodes with ⟨modes, hm1, hm8, hm_all⟩
   let segsL' : SegState → List (SegRegionKind (Fin (k + 2))) := fun s => pairRegions (segsL s)
   let segsR' : SegState → List (SegRegionKind (Fin (k + 2))) := fun s => pairRegions (segsR s)
@@ -745,7 +745,7 @@ theorem isSegmentedCryptid_of_google3 {k : ℕ} {Λ : Type*} [Inhabited Λ]
     · exact Or.inl (isNowhereDenseHalf_of_family heqR hR)
     · exact Or.inr (fun s hs => by simpa only [heqR s] using hR s hs)
 
-/-- Generic `IsSegmentedCryptid` constructor from a `SegModeSpec` table and `SegStepOut`. -/
+/-- Generic `HasSegmentedReduction` constructor from a `SegModeSpec` table and `SegStepOut`. -/
 theorem isSegmentedCryptid_of_modeSpec {k : ℕ} {Λ SegState Mode : Type} [Inhabited Λ]
     {M : Machine (Fin (k + 2)) Λ}
     (ValidSeg : SegState → Prop)
@@ -768,7 +768,7 @@ theorem isSegmentedCryptid_of_modeSpec {k : ℕ} {Λ SegState Mode : Type} [Inha
     (halignR : IsNowhereDenseHalf ValidSeg segsR ∨ ∀ m : Mode, (modeSpec m).vR = .id [])
     (s₀ : SegState) (hs₀ : ValidSeg s₀) (hinit : (init []) [M]⊢⁺ evalCfg s₀)
     (hclosed : ∀ s, ValidSeg s → SegStepOut M ValidSeg evalCfg (evalCfg s)) :
-    IsSegmentedCryptid M := by
+    HasSegmentedReduction M := by
   refine isSegmentedCryptid_of_google3 SegState Mode ValidSeg modeOf segsL segsR evalCfg
     ⟨modes, hm1, hm8, hm_all⟩ hlen ?_ hdense ?_ ?_ ⟨s₀, hs₀, hinit⟩ hclosed
   · intro m

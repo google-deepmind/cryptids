@@ -8,9 +8,9 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 /-!
-# Busy Beaver Machine `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB` (`IsCryptid`)
+# Busy Beaver Machine `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsCryptid` proofs for the 2-state,
+Formal `IsClosedPatternSet` and `HasCollatzReduction` proofs for the 2-state,
 5-symbol Busy Beaver holdout `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB` (near-twin of Suspect 52).
 -/
 
@@ -706,8 +706,5 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
 theorem has_collatz_reduction : HasCollatzReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- `target` admits a compact closed `TapePatternSet` cryptid certificate (`ps.length ≤ 16`). -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB

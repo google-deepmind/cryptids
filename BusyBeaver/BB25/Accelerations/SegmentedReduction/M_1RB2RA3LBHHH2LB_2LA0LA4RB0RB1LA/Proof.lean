@@ -11,8 +11,8 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Machine `1RB2RA3LB---2LB_2LA0LA4RB0RB1LA` — `is_segmented_cryptid`
-(`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB2RA3LB---2LB_2LA0LA4RB0RB1LA` — `has_segmented_reduction`
+(`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB2RA3LB---2LB_2LA0LA4RB0RB1LA`. Do not modify the trusted
@@ -732,7 +732,7 @@ theorem segmented_system_closed (s : SegState) (hv : ValidSeg s) :
     rcases step_none_halts s hv hsm with ⟨cfg', hp, hn⟩
     exact ⟨cfg', hp, Or.inr hn⟩
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState SegMode ValidSeg modeOf segsL segsR
     evalCfg
     ⟨[.lA, .lB, .rA, .rB], by decide, by decide,

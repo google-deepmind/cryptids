@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 Shared word-run stack encoding identities, Kraft–McMillan nowhere-density
 theorems, frame-progress lemmas, and ratio walk helpers used by `BB(6)`
-`IsWordRunCryptid` proofs.
+`HasWordRunReduction` proofs.
 -/
 
 @[expose] public section
