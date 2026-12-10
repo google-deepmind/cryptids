@@ -3131,7 +3131,75 @@ private theorem step_init_nontrivial :
       h11))))))))))
 
 /-- `target` satisfies `HasOdometerReduction`. -/
-private theorem has_odometer_reduction : HasOdometerReduction target := by
+private theorem has_unguarded_odometer_reduction :
+    ∃ (OdomTok : Type)
+    (side : OdomSide)
+    (q_R : List OdomTok → Fin 6)
+    (q_L : Fin 6)
+    (pfx_R pfx_L odomBase : List (Fin 2))
+    (odomWord : OdomTok → List (Fin 2))
+    (encOdom : List OdomTok → ListBlank (Fin 2))
+    (cap : List OdomTok → ℕ)
+    (dec : List OdomTok → List OdomTok)
+    (decPfx : List OdomTok → List (Fin 2))
+    (drain : List OdomTok → List (Fin 2))
+    (IsInOdomSystem : Cfg (Fin 2) (Fin 6) → Prop),
+    (∃ toks : List OdomTok, 2 ≤ toks.length ∧ toks.length ≤ 6 ∧ ∀ t : OdomTok, t ∈ toks) ∧
+    odomBase ≠ [] ∧
+    (∀ t : OdomTok, 2 ≤ (odomWord t).length) ∧
+    encOdom [] = ListBlank.append odomBase default ∧
+    (∀ t stk, encOdom (t :: stk) = ListBlank.append (odomWord t) (encOdom stk)) ∧
+    (∃ t : ListBlank (Fin 2), ∀ stk : List OdomTok, encOdom stk ≠ t) ∧
+    cap [] = 0 ∧
+    (∃ (t_inc t_even t_div : OdomTok) (b : ℕ) (blk_inc blk_div : List (Fin 2)),
+      2 ≤ b ∧ 2 ≤ blk_inc.length ∧ 2 ≤ blk_div.length ∧
+      (∀ stk, cap (t_inc :: stk) = 2 * cap stk + 1) ∧
+      (∀ stk, cap (t_even :: stk) = 2 * cap stk) ∧
+      (∀ stk, cap (t_div :: stk) = cap stk / b) ∧
+      (∀ stk w,
+        ReachesPlus target
+          (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.append blk_inc w))
+          (evalOdomR side (q_R (t_inc :: stk)) pfx_R (encOdom (t_inc :: stk)) w)) ∧
+      (∀ stk w,
+        ReachesPlus target
+          (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.append blk_div w))
+          (evalOdomR side (q_R (t_div :: stk)) pfx_R (encOdom (t_div :: stk)) w))) ∧
+    (∀ stk, (dec stk).length = stk.length) ∧
+    (∀ stk, cap stk ≥ 1 → cap (dec stk) = cap stk - 1) ∧
+    (∀ stk w, cap stk ≥ 1 →
+      ReachesPlus target
+        (evalOdomL side q_L pfx_L (encOdom stk) w)
+        (evalOdomR side (q_R (dec stk)) pfx_R (encOdom (dec stk))
+          (ListBlank.append (decPfx stk) w))) ∧
+    (∀ stk, cap stk = 0 → drain stk ≠ []) ∧
+    (∀ stk w, cap stk = 0 →
+      ReachesPlus target
+        (evalOdomL side q_L pfx_L (encOdom stk) w)
+        (evalOdomR side (q_R []) pfx_R (encOdom []) (ListBlank.append (drain stk) w))) ∧
+    (∀ stk w,
+      ReachesPlus target
+        (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.cons (0 : Fin 2) w))
+        (evalOdomL side q_L pfx_L (encOdom stk) (ListBlank.cons (1 : Fin 2) w))) ∧
+    (∀ stk w,
+      (∃ t w',
+        ReachesPlus target
+          (evalOdomR side (q_R stk) pfx_R (encOdom stk) w)
+          (evalOdomR side (q_R (t :: stk)) pfx_R (encOdom (t :: stk)) w')) ∨
+      (∃ w',
+        ReachesPlus target
+          (evalOdomR side (q_R stk) pfx_R (encOdom stk) w)
+          (evalOdomL side q_L pfx_L (encOdom stk) w')) ∨
+      (∃ cfg',
+        ReachesPlus target (evalOdomR side (q_R stk) pfx_R (encOdom stk) w) cfg' ∧
+          (step target cfg').isNone)) ∧
+    (∀ cfg, IsInOdomSystem cfg ↔
+      ∃ stk w, cfg = evalOdomR side (q_R stk) pfx_R (encOdom stk) w) ∧
+    (∃ (stk₀ : List OdomTok) (w₀ : ListBlank (Fin 2)),
+      ReachesPlus target (init []) (evalOdomR side (q_R stk₀) pfx_R (encOdom stk₀) w₀) ∧
+      2 ≤ stk₀.length ∧ 1 ≤ cap stk₀) ∧
+    (∀ stk w,
+      ∃ cfg', ReachesPlus target (evalOdomR side (q_R stk) pfx_R (encOdom stk) w) cfg' ∧
+        (IsInOdomSystem cfg' ∨ (step target cfg').isNone)) := by
   rw [target_eq_target_tm]
   refine ⟨OdomTok, .leftOdom, state_R, 0, [1, 0], [1, 0], [1], odomWord, encOdom, cap, dec,
     (fun _ => []), drain, IsInOdomSystem, ?_, ?_, ?_, rfl, ?_, encOdom_non_surjective, rfl, ?_,
@@ -3148,9 +3216,9 @@ private theorem has_odometer_reduction : HasOdometerReduction target := by
       step_R_1010, step_R_100⟩
 
 
-/-- `target` satisfies `IsOdometerCryptid`. -/
-theorem is_odometer_cryptid : IsOdometerCryptid target := by
-  rcases has_odometer_reduction with
+/-- `target` satisfies `HasOdometerReduction`. -/
+theorem has_odometer_reduction : HasOdometerReduction target := by
+  rcases has_unguarded_odometer_reduction with
     ⟨OdomTok, side, q_R, q_L, pfx_R, pfx_L, odomBase, odomWord, encOdom, cap, dec, decPfx,
       drain, IsInOdomSystem, htoks, hbase, hword, hnil, hcons, hns, hcap0, hstep, hlen, hcapdec,
       hrundec, hdrainne, hrundrain, h0, hpart, hsys, hinit, hclosed⟩

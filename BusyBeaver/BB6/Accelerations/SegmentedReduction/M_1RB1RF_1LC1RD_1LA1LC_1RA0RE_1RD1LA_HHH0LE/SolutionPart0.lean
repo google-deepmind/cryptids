@@ -15,7 +15,7 @@ public import BusyBeaver.WordRunStack
 
 Machine: `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (`m_1rb1rf_1lc1rd_1la1lc_1ra0re_1rd1la_hhh0le`).
 Exports:
-- `tm`: transition table (bridged to `target_tm` in `is_segmented_cryptid.lean`),
+- `tm`: transition table (bridged to `target_tm` in `has_segmented_reduction.lean`),
 - `SegMode = {.even, .odd}` (2 strictly nullary constructors), `SegState = SegMode × ℕ × List (Fin 2)`,
 - `ValidSeg`: `10 * tail.length + 400 ≤ wallLen s`,
 - `segsL _ := []`, `segsR`: 2/3-region dominant-wall `[1, 1]^k` (+ `[1]` gadget for `.odd`) + `.wordRun`,

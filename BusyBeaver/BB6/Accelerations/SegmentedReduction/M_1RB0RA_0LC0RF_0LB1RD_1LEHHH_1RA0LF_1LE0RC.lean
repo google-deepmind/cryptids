@@ -12,7 +12,7 @@ public import BusyBeaver.WordRunStack
 /-!
 # Busy Beaver Holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`
 
-Formal `IsClosedSegmentedSystem` and `IsSegmentedCryptid` proofs for the 6-state, 2-symbol
+Formal `IsClosedSegmentedSystem` and `HasSegmentedReduction` proofs for the 6-state, 2-symbol
 Busy Beaver holdout `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`.
 -/
 
@@ -912,7 +912,7 @@ private theorem is_closed_segmented_system :
     segmented_system_closed⟩
 
 /-- Segmented cryptid certificate for `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`. -/
-theorem is_segmented_cryptid : IsSegmentedCryptid target :=
+theorem has_segmented_reduction : HasSegmentedReduction target :=
   ⟨SegState, SegMode, modes, ValidSeg, modeOf, segsL, segsR, evalCfg, is_closed_segmented_system⟩
 
 end BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC

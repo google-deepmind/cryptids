@@ -13,7 +13,7 @@ public import BusyBeaver.Defs.Stack
 /-!
 # Word-Run Stack Definitions (`BusyBeaver.Defs.WordRun`)
 
-Closed invariant-relative word-run stack cryptid (`IsWordRunCryptid`) and supporting definitions
+Closed invariant-relative word-run stack reduction (`HasWordRunReduction`) and supporting definitions
 for parameterized word stacks with accumulator registers.
 -/
 
@@ -250,8 +250,8 @@ def IsBoundaryAlignedSide {Γ : Type u} {Λ : Type v} {Mode : Type w} {TokL : Ty
          (∀ rL rR L R, evalCfg ⟨m, rL, rR, L, R⟩ =
             Cfg.headRight q (applyView vL (encHalf specL rL L)) (encHalf specR rR R))))
 
-/-- Closed Invariant-Relative Word-Run Stack Cryptid (`IsWordRunCryptid`). -/
-def IsWordRunCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
+/-- Closed Invariant-Relative Word-Run Stack Reduction (`HasWordRunReduction`). -/
+def HasWordRunReduction {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (Mode TokL TokR : Type)
     (numRegsL numRegsR : ℕ)

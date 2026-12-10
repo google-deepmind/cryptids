@@ -14,7 +14,7 @@ public import BusyBeaver.Defs.WordRun
 /-!
 # Segmented Tape Definitions (`BusyBeaver.Defs.Segmented`)
 
-Segmented schema (`IsSegmentedCryptid`) and supporting definitions for partitioned half-tapes
+Segmented schema (`HasSegmentedReduction`) and supporting definitions for partitioned half-tapes
 composed of register, word-run, finite-word, and gadget regions.
 -/
 
@@ -102,10 +102,10 @@ def IsClosedSegmentedSystem {k : ℕ} {Λ : Type u} [Inhabited Λ]
     ∃ cfg', ReachesPlus M (evalCfg s) cfg' ∧
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step M cfg').isNone))
 
-/-- Unifying `≤ 3`-Region Segmented Schema (`IsSegmentedCryptid`). At least one half-tape must
+/-- Unifying `≤ 3`-Region Segmented Schema (`HasSegmentedReduction`). At least one half-tape must
     be `IsNowhereDenseHalf`; a half-tape that is not must be boundary-aligned (no hidden view
     prefix), and all regions must be `SegRegionKind.WellFormed`. -/
-def IsSegmentedCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
+def HasSegmentedReduction {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (SegState Mode : Type)
     (modes : List Mode)

@@ -54,7 +54,7 @@ the community has since **proved that both halt** (and `1RB0LF_1RC1RA_0RD0RB_1LE
 Not listed below, but counted as hard by our solvability census, is the base-3 odometer family of
 [BMO Problem 11](https://wiki.bbchallenge.org/wiki/Beaver_Math_Olympiad): the holdout
 `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`, macro-equivalent to the wiki's Problem 11 machine,
-[`IsOdometerCryptid`][bmo11])
+[`HasOdometerReduction`][bmo11])
 together
 with eleven holdout classes that run the same odometer up to a proof isomorphism (`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---`, `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---`,
 `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA`, `1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---`, `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---`, `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---`, `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---`, `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`, `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`, `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---`, `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA`). Their

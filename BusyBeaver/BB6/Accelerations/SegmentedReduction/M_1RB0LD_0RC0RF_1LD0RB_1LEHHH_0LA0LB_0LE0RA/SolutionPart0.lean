@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Machine `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA`. Do not modify the trusted
