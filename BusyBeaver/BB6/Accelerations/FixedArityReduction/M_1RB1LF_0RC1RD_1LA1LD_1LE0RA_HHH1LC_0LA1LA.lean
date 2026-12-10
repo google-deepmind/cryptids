@@ -985,7 +985,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   exact step_closed (vars 0) (vars 1) h_cond
 
 /-- `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

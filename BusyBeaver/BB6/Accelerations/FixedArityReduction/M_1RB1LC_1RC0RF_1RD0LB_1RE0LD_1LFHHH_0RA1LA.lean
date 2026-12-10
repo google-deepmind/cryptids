@@ -3031,7 +3031,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   | tail _ h_mem =>
     nomatch h_mem
 
-theorem has_collatz_reduction : HasCollatzReduction target := ⟨ps, is_closed_pattern_set⟩
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := ⟨ps, is_closed_pattern_set⟩
 
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by
   refine IsValidAcceleration.of_step init_to_S6_1 ?_

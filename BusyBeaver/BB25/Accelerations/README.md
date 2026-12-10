@@ -11,7 +11,7 @@ unresolved holdout `#07`) by dynamical family, mirroring
 
 | Subdirectory | Dynamical Family & Goal Definitions | Machines | Wiki / Community | Ours (Novel) | Lifts | Details & Examples |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`) | `3` | `2` | `1` | `0` | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
+| [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasFixedArityReduction`, `IsValidAcceleration`) | `3` | `2` | `1` | `0` | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
 | [`SegmentedReduction/`](./SegmentedReduction/README.md) | Partitioned `≤ 3`-region segmented half-tape schemas (`HasSegmentedReduction`) | `32` | `1` | `31` | `1`&nbsp;(`0H`,&nbsp;`1NH`) | [`SegmentedReduction/README.md`](./SegmentedReduction/README.md) |
 | **Total** | | **`35`** | **`3`** | **`32`** | **`1`**&nbsp;(**`0H`**,&nbsp;**`1NH`**) | |
 

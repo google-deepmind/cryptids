@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB3RB---3LA1RA_2LA3RA4LB0LB0LA` (Hydra)
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration`
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration`
 proofs for the 2-state, 5-symbol Busy Beaver holdout `1RB3RB---3LA1RA_2LA3RA4LB0LB0LA`
 (**Hydra**; analyzed by Daniel Yuan in 2024, see <https://wiki.bbchallenge.org/wiki/Hydra>).
 
@@ -398,7 +398,7 @@ theorem is_valid_acceleration : IsValidAcceleration target start encode next := 
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start :=
   is_valid_acceleration.isHalt_iff
 
-/-! ## Level A: Closed `TapePatternSet` (`HasCollatzReduction`) -/
+/-! ## Level A: Closed `TapePatternSet` (`HasFixedArityReduction`) -/
 
 /-- Tape pattern for $C(a, b) = 0^\infty\,\mathrm{A}{>}\,0\,2\,0^a\,3^b\,2\,0^\infty$. -/
 def pat_C : TapePattern (Fin 5) (Fin 2) :=
@@ -433,7 +433,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   exact hs
 
 /-- `target` has a Collatz-like reduction via `ps`. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 

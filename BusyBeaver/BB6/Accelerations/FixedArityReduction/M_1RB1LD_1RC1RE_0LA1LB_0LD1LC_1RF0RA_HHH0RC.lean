@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout
 `1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC`
 (see <https://wiki.bbchallenge.org/wiki/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC>)
@@ -723,7 +723,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   exact step_Q (vars 0) (vars 1)
 
 /-- `1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/
