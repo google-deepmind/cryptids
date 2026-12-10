@@ -1,9 +1,9 @@
 {
   "core_version": 1,
   "files": {
-    "BusyBeaver/Defs.lean": "6c591bdd3df0adbfd65276a49fcf0500331ccd3fccd72f94135e1581c61aff81",
+    "BusyBeaver/Defs.lean": "bbcc411bc4889b5fbf4ec2d4fb11c597dd8beb72df759856f59505be28a4dc42",
     "BusyBeaver/Defs/Core.lean": "a9a861b14e2fb24df3fce94bdb625d612f9f158a21b8c5abe6261a26460818e5",
-    "BusyBeaver/Defs/Patterns.lean": "226786adda19a15d47b2ef05c4dbe3f6f3a00325c95f224454283202ddd1bc6a",
+    "BusyBeaver/Defs/Patterns.lean": "3af368c8ab53ccc53df71dd0686112155c0cf26249db137f5cd67d17bf5634e4",
     "BusyBeaver/Defs/Stack.lean": "0fefb4def250cae6ead832ca56cad5a5c49fc01230e0f4e2437c30e5fbe67bb8",
     "BusyBeaver/Defs/Odometer.lean": "76e85a9712ea3d5fb7b10693e791ac958947bad951aa8fced36b70cf635d7c82",
     "BusyBeaver/Defs/Transducer.lean": "12cd7052d69b41417bad77228111411b98c3dd6ec513ae7b6440eb7c23831e9f",

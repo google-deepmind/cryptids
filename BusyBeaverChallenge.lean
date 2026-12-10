@@ -226,7 +226,7 @@ on `0` into the typeclass instance and break `generalize 0 = n` in downstream pr
 instance (priority := default + 2) instNeZeroTwoLit : @NeZero ℕ Zero.ofOfNat0 2 :=
   ⟨Nat.succ_ne_zero 1⟩
 
-/-- Parametric regular-expression half-tape expressions for `HasCollatzReduction`. -/
+/-- Parametric regular-expression half-tape expressions for `HasFixedArityReduction`. -/
 inductive TapeExpr (Γ : Type*) where
   /-- All-blank tail (`default : ListBlank Γ`). -/
   | default : TapeExpr Γ
@@ -300,7 +300,7 @@ def IsClosedPatternSet (M : Machine Γ Λ) (ps : TapePatternSet Γ Λ) : Prop :=
 
 /-- `M`'s blank-tape trajectory enters a closed accelerated `TapePatternSet` in which every
 member configuration steps in `ReachesPlus` either to another member or to a halting state. -/
-def HasCollatzReduction (M : Machine Γ Λ) : Prop :=
+def HasFixedArityReduction (M : Machine Γ Λ) : Prop :=
   ∃ ps : TapePatternSet Γ Λ, IsClosedPatternSet M ps
 
 
@@ -3520,7 +3520,7 @@ def next : State → Option State
   | .Ec n => some (.Ed 0 (2 * n + 1))
   | .Ed k t => some (.Ed (k + 1) t)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -3614,7 +3614,7 @@ def next : State → Option State
   | .H 1 (m + 3) c => some (.H (m + 4) 0 (c + 1))
   | .H (a + 2) (m + 3) c => some (.H a (m + 6) c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA
@@ -3627,7 +3627,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.A
       right := .sym 0 (.rep [1, 1] 1 (.sym 0 (.rep [1] 2 .default))) }, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | E (a k c : ℕ)
   | M_1 (a k d : ℕ)
@@ -3754,7 +3754,7 @@ def next : State → Option State
   | .C 1 f (g + 2) d => some (.C (f + 4) 3 g d)
   | .C (a + 2) f g d => some (.C a (f + 3) g d)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -3858,7 +3858,7 @@ def next : State → Option State
   | .P (b + 2) k 1 => some (.P b 0 (3 * k + 8))
   | .P (b + 2) k (c + 2) => some (.P (b + 1) (k + 1) c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA
@@ -3895,7 +3895,7 @@ def next : State → Option State
   | .A2 a 0 (c + 6) => some (.A2 0 (a + 4) c)
   | .A2 a (b + 1) (c + 2) => some (.A2 (a + 2) b c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_HHH0RE
@@ -3930,7 +3930,7 @@ def next : State → Option State
   | .A (a + 1) 1 c => some (.A a c 6)
   | .A a (b + 2) c => some (.A a b (c + 3))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE
@@ -4180,7 +4180,7 @@ def next : State → Option State
   | .Ec n => some (.Ed 0 (2 * n + 1))
   | .Ed k t => some (.Ed (k + 1) t)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -4251,7 +4251,7 @@ def pat_D : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_D, .not (.ge_const 2 2))]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 def D_cfg (a b c d : Nat) : Cfg (Fin 2) (Fin 6) :=
   Cfg.headRight D default
@@ -4412,7 +4412,7 @@ def next : State → Option State
   | .C 2 (k + 2) (b + 2) => some (.C (2 * k + 6) 1 b)
   | .C (m + 3) k (b + 1) => some (.C m (k + 2) b)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH
@@ -4427,7 +4427,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_A, .ge_const 1 1)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C (a b : ℕ)
   | P (k n p : ℕ)
@@ -4516,7 +4516,7 @@ def next : State → Option State
     else if b % 3 = 1 then some (.D (a + 1) (b + 3) c)
     else some (.D (a + 1) b (c + 3))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB
@@ -4555,7 +4555,7 @@ def next : State → Option State
     if b % 2 = 0 then some (.P (a + 1) (b + 2) c)
     else some (.P (a + 1) b (c + 2))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC
@@ -4570,7 +4570,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_A, .not (.ge_const 1 2))]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 abbrev cfg_A (l : ListBlank (Fin 2)) (k j c : Nat) : Cfg (Fin 2) (Fin 6) :=
   Cfg.headRight D (ListBlank.append (([1] : List (Fin 2)) ^ k) l)
@@ -4743,7 +4743,7 @@ def next : State → Option State
   | .C c 2 (a + 1) d => some (.C 0 (2 * c + 8) a d)
   | .C c (b + 3) a d => some (.C (c + 4) b a d)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -4813,7 +4813,7 @@ def next : State → Option State
     if n % 2 = 0 then some (.A (3 * (n / 2) + 1) m)
     else some (.A (3 * (n / 2) + 2) (m + 1))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB
@@ -4849,7 +4849,7 @@ def next : State → Option State
     if b % 2 = 0 then some (.P 0 (a + c + 3 * (b / 2) + 4) 2)
     else some (.P (a + 1) b (c + 1))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB
@@ -4882,7 +4882,7 @@ def next : State → Option State
     else
       some (.P (m / 2) (m / 2 + k + 4))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE
@@ -4920,7 +4920,7 @@ def next : State → Option State
   | .C 0 (k + 1) (a + 1) b => some (.C k 0 (a + 3) b)
   | .C (d + 1) k (a + 1) b => some (.C d (k + 1) (a + 1) b)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -4967,7 +4967,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
                   (.sym 1 (.sym 1 (.sym 1 (.sym 1 (.sym 1 (.sym 1
                     (.sym 0 (.sym 1 (.sym 1 .default)))))))))))))))) }, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C_3 (a b c : ℕ)
   | C_6 (a b c : ℕ)
@@ -5158,7 +5158,7 @@ def next : State → Option State
   | .P270 (_ + 2) _ 3 => none
   | .P270 (a + 2) b (c + 4) => some (.P270 a (b + 3) c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5239,7 +5239,7 @@ def next : State → Option State
   | .B2 a 0 (c + 6) => some (.B2 0 (a + 4) c)
   | .B2 a (b + 1) (c + 2) => some (.B2 (a + 2) b c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE
@@ -5262,7 +5262,7 @@ def cond_Master : VarCond :=
                (.ge_const 2 6))))))))
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_Master, cond_Master)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 /-- Left stack block `[0, 0, 1, 1]` (representing `1100` from left to right on the tape). -/
 abbrev U4 : List (Fin 2) := [0, 0, 1, 1]
@@ -5487,7 +5487,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.A
       right := .rep [0, 1] 2 (.rep [1] 3 .default) }, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | A (a b c d : ℕ)
 def start : State := .A 0 0 0 0
@@ -5592,7 +5592,7 @@ def next : State → Option State
         else
           none
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC
@@ -5676,7 +5676,7 @@ def next : State → Option State
   | .F_even (d + 2) 1 b c => some (mkE (d + 1) (b + 4) c)
   | .F_even d (k + 2) b c => some (.F_even (d + 1) k (b + 3) c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5797,7 +5797,7 @@ def next : State → Option State
     else
       some (.A 2 (2 * a + 2 * c + 2))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5848,7 +5848,7 @@ def pat_E : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_D, .true), (pat_E, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | D (a b c : ℕ)
   | E (a b c : ℕ)
@@ -5922,7 +5922,7 @@ def pat_C : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [1, 1] 0 (.sym 0 (.rep [1] 1 .default)) }
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_C, .ge_const 1 6)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C (a b : ℕ)
   | M_3 (a c d : ℕ)
@@ -6115,7 +6115,7 @@ def next : State → Option State
   | .R a 2 c (d + 1) => some (.C (a + c + 3) d 0 0)
   | .R a (b + 3) c d => some (.C (a + 3) b c d)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -6238,7 +6238,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [1, 1] 2 (.rep [1, 0] 3 (.sym 1 (.sym 1 (.sym 1 (.sym 1 .default))))) }
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_A, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State
   /-- $C(a, k, d, c) :=
   0^\infty\,(10)^a\,(11)^k\,\mathrm{C}{>}\,(11)^d\,(10)^c\,1111\,0^\infty$. -/
@@ -6320,7 +6320,7 @@ def next : State → Option State
   | .P (a + 1) 2 c => some (.P a (c + 4) 1)
   | .P a (b + 3) c => some (.P a (b + 1) (c + 3))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA
@@ -6517,7 +6517,7 @@ def next : State → Option State
   | .D296 0 b (c + 1) d => some (.D231 (b + 2) 0 c d)
   | .D296 (a + 1) b c d => some (.D296 a (b + 1) c d)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -6565,7 +6565,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       right := .sym 1 (.rep [1] 2 .default) },
     .and (.ge_const 0 1) (.and (.ge_const 1 1) (.ge_const 2 1)))]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   /-- $C(k, m, f) :=
   0^\infty\,(11)^{k+1}\,0\,(11)^{m+1}\,0\,\mathrm{D}{>}\,1^{f+2}\,0^\infty$. -/
@@ -6641,7 +6641,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       right := .sym 1 (.sym 1 (.rep [1, 1] 1 (.sym 0 (.sym 1 (.sym 1
         (.rep [1, 1] 2 .default)))))) }, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C_0 (a b c : ℕ)
   | C_1 (a b c : ℕ)
@@ -6732,7 +6732,7 @@ def next : State → Option State
   | .C a 1 c => some (.C 1 (a + 2) (c + 2))
   | .C a (b + 2) c => some (.C (a + 3) b c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA
@@ -6748,7 +6748,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.C
       right := .sym 0 (.rep [1] 1 .default) }, .ge_const 1 1)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (c : ℕ)
   | P_2 (a c : ℕ)
@@ -6850,7 +6850,7 @@ def pat_P2 : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State
   | P_1 (a c : Nat)
   | P_2 (k m c : Nat)
@@ -6916,7 +6916,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.C
       right := .sym 0 (.rep [1] 1 .default) }, .ge_const 1 1)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (c : ℕ)
   | P_2 (a c : ℕ)
@@ -7068,7 +7068,7 @@ def next : State → Option State
     else if a = 5 then some (.C 0 (5 * k + 6) (b + 1))
     else some (.C (k + 1) (a - 6) (b + 1))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC
@@ -7098,7 +7098,7 @@ def next : State → Option State
   | .A 0 b (d + 2) => some (.A (b + 2) 0 (d + 1))
   | .A (a + 1) b (d + 1) => some (.A a (b + 2) d)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE
@@ -7164,7 +7164,7 @@ def next : State → Option State
   | .D a 1 (c + 1) => some (.D (a + 1) 0 c)
   | .D a (b + 2) (c + 1) => some (.D (a + 2) b c)
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -7239,7 +7239,7 @@ def next : State → Option State
     if n % 2 = 0 then some (.A m (3 * (n / 2) + 4))
     else some (.A m (3 * (n / 2) + 6))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF
@@ -7286,7 +7286,7 @@ def next : State → Option State
     else
       some (.A (4 * k + 7) (b - 2 * k - 5))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE
@@ -7329,7 +7329,7 @@ def next : State → Option State
   | .E a (b + 2) 0 => some (.E 0 b (2 * a + 7))
   | .E a (b + 2) 1 => some (.E 0 b (2 * a + 5))
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD
@@ -7348,7 +7348,7 @@ def pat_P2 : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (a b c : ℕ)
   | P_2 (a b c : ℕ)
@@ -7419,7 +7419,7 @@ def pat_P4 : TapePattern (Fin 2) (Fin 6) :=
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true), (pat_P3, .true), (pat_P4, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (a b c d : ℕ)
   | P_2 (a b c : ℕ)
@@ -7545,7 +7545,7 @@ def pat_A : TapePattern (Fin 3) (Fin 3) :=
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB0LB0RC_2LC2LA1RA_1RA1LCHHH
 namespace M_1RB1LB2LC_1LA2RB1RB_HHH0LA2LA
 def machine : ConjectureMachines.Machine 3 3 := load_rle_machine% "1RB1LB2LC_1LA2RB1RB_---0LA2LA"
@@ -7725,7 +7725,7 @@ def pat_AS : TapePattern (Fin 3) (Fin 3) :=
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A0, .true), (pat_AS, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB2LC1RC_2LCHHH2RB_2LA0LB0RA
 namespace M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA
 def machine : ConjectureMachines.Machine 3 3 := load_rle_machine% "1RB2RA1LC_2LC1RB2RB_---2LA1LA"
@@ -7767,7 +7767,7 @@ def pat_A : TapePattern (Fin 3) (Fin 3) :=
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A, .true)]
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA
 
 namespace Stack
@@ -11945,7 +11945,7 @@ def next : State → Option State
       if c % 2 = 0 then some (.A (3 * c + 7) 0 d) else some (.A (3 * c + 5) 0 (d + 1))
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE
@@ -12261,7 +12261,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat0, .true), (pat1, .true), (pat2, .true), (pat3, .true), (pat4, .true), (pat5, .true)]
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC
 
 namespace BusyBeaver.M_1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LDHHH_0LB1LA
@@ -17917,7 +17917,7 @@ def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_A0, .true), (pat_A1, .true), (pat_A2, .true), (pat_C0, .true), (pat_C1, .true)]
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB
 
 namespace BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB
@@ -17997,7 +17997,7 @@ def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_A1, .true), (pat_A2, .true)]
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB
 
 namespace BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB0LA
@@ -18044,7 +18044,7 @@ def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_C, .true)]
 
 theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB0LA
 
 namespace BusyBeaver.M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH

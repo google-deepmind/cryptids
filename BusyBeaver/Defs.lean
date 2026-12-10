@@ -27,7 +27,7 @@ goal predicates for Busy Beaver holdouts.
   - `IsHalt` — `M` eventually reaches a halting configuration from the blank tape (`init []`).
   - `IsNotHalt` (`IsDoesNotHalt`) — `M` never halts from the blank tape.
 - `BusyBeaver.Defs.Patterns`:
-  - `HasCollatzReduction` — `M` is governed by a closed accelerated regular-expression tape
+  - `HasFixedArityReduction` — `M` is governed by a closed accelerated regular-expression tape
     pattern set.
 - `BusyBeaver.Defs.Stack`:
   - `HasStackedCollatzReduction` — `M` is governed by a closed accelerated stack-word tape

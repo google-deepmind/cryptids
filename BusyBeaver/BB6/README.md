@@ -6,7 +6,7 @@ This directory formalizes **693 distinct `BB(6)` (6-state, 2-symbol) Turing mach
 
 | Subdirectory / File | Scope | Count | Link |
 | :--- | :--- | :---: | :--- |
-| [`Accelerations/FixedArityReduction/`](./Accelerations/FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasCollatzReduction`, `IsValidAcceleration`, `HighLevelState`) | `48` | [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md) |
+| [`Accelerations/FixedArityReduction/`](./Accelerations/FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter reductions (`IsClosedPatternSet`, `HasFixedArityReduction`, `IsValidAcceleration`, `HighLevelState`) | `48` | [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md) |
 | [`Accelerations/StackReduction/`](./Accelerations/StackReduction/README.md) | Two-sided digit-stack reductions (`HasStackReduction`, stacked `IsValidAcceleration`) | `144` | [`StackReduction/README.md`](./Accelerations/StackReduction/README.md) |
 | [`Accelerations/OdometerReduction/`](./Accelerations/OdometerReduction/README.md) | Mixed-radix odometer & bi-stack reductions (`HasOdometerReduction`, odometer `IsValidAcceleration`) | `22` | [`OdometerReduction/README.md`](./Accelerations/OdometerReduction/README.md) |
 | [`Accelerations/TransducerReduction/`](./Accelerations/TransducerReduction/README.md) | Bidirectional word-stack transducers (`HasTransducerReduction`) | `12` | [`TransducerReduction/README.md`](./Accelerations/TransducerReduction/README.md) |

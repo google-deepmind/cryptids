@@ -814,7 +814,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   exact hs
 
 /-- `target` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB2LC1RC_2LCHHH2RB_2LA0LB0RA

@@ -840,7 +840,7 @@ public import BusyBeaver.BB6.NonHalt.M_1RBHHH_1RC1RE_1LD0RC_0RE0LD_1LC0LF_1RA0RF
 # Busy Beaver Holdouts (`BusyBeaver`)
 
 Formal Lean 4 specifications and kernel-verified behavioral proofs (`IsHalt`, `IsNotHalt`,
-`IsClosedPatternSet`, `HasCollatzReduction`, `IsClosedStackPatternSet`,
+`IsClosedPatternSet`, `HasFixedArityReduction`, `IsClosedStackPatternSet`,
 `HasStackedCollatzReduction`, `HasStackReduction`, `HasOdometerReduction`,
 `HasTransducerReduction`, `IsWordRunCryptid`, `IsSegmentedCryptid`, `IsValidAcceleration`,
 `CollatzHalts`) for Busy Beaver holdout Turing machines (`BB(6)`, `BB(3, 3)`, and `BB(2, 5)`),
