@@ -63,6 +63,8 @@ public import Cryptids.Oppermann21
 public import Cryptids.Semantics.Oppermann21
 public import Cryptids.Lemoine25
 public import Cryptids.Semantics.Lemoine25
+public import Cryptids.Lemoine24
+public import Cryptids.Semantics.Lemoine24
 public import Cryptids.CatalanMersenne18
 public import Cryptids.Semantics.CatalanMersenne18
 public import Cryptids.OddPerfect24
@@ -79,12 +81,11 @@ Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), 19- and 18-state
 machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state
-machines for
-**Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's
-conjecture** (`lemoine_25`), an 18-state machine for the **Catalan–Mersenne conjecture**
-(`catalan_mersenne_18`), Pascal Ochem's 24-state machine for the **odd perfect number conjecture**
-(`odd_perfect_24`), as well as complete Lean 4 formalizations of all publicly known baseline
-machines
+machines for **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), 25- and 24-state
+machines for **Lemoine's conjecture** (`lemoine_25`, `lemoine_24`), an 18-state machine for the
+**Catalan–Mersenne conjecture** (`catalan_mersenne_18`), Pascal Ochem's 24-state machine for
+the **odd perfect number conjecture** (`odd_perfect_24`), as well as complete Lean 4
+formalizations of all publicly known baseline machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
 
@@ -225,6 +226,14 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `goldbach_19`, with constructive proofs of `Halts lemoine25 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`
   and `ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample`, and
   `ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine`.
+- `Cryptids.Lemoine24`, `Cryptids.Semantics.Lemoine24` — A 24-state Lemoine machine
+  (`lemoine24`, `25 → 24` states) on `0 1^a 0 1^b 0` with `a + b = n`: the counter-tape kernel
+  of `goldbach_21` steps its divisor by `2`, trying `3, 5, 7, …` on the left block (odd primes
+  pass) and `4, 6, 8, …` on the right block (twice a prime passes), and the separator moves one
+  cell per pair; constructive proofs of `Halts lemoine24 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`,
+  `candidate_equivalent` (`Halts candidate ↔ Halts reference`) and
+  `Semantics.halts_candidate_iff_exists_counterexample`, and
+  `Semantics.halts_candidate_iff_not_lemoine`.
 - `Cryptids.CatalanMersenne18`, `Cryptids.Semantics.CatalanMersenne18` — An 18-state machine for
   the Catalan–Mersenne conjecture (`catalanMersenne18`), pairing a 13-state single-zero-safe
   primality kernel with a 5-state `p ↦ 2 ^ p - 1` outer engine and 3-step blank-tape self-boot,

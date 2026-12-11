@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Lemoine24",
+  "theorem_names": [
+    "ConjectureMachines.Lemoine24.candidate_fewer_states",
+    "ConjectureMachines.Lemoine24.candidate_equivalent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}
