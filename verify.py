@@ -51,9 +51,10 @@ It independently:
      entry to the test state `TLx` the tape holds `n` cells of `N` and `n!/8 + 1` cells of `B`
      (`Cryptids/Brocard27.lean`), and from a prepared tape a triangular `B` with a
      multiple of `4` cells halts in `M0`.
-   - Brocard (23 states): the first round end is at step 50, and at every later round end
+   - Brocard (23 and 22 states): the first round ends after 50 and 56 steps respectively.
+     At every later round end
      (`Ea` entered from `L3`) the tape holds `m` cells of `N`, `m!/8` cells of the template,
-     `m * m!/8` copies, and the counter after `(m+1)!/8` pushes (`Cryptids/Brocard23.lean`);
+     `m * m!/8` copies, and the counter after `(m+1)!/8` pushes (`Cryptids/Brocard23.lean` and `Cryptids/Brocard22.lean`);
      from a prepared tape a triangular block with a multiple of `4` template cells halts in `E3`.
    - Legendre (21 states): the first test events are at steps 14 and 17, and at every test
      event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
@@ -462,8 +463,7 @@ BROCARD_27 = {
     ),
 }
 
-# A new machine with a reference (`brocard_27`), checked like `brocard_27` plus its own
-# round simulation.
+# These two tables share the factorial blocks and triangular counter at each round end.
 BROCARD_23 = {
     "id": "brocard_23",
     "path": "artifacts/brocard_23",
@@ -477,6 +477,22 @@ BROCARD_23 = {
     ),
     "table_file_sha256": (
         "e63613e8dd50d034305ce5c3f6b755a5565dabcfa8f1bd4f9c0838c0e33e466b"
+    ),
+}
+
+BROCARD_22 = {
+    "id": "brocard_22",
+    "path": "artifacts/brocard_22",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "brocard22",
+    "proof_path": "Cryptids/Brocard22.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 22,
+    "machine_sha256": (
+        "3c6e97cb1d1a63d2876f2f5de8b63f33dafcb41be3224fa7048d84e5fe1b323c"
+    ),
+    "table_file_sha256": (
+        "3c6e97cb1d1a63d2876f2f5de8b63f33dafcb41be3224fa7048d84e5fe1b323c"
     ),
 }
 
@@ -2295,21 +2311,29 @@ def verify_weak_collatz_15(machine: Machine, steps: int) -> dict[str, object]:
 
 
 def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
-  """Checks the round layout of `Cryptids/Brocard23.lean`.
+  return verify_brocard_rounds(machine, steps, BROCARD_23, (12, 29, 50, 456, 9_350))
 
-  `brocard_23` starts in state 0 (`Eb`) on the blank tape. After the start (where `L3` also
-  enters `Ea` at steps 12 and 29), every time `Ea` (state 3) is entered from `L3` (state 19) a
-  round ends: the head is on the first cell `p` of the template
-  `B`, with the `n` cells of `N` on `p-n-1, ..., p-2`, then `B`, a marker, the copies `C`, a
-  separator, and the counter `1^u 0 1^v` (`reCfg`). The first round end is at step 50 with
-  `N = 3`, `B = 2`, `C = 1`, `(u, v) = (0, 2)`; from the second on (`stage m`, `m >= 4`) the
-  tape has `N = m`, `B = m!/8`, `C = m * B`, and `(u, v) = sOf((m+1)!/8)`, the counter state after
-  `(m+1)!/8` pushes. From prepared round ends, a template with a multiple of `4` cells and a
-  triangular block halts in `E3` (state 5); a non-triangular block, or a triangular one whose
-  template is `2` or `3` mod `4`, reaches the next round end.
+
+def verify_brocard_22(machine: Machine, steps: int) -> dict[str, object]:
+  return verify_brocard_rounds(machine, steps, BROCARD_22, (14, 33, 56, 492, 9_544))
+
+
+def verify_brocard_rounds(
+    machine: Machine,
+    steps: int,
+    spec: dict,
+    checkpoints: tuple[int, int, int, int, int],
+) -> dict[str, object]:
+  """Checks the factor blocks and triangular counter shared by brocard_23 and brocard_22.
+
+  On the third entry from L3 (19) to Ea (3) the tape has N = 3, B = 2, C = 1
+  and counter (0, 2). At each subsequent round end the head is on the first
+  cell of B, N = m, B = m!/8, C = m * B, and the counter records (m+1)!/8
+  pushes. The first five entry times depend on the machine.
   """
-  proof_text = (ROOT / BROCARD_23["proof_path"]).read_text(encoding="utf-8")
-  assert "theorem halts_brocard23_iff_exists_tri" in proof_text
+  machine_id = spec["id"]
+  proof_text = (ROOT / spec["proof_path"]).read_text(encoding="utf-8")
+  assert f"theorem halts_{spec['lean_def']}_iff_exists_tri" in proof_text
   halting = [
       (q, sym)
       for q, row in enumerate(machine.table)
@@ -2317,7 +2341,7 @@ def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
       if tr is None
   ]
   # Only `E3` (state 5) on `0` halts.
-  assert halting == [(5, 0)], f"brocard_23 halting entries: {halting}"
+  assert halting == [(5, 0)], f"{machine_id} halting entries: {halting}"
 
   def run(ones: set[int], head: int, state: int, limit: int):
     """Runs until `Ea` is entered from `L3`, a halt, or `limit` steps."""
@@ -2361,17 +2385,16 @@ def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
     cells |= {q + i for i in range(v)}
     return cells
 
-  # The start: `L3` enters `Ea` at steps 12 and 29 while the start builds the first block
-  # (`N` is still growing); the first round end of the loop is at step 50.
+  # The first two entries build N. The third is the first complete round end.
   ones: set[int] = set()
   state, head, total = 0, 0, 0
-  for expected_step in (12, 29, 50):
+  for expected_step in checkpoints[:3]:
     status, state, head, t = run(ones, head, state, steps - total)
     total += t
     assert status == "stop" and total == expected_step, (
-        f"brocard_23 start: {status} at step {total}, expected {expected_step}"
+        f"{machine_id} start: {status} at step {total}, expected {expected_step}"
     )
-  assert ones == round_tape(head, 3, 2, 1, 0, 2), "brocard_23 start: wrong first round end"
+  assert ones == round_tape(head, 3, 2, 1, 0, 2), f"{machine_id} start: wrong first round end"
 
   # Blank-tape rounds: stage m = 4, 5, ... as far as `steps` allows.
   m, rounds = 3, 1
@@ -2379,19 +2402,19 @@ def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
     status, state, head, t = run(ones, head, state, steps - total)
     total += t
     if status != "stop":
-      assert status == "limit", f"brocard_23 halted at step {total}"
+      assert status == "limit", f"{machine_id} halted at step {total}"
       break
     m += 1
     b = factorial(m) // 8
     u, v = s_of(factorial(m + 1) // 8)
     assert ones == round_tape(head, m, b, m * b, u, v), (
-        f"brocard_23 stage m={m}: tape mismatch at step {total}"
+        f"{machine_id} stage m={m}: tape mismatch at step {total}"
     )
     rounds += 1
-    if rounds == 2:
-      assert total == 456, f"brocard_23 stage m=4 at step {total}"
-  if steps >= 9_400:
-    assert rounds >= 3, f"brocard_23: only {rounds} round ends in {steps} steps"
+    if m in (4, 5):
+      assert total == checkpoints[m - 1], f"{machine_id} stage m={m} at step {total}"
+  if steps >= checkpoints[-1]:
+    assert rounds >= 3, f"{machine_id}: only {rounds} round ends in {steps} steps"
 
   # Prepared round ends with three cells of `N`.
   def planted(b: int, c: int):
@@ -2401,20 +2424,20 @@ def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
 
   # T_4 = 10 with a template of 4 cells: halts in `E3`.
   (status, state, _, _), _ = planted(4, 6)
-  assert (status, state) == ("halt", 5), f"brocard_23 planted triangle: {status} in {state}"
+  assert (status, state) == ("halt", 5), f"{machine_id} planted triangle: {status} in {state}"
   # 9 is not triangular: next round end, N = 4, B = 9, C = 36.
   (status, _, head, _), cells = planted(4, 5)
-  assert status == "stop", f"brocard_23 planted non-triangle: {status}"
+  assert status == "stop", f"{machine_id} planted non-triangle: {status}"
   u, v = s_of(45)
-  assert cells == round_tape(head, 4, 9, 36, u, v), "brocard_23 planted non-triangle: wrong tape"
+  assert cells == round_tape(head, 4, 9, 36, u, v), f"{machine_id} planted non-triangle: wrong tape"
   # T_4 = 10 with a template of 6 cells (residue 2) and T_3 = 6 with 3 cells (residue 3):
   # no test, next round end.
   for b, c in ((6, 4), (3, 3)):
     (status, state, head, _), cells = planted(b, c)
-    assert status == "stop", f"brocard_23 planted residue {b % 4}: {status} in {state}"
+    assert status == "stop", f"{machine_id} planted residue {b % 4}: {status} in {state}"
     u, v = s_of(5 * (b + c))
     assert cells == round_tape(head, 4, b + c, 4 * (b + c), u, v), (
-        f"brocard_23 planted residue {b % 4}: wrong tape"
+        f"{machine_id} planted residue {b % 4}: wrong tape"
     )
   return {
       "steps_simulated": total,
@@ -3843,42 +3866,39 @@ def run_verification(
         f" {brocard26_sim['visited_edges']}/51 edges visited; planted square halts in M0"
     )
 
-  # Brocard 23: table, SHA-256, Lean definitions, and simulation.
-  b23spec = BROCARD_23
-  b23_text = (ROOT / str(b23spec["path"]) / "machine.txt").read_text(encoding="utf-8")
-  assert sha256_bytes(b23_text.encode("utf-8")) == b23spec["table_file_sha256"], (
-      "brocard_23 table file SHA-256 mismatch"
-  )
-  b23m = parse_canonical_machine(b23_text)
-  assert b23m.states == b23spec["states"], f"brocard_23 state count mismatch: {b23m.states}"
-  assert b23m.sha256 == b23spec["machine_sha256"], (
-      f"brocard_23 machine SHA-256 mismatch: {b23m.sha256}"
-  )
-  for lean_path in (b23spec["lean_file"], b23spec["challenge_path"]):
-    assert (
-        parse_lean_machine_def(
-            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
-            str(b23spec["lean_def"]),
-            expected_table_path=f"{b23spec['path']}/machine.txt",
-        ).table
-        == b23m.table
-    ), f"{lean_path} brocard_23 table mismatch"
-  assert "theorem halts_candidate_iff_exists_square" in (
-      ROOT / "Challenge.lean"
-  ).read_text(encoding="utf-8")
-  brocard23_sim = verify_brocard_23(b23m, steps)
-  report["candidates"]["brocard_23"] = {
-      "states": b23m.states,
-      "machine_sha256": b23m.sha256,
-  }
-  report["simulations"]["brocard_23"] = brocard23_sim
-  if verbose:
-    print(
-        f"[PASS] Brocard 23 ({b23m.states} states, SHA-256 {b23m.sha256[:16]}...):"
-        f" {brocard23_sim['rounds_verified']} round ends verified on the blank tape"
-        f" ({brocard23_sim['steps_simulated']:,} steps, up to stage m = {brocard23_sim['last_stage']});"
-        " planted triangle halts in E3"
+  # The 23- and 22-state Brocard machines have the same round layout.
+  for spec, verify_rounds in ((BROCARD_23, verify_brocard_23), (BROCARD_22, verify_brocard_22)):
+    machine_id = spec["id"]
+    table_path = f"{spec['path']}/machine.txt"
+    raw_table = (ROOT / table_path).read_bytes()
+    assert sha256_bytes(raw_table) == spec["table_file_sha256"], (
+        f"{machine_id} table file SHA-256 mismatch"
     )
+    machine = parse_canonical_machine(raw_table.decode("utf-8"))
+    assert machine.states == spec["states"], f"{machine_id} state count mismatch: {machine.states}"
+    assert machine.sha256 == spec["machine_sha256"], f"{machine_id} machine SHA-256 mismatch"
+    for lean_path in (spec["lean_file"], spec["challenge_path"]):
+      lean_text = (ROOT / lean_path).read_text(encoding="utf-8")
+      assert parse_lean_machine_def(
+          lean_text, spec["lean_def"], expected_table_path=table_path
+      ).table == machine.table, f"{lean_path} {machine_id} table mismatch"
+
+    challenge = (ROOT / spec["challenge_path"]).read_text(encoding="utf-8")
+    namespace = f"Brocard{machine.states}"
+    section = re.search(rf"^namespace {namespace}$.*?^end {namespace}$", challenge, re.M | re.S)
+    assert section and "theorem halts_candidate_iff_exists_square" in section.group(), (
+        f"{machine_id} square theorem missing from {spec['challenge_path']}"
+    )
+    simulation = verify_rounds(machine, steps)
+    report["candidates"][machine_id] = {"states": machine.states, "machine_sha256": machine.sha256}
+    report["simulations"][machine_id] = simulation
+    if verbose:
+      print(
+          f"[PASS] Brocard {machine.states} ({machine.states} states, SHA-256 {machine.sha256[:16]}...):"
+          f" {simulation['rounds_verified']} round ends verified on the blank tape"
+          f" ({simulation['steps_simulated']:,} steps, up to stage m = {simulation['last_stage']});"
+          " planted triangle halts in E3"
+      )
 
   # Weak Collatz 75: table, SHA-256, Lean definitions, and simulation.
   wcspec = WEAK_COLLATZ_75
