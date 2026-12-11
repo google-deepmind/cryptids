@@ -67,6 +67,8 @@ public import Cryptids.Lemoine24
 public import Cryptids.Semantics.Lemoine24
 public import Cryptids.CatalanMersenne18
 public import Cryptids.Semantics.CatalanMersenne18
+public import Cryptids.CatalanMersenne16
+public import Cryptids.Semantics.CatalanMersenne16
 public import Cryptids.OddPerfect24
 public import Cryptids.Semantics.OddPerfect24
 

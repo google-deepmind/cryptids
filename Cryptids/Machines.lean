@@ -412,6 +412,11 @@ def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
   load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
 /-- 18-state Catalan–Mersenne machine. -/
 def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
+/-- Rows of `catalanMersenne16`. -/
+def catalanMersenne16Rows : List (List (Option (Fin 2 × Dir × Fin 16))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_16/machine.txt"
+/-- 16-state Catalan–Mersenne candidate machine. -/
+def catalanMersenne16 : Machine 16 2 := Machine.ofRows catalanMersenne16Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"

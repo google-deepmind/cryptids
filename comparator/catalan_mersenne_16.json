@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.CatalanMersenne16",
+  "theorem_names": [
+    "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
+    "ConjectureMachines.CatalanMersenne16.candidate_equivalent",
+    "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite",
+    "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_not_catalanMersenne"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

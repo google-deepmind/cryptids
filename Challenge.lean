@@ -467,6 +467,11 @@ def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
   load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
 /-- 18-state Catalan–Mersenne machine. -/
 def catalanMersenne18 : Machine 18 2 := Machine.ofRows catalanMersenne18Rows
+/-- Rows of `catalanMersenne16`. -/
+def catalanMersenne16Rows : List (List (Option (Fin 2 × Dir × Fin 16))) :=
+  load_machine_rows% "artifacts/catalan_mersenne_16/machine.txt"
+/-- 16-state Catalan–Mersenne candidate machine. -/
+def catalanMersenne16 : Machine 16 2 := Machine.ofRows catalanMersenne16Rows
 /-- Rows of `zf173`. -/
 def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
@@ -1511,6 +1516,21 @@ theorem halts_catalanMersenne18_iff_exists_composite :
 theorem halts_catalanMersenne18_iff_not_catalanMersenne :
     ConjectureMachines.Halts catalanMersenne18 ↔ ¬ CatalanMersenneConjecture := by sorry
 end CatalanMersenne18
+
+namespace CatalanMersenne16
+/-- 18-state Catalan–Mersenne reference machine (`catalan_mersenne_18`). -/
+abbrev reference : BundledMachine 2 := Machines.catalanMersenne18.bundle
+/-- 16-state Catalan–Mersenne candidate machine (`catalan_mersenne_16`). -/
+abbrev candidate : BundledMachine 2 := Machines.catalanMersenne16.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_composite :
+    Halts candidate ↔ ∃ n : ℕ, ¬ (catalanMersenne n).Prime := by sorry
+theorem halts_candidate_iff_not_catalanMersenne :
+    Halts candidate ↔ ¬ CatalanMersenneConjecture := by sorry
+end Semantics
+end CatalanMersenne16
 
 namespace OddPerfect24
 /-- 24-state odd perfect number machine (`odd_perfect_24`, Pascal Ochem 2026). -/

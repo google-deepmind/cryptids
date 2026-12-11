@@ -25,7 +25,8 @@ project:
     oppermann_22 and oppermann_21, November and December 2026), Lemoine's
     conjecture (25 -> 24 states: a 25-state machine lemoine_25, December 2026,
     and the 24-state machine lemoine_24), the
-    Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
+    Catalan–Mersenne conjecture (18 -> 16 states: an 18-state machine
+    catalan_mersenne_18 and the 16-state machine catalan_mersenne_16,
     December 2026), and the odd perfect number conjecture (Pascal Ochem's
     24-state machine odd_perfect_24, November 2026),
     proving halting equivalences and connecting every machine's blank-tape
@@ -304,6 +305,19 @@ sources:
       divisor step 2: the left block passes exactly on odd primes and the right block exactly on
       twice a prime; constructive halting equivalence with lemoine_25 and zero-axiom state-count
       comparison (Cryptids/Lemoine24.lean, Cryptids/Semantics/Lemoine24.lean).
+  - title: "16-state Catalan–Mersenne Turing machine (catalan_mersenne_16)"
+    authors:
+      - "we* (@mizopl)"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      State reduction of catalan_mersenne_18 (18 -> 16 states): 11-state
+      composite-halting downward primality core paired with a 5-state mirrored
+      p -> 2^p - 1 outer engine and 2-step blank-tape self-boot
+      (artifacts/catalan_mersenne_16/machine.txt); constructive halting
+      equivalence with catalan_mersenne_18 and zero-axiom state-count
+      comparison (Cryptids/CatalanMersenne16.lean,
+      Cryptids/Semantics/CatalanMersenne16.lean).
   - title: "On the existence of cycles of given length in integer sequences like x_{n+1} = x_n / 2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise"
     authors:
       - "Corrado Böhm"
@@ -554,13 +568,13 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all eighteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all nineteen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All eighteen
+    zero axioms ([], audited via comparator/zero_axioms.json). All nineteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23, brocard_22,
     kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
-    weak_collatz_15, lemoine_24), all four ZF machine-to-proof-search equivalences (zf_393,
+    weak_collatz_15, lemoine_24, catalan_mersenne_16), all four ZF machine-to-proof-search equivalences (zf_393,
     zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
     brocard_26, brocard_23, and brocard_22 square equivalences, the weak_collatz_75,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
@@ -569,8 +583,8 @@ status:
     equivalences, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
     equivalences, the lemoine_25 and lemoine_24 counterexample equivalences, the
-    catalan_mersenne_18 composite equivalence, and the odd_perfect_24 divisor-sum
-    equivalence (69 theorems total) are proved constructively using at most
+    catalan_mersenne_18 and catalan_mersenne_16 composite equivalences, and the odd_perfect_24 divisor-sum
+    equivalence (72 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -629,6 +643,11 @@ status:
     catalanMersenne18 <-> ∃ n, ¬ (catalanMersenne n).Prime constructively
     (Cryptids/CatalanMersenne18.lean, Cryptids/Semantics/CatalanMersenne18.lean), and
     Halts catalanMersenne18 <-> ¬ CatalanMersenneConjecture with Markov's Principle.
+    The 16-state machine catalan_mersenne_16 satisfies Halts catalanMersenne16 <->
+    Halts catalanMersenne18 constructively (Cryptids/CatalanMersenne16.lean), hence
+    the same composite equivalence constructively and Halts catalanMersenne16 <->
+    ¬ CatalanMersenneConjecture with Markov's Principle
+    (Cryptids/Semantics/CatalanMersenne16.lean).
     The 24-state machine odd_perfect_24 satisfies Halts oddPerfect24 <-> ∃ n, Odd n ∧
     divisorSumBelow n n = n constructively (Cryptids/OddPerfect24.lean,
     Cryptids/Semantics/OddPerfect24.lean), Halts oddPerfect24 <-> ∃ n, Odd n ∧
@@ -1191,6 +1210,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/catalan_mersenne_18.json"
+    - declaration: "ConjectureMachines.CatalanMersenne16.candidate_fewer_states"
+      file: "Cryptids/CatalanMersenne16.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.CatalanMersenne16.candidate_equivalent"
+      file: "Cryptids/CatalanMersenne16.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_16_reduction.json"
+    - declaration: "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite"
+      file: "Cryptids/Semantics/CatalanMersenne16.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_16.json"
+    - declaration: "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_not_catalanMersenne"
+      file: "Cryptids/Semantics/CatalanMersenne16.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/catalan_mersenne_16.json"
     - declaration: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
       file: "Cryptids/Semantics/OddPerfect24.lean"
       sorry_count: 0
@@ -1700,6 +1739,22 @@ alignment:
     - source: "catalan_mersenne_18 <-> ¬ CatalanMersenneConjecture"
       lean: "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_not_catalanMersenne"
       module: "Cryptids.Semantics.CatalanMersenne18"
+      status: "proved"
+    - source: "catalan_mersenne_16 <-> ∃ n, ¬ IsPrime (catalanMersenne n)"
+      lean: "ConjectureMachines.CatalanMersenne16.halts_catalanMersenne16_iff"
+      module: "Cryptids.CatalanMersenne16"
+      status: "proved"
+    - source: "catalan_mersenne_16 <-> catalan_mersenne_18"
+      lean: "ConjectureMachines.CatalanMersenne16.candidate_equivalent"
+      module: "Cryptids.CatalanMersenne16"
+      status: "proved"
+    - source: "catalan_mersenne_16 <-> ∃ n, ¬ (catalanMersenne n).Prime"
+      lean: "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite"
+      module: "Cryptids.Semantics.CatalanMersenne16"
+      status: "proved"
+    - source: "catalan_mersenne_16 <-> ¬ CatalanMersenneConjecture"
+      lean: "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_not_catalanMersenne"
+      module: "Cryptids.Semantics.CatalanMersenne16"
       status: "proved"
     - source: "odd_perfect_24 <-> ∃ n odd, sig n n = n (sig n m: the sum of the divisors d < m of n)"
       lean: "ConjectureMachines.OddPerfect24.halts_iff_exists_sig"
