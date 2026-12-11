@@ -543,7 +543,7 @@ Additional accelerated transitions on `P2` (not needed for the closure theorems 
 /-! ## Closed Pattern Set (Level A) -/
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_P1 2 1, init_reaches_P1, in_ps_P1 2 1⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩

@@ -1157,7 +1157,7 @@ private theorem init_reaches_D :
     bb_steps
   exact ReachesPlus.to_star h_init
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   constructor
   · exact ⟨D_cfg 0 0 0 4, init_reaches_D, in_ps_D 0 0 0 4 (by decide)⟩
   · intro cfg h_in

@@ -34747,7 +34747,7 @@ end
 
 /-- Explicit closed 6-pattern invariant certificate for
     `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   rw [target_eq_target_tm]
   refine ⟨⟨_, init_reaches_pat0, in_pat0 0 0 0⟩, ?_⟩
   intro cfg h_in

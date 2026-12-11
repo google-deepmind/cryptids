@@ -30,7 +30,7 @@ This directory organizes all **`465` unresolved and acceleration-based `BB(6)` h
 
 | Subdirectory | Dynamical Family & Goal Definitions | Machines | Wiki / Community | Ours (Novel) | Lifts | Details & Examples |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter accelerations (`IsClosedPatternSet`, `HasFixedArityReduction`, `IsValidAcceleration`) | `48` | `29` | `19` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
+| [`FixedArityReduction/`](./FixedArityReduction/README.md) | Fixed-arity `TapePatternSet` / counter accelerations (`HasFixedArityReduction`, `IsValidAcceleration`) | `48` | `29` | `19` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`FixedArityReduction/README.md`](./FixedArityReduction/README.md) |
 | [`StackReduction/`](./StackReduction/README.md) | Unbounded two-sided digit-stack systems (`HasStackReduction`, stacked `IsValidAcceleration`) | `144` | `17` | `127` | `39`&nbsp;(`23H`,&nbsp;`16NH`) | [`StackReduction/README.md`](./StackReduction/README.md) |
 | [`OdometerReduction/`](./OdometerReduction/README.md) | Mixed-radix odometer stack & bitstream systems (`HasOdometerReduction`, odometer `IsValidAcceleration`) | `22` | `1` | `21` | `11`&nbsp;(`9H`,&nbsp;`2NH`) | [`OdometerReduction/README.md`](./OdometerReduction/README.md) |
 | [`TransducerReduction/`](./TransducerReduction/README.md) | Bidirectional finite-mode word-stack transducers (`HasTransducerReduction`) | `12` | `0` | `12` | `3`&nbsp;(`0H`,&nbsp;`3NH`) | [`TransducerReduction/README.md`](./TransducerReduction/README.md) |

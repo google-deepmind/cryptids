@@ -1092,7 +1092,7 @@ private theorem stepsToClosed_F_d1 (a b c : ℕ) :
       exact stepsToClosed_of_E _ _ _ _ (by omega) (step_F_odd_d1_to_E k' b c)
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_E 1 3 0 0, init_reaches_start, in_ps_E 1 3 0 0 (by omega)⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, hcond⟩
