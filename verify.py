@@ -64,6 +64,9 @@ It independently:
      (`S1` entered from `LNf`) the tape holds `S`, `!S/2 + S - 1` and `S!/2` ones
      (`Cryptids/Kurepa19.lean`), and from a prepared tape with `S` dividing the middle
      block plus one the machine halts in `K`.
+   - Kurepa (18 states): the 35-step start writes `11 0 11 0 1`, then the same round starts as
+     `kurepa_19` (`Cryptids/Kurepa18.lean`; `S1` is state `0`, `K` state `15`), and the
+     same prepared tapes halt in `K` or reach the next round.
    - Oppermann (22 states): the first test events are at steps 9 and 12, and at every test
      event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
      `Cryptids/Oppermann22.lean`; from a prepared tape a block in which no prime was seen
@@ -545,6 +548,24 @@ KUREPA_19 = {
     ),
     "table_file_sha256": (
         "6e6334480338626349254c049f36bb5cc6250ca5cd80cc33f8734a687f1eb251"
+    ),
+}
+
+# A new machine with a reference (`kurepa_19`), checked like `kurepa_19` with its own round
+# simulation.
+KUREPA_18 = {
+    "id": "kurepa_18",
+    "path": "artifacts/kurepa_18",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "kurepa18",
+    "proof_path": "Cryptids/Kurepa18.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 18,
+    "machine_sha256": (
+        "2b1b405805694f258e0d50feca35df7a11d568197fa3025c6bbaaf25d4344161"
+    ),
+    "table_file_sha256": (
+        "2b1b405805694f258e0d50feca35df7a11d568197fa3025c6bbaaf25d4344161"
     ),
 }
 
@@ -2649,6 +2670,97 @@ def verify_kurepa_19(machine: Machine, steps: int) -> dict[str, object]:
   }
 
 
+def verify_kurepa_18(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the round layout of `Cryptids/Kurepa18.lean`.
+
+  State numbers are those of `machine.txt`: `0` is `S1`, `15` is `K` and `16` is `LNf`. A
+  round start is `S1` entered from `LNf`. On the blank tape the first round start is at
+  step 35, and at the round start number `S - 1` (`S = 2, 3, ...`) the tape holds exactly
+  three blocks of ones with single zeros between them: `N` with `S` cells, `A` with
+  `!S/2 + S - 1` cells and `T` with `S!/2` cells, where `!S = 0! + ... + (S-1)!`; the head
+  is on a cell of `N` or on the zero after it. Then, from prepared round starts with
+  `S = 5` and `T` of `3` cells (head on the first cell of `N`):
+  - `A` of `9` cells (`5` divides `9 + 1`): the machine halts in state `15` (`K`);
+  - `A` of `10` cells: it reaches the next round start with the blocks `6`, `14 = 10 + 1 + 3`
+    and `18 = 6 * 3`.
+  """
+  proof_text = (ROOT / str(KUREPA_18["proof_path"])).read_text(encoding="utf-8")
+  assert "theorem halts_kurepa18_iff " in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `K` (state 15) on `0` halts.
+  assert halting == [(15, 0)], f"kurepa_18 halting entries: {halting}"
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    """Runs until the next round start (after a step), a halt, or `limit` steps."""
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      previous, state = state, tr.next_state
+      if state == 0 and previous == 16:
+        return "stop", state, head, t + 1
+    return "limit", state, head, limit
+
+  def layout(first: int, s: int, a: int, t: int) -> set[int]:
+    cells = {first + i for i in range(s)}
+    cells |= {first + s + 1 + i for i in range(a)}
+    cells |= {first + s + a + 2 + i for i in range(t)}
+    return cells
+
+  def factorial(n: int) -> int:
+    f = 1
+    for i in range(2, n + 1):
+      f *= i
+    return f
+
+  def left_factorial(n: int) -> int:
+    return sum(factorial(k) for k in range(n))
+
+  # Blank-tape rounds: S = 2, 3, ... as far as `steps` allows.
+  ones: set[int] = set()
+  head, state, total, s = 0, 0, 0, 1
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total)
+    total += t
+    if status != "stop":
+      assert status == "limit", f"kurepa_18 halted at step {total}"
+      break
+    s += 1
+    first = min(ones)
+    expected = layout(first, s, left_factorial(s) // 2 + s - 1, factorial(s) // 2)
+    assert ones == expected, f"kurepa_18 round start S={s}: tape mismatch at step {total}"
+    assert first <= head <= first + s, f"kurepa_18 round start S={s}: head outside N"
+    if s == 2:
+      assert total == 35, f"kurepa_18 first round start at step {total}"
+  if steps >= 6_000:
+    assert s >= 5, f"kurepa_18: only {s - 1} round starts in {steps} steps"
+
+  # Planted rounds with S = 5: 5 divides 9 + 1, and does not divide 10 + 1.
+  cells = layout(0, 5, 9, 3)
+  status, state, _, _ = run(cells, 0, 0, 100_000)
+  assert (status, state) == ("halt", 15), f"kurepa_18 planted divisor: {status} in {state}"
+  cells = layout(0, 5, 10, 3)
+  status, state, head, _ = run(cells, 0, 0, 100_000)
+  assert status == "stop", f"kurepa_18 planted non-divisor: {status}"
+  assert cells == layout(min(cells), 6, 14, 18), "kurepa_18 planted non-divisor: wrong next tape"
+  return {
+      "steps_simulated": total,
+      "rounds_verified": s - 1,
+      "last_s": s,
+      "planted_divisor_halts": True,
+  }
+
+
 def verify_oppermann_22(machine: Machine, steps: int) -> dict[str, object]:
   """Checks the block layout of `Cryptids/Oppermann22.lean`.
 
@@ -4058,6 +4170,43 @@ def run_verification(
         f"[PASS] Kurepa 19 ({km.states} states, SHA-256 {km.sha256[:16]}...):"
         f" {kurepa_sim['rounds_verified']} round starts verified on the blank tape"
         f" ({kurepa_sim['steps_simulated']:,} steps, up to S = {kurepa_sim['last_s']});"
+        f" a planted divisor halts in K"
+    )
+
+  # Kurepa 18: table, SHA-256, Lean definitions, and simulation.
+  k18spec = KUREPA_18
+  k18_text = (ROOT / str(k18spec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(k18_text.encode("utf-8")) == k18spec["table_file_sha256"], (
+      "kurepa_18 table file SHA-256 mismatch"
+  )
+  k18m = parse_canonical_machine(k18_text)
+  assert k18m.states == k18spec["states"], f"kurepa_18 state count mismatch: {k18m.states}"
+  assert k18m.sha256 == k18spec["machine_sha256"], (
+      f"kurepa_18 machine SHA-256 mismatch: {k18m.sha256}"
+  )
+  for lean_path in (k18spec["lean_file"], k18spec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(k18spec["lean_def"]),
+            expected_table_path=f"{k18spec['path']}/machine.txt",
+        ).table
+        == k18m.table
+    ), f"{lean_path} kurepa_18 table mismatch"
+  assert "theorem halts_candidate_iff_exists_dvd" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  kurepa18_sim = verify_kurepa_18(k18m, steps)
+  report["candidates"]["kurepa_18"] = {
+      "states": k18m.states,
+      "machine_sha256": k18m.sha256,
+  }
+  report["simulations"]["kurepa_18"] = kurepa18_sim
+  if verbose:
+    print(
+        f"[PASS] Kurepa 18 ({k18m.states} states, SHA-256 {k18m.sha256[:16]}...):"
+        f" {kurepa18_sim['rounds_verified']} round starts verified on the blank tape"
+        f" ({kurepa18_sim['steps_simulated']:,} steps, up to S = {kurepa18_sim['last_s']});"
         f" a planted divisor halts in K"
     )
 

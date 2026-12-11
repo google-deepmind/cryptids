@@ -387,6 +387,11 @@ def kurepa19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
   load_machine_rows% "artifacts/kurepa_19/machine.txt"
 /-- 19-state Kurepa machine. -/
 def kurepa19 : Machine 19 2 := Machine.ofRows kurepa19Rows
+/-- Rows of `kurepa18`. -/
+def kurepa18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/kurepa_18/machine.txt"
+/-- 18-state Kurepa candidate machine. -/
+def kurepa18 : Machine 18 2 := Machine.ofRows kurepa18Rows
 /-- Rows of `oppermann22`. -/
 def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"

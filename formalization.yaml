@@ -20,8 +20,8 @@ project:
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
     legendre_20, November and December 2026),
-    Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
-    November 2026), Oppermann's conjecture (new 22- and 21-state machines
+    Kurepa's left factorial conjecture (19 -> 18 states: a new 19-state machine
+    kurepa_19, November 2026, and the 18-state machine kurepa_18), Oppermann's conjecture (new 22- and 21-state machines
     oppermann_22 and oppermann_21, November and December 2026), Lemoine's
     conjecture (a 25-state machine lemoine_25, December 2026), the
     Catalan–Mersenne conjecture (a new 18-state machine catalan_mersenne_18,
@@ -372,6 +372,17 @@ sources:
       New machine (artifacts/kurepa_19/machine.txt) and first Lean 4 proofs that it halts
       iff some n > 2 divides the left factorial !n = 0! + 1! + ... + (n - 1)!
       (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean).
+  - title: "18-state Kurepa Turing machine (kurepa_18)"
+    authors:
+      - "Alex Gu"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Obtained with an internal agent harness using Claude Opus 5.5. New 18-state machine
+      (artifacts/kurepa_18/machine.txt), a reduction of kurepa_19 in which the end of the
+      multiplication and the wrap of the test share one walk back to the start of N;
+      constructive halting equivalence with kurepa_19 and zero-axiom state-count comparison
+      (Cryptids/Kurepa18.lean, Cryptids/Semantics/Kurepa18.lean).
   - title: "Oppermann's conjecture (busybeaver, problems/oppermann)"
     authors:
       - "Joseph Jabbour"
@@ -531,22 +542,23 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all sixteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all seventeen candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All sixteen
+    zero axioms ([], audited via comparator/zero_axioms.json). All seventeen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23, brocard_22,
-    weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
+    kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
     weak_collatz_15), all four ZF machine-to-proof-search equivalences (zf_393,
     zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
     brocard_26, brocard_23, and brocard_22 square equivalences, the weak_collatz_75,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
-    the legendre_21 gap equivalence, the kurepa_19 divisibility equivalence, the
+    the legendre_21 gap equivalence, the kurepa_19 and kurepa_18 divisibility
+    equivalences, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
     equivalences, the lemoine_25 counterexample equivalence, the
     catalan_mersenne_18 composite equivalence, and the odd_perfect_24 divisor-sum
-    equivalence (63 theorems total) are proved constructively using at most
+    equivalence (66 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -582,7 +594,9 @@ status:
     legendre21 <-> ¬ LegendreConjecture with Markov's Principle. The 19-state
     machine kurepa_19 satisfies Halts kurepa19 <-> ∃ n, 2 < n ∧ n ∣ leftFactorial n
     constructively (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), and
-    Halts kurepa19 <-> ¬ KurepaConjecture with Markov's Principle. The 22-state
+    Halts kurepa19 <-> ¬ KurepaConjecture with Markov's Principle; the 18-state
+    reduction kurepa_18 satisfies Halts kurepa18 <-> Halts kurepa19 constructively
+    (Cryptids/Kurepa18.lean, Cryptids/Semantics/Kurepa18.lean). The 22-state
     machine oppermann_22 satisfies Halts oppermann22 <-> ∃ n, 2 ≤ n ∧ ((∀ p, p.Prime ->
     ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨ (∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < n ^ 2 + n)))
     constructively (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and
@@ -1072,6 +1086,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/kurepa_19.json"
+    - declaration: "ConjectureMachines.Kurepa18.candidate_fewer_states"
+      file: "Cryptids/Kurepa18.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Kurepa18.candidate_equivalent"
+      file: "Cryptids/Kurepa18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/kurepa_18_reduction.json"
+    - declaration: "ConjectureMachines.Kurepa18.Semantics.halts_candidate_iff_exists_dvd"
+      file: "Cryptids/Semantics/Kurepa18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/kurepa_18.json"
+    - declaration: "ConjectureMachines.Kurepa18.Semantics.halts_candidate_iff_not_kurepa"
+      file: "Cryptids/Semantics/Kurepa18.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/kurepa_18.json"
     - declaration: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap"
       file: "Cryptids/Semantics/Oppermann22.lean"
       sorry_count: 0

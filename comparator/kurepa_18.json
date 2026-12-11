@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Kurepa18",
+  "theorem_names": [
+    "ConjectureMachines.Kurepa18.candidate_fewer_states",
+    "ConjectureMachines.Kurepa18.candidate_equivalent",
+    "ConjectureMachines.Kurepa18.Semantics.halts_candidate_iff_exists_dvd",
+    "ConjectureMachines.Kurepa18.Semantics.halts_candidate_iff_not_kurepa"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
