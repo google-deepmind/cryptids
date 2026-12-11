@@ -143,6 +143,8 @@ jobs:
         env:
           VERSO_OUT_PATH: ${{ steps.verso.outputs.path }}
         run: |
+          test -n "${VERSO_OUT_PATH}"
+          test -d "${VERSO_OUT_PATH}"
           rm -rf "${VERSO_OUT_PATH}/bb6"
           cp -R BusyBeaver/BB6/blog "${VERSO_OUT_PATH}/bb6"
           test -f "${VERSO_OUT_PATH}/bb6/index.html"

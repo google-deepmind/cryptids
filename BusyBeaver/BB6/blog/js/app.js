@@ -75,8 +75,14 @@ async function boot() {
     } catch (err) {
       const el = document.getElementById('tlSvgStage');
       if (el) {
-        el.innerHTML =
-            `<div style="padding:18px; color:var(--g-red-ink); font-weight:600;">Failed to load <code>./data/bb6_frontier.json</code>: ${String(err)}.</div>`;
+        const box = document.createElement('div');
+        box.style.padding = '18px';
+        box.style.color = 'var(--g-red-ink)';
+        box.style.fontWeight = '600';
+        const code = document.createElement('code');
+        code.textContent = './data/bb6_frontier.json';
+        box.append('Failed to load ', code, `: ${String(err)}.`);
+        el.replaceChildren(box);
       }
       return;
     }

@@ -133,6 +133,10 @@ export function initTimelineChart(data) {
     const validAccel = accelSeries.filter(Boolean);
     const latestAccRem = validAccel.length ? validAccel[validAccel.length - 1].remaining : null;
     syncDialUi(latestAccRem);
+    const undKeyEl = document.getElementById('undecidedKeyCount');
+    if (undKeyEl) undKeyEl.textContent = String(latest.holdouts_undecided);
+    const remKeyEl = document.getElementById('unclassifiedKeyCount');
+    if (remKeyEl) remKeyEl.textContent = String(latest.holdouts_remaining);
 
     const width = 760;
     const height = 264;
