@@ -1046,7 +1046,11 @@
     "BusyBeaver.M_1RBHHH4LB0LA4RA_2LB2LA3RA4LB0RB.has_segmented_reduction",
     "BusyBeaver.M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB.has_segmented_reduction",
     "BusyBeaver.M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB.has_segmented_reduction",
-    "BusyBeaver.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH.is_not_halt"
+    "BusyBeaver.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH.is_not_halt",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.is_valid_acceleration",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.isHalt_iff_acceleration",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.drain_mersenne_into_blank",
+    "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.halting_dbl_cone"
   ],
   "permitted_axioms": [
     "propext",

@@ -100,15 +100,15 @@ Here `c` is the countdown of `S`, and `bounce(S)` is the list `S` after one boun
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `R(_, [])` trajectory in this system of rules.
 
-This machine is just one example. This directory contains 21 BB(6) machines with odometer or related carry-and-drain reductions.
+This machine is just one example. This directory contains 22 BB(6) machines with odometer or related carry-and-drain / mixed-radix bi-stack reductions.
 
 Odometer reductions have enabled us to build higher-level accelerations directly on top of them. For example, for [`1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---`](./M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean) (a mirrored base-2 odometer on the left half-tape using the same three words `0010`, `1010`, and `110` read outwards from the head, with `110` halving `c` instead of dividing by 3, and `111` as its sole halting prefix on the right), the proof establishes `HasOdometerReduction` alongside an odometer-level `IsValidAcceleration`, and then contracts every full odometer cycle (all pushes and bounces until the odometer empties back to `[]`) into a single word-to-word transition `W(w) -> W(w')` (or `halt`), eliminating the odometer list from the state space altogether.
 
 ## Contents
 
-This directory collects **`21` odometer `BB(6)` holdout machines** (`1` Wiki and `20` novel reductions): `15` `HasOdometerReduction` odometer reductions (`1` *BMO Problem 11* macro twin, `1` combined with `IsValidAcceleration` (`HighLevelState`), and `13` structural/guarded odometer reductions), plus `6` open odometer-like `IsValidAcceleration` problems (`5` with `HighLevelState`). Eleven resolved odometer machines are excluded here and listed under [Lifts](#lifts-11-total-9-ishalt-2-isnothalt) below (their multi-shard pure-kernel proofs are omitted for repository size and CI limits).
+This directory collects **`22` odometer and mixed-radix `BB(6)` holdout machines** (`1` Wiki and `21` novel reductions): `15` `HasOdometerReduction` odometer reductions (`1` *BMO Problem 11* macro twin, `1` combined with `IsValidAcceleration` (`HighLevelState`), and `13` structural/guarded odometer reductions), plus `7` open odometer-like / mixed-radix `IsValidAcceleration` problems (`5` with `HighLevelState`, plus the bilateral base-2 / balanced-base-3 bi-stack machine [`1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD`](../../../../artifacts/bb6_mixed_radix_bistack/README.md)). Eleven resolved odometer machines are excluded here and listed under [Lifts](#lifts-11-total-9-ishalt-2-isnothalt) below (their multi-shard pure-kernel proofs are omitted for repository size and CI limits).
 
-## Machines (21 Total: 1 Wiki, 20 Ours)
+## Machines (22 Total: 1 Wiki, 21 Ours)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | State Space / Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -120,6 +120,7 @@ This directory collects **`21` odometer `BB(6)` holdout machines** (`1` Wiki and
 | `1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA` | Ours (Novel) | `IsValidAcceleration` | $E(d, R) \in \mathbb{N} \times \mathbb{N}^{\ast}$ (from $E(0, [0])$) | [`M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean`](./M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean) |
 | `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` | Ours (Novel) | `IsValidAcceleration` (`State`, `HighLevelState`) | $E(R) \to E_{\mathrm{HL}}(R) \in \mathbb{N}^{\ast}$ (from $E(\varepsilon)$) | [`M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean`](./M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean) |
 | `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD` | Ours (Novel) | `IsValidAcceleration` (`State`, `HighLevelState`) | $E_L, E_0 \to E_{L,\mathrm{HL}}(a, L, d, R)$ (from $E_L(1, \varepsilon, 1, \varepsilon)$) | [`M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean`](./M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean) |
+| `1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD` | Ours (Novel) | `IsValidAcceleration` (`State`), `drain_mersenne_into_blank`, `halting_dbl_cone` | Bilateral base-2 / shifted balanced-base-3 bi-stack ([analysis note](../../../../artifacts/bb6_mixed_radix_bistack/README.md)) | [`M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean`](./M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean) |
 | `1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 2`) | [`M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH.lean`](./M_1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RBHHH.lean) |
 | `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 2`) | [`M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH.lean`](./M_1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LAHHH.lean) |
 | `1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---` | Ours (Novel) | `HasOdometerReduction` | Left-tape mixed-radix odometer (`0010`/`1010`/`110`, `b = 3`) | [`M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean`](./M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean) |
