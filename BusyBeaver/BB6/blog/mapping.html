@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part 01: What Is There in BB(6)? — Mapping the BB(6) Frontier</title>
+  <meta name="description" content="While trying to make progress on BB(6), we observed a wide range of complex behaviors. In this post, we show how behavioral reductions in Lean 4 turn these 6-state Turing machines into higher-level mathematical and computational systems, how they enable halting and non-halting proofs, and why some machines still seem out of reach for current mathematics." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff' stroke='%23111827' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='700' fill='%23111827'%3EBB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body data-post-id="reductions">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <!-- Sticky Top Navigation -->
+  <nav class="site-nav" id="blogTopNav" aria-label="Primary blog navigation"></nav>
+
+  <header class="post-header" id="top">
+    <div class="post-header-inner">
+      <a class="breadcrumb-link" href="./index.html#posts">← All posts</a>
+      <div class="post-kicker">
+        <span>Part 01 · Reductions &amp; Behavioral Classes</span>
+      </div>
+      <h1 class="post-title">What Is There in BB(6)? Emergent Behaviors, Reductions, and Lifting</h1>
+      <p class="post-subtitle">
+        While trying to make progress on BB(6), we observed a wide range of complex behaviors. In this post, we show how behavioral reductions in Lean 4 turn these 6-state Turing machines into higher-level mathematical and computational systems, how they enable halting and non-halting proofs, and why some machines still seem out of reach for current mathematics.
+      </p>
+      <div class="post-byline">
+        <span>By <strong>Marco</strong></span>
+        <span class="meta-dot">·</span>
+        <span>Dec 2026</span>
+        <span class="meta-dot">·</span>
+        <span>11 min read</span>
+        <span class="meta-dot">·</span>
+        <span>465 reductions · 7 families · 80 lifts</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="toc" aria-label="Post table of contents">
+      <div class="toc-title">In This Post</div>
+      <ol class="toc-list">
+        <li><a href="#emergent" class="active"><span class="toc-num">01</span><span>Emergent Behaviors</span></a></li>
+        <li><a href="#what-is-reduction"><span class="toc-num">02</span><span>What Is a Reduction?</span></a></li>
+        <li><a href="#seven-families"><span class="toc-num">03</span><span>Seven Reduction Families</span></a></li>
+        <li><a href="#guiding-examples"><span class="toc-num">04</span><span>Concrete Examples</span></a></li>
+        <li><a href="#lifting"><span class="toc-num">05</span><span>Lifting to Proofs</span></a></li>
+        <li><a href="#proof-wall"><span class="toc-num">06</span><span>Proof Depth &amp; BB(6) Wall</span></a></li>
+      </ol>
+      <div class="toc-series" id="sidebarSeries"></div>
+      <a class="toc-top" href="#top">↑ Back to top</a>
+    </aside>
+
+    <main class="page-main">
+      <!-- =================================================================
+           SECTION 01: EMERGENT BEHAVIORS ACROSS BB(2) -> BB(6)
+           ================================================================= -->
+      <section id="emergent">
+        <div class="prose-band">
+          <h2 class="article-h2">1. Emergent Behaviors: From BB(2) to BB(6) and Beyond</h2>
+          <p class="lead-p">
+            From <code>BB(2)</code> to <code>BB(6)</code> and beyond, increasing the number of states of Turing machines gives rise to new computational behaviors. While <code>BB(2)</code> machines follow very simple patterns, <code>BB(6)</code> is full of diverse behaviors, some still beyond the reach of modern mathematics. Throughout this post, every reduction class corresponds to <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6/Accelerations" target="_blank" rel="noopener noreferrer"><code>BusyBeaver/BB6/Accelerations/</code></a>, and clicking any inline machine ID, such as Antihydra (<button type="button" class="tm-chip" data-inspect-tm="1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA">1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA</button>), launches its live simulator.
+          </p>
+          <ul class="summary-list">
+            <li>
+              <strong>BB(2):</strong> Every non-halting machine is a cycler or a translated cycler, simply repeating a fixed pattern in place or while drifting along the tape.
+            </li>
+            <li>
+              <strong>BB(3):</strong> The first bouncers and simple binary counters appear, though all of them are easy to settle.
+            </li>
+            <li>
+              <strong>BB(4):</strong> More complex bouncers (“Christmas Trees”) and non-trivial counters appear (Brady, 1983), but automated deciders can still settle every holdout.
+            </li>
+            <li>
+              <strong>BB(5):</strong> Out of 181.4 million machines, 13 sporadic machines escape automated deciders. They include double Fibonacci / Zeckendorf counters (Skelet 10, <code>1RB0RA_0LC1RA_1RE1LD_1LC0LD_---0RB</code>), Gray-code counters (Skelet 17, <code>1RB---_0LC1RE_0LD1LC_1RA1LB_0RB0RA</code>), and shift-overflow counters. All of them are solvable, with no <span class="gloss" data-gloss="cryptid" tabindex="0">Cryptids</span>. The BB(5) champion offers a spark of what comes next: it reduces to a <span class="gloss" data-gloss="collatz-like" tabindex="0">Collatz-like</span> iteration, but halts in 47,176,870 steps, fast enough to settle by simulation.
+            </li>
+            <li>
+              <strong>BB(6):</strong> We discover not only dozens of Collatz-like Cryptids, but also unbounded stack / pushdown reductions, mixed-radix <span class="gloss" data-gloss="odometer" tabindex="0">odometers</span>, word-run systems, transducers, and segmented half-tapes. They produce rich arithmetic and string-rewriting dynamics, and many resist all known mathematical methods.
+            </li>
+            <li>
+              <strong>Beyond BB(6):</strong> We already know explicit Turing machines whose halting problems are equivalent to famous problems or conjectures: Goldbach (<code>BB(19)</code>), the Riemann Hypothesis (<code>BB(80)</code>), Peano Arithmetic consistency (<code>BB(372)</code>), and ZF consistency (<code>BB(173)</code>). Since complexity grows with each added state, it is natural to ask what awaits in <code>BB(7)</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="wide-band" style="padding-top:6px;">
+          <figure class="blog-fig" style="margin:0;">
+            <img src="./images/bb2_to_bb6_emergent_objects.png" alt="Space-time diagrams of emergent computational objects across BB(2) through BB(6): cyclers, bouncers, binary counters, Christmas Trees, Skelet 10, BB(5) champion, Antihydra, and The Sweeper" />
+            <figcaption>
+              <strong>Figure 1 · Emergent Computational Objects Across BB(2) → BB(6).</strong> Space-time diagrams of verified Busy Beaver contenders, from local loops and diagonal gliders in <code>BB(2)</code> through Brady's Christmas Trees and the double Fibonacci counter <code>1RB0RA_0LC1RA_1RE1LD_1LC0LD_---0RB</code> to Collatz-like Cryptids and unbounded pushdown stacks in <code>BB(6)</code>.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 02: WHAT IS A BEHAVIORAL REDUCTION?
+           ================================================================= -->
+      <section id="what-is-reduction">
+        <div class="prose-band">
+          <h2 class="article-h2">2. What Is a Behavioral Reduction?</h2>
+          <p class="lead-p">
+            Understanding the long-term behavior of a <code>BB(6)</code> holdout directly from its transition table is hard because individual steps look like noise and meaningful patterns only appear at a larger scale. A <strong>behavioral reduction</strong> replaces the Turing machine with a simpler, higher-level mathematical or computational system that halts if and only if the original machine does.
+          </p>
+          <p>
+            Rather than tracking every single step, a reduction watches the machine only at a recurring family of <strong>checkpoint configurations</strong>. For instance, these checkpoints can be the moments when the head finishes crossing a block or reaches the edge of the tape. Each <span class="gloss" data-gloss="lean4" tabindex="0">Lean 4</span> reduction proves three facts:
+          </p>
+          <ol class="summary-list">
+            <li><strong>Entry:</strong> Starting from the blank tape, the machine reaches a configuration in the checkpoint family.</li>
+            <li><strong>Closure:</strong> From any configuration in the family, the machine either reaches another configuration in the family (after one or more steps) or halts.</li>
+            <li><strong>Macro-transitions:</strong> There exist <span class="gloss" data-gloss="macro-step" tabindex="0">macro-rules</span> that jump directly from one checkpoint to the next, compressing many raw steps into a single transition. (In some Lean files these rules are implicit in the closure proof and made explicit when building higher-level accelerators or lifts.)</li>
+          </ol>
+          <p>
+            Once these three facts are proved with <span class="gloss" data-gloss="zero-sorry" tabindex="0">zero <code>sorry</code>s</span>, <strong>we can forget the Turing machine entirely</strong> and study the reduced system instead. We can then prove halting or non-halting directly, or build even faster accelerations on top of it.
+          </p>
+
+          <div class="callout-box">
+            <div class="callout-box-title">The Formalization Tradeoff: Expressive vs. Non-Trivial</div>
+            <p>
+              Defining reduction classes in Lean 4 involves a delicate balance: a class must be <strong>expressive enough</strong> to capture hard <code>BB(6)</code> holdouts, yet <strong>restrictive enough</strong> that it cannot represent arbitrary configurations, preventing raw simulation or trivial accelerations from counting as genuine reductions. Depending on the class, our Lean definitions enforce non-triviality in two ways. First, they require macro-steps to compress arbitrarily many raw steps into a single transition. Second, they restrict at least one side of the tape so it cannot encode every arbitrary binary word. For example, a definition might build the tape from a sparse set of allowed blocks, cap separator lengths at 4, or forbid patterns like <code>00</code> and isolated <code>1</code>s.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 03: SEVEN REDUCTION FAMILIES
+           ================================================================= -->
+      <section id="seven-families">
+        <div class="prose-band">
+          <h2 class="article-h2">3. Seven Dynamical Families in <code>BusyBeaver/BB6/Accelerations/</code></h2>
+          <p>
+            The resulting reductions take very different forms, ranging from pure arithmetic on fixed integer tuples to dynamic stacks, countdown odometers, and word- or segment-rewriting systems. In <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6/Accelerations" target="_blank" rel="noopener noreferrer"><code>google-deepmind/cryptids</code></a>, <strong>465</strong> unresolved <code>BB(6)</code> holdouts (51 previously studied by the community and 414 novel reductions) are organized into seven formal reduction classes in Lean 4:
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reduction Family</th>
+                  <th>Lean Goal Definitions</th>
+                  <th class="num">Machines</th>
+                  <th class="num">Novel</th>
+                  <th class="num">Lifts (H / NH)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/FixedArityReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Fixed-Arity Counters</strong></a></td>
+                  <td><code>HasFixedArityReduction</code>, <code>IsValidAcceleration</code></td>
+                  <td class="num">48</td>
+                  <td class="num">19</td>
+                  <td class="num">3 (0 / 3)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/StackReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Unbounded Stacks</strong></a></td>
+                  <td><code>HasStackReduction</code>, <code>IsValidAcceleration</code></td>
+                  <td class="num">144</td>
+                  <td class="num">127</td>
+                  <td class="num">39 (23 / 16)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/OdometerReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Mixed-Radix Odometers</strong></a></td>
+                  <td><code>HasOdometerReduction</code>, <code>IsValidAcceleration</code></td>
+                  <td class="num">22</td>
+                  <td class="num">21</td>
+                  <td class="num">11 (9 / 2)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/TransducerReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Bidirectional Transducers</strong></a></td>
+                  <td><code>HasTransducerReduction</code></td>
+                  <td class="num">12</td>
+                  <td class="num">12</td>
+                  <td class="num">3 (0 / 3)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/WordRunReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Word-Run Stacks</strong></a></td>
+                  <td><code>HasWordRunReduction</code></td>
+                  <td class="num">23</td>
+                  <td class="num">23</td>
+                  <td class="num">1 (0 / 1)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>One-Sided Word-Stacks</strong></a></td>
+                  <td><code>HasOneSidedWordStackReduction</code></td>
+                  <td class="num">32</td>
+                  <td class="num">32</td>
+                  <td class="num">0 (0 / 0)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Accelerations/SegmentedReduction/README.md" target="_blank" rel="noopener noreferrer"><strong>Segmented Half-Tapes</strong></a></td>
+                  <td><code>HasSegmentedReduction</code></td>
+                  <td class="num">184</td>
+                  <td class="num">180</td>
+                  <td class="num">23 (6 / 17)</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total (<code>Accelerations/</code>)</td>
+                  <td>7 formal dynamical subdirectories</td>
+                  <td class="num">465</td>
+                  <td class="num">414</td>
+                  <td class="num">80 (38 / 42)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Across the active frontier of <strong>497 open canonical holdouts</strong>, <strong>490 / 497 (98.6%)</strong> belong to a reduction class, leaving only <strong>7</strong> holdouts outside these classes (such as <button type="button" class="tm-chip" data-inspect-tm="1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---">1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---</button> and <button type="button" class="tm-chip" data-inspect-tm="1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---">1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---</button>). Explore the breakdown below. Hover or click any slice to inspect representative machines:
+          </p>
+        </div>
+
+        <!-- INTERACTIVE FIGURE 2: OPEN FRONTIER BY BEHAVIORAL CLASS -->
+        <div class="wide-band" style="padding-top:4px;">
+          <div class="figure-stage" id="definitions">
+            <div class="figure-head">
+              <div>
+                <h3 class="figure-title">
+                  <span>Figure 2 · Active Open Frontier by Formal Behavioral Class</span>
+                  <span class="ep-tag ep-tag-lean">Lean 4 · 0-sorry</span>
+                </h3>
+                <p class="figure-sub" id="figDefSub">Loading formal class definitions…</p>
+              </div>
+              <div class="figure-controls">
+                <div class="pill-group" role="group" aria-label="Behavioral class counting unit">
+                  <button type="button" class="pill-btn active" data-def-unit="cls">Classes</button>
+                  <button type="button" class="pill-btn" data-def-unit="raw">Raw TMs</button>
+                  <button type="button" class="pill-btn" data-def-unit="e1">E1 orbits</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-split-wide">
+              <div class="donut-wrap" id="figDefSvg"></div>
+              <div class="legend-table" id="figDefLegend"></div>
+            </div>
+            <div class="detail-panel" id="figDefDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 04: INSIDE SPECIFIC REDUCTIONS (GUIDING EXAMPLES)
+           ================================================================= -->
+      <section id="guiding-examples">
+        <div class="prose-band">
+          <h2 class="article-h2">4. Inside Specific Reductions: Concrete Examples</h2>
+          <p>
+            To make these reduction classes more concrete, let's walk through a few examples from <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6/Accelerations" target="_blank" rel="noopener noreferrer"><code>BusyBeaver/BB6/Accelerations/</code></a>. Each follows the same three steps (entry, closure, and macro-rules), but leads to a different kind of system.
+          </p>
+
+          <!-- 4.1 Fixed-Arity -->
+          <div class="reduction-case">
+            <div class="reduction-case-head">
+              <h3 class="article-h3">4.1 Fixed-Arity Counters: Antihydra</h3>
+            </div>
+            <p>
+              Fixed-arity reductions use a family of configurations that always keep the same number of blocks. Running <strong>Antihydra</strong> (<button type="button" class="tm-chip" data-inspect-tm="1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA">1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA</button>), the first Cryptid discovered in <code>BB(6)</code>, from a blank tape repeatedly returns to the configuration family <code>A(a, b) = 0^∞ 1^a 0 1^b E&gt; 0^∞</code>:
+            </p>
+            <pre class="rule-block">step    11:   0^inf 1^4 E&gt; 0^inf        = A(0, 4)
+step    58:   0^inf 1^2 0 1^8 E&gt; 0^inf  = A(2, 8)
+step   169:   0^inf 1^4 0 1^14 E&gt; 0^inf = A(4, 14)
+step   419:   0^inf 1^6 0 1^23 E&gt; 0^inf = A(6, 23)
+step   919:   0^inf 1^5 0 1^36 E&gt; 0^inf = A(5, 36)</pre>
+            <p>
+              Proving entry (<code>A(0, 4)</code> in 11 steps), closure, and three arithmetic rules collapses the entire Turing machine to a Collatz-like map (for <code>k ≥ 1</code>):
+            </p>
+            <pre class="rule-block">Start: A(0, 4)
+A(a, 2k)     -&gt; A(a + 2, 3k + 2)
+A(0, 2k + 1) -&gt; halt
+A(a, 2k + 1) -&gt; A(a - 1, 3k + 3)   (a &gt;= 1)</pre>
+            <p>
+              More than 50 <code>BB(6)</code> machines reduce to fixed-arity Collatz-like problems of this kind.
+            </p>
+          </div>
+
+          <!-- 4.2 Unbounded Stacks -->
+          <div class="reduction-case">
+            <div class="reduction-case-head">
+              <h3 class="article-h3">4.2 Unbounded Digit Stacks</h3>
+            </div>
+            <p>
+              Many holdouts cannot be reduced to a family of configurations with a fixed number of blocks because that number grows and shrinks over time. Running <button type="button" class="tm-chip" data-inspect-tm="1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF">1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF</button> produces single-<code>0</code>-separated blocks of <code>1</code>s whose count grows dynamically (similar dynamics appear in sibling stack holdouts such as <button type="button" class="tm-chip" data-inspect-tm="1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB">1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB</button>):
+            </p>
+            <pre class="rule-block">step     8:   C([3], [1])
+step    34:   C([1, 4], [1])
+step    84:   C([1, 4, 2], [1])
+step  2504:   C([12, 1], [13, 8, 6, 4, 2])
+
+where C([x1, ..., xm], [y1, ..., yn]) = 0^inf 1^x1 0 ... 0 1^xm C&gt; 0 1^y1 0 ... 0 1^yn 0^inf</pre>
+            <p>
+              The macro-rules only inspect the blocks right next to the head. At each step, they borrow from the top block, update its neighbors, push or pop a block, or shift the right stack onto the left:
+            </p>
+            <pre class="rule-block">Start: C([3], [1])
+C([L, b, x + 2], [y, R]) -&gt; C([L, b + 1, x], [y + 1, R])   (x &gt;= 1)
+C([L, b, 2],     [y, R]) -&gt; C([L, b + 1],    [1, y, R])
+C([L, b, 1],     [y, R]) -&gt; C([L, b, y + 2, R], [1])
+C([1],           [y, R]) -&gt; halt</pre>
+            <p>
+              Like a stack of plates, the machine only ever touches the top. To keep <code>HasStackReduction</code> non-trivial in Lean, one symbol can repeat arbitrarily while separator lengths take only finitely many values (at most 4). Otherwise, any binary tape could trivially be called a stack of alternating runs.
+            </p>
+          </div>
+
+          <!-- 4.3 Mixed-Radix Odometers -->
+          <div class="reduction-case">
+            <div class="reduction-case-head">
+              <h3 class="article-h3">4.3 Mixed-Radix Odometers</h3>
+            </div>
+            <p>
+              In an odometer reduction, one side of the tape holds an unstructured binary word <code>w</code>, while the other holds a list <code>S</code> of short blocks acting as a backward countdown. In the BMO11 variant <button type="button" class="tm-chip" data-inspect-tm="1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB">1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</button> (and closely related odometers such as <button type="button" class="tm-chip" data-inspect-tm="1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---">1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---</button>), configurations take the shape <code>R(w, [s₁, ..., sₙ]) = 0^∞ w &lt;A 010 s₁ ... sₙ 1 0^∞</code> over the three-word alphabet <code>{0010, 1010, 110}</code>.
+            </p>
+            <p>
+              Each round-trip <strong>bounce</strong> into the right list decrements an exact countdown <code>c(S)</code>. Specifically, <code>[1010, S]</code> absorbs <code>2n</code> bounces, <code>[0010, S]</code> absorbs <code>2n + 1</code> bounces, and <code>[110, S]</code> absorbs <code>⌊n / 3⌋</code> bounces (triggering three bounces into <code>S</code> at once). When <code>c = 0</code>, the entire odometer empties its recoded contents onto the left word <code>w</code>:
+            </p>
+            <pre class="rule-block">Start: R(_, [])
+R(w 0101,  S) -&gt; R(w, [0010, S])
+R(w 001,   S) -&gt; R(w, [110, S])
+R(w 0,     S) -&gt; R(w 1, bounce(S))         if c &gt;= 1   |   R(w 1 copy(S) 01, [])         if c = 0
+R(w 11,    S) -&gt; R(w 01, bounce(S))        if c &gt;= 1   |   R(w 01 copy(S) 01, [])        if c = 0
+R(w 01101, S) -&gt; R(w 10101, bounce(S))     if c &gt;= 1   |   R(w 10101 copy(S) 01, [])     if c = 0
+R(w 11101, S) -&gt; halt</pre>
+            <p>
+              This explains where the chaotic-looking word on the left comes from: it is the accumulated residue of past odometer drains.
+            </p>
+          </div>
+
+          <!-- 4.4 Word-Runs, One-Sided Word-Stacks, Transducers & Segmented Tapes -->
+          <div class="reduction-case">
+            <div class="reduction-case-head">
+              <h3 class="article-h3">4.4 Word-Runs, One-Sided Word-Stacks, Transducers &amp; Segmented Tapes</h3>
+            </div>
+            <p>
+              Beyond pure counters and odometers, four string- and block-rewriting families capture the rest of the frontier:
+            </p>
+            <ul class="summary-list">
+              <li>
+                <strong>Word-Run Stacks (<code>HasWordRunReduction</code>, 23 machines):</strong> Both sides consist of repeated short words chosen from a sparse set of allowed blocks.
+              </li>
+              <li>
+                <strong>One-Sided Word-Stacks (<code>HasOneSidedWordStackReduction</code>, 32 machines):</strong> Only one side must follow a restricted block pattern, while the other holds an arbitrary binary word.
+              </li>
+              <li>
+                <strong>Bidirectional Transducers (<code>HasTransducerReduction</code>, 12 machines):</strong> Each macro-step sweeps the head across a sequence of short blocks like a finite-state transducer (for example, in <button type="button" class="tm-chip" data-inspect-tm="1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---">1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---</button>), rewriting symbols on the fly until it hits a stopping pattern or the blank tape.
+              </li>
+              <li>
+                <strong>Segmented Half-Tapes (<code>HasSegmentedReduction</code>, 184 machines):</strong> Our largest class splits each half-tape into up to 3 regions, combining word lists, repeated runs, unary counters, and short fixed caps, while keeping at least one side restricted. In <button type="button" class="tm-chip" data-inspect-tm="1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---">1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</button>, the left side is an arbitrary binary word while every <code>1</code>-block on the right has length ≥ 2:
+              </li>
+            </ul>
+            <pre class="rule-block">B(L, 1^o R)     -&gt; B(L 0^o, R)       (o &gt;= 2)     C(L 1 0^(2q), R) -&gt; C(L 1, 1^(2q) R)
+B(L, 0 1^o R)   -&gt; B(L 1 0^o, R)     (o &gt;= 2)     D(L, 1^(2q) R)   -&gt; D(L (10)^q, R)
+B(L, 00 R)      -&gt; C(L, 11 R)                     D(L, 101 R)      -&gt; halt</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 05: LIFTING REDUCTIONS TO PROOFS & ACCELERATIONS
+           ================================================================= -->
+      <section id="lifting">
+        <div class="prose-band">
+          <h2 class="article-h2">5. Lifting Reductions to Proofs &amp; Higher-Order Accelerations</h2>
+          <p class="lead-p">
+            A behavioral reduction is often just the first step. In our pipeline, a <strong>lift</strong> takes a proved reduction (or an acceleration built on top of it) and elevates it into either an <code>IsHalt</code> / <code>IsNotHalt</code> theorem or a much faster macro-system.
+          </p>
+          <p>
+            Across the seven reduction classes in <code>BusyBeaver/BB6/Accelerations/</code>, <strong>80 machines have been lifted to resolved proofs</strong> (<code>38</code> halting and <code>42</code> non-halting: <code>47</code> direct lifts importing a prior reduction, acceleration, or bridge, and <code>33</code> standalone or co-occurring proofs). Separately, <code>49</code> additional resolved proofs lift general accelerations outside these seven classes. Here are four examples:
+          </p>
+        </div>
+
+        <div class="wide-band" style="padding-top:4px; padding-bottom:14px;">
+          <div class="table-wrap" style="margin:0;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Source Family</th>
+                  <th>Machine &amp; Outcome</th>
+                  <th>How the Lift Works</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Fixed-Arity Counter</strong></td>
+                  <td>
+                    <a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/NonHalt/M_1RB0LF_1LC0LD_1RD1LB_HHH1RE_0RA1RE_1LA0LE.lean" target="_blank" rel="noopener noreferrer"><code style="white-space:nowrap;">1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE</code></a><br />
+                    <span class="status-tag" style="margin-top:5px; display:inline-block;">IsNotHalt</span>
+                  </td>
+                  <td>
+                    From the 3-counter reduction <code>F(b, k, c) = 0^∞ 1^b (01)^k F&gt; 00 1^c 0^∞</code> (starting at <code>F(5, 0, 2)</code>), 10 reload rounds reach <code>a = 12·2^(2M−3) + 4K − 2</code> with <code>M ≥ 128</code> and <code>4K + 4M + 4 ≤ 2^(M−2)</code>. Every subsequent reload jumps to <code>M' = 2^(M−1)</code> while preserving the bound, permanently avoiding both halting branches <code>F(4, k, 1)</code> and <code>F(4, 0, 0)</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Unbounded Stack</strong></td>
+                  <td>
+                    <a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/Halt/M_1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_HHH0RA.lean" target="_blank" rel="noopener noreferrer"><code style="white-space:nowrap;">1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA</code></a><br />
+                    <span class="status-tag status-halt" style="margin-top:5px; display:inline-block;">IsHalt (&gt;10<sup>80</sup> steps)</span>
+                  </td>
+                  <td>
+                    After 11,000 accelerated steps (past 10<sup>33</sup> raw steps), the single stack locks into <code>[1, 6, 6, 5^(a₀), 3, 5^(a₁), 3, 5^(a₂), ...]</code> with <code>a₀ = 156,691</code> and <code>a₁ = 3,931,792</code>. Each cycle subtracts <code>9</code> from <code>a₀</code> and <code>28</code> from <code>a₁</code>: running <code>17,410</code> cycles switches the prefix to <code>[1, 4]</code>, then <code>382,700</code> cycles drain <code>a₁</code> down to <code>2</code> and hit the halting transition well past <strong>10<sup>80</sup> raw steps</strong>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Mixed-Radix Odometer</strong></td>
+                  <td>
+                    <button type="button" class="tm-chip" data-inspect-tm="1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---">1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---</button><br />
+                    <span class="status-tag" style="margin-top:5px; display:inline-block;">Cycle Contraction</span>
+                  </td>
+                  <td>
+                    Starting from <code>HasOdometerReduction</code>, the proof contracts every full odometer drain cycle—all pushes and bounces until the odometer empties back to <code>[]</code>—into a single word-to-word transition <code>W(w) → W(w')</code> (or <code>halt</code>), eliminating the odometer list from the state space altogether.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Word-Run &amp; Segmented</strong></td>
+                  <td>
+                    <div class="chip-stack">
+                      <button type="button" class="tm-chip" data-inspect-tm="1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---</button>
+                      <button type="button" class="tm-chip" data-inspect-tm="1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---">1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---</button>
+                      <button type="button" class="tm-chip" data-inspect-tm="1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---">1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</button>
+                    </div>
+                    <span class="status-tag" style="margin-top:5px; display:inline-block;">10<sup>8k</sup>×–10<sup>93k</sup>× + 24 NH/H Lifts</span>
+                  </td>
+                  <td>
+                    Grouping left-hand runs on <code>1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---</code> exposes a hidden binary counter, lifting its simulator past <strong>10<sup>8,300</sup>×</strong> (and past <strong>10<sup>28,000</sup>×</strong> on <code>1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---</code>); accelerating repeated <code>10</code>-sweeps on segmented machine <code>1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---</code> crosses <strong>10<sup>93,000</sup>×</strong>, while 23 segmented machines lift all the way to resolved proofs.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 06: PROOF MECHANISMS NEEDED & THE BB(6) WALL
+           ================================================================= -->
+      <section id="proof-wall">
+        <div class="prose-band">
+          <h2 class="article-h2">6. Escalating Proof Mechanisms &amp; The Wall at BB(6)</h2>
+          <p class="lead-p">
+            As emergent behaviors grow richer, deciding every machine requires increasingly advanced tools, moving from simple loop detection to classical number theory, until we eventually hit open problems.
+          </p>
+          <ul class="summary-list">
+            <li><strong>BB(2) &amp; BB(3):</strong> Finite simulation, cycler / translated cycler deciders, and basic local invariants settle every machine.</li>
+            <li><strong>BB(4):</strong> Automated bouncer and finite-automaton deciders (Loops, NGramCPS, RepWL) still decide every machine.</li>
+            <li><strong>BB(5):</strong> Automated deciders clear almost all 181.4M machines, and individual manual proofs resolve the final 13 sporadic machines, settling all machines in <code>BB(5)</code>.</li>
+            <li><strong>BB(6) hits a provable wall:</strong> In Lean 4, we proved that none of <code>BB(5)</code>'s automated non-halting deciders can ever settle <strong>39 <code>BB(6)</code> machines</strong> (43 including multi-symbol <code>BB(2,5)</code> and <code>BB(3,3)</code> machines).</li>
+            <li><strong>Deep classical mathematics enters:</strong> Moving past that wall can require theorems like <strong>Baker–Wüstholz linear forms in logarithms</strong> and <strong>2-adic Hensel lifting</strong>, while dozens of other Cryptids reduce to open Collatz-like, Mahler 3/2, and stack problems. For larger <code>BB(N)</code>, standard mathematics itself runs out: by <code>BB(173)</code>, halting becomes independent of ZF.</li>
+          </ul>
+          <p>
+            We can measure this progression directly inside Lean 4. Across <strong>275 compiled modules</strong> (105,389 declarations), our <code>BB(6)</code> reductions and accelerations touch only <strong>0.45% of Mathlib 4</strong> (1,587 declarations, max depth 23, 6 folders), staying almost entirely within basic tape and arithmetic libraries. By contrast, proving non-halting for a single exponential-race machine (<em>Pomme</em>, <code>1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---</code>; the repository now includes a streamlined <a href="https://github.com/google-deepmind/cryptids/blob/main/BusyBeaver/BB6/NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean" target="_blank" rel="noopener noreferrer">Baker-free 2-adic proof</a>) via Baker–Wüstholz requires more than <strong>5.60% of Mathlib 4</strong> (19,877 declarations, max depth 149, 17 top-level folders). That single proof pulls in deep results from Analysis, Topology, and MeasureTheory, a more than 12-fold jump in dependencies.
+          </p>
+        </div>
+
+        <div class="wide-band" style="padding-top:4px;">
+          <figure class="blog-fig" style="margin:0;">
+            <img src="./images/pomme_baker_wustholz_depth.png" alt="Statement Simplicity vs. Proof Depth: comparing 275 BB(6) reduction modules (0.45% of Mathlib 4, depth 23, 6 folders) against Pomme's Baker-Wustholz proof (5.60% of Mathlib 4, depth 149, 17 folders)" />
+            <figcaption>
+              <strong>Figure 3 · Statement Simplicity vs. Proof Depth in BB(6).</strong> Reducing hundreds of <code>BB(6)</code> holdouts stays near Lean Core (0.45% of Mathlib 4), whereas resolving a single exponential-race machine (<em>Pomme</em>) via Baker–Wüstholz linear forms in logarithms pulls in 12.5× more of Mathlib across 17 top-level domains.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-band">
+          <div class="author-signoff">
+            <div class="author-signoff-title">Part 01 · Written by Marco</div>
+            <p>
+              Introduces what lives inside <code>BB(6)</code>, the seven Lean 4 reduction families in <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6/Accelerations" target="_blank" rel="noopener noreferrer"><code>BusyBeaver/BB6/Accelerations/</code></a>, how reductions lift to proofs, and the escalation in mathematical depth.
+            </p>
+          </div>
+
+          <nav class="sub-pager" id="postPager" aria-label="Post navigation"></nav>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div>
+      Part 01 of <a href="./index.html">Mapping the BB(6) Frontier</a> · Built for <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6" target="_blank" rel="noopener noreferrer">google-deepmind/cryptids</a>
+    </div>
+  </footer>
+
+  <!-- Interactive Slide-Over 6-State Turing Machine Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="tm-drawer" id="tmDrawer" aria-label="Interactive Turing Machine Inspector">
+    <div class="drawer-head">
+      <div>
+        <h3 class="drawer-title" id="drawerTitle">6-State Machine Inspector</h3>
+        <div class="drawer-tm-str" id="drawerTmStr"></div>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close inspector">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-badges" id="drawerBadges"></div>
+      <div class="sim-stage">
+        <div class="sim-toolbar">
+          <div class="sim-btns">
+            <button type="button" class="sim-btn primary" id="simPlayBtn">Play</button>
+            <button type="button" class="sim-btn" id="simStepBtn">Step</button>
+            <button type="button" class="sim-btn" id="simResetBtn">Reset</button>
+            <select class="sim-btn" id="simSpeedSelect" aria-label="Steps per scanline">
+              <option value="5">5 steps/row</option>
+              <option value="20" selected>20 steps/row</option>
+              <option value="100">100 steps/row</option>
+              <option value="500">500 steps/row</option>
+            </select>
+          </div>
+          <div class="sim-readout">
+            <span>Steps: <strong id="simStepsVal">0</strong></span>
+            <span>State: <strong id="simStateVal">A</strong></span>
+            <span>1s: <strong id="simOnesVal">0</strong></span>
+          </div>
+        </div>
+        <canvas class="sim-canvas" id="drawerSimCanvas"></canvas>
+      </div>
+      <div>
+        <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); margin-bottom:8px;">
+          6-State Transition Table (active cell highlighted)
+        </div>
+        <div id="drawerTableWrap"></div>
+      </div>
+      <div class="drawer-links" id="drawerLinks"></div>
+    </div>
+  </aside>
+
+  <script type="module" src="./js/subpage.js"></script>
+</body>
+</html>

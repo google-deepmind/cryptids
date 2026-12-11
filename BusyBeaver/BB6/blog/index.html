@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapping the BB(6) Frontier</title>
+  <meta name="description" content="Research blog from our Lean 4 campaign on the 6-state Busy Beaver frontier: emergent behaviors, formal reductions, lifting, and campaign progress." />
+  <meta property="og:title" content="Mapping the BB(6) Frontier" />
+  <meta property="og:description" content="Research notes from our Lean 4 campaign on the 6-state Busy Beaver frontier, starting with Part 01 on emergent behaviors, formal reductions, and lifting." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff' stroke='%23111827' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='700' fill='%23111827'%3EBB%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <!-- Sticky Top Navigation -->
+  <nav class="site-nav" id="blogTopNav" aria-label="Primary blog navigation"></nav>
+
+  <!-- Blog Header -->
+  <header class="home-header" id="top">
+    <h1 class="home-title">Mapping the BB(6) Frontier</h1>
+    <p class="home-desc">
+      Research notes from our Lean 4 campaign on the 6-state Busy Beaver frontier—published one post at a time as we classify, accelerate, and resolve BB(6) holdouts.
+    </p>
+
+    <div class="home-meta-links" aria-label="External resources">
+      <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6" target="_blank" rel="noopener noreferrer">GitHub (cryptids) ↗</a>
+      <span class="meta-dot">·</span>
+      <a href="https://arxiv.org/abs/2610.22603" target="_blank" rel="noopener noreferrer">arXiv Paper ↗</a>
+      <span class="meta-dot">·</span>
+      <a href="https://bbchallenge.org/" target="_blank" rel="noopener noreferrer">bbchallenge.org ↗</a>
+      <span class="meta-dot">·</span>
+      <a href="https://google-deepmind.github.io/cryptids/" target="_blank" rel="noopener noreferrer">Lean 4 Docs ↗</a>
+    </div>
+
+    <p class="home-pulse-line" id="homePulseLine">
+      Active scope: <strong>608</strong> holdouts · <strong id="kpiDecidedVal">111</strong> decided (<span id="kpiDecidedSub">38 halting, 73 non-halting</span>) · <strong id="kpiClassifiedVal">490 / 497</strong> open classified in Lean 4 · <strong id="kpiSpeedup100Val">225 / 497</strong> past 10<sup>100</sup>×
+    </p>
+  </header>
+
+  <main class="home-shell">
+    <!-- ===================================================================
+         POSTS LIST
+         =================================================================== -->
+    <section class="home-band-prose" id="posts" aria-labelledby="postsHeading">
+      <div class="section-label" id="postsHeading">Posts</div>
+      <div class="blog-feed" id="blogFeed">
+        <noscript>
+          <p><a href="./mapping.html">Part 01: What Is There in BB(6)? Emergent Behaviors, Reductions, and Lifting</a></p>
+        </noscript>
+      </div>
+    </section>
+
+    <hr class="home-band-divider" />
+
+    <!-- ===================================================================
+         LIVE PROGRESS CHART
+         =================================================================== -->
+    <section class="home-band-wide" id="progress" aria-labelledby="progressHeading">
+      <div style="max-width: var(--col-prose); margin: 0 auto 18px;">
+        <div class="section-label">Live Campaign Progress</div>
+        <h2 class="article-h2" id="progressHeading" style="margin-top:0; margin-bottom:6px;">BB(6) Holdout Progress</h2>
+        <p style="margin:0; color:var(--ink-muted); font-size:15px;">
+          Daily counts across the active 608-machine scope: undecided holdouts, holdouts below a chosen verified speedup threshold, and open holdouts outside the seven class-level behavioral reductions.
+        </p>
+      </div>
+
+      <div class="figure-stage" id="headline-chart">
+        <div class="hero-chart-head">
+          <h3 class="figure-title">Holdouts Undecided, Below 10<sup id="headlineSubExp">100</sup>× Acceleration &amp; Unclassified</h3>
+          <p class="figure-sub">Drag the logarithmic speedup dial or hover across dates to inspect daily counts.</p>
+        </div>
+
+        <div class="hero-chart-layout">
+          <div id="tlSvgStage"></div>
+
+          <aside class="chart-key-side" aria-label="Headline chart curve definitions">
+            <div class="chart-key-item">
+              <div class="chart-key-row">
+                <span><span class="key-line key-line-amber" aria-hidden="true"></span><strong>Undecided<sup>*</sup></strong></span>
+                <span class="chart-key-num" id="undecidedKeyCount" style="color:#d4820a;">497</span>
+              </div>
+              <p>Holdouts whose halting status remains open.</p>
+            </div>
+
+            <div class="chart-key-item">
+              <div class="chart-key-row">
+                <span><span class="key-line key-line-green" aria-hidden="true"></span><strong>Below 10<sup id="accelKeyExp">100</sup>×</strong></span>
+                <span class="chart-key-num" id="accelKeyCount" style="color:#188038;">272</span>
+              </div>
+              <p>Open holdouts below a verified 10<sup id="accelKeyDescExp">100</sup>× speedup vs. compiled <code>-O2</code> C.</p>
+              <div class="accel-dial-wrap">
+                <label class="accel-dial-lbl" for="accelExpDial">
+                  <span>Speedup threshold</span>
+                  <span class="mono" id="accelDialReadout">10<sup>100</sup>×</span>
+                </label>
+                <input type="range" class="accel-dial" id="accelExpDial" min="0" max="6" step="0.01" value="2" aria-label="Acceleration speedup exponent threshold (1 to 1,000,000)" />
+                <div class="accel-dial-ticks" aria-hidden="false">
+                  <button type="button" class="dial-tick" data-dial-log="0">1</button>
+                  <button type="button" class="dial-tick" data-dial-log="1">10</button>
+                  <button type="button" class="dial-tick active" data-dial-log="2">100</button>
+                  <button type="button" class="dial-tick" data-dial-log="3">1k</button>
+                  <button type="button" class="dial-tick" data-dial-log="4">10k</button>
+                  <button type="button" class="dial-tick" data-dial-log="5">100k</button>
+                  <button type="button" class="dial-tick" data-dial-log="6">1M</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-key-item">
+              <div class="chart-key-row">
+                <span><span class="key-line key-line-blue" aria-hidden="true"></span><strong>Unclassified</strong></span>
+                <span class="chart-key-num" id="unclassifiedKeyCount" style="color:#1a73e8;">7</span>
+              </div>
+              <p>Open holdouts outside the seven class-level behavioral reductions.</p>
+            </div>
+
+            <p class="chart-footnote">
+              <sup>*</sup> Includes upstream BB(6) community holdout reductions.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <hr class="home-band-divider" />
+
+    <!-- ===================================================================
+         ABOUT THIS SERIES
+         =================================================================== -->
+    <section class="home-band-prose" id="about" aria-labelledby="aboutHeading">
+      <div class="section-label">About This Series</div>
+      <h2 class="article-h2" id="aboutHeading" style="margin-top:0;">The Busy Beaver Problem &amp; the BB(6) Frontier</h2>
+
+      <blockquote class="quote-card">
+        “BB(5) is for humans, BB(6) is for AI, and BB(7) is for God.”
+        <span class="quote-attr">— Scott Aaronson (paraphrased), on the Busy Beaver frontier</span>
+      </blockquote>
+
+      <p>
+        In 1962, Tibor Radó posed a deceptively simple question: among all <span class="gloss" data-gloss="turing-machine" tabindex="0">n-state, 2-symbol Turing machines</span> that eventually halt when started on an all-zero tape, what is the maximum number of steps any machine can take? That number is the <strong>Busy Beaver function</strong>, <code>BB(n)</code>. Because pinning down <code>BB(n)</code> requires deciding—for every <code>n</code>-state program—whether it halts or runs forever, <code>BB(n)</code> is <span class="gloss" data-gloss="uncomputable" tabindex="0">uncomputable</span>. Over six decades, mathematicians established <code>BB(1) = 1</code>, <code>BB(2) = 6</code>, <code>BB(3) = 21</code>, <code>BB(4) = 107</code>, and—in a landmark 2024 <span class="gloss" data-gloss="coq" tabindex="0">Coq-verified</span> proof by the <strong>bbchallenge</strong> community—<code>BB(5) = 47,176,870</code>.
+      </p>
+      <p>
+        Stepping from 5 states to 6 crosses a dramatic threshold: the current halting champion already exceeds <span class="gloss" data-gloss="tetration" tabindex="0"><code>10 ↑↑ 15</code></span> steps, and after pruning tens of millions of machines down to roughly <strong>850 stubborn <span class="gloss" data-gloss="holdout" tabindex="0">holdouts</span></strong>, the community uncovered programs like <strong>Antihydra</strong> (<button type="button" class="tm-chip" data-inspect-tm="1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA">1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA</button>) whose halting reduces to open <span class="gloss" data-gloss="collatz-like" tabindex="0">Collatz-like</span> problems in number theory. Building on <a href="https://arxiv.org/abs/2610.22603" target="_blank" rel="noopener noreferrer"><em>At the Limits of Computability</em> (arXiv:2610.22603)</a>, this blog shares what we have learned in Lean 4 one chapter at a time.
+      </p>
+      <p>
+        All certified definitions, reductions, accelerations, and proofs live in <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6" target="_blank" rel="noopener noreferrer"><code>google-deepmind/cryptids/BusyBeaver/BB6</code></a>, with resolved halting and non-halting proofs contributed back to <a href="https://github.com/ccz181078/busycoq/tree/BB6" target="_blank" rel="noopener noreferrer"><code>busycoq</code></a>.
+      </p>
+
+      <div class="cite-card" style="margin-top:24px;">
+        <div class="cite-head">
+          <strong style="font-size:13.5px;">Cite this work</strong>
+          <button type="button" class="btn-ghost" id="copyBibtexBtn">Copy BibTeX</button>
+        </div>
+        <pre class="cite-pre" id="bibtexPre">@misc{googledeepmind2026cryptidsbb6,
+  title  = {Mapping the Accelerated BB(6) Frontier in Lean 4},
+  author = {Google DeepMind},
+  year   = {2026},
+  url    = {https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      Mapping the BB(6) Frontier · Built for <a href="https://github.com/google-deepmind/cryptids/tree/main/BusyBeaver/BB6" target="_blank" rel="noopener noreferrer">google-deepmind/cryptids</a>
+    </div>
+  </footer>
+
+  <!-- Glossary Popover -->
+  <div class="gloss-popover" id="glossPopover" role="tooltip"></div>
+
+  <!-- Interactive Slide-Over 6-State Turing Machine Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="tm-drawer" id="tmDrawer" aria-label="Interactive Turing Machine Inspector">
+    <div class="drawer-head">
+      <div>
+        <h3 class="drawer-title" id="drawerTitle">6-State Machine Inspector</h3>
+        <div class="drawer-tm-str" id="drawerTmStr"></div>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close inspector">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-badges" id="drawerBadges"></div>
+
+      <div class="sim-stage">
+        <div class="sim-toolbar">
+          <div class="sim-btns">
+            <button type="button" class="sim-btn primary" id="simPlayBtn">Play</button>
+            <button type="button" class="sim-btn" id="simStepBtn">Step</button>
+            <button type="button" class="sim-btn" id="simResetBtn">Reset</button>
+            <select class="sim-btn" id="simSpeedSelect" aria-label="Steps per scanline">
+              <option value="5">5 steps/row</option>
+              <option value="20" selected>20 steps/row</option>
+              <option value="100">100 steps/row</option>
+              <option value="500">500 steps/row</option>
+            </select>
+          </div>
+          <div class="sim-readout">
+            <span>Steps: <strong id="simStepsVal">0</strong></span>
+            <span>State: <strong id="simStateVal">A</strong></span>
+            <span>1s: <strong id="simOnesVal">0</strong></span>
+          </div>
+        </div>
+        <canvas class="sim-canvas" id="drawerSimCanvas"></canvas>
+      </div>
+
+      <div>
+        <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); margin-bottom:8px;">
+          6-State Transition Table (active cell highlighted)
+        </div>
+        <div id="drawerTableWrap"></div>
+      </div>
+
+      <div class="drawer-links" id="drawerLinks"></div>
+    </div>
+  </aside>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
