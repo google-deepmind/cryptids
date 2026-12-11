@@ -644,7 +644,7 @@ private theorem step_all (cfg : Cfg (Fin 2) (Fin 6)) (h_in : IsInPatternSet ps c
   · rw [eval_pat_P2 vars]
     exact step_P2_all (vars 0) (vars 1) (vars 2)
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
   ⟨⟨cfg_P1 1 0 0, init_reaches_P1, in_ps_P1 1 0 0⟩, step_all⟩
 
 theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
