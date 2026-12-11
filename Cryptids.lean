@@ -78,7 +78,8 @@ Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture
 `brocard_23`, and `brocard_22`),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), 19- and 18-state
-machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state machines for
+machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state
+machines for
 **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's
 conjecture** (`lemoine_25`), an 18-state machine for the **Catalan–Mersenne conjecture**
 (`catalan_mersenne_18`), Pascal Ochem's 24-state machine for the **odd perfect number conjecture**
