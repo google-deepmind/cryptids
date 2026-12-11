@@ -13,12 +13,20 @@ import tempfile
 import tomllib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-TABLE_LOAD = re.compile(r'^\s*load_(?:machine_rows|tm_bst)%\s+"([^"\n]+)"', re.MULTILINE)
+TABLE_LOAD = re.compile(r'\bload_(?:machine_rows|tm_bst)%\s+"([^"\n]+)"')
 
 
 def check_declared_tables() -> None:
   config = tomllib.loads((REPO_ROOT / "lakefile.toml").read_text(encoding="utf-8"))
-  inputs = {target["name"]: target["path"] for target in config["input_file"]}
+  # Ask Lake which files match so the check uses the same filters as the build.
+  targets = [target["name"] for target in config["input_dir"]]
+  output = subprocess.check_output(
+      ["lake", "query", "--json", *targets], cwd=REPO_ROOT, text=True
+  )
+  inputs = {
+      name: {pathlib.Path(path).relative_to(REPO_ROOT).as_posix() for path in json.loads(line)}
+      for name, line in zip(targets, output.splitlines(), strict=True)
+  }
   sources_by_library = {
       "Cryptids": (REPO_ROOT / "Cryptids").rglob("*.lean"),
       "Challenge": (REPO_ROOT / "Challenge.lean",),
@@ -27,7 +35,9 @@ def check_declared_tables() -> None:
     name = library["name"]
     if name not in sources_by_library:
       continue
-    declared = {inputs[target] for target in library["needs"] if target in inputs}
+    declared = {
+        path for target in library.get("needs", []) for path in inputs.get(target, ())
+    }
     for source in sources_by_library[name]:
       loaded = TABLE_LOAD.findall(source.read_text(encoding="utf-8"))
       for table in loaded:
@@ -58,6 +68,7 @@ def expect_failure(result: subprocess.CompletedProcess[str], diagnostic: str) ->
 
 
 def main() -> None:
+  check_declared_tables()
   with tempfile.TemporaryDirectory(prefix="cryptids-table-build-") as directory:
     project = pathlib.Path(directory)
     for name in ("lakefile.toml", "lean-toolchain"):
@@ -73,10 +84,14 @@ def main() -> None:
       dependency_dir = packages_dir / package["name"]
       if not dependency_dir.is_dir():
         raise SystemExit(f"Run lake build first to materialize {dependency_dir}")
+      for key in ("url", "rev", "inputRev", "subDir"):
+        package.pop(key, None)
       package.update(type="path", dir=str(dependency_dir))
     (project / "lake-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
     expect_success(build(project))
+    # Unrelated files in an input directory must not invalidate the build.
+    (project / "artifacts/goldbach_19/README.md").write_text("edited", encoding="utf-8")
     expect_success(build(project, "--no-build"))
 
     table = project / "artifacts/goldbach_19/machine.txt"
@@ -89,7 +104,6 @@ def main() -> None:
     table.rename(table.with_name("renamed-machine.txt"))
     expect_failure(build(project), "artifacts/goldbach_19/machine.txt")
 
-  check_declared_tables()
   print("Incremental transition-table checks passed.")
 
 
