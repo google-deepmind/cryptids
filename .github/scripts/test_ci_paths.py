@@ -98,6 +98,11 @@ class CiPathsTest(unittest.TestCase):
         "literate.toml",
         "literate-overrides.css",
         ".github/workflows/docs.yml",
+        "BusyBeaver/BB6/blog/index.html",
+        "BusyBeaver/BB6/blog/mapping.html",
+        "BusyBeaver/BB6/blog/js/app.js",
+        "BusyBeaver/BB6/blog/data/bb6_frontier.json",
+        "BusyBeaver/BB6/blog/images/bb2_to_bb6_emergent_objects.png",
     ):
       with self.subTest(path=path):
         self.assertEqual(self._suites(path), {"docs"})
