@@ -159,7 +159,7 @@ export function initTimelineChart(data) {
     for (let i = n - 1; i >= 0; i--) {
       revRem += ` L ${remPts[i].x.toFixed(1)} ${remPts[i].y.toFixed(1)}`;
     }
-    const cryptidBandD = `${undLineD}${revRem} Z`;
+    const classifiedBandD = `${undLineD}${revRem} Z`;
 
     const accelLineD = accelPts.length ?
         accelPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') :
@@ -227,7 +227,7 @@ export function initTimelineChart(data) {
             </linearGradient>
           </defs>
           ${gridHtml}
-          <path d="${cryptidBandD}" fill="rgba(212,130,10,0.12)"/>
+          <path d="${classifiedBandD}" fill="rgba(212,130,10,0.12)"/>
           <path d="${remAreaD}" fill="url(#blogRemGrad)"/>
           <path d="${remLineD}" fill="none" stroke="${colBlue}" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="${undLineD}" fill="none" stroke="${colAmber}" stroke-width="2.5" stroke-linejoin="round"/>

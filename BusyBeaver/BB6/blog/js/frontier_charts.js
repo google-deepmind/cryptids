@@ -148,7 +148,7 @@ const DEF_SPECS = [
   {
     key: 'stack',
     label: 'HasStackReduction',
-    short: 'Stacked',
+    short: 'Stack',
     group: 'formal',
     color: '#4f46e5',
     desc: 'Two-sided unbounded digit-stack systems with bounded separator views.',
@@ -172,7 +172,7 @@ const DEF_SPECS = [
   {
     key: 'one_sided_word_stack',
     label: 'HasOneSidedWordStackReduction',
-    short: '1-Sided Word-Stack',
+    short: 'One-Sided Word-Stack',
     group: 'formal',
     color: '#0891b2',
     desc: 'One-sided word-stack reductions with a bounded DFA guard on the structured half-tape.',
@@ -427,7 +427,7 @@ export function initFrontierCharts(data, onInspectMachine) {
       row.className = 'legend-row';
       row.style.gridTemplateColumns = 'minmax(0,1fr) 44px 48px 50px';
       row.innerHTML = `
-        <span class="legend-name-cell"><span class="swatch" style="background:${rr.spec.color};"></span><span class="legend-name-text" title="${rr.spec.label}">${rr.spec.label}</span></span>
+        <span class="legend-name-cell"><span class="swatch" style="background:${rr.spec.color};"></span><span class="legend-name-text mono" title="${rr.spec.label}">${rr.spec.label}</span></span>
         <span class="num-cell" style="font-weight:700; color:var(--ink);">${v.toLocaleString()}</span>
         <span class="num-cell" style="color:var(--ink-muted);">${((v / total) * 100).toFixed(1)}%</span>
         <span class="num-cell" style="color:var(--ink-muted);">${rr.collatz}/${rr.cls}</span>

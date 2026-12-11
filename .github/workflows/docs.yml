@@ -140,11 +140,13 @@ jobs:
             verso-literate-v2-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'literate.toml') }}-${{ steps.verso.outcome == 'success' && github.sha || format('partial-{0}-{1}-{2}', github.sha, github.run_id, github.run_attempt) }}
 
       - name: Copy BB(6) Frontier blog into Pages output
+        env:
+          VERSO_OUT_PATH: ${{ steps.verso.outputs.path }}
         run: |
-          rm -rf "${{ steps.verso.outputs.path }}/bb6"
-          cp -R BusyBeaver/BB6/blog "${{ steps.verso.outputs.path }}/bb6"
-          test -f "${{ steps.verso.outputs.path }}/bb6/index.html"
-          test -f "${{ steps.verso.outputs.path }}/bb6/mapping.html"
+          rm -rf "${VERSO_OUT_PATH}/bb6"
+          cp -R BusyBeaver/BB6/blog "${VERSO_OUT_PATH}/bb6"
+          test -f "${VERSO_OUT_PATH}/bb6/index.html"
+          test -f "${VERSO_OUT_PATH}/bb6/mapping.html"
 
       - name: Reclaim build disk space before Pages upload
         if: github.event_name != 'pull_request'
