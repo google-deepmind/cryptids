@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Part 01: What Is There in BB(6)? — Mapping the BB(6) Frontier</title>
-  <meta name="description" content="Part 01 of Mapping the BB(6) Frontier: emergent computational behaviors from BB(2) to BB(6), seven formal Lean 4 reduction families, concrete guiding examples, lifting reductions to proofs, and the Mathlib proof-depth wall." />
+  <meta name="description" content="While trying to make progress on BB(6), we observed a wide range of complex behaviors. In this post, we show how behavioral reductions in Lean 4 turn these 6-state Turing machines into higher-level mathematical and computational systems, how they enable halting and non-halting proofs, and why some machines still seem out of reach for current mathematics." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff' stroke='%23111827' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='700' fill='%23111827'%3EBB%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +25,7 @@
       </div>
       <h1 class="post-title">What Is There in BB(6)? Emergent Behaviors, Reductions, and Lifting</h1>
       <p class="post-subtitle">
-        From trivial cyclers in BB(2) to Collatz-like cryptids, unbounded stacks, mixed-radix odometers, and segmented tapes in BB(6)—how Lean 4 behavioral reductions strip away raw tape noise, how reductions lift to proofs, and where automated deciders hit a provable wall.
+        While trying to make progress on BB(6), we observed a wide range of complex behaviors. In this post, we show how behavioral reductions in Lean 4 turn these 6-state Turing machines into higher-level mathematical and computational systems, how they enable halting and non-halting proofs, and why some machines still seem out of reach for current mathematics.
       </p>
       <div class="post-byline">
         <span>By <strong>Marco</strong></span>
@@ -78,7 +78,7 @@
               <strong>BB(5):</strong> Out of 181.4 million machines, 13 sporadic machines escape automated deciders. They include double Fibonacci / Zeckendorf counters (Skelet 10, <code>1RB0RA_0LC1RA_1RE1LD_1LC0LD_---0RB</code>), Gray-code counters (Skelet 17, <code>1RB---_0LC1RE_0LD1LC_1RA1LB_0RB0RA</code>), and shift-overflow counters. All of them are solvable, with no <span class="gloss" data-gloss="cryptid" tabindex="0">Cryptids</span>. The BB(5) champion offers a spark of what comes next: it reduces to a <span class="gloss" data-gloss="collatz-like" tabindex="0">Collatz-like</span> iteration, but halts in 47,176,870 steps, fast enough to settle by simulation.
             </li>
             <li>
-              <strong>BB(6):</strong> We discover not only dozens of Collatz-like cryptids, but also unbounded stack / pushdown reductions, mixed-radix <span class="gloss" data-gloss="odometer" tabindex="0">odometers</span>, word-run systems, transducers, and segmented half-tapes. They produce rich arithmetic and string-rewriting dynamics, and many resist all known mathematical methods.
+              <strong>BB(6):</strong> We discover not only dozens of Collatz-like Cryptids, but also unbounded stack / pushdown reductions, mixed-radix <span class="gloss" data-gloss="odometer" tabindex="0">odometers</span>, word-run systems, transducers, and segmented half-tapes. They produce rich arithmetic and string-rewriting dynamics, and many resist all known mathematical methods.
             </li>
             <li>
               <strong>Beyond BB(6):</strong> We already know explicit Turing machines whose halting problems are equivalent to famous problems or conjectures: Goldbach (<code>BB(19)</code>), the Riemann Hypothesis (<code>BB(80)</code>), Peano Arithmetic consistency (<code>BB(372)</code>), and ZF consistency (<code>BB(432)</code>). Since complexity grows with each added state, it is natural to ask what awaits in <code>BB(7)</code>.
@@ -90,7 +90,7 @@
           <figure class="blog-fig" style="margin:0;">
             <img src="./images/bb2_to_bb6_emergent_objects.png" alt="Space-time diagrams of emergent computational objects across BB(2) through BB(6): cyclers, bouncers, binary counters, Christmas Trees, Skelet 10, BB(5) champion, Antihydra, and The Sweeper" />
             <figcaption>
-              <strong>Figure 1 · Emergent Computational Objects Across BB(2) → BB(6).</strong> Space-time diagrams of verified Busy Beaver contenders, from local loops and diagonal gliders in <code>BB(2)</code> through Brady's Christmas Trees and the double Fibonacci counter <code>1RB0RA_0LC1RA_1RE1LD_1LC0LD_---0RB</code> to Collatz-like cryptids and unbounded pushdown stacks in <code>BB(6)</code>.
+              <strong>Figure 1 · Emergent Computational Objects Across BB(2) → BB(6).</strong> Space-time diagrams of verified Busy Beaver contenders, from local loops and diagonal gliders in <code>BB(2)</code> through Brady's Christmas Trees and the double Fibonacci counter <code>1RB0RA_0LC1RA_1RE1LD_1LC0LD_---0RB</code> to Collatz-like Cryptids and unbounded pushdown stacks in <code>BB(6)</code>.
             </figcaption>
           </figure>
         </div>
@@ -106,7 +106,7 @@
             Understanding the long-term behavior of a <code>BB(6)</code> holdout directly from its transition table is hard because individual steps look like noise and meaningful patterns only appear at a larger scale. A <strong>behavioral reduction</strong> replaces the Turing machine with a simpler, higher-level mathematical or computational system that halts if and only if the original machine does.
           </p>
           <p>
-            Rather than tracking every single Turing step, a reduction watches the machine only at a recurring family of <strong>checkpoint configurations</strong>. For instance, these checkpoints can be the moments when the head finishes crossing a block or reaches the edge of the tape. Each <span class="gloss" data-gloss="lean4" tabindex="0">Lean 4</span> reduction proves three facts:
+            Rather than tracking every single step, a reduction watches the machine only at a recurring family of <strong>checkpoint configurations</strong>. For instance, these checkpoints can be the moments when the head finishes crossing a block or reaches the edge of the tape. Each <span class="gloss" data-gloss="lean4" tabindex="0">Lean 4</span> reduction proves three facts:
           </p>
           <ol class="summary-list">
             <li><strong>Entry:</strong> Starting from the blank tape, the machine reaches a configuration in the checkpoint family.</li>

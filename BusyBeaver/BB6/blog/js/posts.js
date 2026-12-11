@@ -23,7 +23,7 @@ export const BLOG_POSTS = [
     readTime: '11 min read',
     summaryMeta: '465 reductions · 7 families · 80 resolved lifts',
     excerpt:
-        'From cyclers in BB(2) to Collatz-like cryptids, unbounded stacks, mixed-radix odometers, and segmented tapes in BB(6): how Lean 4 behavioral reductions strip away tape noise, how 80 reductions lift to halting or non-halting proofs, and where BB(6) hits a provable wall requiring deep classical math.',
+        'While trying to make progress on BB(6), we observed a wide range of complex behaviors. In this post, we show how behavioral reductions in Lean 4 turn these 6-state Turing machines into higher-level mathematical and computational systems, how they enable halting and non-halting proofs, and why some machines still seem out of reach for current mathematics.',
   },
 ];
 
