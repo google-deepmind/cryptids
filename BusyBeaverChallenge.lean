@@ -18442,3 +18442,626 @@ abbrev target : Machine (Fin 5) (Fin 2) :=
 
 theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH
+
+namespace BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
+open Turing BusyBeaver
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD"
+
+/-- The `(6, 2)` Turing machine in `BusyBeaver.Machine` form. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+/-! ## Pure Mixed-Radix Bi-Stack System -/
+
+/-- Computes `(d, 3 ^ d)` with `d = ⌈log_3(n)⌉` (taking `d = 0` for `n ≤ 1`). -/
+def ceilLog3 (n : ℕ) : ℕ × ℕ :=
+  if n ≤ 1 then
+    (0, 1)
+  else
+    let r := ceilLog3 ((n + 2) / 3)
+    (r.1 + 1, 3 * r.2)
+termination_by n
+decreasing_by omega
+
+/-- Shifted balanced-ternary encoding of `c ≥ 1`: returns `(d, (3^d - 1) / 2 + c)` where
+`d = ⌈log_3(2c)⌉`. Digit `1` represents balanced-ternary `0` (blank right-tape block `0000`). -/
+def balancedTernShift (c : ℕ) : ℕ × ℕ :=
+  let dp := ceilLog3 (2 * c)
+  (dp.1, (dp.2 - 1) / 2 + c)
+
+/-- Left-stack tokens (0-indexed positive widths: `m1` denotes `m1 + 1` units). -/
+inductive ElemL where
+  /-- Packed `(m1 + 1)`-bit LSB-first binary integer `0 ≤ v < 2^(m1 + 1)`. -/
+  | bin (m1 v : ℕ)
+  /-- `(k + 1)` ternary division slots (`÷ 3^(k + 1)`). -/
+  | tri (k : ℕ)
+  /-- `(k + 1)` boundary zero bits. -/
+  | b0 (k : ℕ)
+  /-- `(k + 1)` boundary one bits. -/
+  | b1 (k : ℕ)
+
+/-- Right-stack tokens (0-indexed positive widths). -/
+inductive ElemR where
+  /-- `(k + 1)` binary doubling gates (`× 2^(k + 1)`). -/
+  | dbl (k : ℕ)
+  /-- Packed `(d1 + 1)`-trit LSB-first shifted balanced-ternary integer `0 ≤ x < 3^(d1 + 1)`. -/
+  | tern (d1 x : ℕ)
+  /-- `(k + 1)` boundary zero bits. -/
+  | b0 (k : ℕ)
+  /-- `(k + 1)` boundary one bits. -/
+  | b1 (k : ℕ)
+
+/-- Capacity-annotated right-stack node (`isBlank = true` iff no `.b0`/`.b1` defect lies below). -/
+structure RNode where
+  elem : ElemR
+  cap : ℕ
+  isBlank : Bool
+
+def topCap : List RNode → ℕ
+  | [] => 0
+  | nd :: _ => nd.cap
+
+def topBlank : List RNode → Bool
+  | [] => true
+  | nd :: _ => nd.isBlank
+
+/-- Exact excursion-absorption capacity recurrence across alternating base-2 and base-3 gates. -/
+def stepCap (e : ElemR) (pc : ℕ) (pb : Bool) : ℕ × Bool :=
+  match e with
+  | .b0 _ => (0, false)
+  | .b1 _ => (0, false)
+  | .dbl k => if pb then (0, true) else (pc / 2 ^ (k + 1), false)
+  | .tern d1 x =>
+    if pb then (0, true)
+    else
+      let p3 := 3 ^ (d1 + 1)
+      (p3 * pc + (p3 - 1 - x), false)
+
+def mkRNode (e : ElemR) (rest : List RNode) : RNode :=
+  let cb := stepCap e (topCap rest) (topBlank rest)
+  ⟨e, cb.1, cb.2⟩
+
+/-- Raw symbolic bi-stack control state (`halt` is the unique doorway). -/
+inductive BaseState where
+  | init
+  | fwd (l : List ElemL) (r : List RNode)
+  | rev (l : List ElemL) (r : List RNode)
+  | halt (l : List ElemL) (r : List RNode)
+
+def pushBinL (m1 v : ℕ) : List ElemL → List ElemL
+  | [] => [.bin m1 v]
+  | .bin m0 v0 :: rest => .bin (m1 + m0 + 1) (v + v0 * 2 ^ (m1 + 1)) :: rest
+  | .tri k :: rest => .bin m1 v :: .tri k :: rest
+  | .b0 k :: rest => .bin m1 v :: .b0 k :: rest
+  | .b1 k :: rest => .bin m1 v :: .b1 k :: rest
+
+def pushTriL (k : ℕ) : List ElemL → List ElemL
+  | [] => [.tri k]
+  | .bin m0 v0 :: rest => .tri k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .tri (k + k0 + 1) :: rest
+  | .b0 k0 :: rest => .tri k :: .b0 k0 :: rest
+  | .b1 k0 :: rest => .tri k :: .b1 k0 :: rest
+
+def pushB0L (k : ℕ) : List ElemL → List ElemL
+  | [] => []
+  | .bin m0 v0 :: rest => .b0 k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .b0 k :: .tri k0 :: rest
+  | .b0 k0 :: rest => .b0 (k + k0 + 1) :: rest
+  | .b1 k0 :: rest => .b0 k :: .b1 k0 :: rest
+
+def pushB1L (k : ℕ) : List ElemL → List ElemL
+  | [] => [.b1 k]
+  | .bin m0 v0 :: rest => .b1 k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .b1 k :: .tri k0 :: rest
+  | .b0 k0 :: rest => .b1 k :: .b0 k0 :: rest
+  | .b1 k0 :: rest => .b1 (k + k0 + 1) :: rest
+
+def pushBitL (b : Bool) (es : List ElemL) : List ElemL :=
+  if b then
+    pushB1L 0 es
+  else
+    match es with
+    | [] => []
+    | .bin m0 v0 :: rest => .b0 0 :: .bin m0 v0 :: rest
+    | .tri k0 :: rest => .b0 0 :: .tri k0 :: rest
+    | .b0 0 :: [] => [.b0 1]
+    | .b0 0 :: .bin m0 v0 :: rest => .b0 1 :: .bin m0 v0 :: rest
+    | .b0 0 :: .tri 0 :: rest => pushBinL 0 1 rest
+    | .b0 0 :: .tri (kw + 1) :: rest => pushBinL 0 1 (.tri kw :: rest)
+    | .b0 0 :: .b0 k0 :: rest => .b0 1 :: .b0 k0 :: rest
+    | .b0 0 :: .b1 k0 :: rest => .b0 1 :: .b1 k0 :: rest
+    | .b0 (k + 1) :: rest => .b0 (k + 2) :: rest
+    | .b1 0 :: [] => [.b0 0, .b1 0]
+    | .b1 0 :: .bin m0 v0 :: rest => .b0 0 :: .b1 0 :: .bin m0 v0 :: rest
+    | .b1 0 :: .tri 0 :: rest => pushBinL 0 0 rest
+    | .b1 0 :: .tri (kw + 1) :: rest => pushBinL 0 0 (.tri kw :: rest)
+    | .b1 0 :: .b0 k0 :: rest => .b0 0 :: .b1 0 :: .b0 k0 :: rest
+    | .b1 0 :: .b1 k0 :: rest => .b0 0 :: .b1 0 :: .b1 k0 :: rest
+    | .b1 1 :: [] => pushTriL 0 []
+    | .b1 1 :: .bin m0 v0 :: rest => .b0 0 :: .b1 1 :: .bin m0 v0 :: rest
+    | .b1 1 :: .tri k0 :: rest => .b0 0 :: .b1 1 :: .tri k0 :: rest
+    | .b1 1 :: .b0 0 :: rest => pushTriL 0 rest
+    | .b1 1 :: .b0 (kb + 1) :: rest => pushTriL 0 (.b0 kb :: rest)
+    | .b1 1 :: .b1 k0 :: rest => .b0 0 :: .b1 1 :: .b1 k0 :: rest
+    | .b1 (k + 2) :: rest => .b0 0 :: .b1 (k + 2) :: rest
+
+def pushZerosL : ℕ → List ElemL → List ElemL
+  | 0, l => pushBitL false l
+  | 1, l => pushBitL false (pushBitL false l)
+  | k + 2, l => pushB0L k (pushBitL false (pushBitL false l))
+
+def popBitL : List ElemL → Bool × List ElemL
+  | [] => (false, [])
+  | .b0 0 :: rest => (false, rest)
+  | .b0 (k + 1) :: rest => (false, .b0 k :: rest)
+  | .b1 0 :: rest => (true, rest)
+  | .b1 (k + 1) :: rest => (true, .b1 k :: rest)
+  | .tri 0 :: rest => (false, pushBitL true (pushBitL true (pushBitL false rest)))
+  | .tri (k + 1) :: rest =>
+    (false, pushBitL true (pushBitL true (pushBitL false (.tri k :: rest))))
+  | .bin 0 v :: rest => (false, pushBitL (v % 2 == 0) (pushTriL 0 rest))
+  | .bin (m1 + 1) v :: rest =>
+    (false, pushBitL (v % 2 == 0) (pushTriL 0 (.bin m1 (v / 2) :: rest)))
+
+def pushDblR (k : ℕ) : List RNode → List RNode
+  | [] => [mkRNode (.dbl k) []]
+  | ⟨.dbl k0, _, _⟩ :: rest => mkRNode (.dbl (k + k0 + 1)) rest :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest =>
+    let ns := ⟨.tern d0 x0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+  | ⟨.b0 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b0 k0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+  | ⟨.b1 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b1 k0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+
+def pushTernR (d1 x : ℕ) : List RNode → List RNode
+  | [] => if d1 == 0 && x == 1 then [] else [⟨.tern d1 x, 0, true⟩]
+  | ⟨.dbl k0, c, b⟩ :: rest =>
+    let ns := ⟨.dbl k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+  | ⟨.tern d0 x0, _, _⟩ :: rest =>
+    mkRNode (.tern (d1 + d0 + 1) (x + x0 * 3 ^ (d1 + 1))) rest :: rest
+  | ⟨.b0 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b0 k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+  | ⟨.b1 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b1 k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+
+def pushB1R (k : ℕ) : List RNode → List RNode
+  | [] => [⟨.b1 k, 0, false⟩]
+  | ⟨.dbl k0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.dbl k0, c, b⟩ :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.tern d0 x0, c, b⟩ :: rest
+  | ⟨.b0 k0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.b0 k0, c, b⟩ :: rest
+  | ⟨.b1 k0, _, _⟩ :: rest => ⟨.b1 (k + k0 + 1), 0, false⟩ :: rest
+
+def pushZeroR : List RNode → List RNode
+  | [] => []
+  | ⟨.dbl k0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.dbl k0, c, b⟩ :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.tern d0 x0, c, b⟩ :: rest
+  | ⟨.b0 0, _, _⟩ :: rest => ⟨.b0 1, 0, false⟩ :: rest
+  | ⟨.b0 1, _, _⟩ :: rest => ⟨.b0 2, 0, false⟩ :: rest
+  | ⟨.b0 2, _, _⟩ :: rest => pushTernR 0 1 rest
+  | ⟨.b0 (k + 3), _, _⟩ :: rest => ⟨.b0 (k + 4), 0, false⟩ :: rest
+  | ⟨.b1 k0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.b1 k0, c, b⟩ :: rest
+
+/-- Prepends the half-doubler defect `H = [0, 1, 1]` onto `R`, commuting past `.dbl` blocks. -/
+def push011R : List RNode → List RNode
+  | [] => pushTernR 0 2 []
+  | ⟨.dbl k, _, _⟩ :: rest => pushDblR k (push011R rest)
+  | ⟨.b0 0, _, _⟩ :: rest => pushTernR 0 2 rest
+  | ⟨.b0 (k + 1), _, _⟩ :: rest => pushTernR 0 2 (⟨.b0 k, 0, false⟩ :: rest)
+  | ⟨.b1 0, _, _⟩ :: rest => pushTernR 0 0 rest
+  | ⟨.b1 (k + 1), _, _⟩ :: rest => pushTernR 0 0 (⟨.b1 k, 0, false⟩ :: rest)
+  | ⟨.tern d1 x, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn d1 rest (fun d0 => mkRNode (.tern d0 (x / 3)) rest :: rest)
+    if x % 3 = 0 then
+      pushDblR 0 (pushB1R 0 tail)
+    else if x % 3 = 1 then
+      pushTernR 0 2 (pushZeroR (pushZeroR (pushZeroR tail)))
+    else
+      pushDblR 0 (pushZeroR tail)
+
+def pushBitR (b : Bool) (ns : List RNode) : List RNode :=
+  if b then
+    pushB1R 0 ns
+  else
+    match ns with
+    | [] => []
+    | ⟨.dbl k0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.dbl k0, c, b0⟩ :: rest
+    | ⟨.tern d0 x0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.tern d0 x0, c, b0⟩ :: rest
+    | ⟨.b0 0, _, _⟩ :: rest => ⟨.b0 1, 0, false⟩ :: rest
+    | ⟨.b0 1, _, _⟩ :: rest => ⟨.b0 2, 0, false⟩ :: rest
+    | ⟨.b0 2, _, _⟩ :: rest => pushTernR 0 1 rest
+    | ⟨.b0 (k + 3), _, _⟩ :: rest => ⟨.b0 (k + 4), 0, false⟩ :: rest
+    | ⟨.b1 0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.b1 0, c, b0⟩ :: rest
+    | ⟨.b1 1, _, _⟩ :: rest => push011R rest
+    | ⟨.b1 2, _, _⟩ :: rest => pushTernR 0 0 rest
+    | ⟨.b1 (k + 3), _, _⟩ :: rest => pushTernR 0 0 (⟨.b1 k, 0, false⟩ :: rest)
+
+def popBitR : List RNode → Bool × List RNode
+  | [] => (false, [])
+  | ⟨.b0 0, _, _⟩ :: rest => (false, rest)
+  | ⟨.b0 (k + 1), _, _⟩ :: rest => (false, ⟨.b0 k, 0, false⟩ :: rest)
+  | ⟨.b1 0, _, _⟩ :: rest => (true, rest)
+  | ⟨.b1 (k + 1), _, _⟩ :: rest => (true, ⟨.b1 k, 0, false⟩ :: rest)
+  | ⟨.dbl k, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn k rest (fun k0 => mkRNode (.dbl k0) rest :: rest)
+    (false, pushB1R 1 (pushBitR false (pushB1R 1 tail)))
+  | ⟨.tern d1 x, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn d1 rest (fun d0 => mkRNode (.tern d0 (x / 3)) rest :: rest)
+    if x % 3 = 0 then
+      (false, pushB1R 2 tail)
+    else if x % 3 = 1 then
+      (false, pushZeroR (pushZeroR (pushZeroR tail)))
+    else
+      (false, pushB1R 1 (pushZeroR tail))
+
+def pushRevElemR : List ElemR → List RNode → List RNode
+  | [], r => r
+  | .dbl k :: rest, r => pushRevElemR rest (pushDblR k r)
+  | .tern d1 x :: rest, r => pushRevElemR rest (pushTernR d1 x r)
+  | .b0 _ :: rest, r => pushRevElemR rest r
+  | .b1 k :: rest, r => pushRevElemR rest (pushB1R k r)
+
+/-- Drains `cur` right-excursions into empty blank tape (`0^∞ = Z4^∞`), emitting the shifted
+balanced-ternary expansion of `cur`. -/
+def drainBlank (c : ℕ) : List RNode :=
+  Nat.casesOn c [] fun c0 =>
+    let res := balancedTernShift (c0 + 1)
+    pushTernR (res.1 - 1) res.2 []
+
+/-- Injects `cur` rightward excursions into `r`, doubling across `.dbl` gates, carry-adding in
+base `3` across `.tern` blocks, and expanding blank tape via `drainBlank`. Returns `none` iff
+the carry hits a `.b0`/`.b1` defect. -/
+def applyCarry : ℕ → List RNode → Option (List RNode)
+  | 0, ns => some ns
+  | c + 1, [] => some (drainBlank (c + 1))
+  | c + 1, ⟨.dbl k, _, _⟩ :: rest =>
+    match applyCarry (2 ^ (k + 1) * (c + 1)) rest with
+    | none => none
+    | some r' => some (pushDblR k r')
+  | c + 1, ⟨.tern d1 x, _, _⟩ :: rest =>
+    let p3 := 3 ^ (d1 + 1)
+    let tot := x + (c + 1)
+    match applyCarry (tot / p3) rest with
+    | none => none
+    | some r' => some (pushTernR d1 (tot % p3) r')
+  | _ + 1, ⟨.b0 _, _, _⟩ :: _ => none
+  | _ + 1, ⟨.b1 _, _, _⟩ :: _ => none
+
+/-- Evaluates a pure left chain of `{bin, tri}` elements into `(M, revPushed)`, where `M` is the
+total rightward carry emitted and `revPushed` holds the dual `{dbl, tern}` tokens. -/
+def evalLeftChain : List ElemL → ℕ × List ElemR
+  | [] => (0, [])
+  | .bin m1 v :: rest =>
+    let sub := evalLeftChain rest
+    (2 ^ (m1 + 1) * sub.1 + v, .dbl m1 :: sub.2)
+  | .tri k :: rest =>
+    let sub := evalLeftChain rest
+    let p3 := 3 ^ (k + 1)
+    (sub.1 / p3, .tern k (sub.1 % p3) :: sub.2)
+  | .b0 _ :: rest => evalLeftChain rest
+  | .b1 _ :: rest => evalLeftChain rest
+
+def fitWordLen (v cap : ℕ) : ℕ :=
+  if v = 0 then
+    0
+  else if v % 2 == 1 then
+    if cap == 0 then 0
+    else 1 + fitWordLen (v / 2) ((cap - 1) / 2)
+  else
+    1 + fitWordLen (v / 2) (cap / 2)
+termination_by v
+decreasing_by all_goals omega
+
+def takeAllL : List ElemL → List ElemL × List ElemL
+  | [] => ([], [])
+  | .bin m1 v :: rest => let r := takeAllL rest; (.bin m1 v :: r.1, r.2)
+  | .tri k :: rest => let r := takeAllL rest; (.tri k :: r.1, r.2)
+  | .b0 k :: rest => ([], .b0 k :: rest)
+  | .b1 k :: rest => ([], .b1 k :: rest)
+
+def takeFitL : List ElemL → ℕ → List ElemL × List ElemL
+  | [], _ => ([], [])
+  | .tri k :: rest, cap =>
+    let p3 := 3 ^ (k + 1)
+    let r := takeFitL rest (p3 * cap + (p3 - 1))
+    (.tri k :: r.1, r.2)
+  | .bin m1 v :: rest, cap =>
+    let m := m1 + 1
+    if v ≤ cap then
+      let r := takeFitL rest ((cap - v) / 2 ^ m)
+      (.bin m1 v :: r.1, r.2)
+    else
+      let fit := fitWordLen v cap
+      if fit == 0 then
+        ([], .bin m1 v :: rest)
+      else
+        let p2f := 2 ^ fit
+        ([.bin (fit - 1) (v % p2f)], .bin (m - fit - 1) (v / p2f) :: rest)
+  | .b0 k :: rest, _ => ([], .b0 k :: rest)
+  | .b1 k :: rest, _ => ([], .b1 k :: rest)
+
+/-- Single-pass capacity-overflow inversion across a non-blank `{dbl, tern}` prefix of `R`:
+exhausts the exact capacity of each node and writes its inverted `{bin, tri}` dual onto `L`. -/
+def driveB (l : List ElemL) : List RNode → List ElemL × List RNode
+  | [] => (l, [])
+  | ⟨.dbl k, _, false⟩ :: rest =>
+    let co := topCap rest
+    let p2 := 2 ^ (k + 1)
+    driveB (pushBinL k (p2 - 1 - co % p2) l) rest
+  | ⟨.dbl k, c, true⟩ :: rest => (l, ⟨.dbl k, c, true⟩ :: rest)
+  | ⟨.tern d1 _, _, false⟩ :: rest =>
+    driveB (pushTriL d1 l) rest
+  | ⟨.tern d1 x, c, true⟩ :: rest => (l, ⟨.tern d1 x, c, true⟩ :: rest)
+  | ⟨.b0 k, c, b⟩ :: rest => (l, ⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, c, b⟩ :: rest => (l, ⟨.b1 k, c, b⟩ :: rest)
+
+def sweepB1 (l : List ElemL) : List RNode → List ElemL × List RNode
+  | [] => (l, [])
+  | ⟨.dbl k, c, b⟩ :: rest => (l, ⟨.dbl k, c, b⟩ :: rest)
+  | ⟨.tern d1 x, c, b⟩ :: rest => (l, ⟨.tern d1 x, c, b⟩ :: rest)
+  | ⟨.b0 k, c, b⟩ :: rest => (l, ⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, _, _⟩ :: rest => (pushZerosL k l, rest)
+
+def singleStepB (l : List ElemL) (r : List RNode) : BaseState :=
+  let sw := sweepB1 l r
+  let l1 := sw.1
+  let r1 := sw.2
+  let p0 := popBitR r1
+  if p0.1 then
+    .fwd (pushBitL false l1) p0.2
+  else
+    let p1 := popBitR p0.2
+    let p2 := popBitR p1.2
+    if !p1.1 then
+      .rev l1 (push011R p2.2)
+    else if !p2.1 then
+      .halt l1 p2.2
+    else
+      let p3 := popBitR p2.2
+      if !p3.1 then
+        .fwd (pushTriL 0 l1) p3.2
+      else
+        .rev l1 (pushTernR 0 1 p3.2)
+
+def singleStepD (l : List ElemL) (r : List RNode) : BaseState :=
+  let p0 := popBitL l
+  let p1 := popBitL p0.2
+  if !p0.1 then
+    if !p1.1 then
+      .fwd (pushBitL false (pushBitL true p1.2)) r
+    else
+      let p2 := popBitL p1.2
+      if !p2.1 then
+        .rev p2.2 (push011R r)
+      else
+        let p3 := popBitL p2.2
+        if !p3.1 then
+          .rev p3.2 (pushTernR 0 0 r)
+        else
+          let pr := popBitR r
+          if !pr.1 then
+            .fwd (pushBitL true (pushBitL true (pushBitL false (pushBitL false p3.2))))
+              (pushBitR true pr.2)
+          else
+            .rev (pushBitL true (pushBitL false (pushBitL false p3.2)))
+              (pushBitR false (pushBitR false pr.2))
+  else
+    if !p1.1 then
+      .rev p1.2 (pushBitR false (pushBitR false r))
+    else
+      let p2 := popBitL p1.2
+      if !p2.1 then
+        .rev p2.2 (push011R r)
+      else
+        let pr := popBitR r
+        .rev (pushBitL false p2.2) (push011R pr.2)
+
+def stepModeB (l : List ElemL) (r : List RNode) : BaseState :=
+  match r with
+  | [] => singleStepB l []
+  | ⟨.dbl k, c, b⟩ :: rest =>
+    let r0 := ⟨.dbl k, c, b⟩ :: rest
+    if b || 0 < c then
+      match applyCarry 1 r0 with
+      | some r' => .rev l r'
+      | none => singleStepB l r0
+    else
+      let dr := driveB l r0
+      singleStepB dr.1 dr.2
+  | ⟨.tern d1 x, c, b⟩ :: rest =>
+    let r0 := ⟨.tern d1 x, c, b⟩ :: rest
+    if b || 0 < c then
+      match applyCarry 1 r0 with
+      | some r' => .rev l r'
+      | none => singleStepB l r0
+    else
+      let dr := driveB l r0
+      singleStepB dr.1 dr.2
+  | ⟨.b0 k, c, b⟩ :: rest => singleStepB l (⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, c, b⟩ :: rest => singleStepB l (⟨.b1 k, c, b⟩ :: rest)
+
+def runLeftDrain (taken lRem : List ElemL) (r : List RNode) : Option BaseState :=
+  match taken with
+  | [] => none
+  | _ :: _ =>
+    let ev := evalLeftChain taken
+    match applyCarry ev.1 r with
+    | none => none
+    | some r1 => some (.rev lRem (pushRevElemR ev.2 r1))
+
+def stepModeD (l : List ElemL) (r : List RNode) : BaseState :=
+  match l with
+  | [] => singleStepD [] r
+  | .bin m1 v :: rest =>
+    let l0 := .bin m1 v :: rest
+    if topBlank r then
+      let sp := takeAllL l0
+      match runLeftDrain sp.1 sp.2 r with
+      | some bs' => bs'
+      | none => singleStepD l0 r
+    else
+      let cap := topCap r
+      let sp := takeFitL l0 cap
+      match sp.1 with
+      | _ :: _ =>
+        match runLeftDrain sp.1 sp.2 r with
+        | some bs' => bs'
+        | none => singleStepD l0 r
+      | [] =>
+        if v % 2 == 1 && cap == 0 then
+          let dr := driveB (.bin m1 (v - 1) :: rest) r
+          singleStepB dr.1 dr.2
+        else
+          singleStepD l0 r
+  | .tri k :: rest =>
+    let l0 := .tri k :: rest
+    let sp := if topBlank r then takeAllL l0 else takeFitL l0 (topCap r)
+    match runLeftDrain sp.1 sp.2 r with
+    | some bs' => bs'
+    | none => singleStepD l0 r
+  | .b0 k :: rest => singleStepD (.b0 k :: rest) r
+  | .b1 k :: rest => singleStepD (.b1 k :: rest) r
+
+/-- Totalized 1-step mixed-radix transition fixing `.halt` states. -/
+def stepTotBase : BaseState → BaseState
+  | .init => .fwd [.b1 0] []
+  | .fwd l r => stepModeB l r
+  | .rev l r => stepModeD l r
+  | .halt l r => .halt l r
+
+def buildR : List ElemR → List RNode
+  | [] => []
+  | e :: rest =>
+    let tail := buildR rest
+    mkRNode e tail :: tail
+
+def popFin (l : List (Fin 2)) : Fin 2 × List (Fin 2) :=
+  List.casesOn l (0, []) fun b xs => (b, xs)
+
+def mkCfg (q : Fin 6) (h : Fin 2) (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  ⟨some q, ⟨h, ListBlank.append l default, ListBlank.append r default⟩⟩
+
+def encB (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  mkCfg 1 (popFin r).1 l (popFin r).2
+
+def encD (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  mkCfg 3 (popFin l).1 (popFin l).2 r
+
+def repBits (u : List (Fin 2)) (k : ℕ) : List (Fin 2) :=
+  Nat.rec [] (fun _ ih => u ++ ih) k
+
+def wordBitBits (b : ℕ) : List (Fin 2) :=
+  if b % 2 == 1 then [0, 0, 0, 1, 1, 0] else [0, 1, 0, 1, 1, 0]
+
+def wordBits : ℕ → ℕ → List (Fin 2)
+  | 0, _ => []
+  | m + 1, v => wordBitBits v ++ wordBits m (v / 2)
+
+def digit3Bits (dg : ℕ) : List (Fin 2) :=
+  match dg % 3 with
+  | 0 => [0, 1, 1, 1]
+  | 1 => [0, 0, 0, 0]
+  | _ => [0, 1, 1, 0]
+
+def ternBits : ℕ → ℕ → List (Fin 2)
+  | 0, _ => []
+  | d + 1, x => digit3Bits x ++ ternBits d (x / 3)
+
+def elemLBits : ElemL → List (Fin 2)
+  | .bin m1 v => wordBits (m1 + 1) v
+  | .tri k => repBits [0, 1, 1, 0] (k + 1)
+  | .b0 k => repBits [0] (k + 1)
+  | .b1 k => repBits [1] (k + 1)
+
+def toListL : List ElemL → List (Fin 2)
+  | [] => []
+  | e :: rest => elemLBits e ++ toListL rest
+
+def elemRBits : ElemR → List (Fin 2)
+  | .dbl k => repBits [0, 1, 1, 0, 1, 1] (k + 1)
+  | .tern d1 x => ternBits (d1 + 1) x
+  | .b0 k => repBits [0] (k + 1)
+  | .b1 k => repBits [1] (k + 1)
+
+def toListR : List RNode → List (Fin 2)
+  | [] => []
+  | nd :: rest => elemRBits nd.elem ++ toListR rest
+
+/-- Canonical encoding from `BaseState` into `Cfg (Fin 2) (Fin 6)`. -/
+def encodeBase : BaseState → Cfg (Fin 2) (Fin 6)
+  | .init => init []
+  | .fwd l r => encB (toListL l) (toListR r)
+  | .rev l r => encD (toListL l) (toListR r)
+  | .halt l r => mkCfg 5 0 (1 :: 0 :: toListL l) (toListR r)
+
+/-- Normalize a left-stack token so `.bin m1 v` satisfies `v < 2^(m1 + 1)`. -/
+def normElemL : ElemL → ElemL
+  | .bin m1 v => .bin m1 (v % 2 ^ (m1 + 1))
+  | .tri k => .tri k
+  | .b0 k => .b0 k
+  | .b1 k => .b1 k
+
+/-- Normalize a right-stack token so `.tern d1 x` satisfies `x < 3^(d1 + 1)`. -/
+def normElemR : ElemR → ElemR
+  | .dbl k => .dbl k
+  | .tern d1 x => .tern d1 (x % 3 ^ (d1 + 1))
+  | .b0 k => .b0 k
+  | .b1 k => .b1 k
+
+/-- Pure bilateral base-2 / balanced-base-3 state space (without cached capacities). -/
+inductive State where
+  | init
+  | fwd (l : List ElemL) (r : List ElemR)
+  | rev (l : List ElemL) (r : List ElemR)
+  | halt (l : List ElemL) (r : List ElemR)
+
+/-- Lift a pure `State` to a capacity-annotated, normalized `BaseState`. -/
+def toBaseState : State → BaseState
+  | .init => .init
+  | .fwd l r => .fwd (l.map normElemL) (buildR (r.map normElemR))
+  | .rev l r => .rev (l.map normElemL) (buildR (r.map normElemR))
+  | .halt l r => .halt (l.map normElemL) (buildR (r.map normElemR))
+
+/-- Project a `BaseState` back to `State` by forgetting cached right-stack capacities. -/
+def fromBaseState : BaseState → State
+  | .init => .init
+  | .fwd l r => .fwd l (r.map RNode.elem)
+  | .rev l r => .rev l (r.map RNode.elem)
+  | .halt l r => .halt l (r.map RNode.elem)
+
+/-- Initial blank-tape state of the bilateral mixed-radix system. -/
+def start : State := .init
+
+/-- Decode a symbolic `State` into a concrete Turing machine configuration. -/
+def encode (s : State) : Cfg (Fin 2) (Fin 6) :=
+  encodeBase (toBaseState s)
+
+/-- Accelerated transition function for the bilateral base-2 / balanced-base-3 system. -/
+def next : State → Option State
+  | .init => some (fromBaseState (stepTotBase (toBaseState .init)))
+  | .fwd l r => some (fromBaseState (stepTotBase (toBaseState (.fwd l r))))
+  | .rev l r => some (fromBaseState (stepTotBase (toBaseState (.rev l r))))
+  | .halt _ _ => none
+
+theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
+
+theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
+
+theorem drain_mersenne_into_blank (m : ℕ) :
+    let bs := balancedTernShift (2 ^ (m + 1) - 1)
+    next (.rev [.bin m (2 ^ (m + 1) - 1)] []) =
+      some (.rev [] [.dbl m, .tern (bs.1 - 1) bs.2]) := by sorry
+
+theorem halting_dbl_cone (k : ℕ) (l : List ElemL) :
+    CollatzHalts next (.fwd l [.dbl k, .b0 0, .b1 0, .b0 0]) := by sorry
+end BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
