@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB3LA1LA1RA1RA_2LB2RA---4RB1LB`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, `IsCryptid`, and `IsValidAcceleration`
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration`
 proofs for the 2-state, 5-symbol Busy Beaver holdout `1RB3LA1LA1RA1RA_2LB2RA---4RB1LB`
 (see <https://wiki.bbchallenge.org/wiki/1RB3LA1LA1RA1RA_2LB2RA---4RB1LB>).
 
@@ -4459,7 +4459,7 @@ theorem is_valid_acceleration : IsValidAcceleration target start encode next := 
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start :=
   is_valid_acceleration.isHalt_iff
 
-/-! ## Level A: Closed `TapePatternSet` (`HasCollatzReduction`, `IsCryptid`) -/
+/-! ## Level A: Closed `TapePatternSet` (`HasFixedArityReduction`) -/
 
 /-- Tape pattern for $A(x + 1, b, 1)$. -/
 def pat_A1 : TapePattern (Fin 5) (Fin 2) :=
@@ -4506,18 +4506,15 @@ private theorem encode_of_mem (cfg : Cfg (Fin 5) (Fin 2))
     exact ⟨.A2 (vars 0) (vars 1), eval_pat_A2 vars⟩
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine is_valid_acceleration.isClosedPatternSet mem_encode encode_of_mem (fun s hnext => ?_)
   have hs := step_state_plus s
   rw [hnext] at hs
   exact hs
 
 /-- `target` has a Collatz-like reduction via `ps`. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- `target` admits a compact closed `TapePatternSet` cryptid certificate (`ps.length ≤ 16`). -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB

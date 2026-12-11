@@ -1405,7 +1405,7 @@ private theorem init_reaches_ps :
     in_ps_D fun k => match k with | 0 => 1 | 1 => 0 | 2 => 0 | _ => 0⟩
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨init_reaches_ps, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩
@@ -1416,7 +1416,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   · nomatch h_mem
 
 /-- `1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

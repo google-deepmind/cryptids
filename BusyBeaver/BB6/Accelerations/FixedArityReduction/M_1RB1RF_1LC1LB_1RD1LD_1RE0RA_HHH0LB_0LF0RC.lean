@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsCryptid` proofs for the 6-state,
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsCryptid` proofs for the 6-state,
 2-symbol Busy Beaver holdout `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`.
 -/
 
@@ -34747,7 +34747,7 @@ end
 
 /-- Explicit closed 6-pattern invariant certificate for
     `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   rw [target_eq_target_tm]
   refine ⟨⟨_, init_reaches_pat0, in_pat0 0 0 0⟩, ?_⟩
   intro cfg h_in
@@ -34761,9 +34761,9 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   · rw [eval_pat4]; exact close_pat4 (vars 0) (vars 1) (vars 2) (vars 3)
   · rw [eval_pat5]; exact close_pat5 (vars 0) (vars 1) (vars 2)
 
-/-- Certified Level A `HasCollatzReduction` witness for
+/-- Certified Level A `HasFixedArityReduction` witness for
     `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 

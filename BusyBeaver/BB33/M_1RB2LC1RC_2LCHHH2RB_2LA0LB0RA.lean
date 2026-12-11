@@ -807,14 +807,14 @@ private theorem encode_of_mem (cfg : Cfg (Fin 3) (Fin 3))
     rfl
 
 /-- `ps` is a closed Collatz-like pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine is_valid_acceleration.isClosedPatternSet mem_encode encode_of_mem (fun s hnext => ?_)
   have hs := step_state_plus s
   rw [hnext] at hs
   exact hs
 
 /-- `target` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB2LC1RC_2LCHHH2RB_2LA0LB0RA

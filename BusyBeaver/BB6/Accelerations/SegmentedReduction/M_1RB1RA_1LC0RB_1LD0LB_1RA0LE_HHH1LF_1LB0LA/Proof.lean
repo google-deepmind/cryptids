@@ -14,7 +14,7 @@ public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RA_1LC0RB_1L
 public import BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA.SolutionPart2
 
 /-!
-# Busy Beaver Machine `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`. Do not modify the trusted
@@ -76,7 +76,7 @@ theorem segmented_system_closed (s : SegState) (hv : ValidSeg s) :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState
     SegMode
     ValidSeg

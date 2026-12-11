@@ -17,7 +17,7 @@ Target machine (`tm324`): `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`.
 Bisimilar anchor (`tm`): `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`).
 Exports:
 - `tm`: anchor transition table (`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`),
-- `tm324`: target transition table (`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`, bridged to `target_tm` in `is_segmented_cryptid.lean`),
+- `tm324`: target transition table (`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`, bridged to `target_tm` in `has_segmented_reduction.lean`),
 - `SegMode = {.even, .odd}` (2 strictly nullary constructors), `SegState = SegMode × ℕ × List (Fin 2)`,
 - `ValidSeg`: `10 * tail.length + 400 ≤ wallLen s`,
 - `segsL _ := []`, `segsR`: 2/3-region dominant-wall `[1, 1]^k` (+ `[1]` gadget for `.odd`) + `.wordRun`,

@@ -20,7 +20,7 @@ Parametric regular-expression tape patterns and Collatz-like acceleration semant
 - `TapePatternSet` — finite list of guarded tape patterns.
 - `IsInPatternSet` — configuration membership in a pattern set.
 - `IsClosedPatternSet` — inductive closure of a pattern set under accelerated execution.
-- `HasCollatzReduction` — existence of a closed pattern set.
+- `HasFixedArityReduction` — existence of a closed pattern set.
 - `CollatzHalts` — halting predicate for abstract transition systems.
 - `IsValidAcceleration` — sound simulation by a Collatz-like acceleration system.
 -/
@@ -33,7 +33,7 @@ open Relation Turing
 
 variable {Γ Λ : Type*} [Inhabited Γ] [Inhabited Λ]
 
-/-- Parametric regular-expression half-tape expressions for `HasCollatzReduction`. -/
+/-- Parametric regular-expression half-tape expressions for `HasFixedArityReduction`. -/
 inductive TapeExpr (Γ : Type*) where
   /-- All-blank tail (`default : ListBlank Γ`). -/
   | default : TapeExpr Γ
@@ -107,22 +107,9 @@ def IsClosedPatternSet (M : Machine Γ Λ) (ps : TapePatternSet Γ Λ) : Prop :=
 
 /-- `M`'s blank-tape trajectory enters a closed accelerated `TapePatternSet` in which every
 member configuration steps in `ReachesPlus` either to another member or to a halting state. -/
-def HasCollatzReduction (M : Machine Γ Λ) : Prop :=
+def HasFixedArityReduction (M : Machine Γ Λ) : Prop :=
   ∃ ps : TapePatternSet Γ Λ, IsClosedPatternSet M ps
 
-/--
-Trusted Definition (`IsCryptid`):
-The long-term behavior of `M` is governed by a compact closed accelerated pattern set `ps`
-(`ps.length ≤ 16`) containing a reachable initial configuration, where every pattern in `ps`
-transitions in `ReachesPlus` (`n ≥ 1` steps) to another pattern in `ps` or to a halting state.
--/
-def IsCryptid (M : Machine Γ Λ) : Prop :=
-  ∃ (ps : TapePatternSet Γ Λ),
-    ps.length ≤ 16 ∧
-    (∃ cfg₀, ReachesStar M (init []) cfg₀ ∧ IsInPatternSet ps cfg₀) ∧
-    (∀ cfg, IsInPatternSet ps cfg →
-      ∃ cfg', ReachesPlus M cfg cfg' ∧
-               (IsInPatternSet ps cfg' ∨ (step M cfg').isNone))
 
 /-- An abstract partial transition system `next : S → Option S` halts from `s₀ : S` if iterating
 `next` from `some s₀` eventually produces `none`. -/

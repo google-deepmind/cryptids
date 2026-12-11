@@ -11,7 +11,7 @@ import BusyBeaver.BB6.Pomme.NonHalt
 /-!
 # Busy Beaver Holdout `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` (Resolved Non-Halting)
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver machine `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---`, known on the
 [bbchallenge Wiki](https://wiki.bbchallenge.org/wiki/1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---)
 as the **Pomme / Baker machine** (former `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`/`1RB1RF_1LC1RE_---0LD_1LE0LD_1RA0RF_0RE0LB`, `suspect_14`).
@@ -5729,7 +5729,7 @@ private theorem rule_12 (a b c : Nat) :
 
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨init_reaches_ps, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩
@@ -5740,7 +5740,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   · nomatch h_mem
 
 /-- `1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

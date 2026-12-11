@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration` proofs for the
 6-state, 2-symbol Busy Beaver holdout `1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA`
 (BMO base-3 holdout (`1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA`, `suspect_48`), see
 <https://wiki.bbchallenge.org/wiki/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA>).
@@ -969,7 +969,7 @@ private theorem step_T_halt_ne2 (m : ℕ) (hm : m ≠ 2) :
   · exact step_T_ge5 d
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_P 4 0 11, init_reaches_P, in_ps_P 4 0 11⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩
@@ -1012,7 +1012,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
       exact ⟨cfg', h1, Or.inr h2⟩
 
 /-- `1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

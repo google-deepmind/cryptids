@@ -37,7 +37,7 @@ theorem segmented_system_closed (s : SegState) (hV : ValidSeg s) :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState
     SegMode
     ValidSeg

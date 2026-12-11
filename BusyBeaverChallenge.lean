@@ -226,7 +226,7 @@ on `0` into the typeclass instance and break `generalize 0 = n` in downstream pr
 instance (priority := default + 2) instNeZeroTwoLit : @NeZero ℕ Zero.ofOfNat0 2 :=
   ⟨Nat.succ_ne_zero 1⟩
 
-/-- Parametric regular-expression half-tape expressions for `HasCollatzReduction`. -/
+/-- Parametric regular-expression half-tape expressions for `HasFixedArityReduction`. -/
 inductive TapeExpr (Γ : Type*) where
   /-- All-blank tail (`default : ListBlank Γ`). -/
   | default : TapeExpr Γ
@@ -300,22 +300,9 @@ def IsClosedPatternSet (M : Machine Γ Λ) (ps : TapePatternSet Γ Λ) : Prop :=
 
 /-- `M`'s blank-tape trajectory enters a closed accelerated `TapePatternSet` in which every
 member configuration steps in `ReachesPlus` either to another member or to a halting state. -/
-def HasCollatzReduction (M : Machine Γ Λ) : Prop :=
+def HasFixedArityReduction (M : Machine Γ Λ) : Prop :=
   ∃ ps : TapePatternSet Γ Λ, IsClosedPatternSet M ps
 
-/--
-Trusted Definition (`IsCryptid`):
-The long-term behavior of `M` is governed by a compact closed accelerated pattern set `ps`
-(`ps.length ≤ 16`) containing a reachable initial configuration, where every pattern in `ps`
-transitions in `ReachesPlus` (`n ≥ 1` steps) to another pattern in `ps` or to a halting state.
--/
-def IsCryptid (M : Machine Γ Λ) : Prop :=
-  ∃ (ps : TapePatternSet Γ Λ),
-    ps.length ≤ 16 ∧
-    (∃ cfg₀, ReachesStar M (init []) cfg₀ ∧ IsInPatternSet ps cfg₀) ∧
-    (∀ cfg, IsInPatternSet ps cfg →
-      ∃ cfg', ReachesPlus M cfg cfg' ∧
-               (IsInPatternSet ps cfg' ∨ (step M cfg').isNone))
 
 /-- An abstract partial transition system `next : S → Option S` halts from `s₀ : S` if iterating
 `next` from `some s₀` eventually produces `none`. -/
@@ -559,45 +546,6 @@ def HasStackReduction {k : ℕ} {Λ : Type*} [Inhabited Λ]
     (∀ cfg, IsInStackSystem cfg →
       ∃ cfg', ReachesPlus M cfg cfg' ∧ (IsInStackSystem cfg' ∨ (step M cfg').isNone))
 
-/-- Unifying 2nd-Order Digit-Stack Schema (`IsStackCryptid`). -/
-def IsStackCryptid {k : ℕ} {Λ : Type*} [Inhabited Λ]
-    (M : Machine (Fin (k + 2)) Λ) : Prop :=
-  ∃ (StackMode : Type)
-    (dSym sSym : Fin (k + 2))
-    (encLeft encRight : List (StackTuple (k + 2)) → ListBlank (Fin (k + 2)))
-    (evalStackCfg :
-      StackMode → List (StackTuple (k + 2)) → List (StackTuple (k + 2)) → Cfg (Fin (k + 2)) Λ)
-    (IsInStackSystem : Cfg (Fin (k + 2)) Λ → Prop),
-    IsValidStackPolarity dSym sSym ∧
-    encLeft [] = default ∧
-    encRight [] = default ∧
-    (∀ a b L, (encLeft ((a, b) :: L)).head = dSym) ∧
-    (∀ d b R, (encRight ((d, b) :: R)).head = dSym) ∧
-    (∃ t : ListBlank (Fin (k + 2)),
-      t.head = dSym ∧ ∀ L : List (StackTuple (k + 2)), encLeft L ≠ t) ∧
-    (∃ t : ListBlank (Fin (k + 2)),
-      t.head = dSym ∧ ∀ R : List (StackTuple (k + 2)), encRight R ≠ t) ∧
-    (∃ strideL offsetL sepL maxSepL strideR offsetR sepR maxSepR : ℕ,
-      strideL > 0 ∧ offsetL > 0 ∧ sepL > 0 ∧ 1 ≤ maxSepL ∧ maxSepL ≤ 4 ∧
-      strideR > 0 ∧ offsetR > 0 ∧ sepR > 0 ∧ 1 ≤ maxSepR ∧ maxSepR ≤ 4 ∧
-      (∀ a b L, encLeft ((a, b) :: L) =
-        ListBlank.append (([dSym] : List (Fin (k + 2))) ^ (strideL * a + offsetL))
-          (ListBlank.append
-            (([sSym] : List (Fin (k + 2))) ^ (stackSepLen (n := k + 1) sepL maxSepL b))
-            (encLeft L))) ∧
-      (∀ d b R, encRight ((d, b) :: R) =
-        ListBlank.append (([dSym] : List (Fin (k + 2))) ^ (strideR * d + offsetR))
-          (ListBlank.append
-            (([sSym] : List (Fin (k + 2))) ^ (stackSepLen (n := k + 1) sepR maxSepR b))
-            (encRight R)))) ∧
-    (∃ modes : List StackMode, modes.length ≤ 6 ∧ ∀ m : StackMode, m ∈ modes) ∧
-    IsValidStackModes encLeft encRight evalStackCfg ∧
-    (∀ cfg, IsInStackSystem cfg ↔ ∃ m L R, cfg = evalStackCfg m L R) ∧
-    (∀ m L R, IsInStackSystem (evalStackCfg m L R)) ∧
-    (∃ cfg₀, ReachesPlus M (init []) cfg₀ ∧ IsInStackSystem cfg₀) ∧
-    (∀ cfg, IsInStackSystem cfg →
-      ∃ cfg', ReachesPlus M cfg cfg' ∧ (IsInStackSystem cfg' ∨ (step M cfg').isNone))
-
 /-- Tape orientation for a mixed-radix odometer-word system (`HasOdometerReduction`). -/
 inductive OdomSide where
   /-- Odometer stack on the left half-tape and active word on the right half-tape. -/
@@ -633,84 +581,8 @@ def evalOdomL {Γ Λ : Type*} [Inhabited Γ]
     (⟨some q_L, ⟨(encOdom : ListBlank Γ).head,
       ListBlank.append pfx_L w, (encOdom : ListBlank Γ).tail⟩⟩ : Cfg Γ Λ)
 
-/-- The blank-tape trajectory of `M` enters a closed outward-facing odometer-word hub coupled with
-a non-surjective multi-bit mixed-radix odometer stack (`OdomTok`, `cap`, `dec`, `drain`) supporting
-odd-doubling (`2c + 1`), even-doubling (`2c`), and base-`b` division (`c / b`, `b ≥ 2`) frames,
-universal capacity decrement (`cap stk ≥ 1`) and full-stack drain (`cap stk = 0`), active `0`-bit
-reflection, and push/reflect/halt closure under `ReachesPlus`. -/
+/-- Closed mixed-radix odometer-word hub system (`HasOdometerReduction`). -/
 def HasOdometerReduction {k : ℕ} {Λ : Type*} [Inhabited Λ]
-    (M : Machine (Fin (k + 2)) Λ) : Prop :=
-  ∃ (OdomTok : Type)
-    (side : OdomSide)
-    (q_R : List OdomTok → Λ)
-    (q_L : Λ)
-    (pfx_R pfx_L odomBase : List (Fin (k + 2)))
-    (odomWord : OdomTok → List (Fin (k + 2)))
-    (encOdom : List OdomTok → ListBlank (Fin (k + 2)))
-    (cap : List OdomTok → ℕ)
-    (dec : List OdomTok → List OdomTok)
-    (decPfx : List OdomTok → List (Fin (k + 2)))
-    (drain : List OdomTok → List (Fin (k + 2)))
-    (IsInOdomSystem : Cfg (Fin (k + 2)) Λ → Prop),
-    (∃ toks : List OdomTok, 2 ≤ toks.length ∧ toks.length ≤ 6 ∧ ∀ t : OdomTok, t ∈ toks) ∧
-    odomBase ≠ [] ∧
-    (∀ t : OdomTok, 2 ≤ (odomWord t).length) ∧
-    encOdom [] = ListBlank.append odomBase default ∧
-    (∀ t stk, encOdom (t :: stk) = ListBlank.append (odomWord t) (encOdom stk)) ∧
-    (∃ t : ListBlank (Fin (k + 2)), ∀ stk : List OdomTok, encOdom stk ≠ t) ∧
-    cap [] = 0 ∧
-    (∃ (t_inc t_even t_div : OdomTok) (b : ℕ) (blk_inc blk_div : List (Fin (k + 2))),
-      2 ≤ b ∧ 2 ≤ blk_inc.length ∧ 2 ≤ blk_div.length ∧
-      (∀ stk, cap (t_inc :: stk) = 2 * cap stk + 1) ∧
-      (∀ stk, cap (t_even :: stk) = 2 * cap stk) ∧
-      (∀ stk, cap (t_div :: stk) = cap stk / b) ∧
-      (∀ stk w,
-        ReachesPlus M
-          (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.append blk_inc w))
-          (evalOdomR side (q_R (t_inc :: stk)) pfx_R (encOdom (t_inc :: stk)) w)) ∧
-      (∀ stk w,
-        ReachesPlus M
-          (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.append blk_div w))
-          (evalOdomR side (q_R (t_div :: stk)) pfx_R (encOdom (t_div :: stk)) w))) ∧
-    (∀ stk, (dec stk).length = stk.length) ∧
-    (∀ stk, cap stk ≥ 1 → cap (dec stk) = cap stk - 1) ∧
-    (∀ stk w, cap stk ≥ 1 →
-      ReachesPlus M
-        (evalOdomL side q_L pfx_L (encOdom stk) w)
-        (evalOdomR side (q_R (dec stk)) pfx_R (encOdom (dec stk))
-          (ListBlank.append (decPfx stk) w))) ∧
-    (∀ stk, cap stk = 0 → drain stk ≠ []) ∧
-    (∀ stk w, cap stk = 0 →
-      ReachesPlus M
-        (evalOdomL side q_L pfx_L (encOdom stk) w)
-        (evalOdomR side (q_R []) pfx_R (encOdom []) (ListBlank.append (drain stk) w))) ∧
-    (∀ stk w,
-      ReachesPlus M
-        (evalOdomR side (q_R stk) pfx_R (encOdom stk) (ListBlank.cons (0 : Fin (k + 2)) w))
-        (evalOdomL side q_L pfx_L (encOdom stk) (ListBlank.cons (1 : Fin (k + 2)) w))) ∧
-    (∀ stk w,
-      (∃ t w',
-        ReachesPlus M
-          (evalOdomR side (q_R stk) pfx_R (encOdom stk) w)
-          (evalOdomR side (q_R (t :: stk)) pfx_R (encOdom (t :: stk)) w')) ∨
-      (∃ w',
-        ReachesPlus M
-          (evalOdomR side (q_R stk) pfx_R (encOdom stk) w)
-          (evalOdomL side q_L pfx_L (encOdom stk) w')) ∨
-      (∃ cfg',
-        ReachesPlus M (evalOdomR side (q_R stk) pfx_R (encOdom stk) w) cfg' ∧
-          (step M cfg').isNone)) ∧
-    (∀ cfg, IsInOdomSystem cfg ↔
-      ∃ stk w, cfg = evalOdomR side (q_R stk) pfx_R (encOdom stk) w) ∧
-    (∃ (stk₀ : List OdomTok) (w₀ : ListBlank (Fin (k + 2))),
-      ReachesPlus M (init []) (evalOdomR side (q_R stk₀) pfx_R (encOdom stk₀) w₀) ∧
-      2 ≤ stk₀.length ∧ 1 ≤ cap stk₀) ∧
-    (∀ stk w,
-      ∃ cfg', ReachesPlus M (evalOdomR side (q_R stk) pfx_R (encOdom stk) w) cfg' ∧
-        (IsInOdomSystem cfg' ∨ (step M cfg').isNone))
-
-/-- Closed mixed-radix odometer-word hub system (`IsOdometerCryptid`). -/
-def IsOdometerCryptid {k : ℕ} {Λ : Type*} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (OdomTok : Type)
     (side : OdomSide)
@@ -1155,8 +1027,8 @@ def IsBoundaryAlignedSide {Γ : Type u} {Λ : Type v} {Mode : Type w} {TokL : Ty
          (∀ rL rR L R, evalCfg ⟨m, rL, rR, L, R⟩ =
             Cfg.headRight q (applyView vL (encHalf specL rL L)) (encHalf specR rR R))))
 
-/-- Closed Invariant-Relative Word-Run Stack Cryptid (`IsWordRunCryptid`). -/
-def IsWordRunCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
+/-- Closed Invariant-Relative Word-Run Stack Reduction (`HasWordRunReduction`). -/
+def HasWordRunReduction {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (Mode TokL TokR : Type)
     (numRegsL numRegsR : ℕ)
@@ -1339,10 +1211,10 @@ def IsClosedSegmentedSystem {k : ℕ} {Λ : Type u} [Inhabited Λ]
     ∃ cfg', ReachesPlus M (evalCfg s) cfg' ∧
       ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step M cfg').isNone))
 
-/-- Unifying `≤ 3`-Region Segmented Schema (`IsSegmentedCryptid`). At least one half-tape must
+/-- Unifying `≤ 3`-Region Segmented Schema (`HasSegmentedReduction`). At least one half-tape must
     be `IsNowhereDenseHalf`; a half-tape that is not must be boundary-aligned (no hidden view
     prefix), and all regions must be `SegRegionKind.WellFormed`. -/
-def IsSegmentedCryptid {k : ℕ} {Λ : Type u} [Inhabited Λ]
+def HasSegmentedReduction {k : ℕ} {Λ : Type u} [Inhabited Λ]
     (M : Machine (Fin (k + 2)) Λ) : Prop :=
   ∃ (SegState Mode : Type)
     (modes : List Mode)
@@ -3647,8 +3519,7 @@ def next : State → Option State
   | .Eb k t => some (.Eb (k + 1) t)
   | .Ec n => some (.Ed 0 (2 * n + 1))
   | .Ed k t => some (.Ed (k + 1) t)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -3741,8 +3612,7 @@ def next : State → Option State
   | .H (a + 1) 2 c => some (.H a 0 (c + 2))
   | .H 1 (m + 3) c => some (.H (m + 4) 0 (c + 1))
   | .H (a + 2) (m + 3) c => some (.H a (m + 6) c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA
@@ -3754,8 +3624,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [({ left := .rep [1] 0 .default
       head := some SixState.A
       right := .sym 0 (.rep [1, 1] 1 (.sym 0 (.rep [1] 2 .default))) }, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | E (a k c : ℕ)
   | M_1 (a k d : ℕ)
@@ -3881,8 +3750,7 @@ def next : State → Option State
     else some (.C 0 0 (f / 2 + 2) (d + 1))
   | .C 1 f (g + 2) d => some (.C (f + 4) 3 g d)
   | .C (a + 2) f g d => some (.C a (f + 3) g d)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -3985,8 +3853,7 @@ def next : State → Option State
   | .P (b + 2) k 0 => some (.P b 0 (3 * k + 5))
   | .P (b + 2) k 1 => some (.P b 0 (3 * k + 8))
   | .P (b + 2) k (c + 2) => some (.P (b + 1) (k + 1) c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LFHHH_0LA1LA
@@ -4022,8 +3889,7 @@ def next : State → Option State
   | .A2 a 0 5 => some (.A2 0 1 (2 * a + 16))
   | .A2 a 0 (c + 6) => some (.A2 0 (a + 4) c)
   | .A2 a (b + 1) (c + 2) => some (.A2 (a + 2) b c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_HHH0RE
@@ -4057,8 +3923,7 @@ def next : State → Option State
   | .A 0 1 c => some (.A (2 * c + 9) 0 0)
   | .A (a + 1) 1 c => some (.A a c 6)
   | .A a (b + 2) c => some (.A a b (c + 3))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE
@@ -4307,8 +4172,7 @@ def next : State → Option State
   | .Eb k t => some (.Eb (k + 1) t)
   | .Ec n => some (.Ed 0 (2 * n + 1))
   | .Ed k t => some (.Ed (k + 1) t)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -4378,8 +4242,7 @@ def pat_D : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [1, 0] 0 (.rep [1, 1, 0] 1 (.rep [0] 2 (.rep [1] 3 .default))) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_D, .not (.ge_const 2 2))]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 def D_cfg (a b c d : Nat) : Cfg (Fin 2) (Fin 6) :=
   Cfg.headRight D default
@@ -4539,8 +4402,7 @@ def next : State → Option State
   | .C 2 (k + 2) 1 => some (.C (2 * k + 7) 0 2)
   | .C 2 (k + 2) (b + 2) => some (.C (2 * k + 6) 1 b)
   | .C (m + 3) k (b + 1) => some (.C m (k + 2) b)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RCHHH
@@ -4554,8 +4416,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [1, 0] 0 (.rep [1] 1 .default) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_A, .ge_const 1 1)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C (a b : ℕ)
   | P (k n p : ℕ)
@@ -4643,8 +4504,7 @@ def next : State → Option State
     if b % 3 = 0 then some (.D (a + 1) (b + 1) (c + 2))
     else if b % 3 = 1 then some (.D (a + 1) (b + 3) c)
     else some (.D (a + 1) b (c + 3))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB
@@ -4682,8 +4542,7 @@ def next : State → Option State
   | .P a (b + 2) (c + 1) =>
     if b % 2 = 0 then some (.P (a + 1) (b + 2) c)
     else some (.P (a + 1) b (c + 2))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC
@@ -4697,8 +4556,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
     right := .sym 1 (.sym 1 (.rep [0, 1] 2 (.rep [1] 3 .default))) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_A, .not (.ge_const 1 2))]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 abbrev cfg_A (l : ListBlank (Fin 2)) (k j c : Nat) : Cfg (Fin 2) (Fin 6) :=
   Cfg.headRight D (ListBlank.append (([1] : List (Fin 2)) ^ k) l)
@@ -4870,8 +4728,7 @@ def next : State → Option State
   | .C c 2 0 (d + 1) => some (.C 0 (2 * c + 6) 0 d)
   | .C c 2 (a + 1) d => some (.C 0 (2 * c + 8) a d)
   | .C c (b + 3) a d => some (.C (c + 4) b a d)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -4940,8 +4797,7 @@ def next : State → Option State
   | .A n (m + 2) =>
     if n % 2 = 0 then some (.A (3 * (n / 2) + 1) m)
     else some (.A (3 * (n / 2) + 2) (m + 1))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB
@@ -4976,8 +4832,7 @@ def next : State → Option State
   | .P a (b + 2) c =>
     if b % 2 = 0 then some (.P 0 (a + c + 3 * (b / 2) + 4) 2)
     else some (.P (a + 1) b (c + 1))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB
@@ -5009,8 +4864,7 @@ def next : State → Option State
       some (.P (3 * (m / 2) + k + 3) 1)
     else
       some (.P (m / 2) (m / 2 + k + 4))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE
@@ -5047,8 +4901,7 @@ def next : State → Option State
   | .C 0 0 (a + 1) b => some (.C (a + 2) 0 b 0)
   | .C 0 (k + 1) (a + 1) b => some (.C k 0 (a + 3) b)
   | .C (d + 1) k (a + 1) b => some (.C d (k + 1) (a + 1) b)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5094,8 +4947,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
                 (.rep [1] 1 (.rep [0, 1] 2
                   (.sym 1 (.sym 1 (.sym 1 (.sym 1 (.sym 1 (.sym 1
                     (.sym 0 (.sym 1 (.sym 1 .default)))))))))))))))) }, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C_3 (a b c : ℕ)
   | C_6 (a b c : ℕ)
@@ -5285,8 +5137,7 @@ def next : State → Option State
   | .P270 1 b (c + 3) => some (.P61 (2 * b + 10) c)
   | .P270 (_ + 2) _ 3 => none
   | .P270 (a + 2) b (c + 4) => some (.P270 a (b + 3) c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5366,8 +5217,7 @@ def next : State → Option State
   | .B2 a 0 5 => some (.B2 0 1 (2 * a + 16))
   | .B2 a 0 (c + 6) => some (.B2 0 (a + 4) c)
   | .B2 a (b + 1) (c + 2) => some (.B2 (a + 2) b c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE
@@ -5389,8 +5239,7 @@ def cond_Master : VarCond :=
              (.and (.ge_const 1 3) (.and (.not (.ge_const 1 4)) (.and (.ge_const 2 5) (.not
                (.ge_const 2 6))))))))
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_Master, cond_Master)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 /-! ### Level B: accelerated state machine -/
 /-- Left stack block `[0, 0, 1, 1]` (representing `1100` from left to right on the tape). -/
 abbrev U4 : List (Fin 2) := [0, 0, 1, 1]
@@ -5614,8 +5463,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [({ left := .rep [0, 1] 1 (.rep [1] 0 .default)
       head := some SixState.A
       right := .rep [0, 1] 2 (.rep [1] 3 .default) }, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | A (a b c d : ℕ)
 def start : State := .A 0 0 0 0
@@ -5719,8 +5567,7 @@ def next : State → Option State
           some (.Q (12 * (a / 9) + 6) 1)
         else
           none
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC
@@ -5803,8 +5650,7 @@ def next : State → Option State
   | .F_even 1 1 b c => some (.E true (b + 4) c 0)
   | .F_even (d + 2) 1 b c => some (mkE (d + 1) (b + 4) c)
   | .F_even d (k + 2) b c => some (.F_even (d + 1) k (b + 3) c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5924,8 +5770,7 @@ def next : State → Option State
       some (.A 2 (4 * a + 2 * c + 6))
     else
       some (.A 2 (2 * a + 2 * c + 2))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -5975,8 +5820,7 @@ def pat_E : TapePattern (Fin 2) (Fin 6) :=
     right := .sym 1 (.rep [1] 2 .default) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_D, .true), (pat_E, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | D (a b c : ℕ)
   | E (a b c : ℕ)
@@ -6049,8 +5893,7 @@ def pat_C : TapePattern (Fin 2) (Fin 6) :=
     head := some A
     right := .rep [1, 1] 0 (.sym 0 (.rep [1] 1 .default)) }
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_C, .ge_const 1 6)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C (a b : ℕ)
   | M_3 (a c d : ℕ)
@@ -6242,8 +6085,7 @@ def next : State → Option State
   | .R _ 2 _ 0 => none
   | .R a 2 c (d + 1) => some (.C (a + c + 3) d 0 0)
   | .R a (b + 3) c d => some (.C (a + 3) b c d)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -6365,8 +6207,7 @@ def pat_A : TapePattern (Fin 2) (Fin 6) :=
     head  := some C
     right := .rep [1, 1] 2 (.rep [1, 0] 3 (.sym 1 (.sym 1 (.sym 1 (.sym 1 .default))))) }
 def ps : TapePatternSet (Fin 2) (Fin 6) := [(pat_A, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State
   /-- $C(a, k, d, c) :=
   0^\infty\,(10)^a\,(11)^k\,\mathrm{C}{>}\,(11)^d\,(10)^c\,1111\,0^\infty$. -/
@@ -6447,8 +6288,7 @@ def next : State → Option State
   | .P 0 2 _ => none
   | .P (a + 1) 2 c => some (.P a (c + 4) 1)
   | .P a (b + 3) c => some (.P a (b + 1) (c + 3))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA
@@ -6644,8 +6484,7 @@ def next : State → Option State
   | .D296 0 b 0 d => some (.D158 (b + 2) 0 d)
   | .D296 0 b (c + 1) d => some (.D231 (b + 2) 0 c d)
   | .D296 (a + 1) b c d => some (.D296 a (b + 1) c d)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -6692,8 +6531,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.D
       right := .sym 1 (.rep [1] 2 .default) },
     .and (.ge_const 0 1) (.and (.ge_const 1 1) (.ge_const 2 1)))]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   /-- $C(k, m, f) :=
   0^\infty\,(11)^{k+1}\,0\,(11)^{m+1}\,0\,\mathrm{D}{>}\,1^{f+2}\,0^\infty$. -/
@@ -6768,8 +6606,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
       head := some SixState.E
       right := .sym 1 (.sym 1 (.rep [1, 1] 1 (.sym 0 (.sym 1 (.sym 1
         (.rep [1, 1] 2 .default)))))) }, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | C_0 (a b c : ℕ)
   | C_1 (a b c : ℕ)
@@ -6859,8 +6696,7 @@ def next : State → Option State
   | .C a 0 (c + 1) => some (.C 1 (a + 2) c)
   | .C a 1 c => some (.C 1 (a + 2) (c + 2))
   | .C a (b + 2) c => some (.C (a + 3) b c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA
@@ -6875,8 +6711,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
    ({ left := .sym 1 (.rep [0, 1] 0 .default)
       head := some SixState.C
       right := .sym 0 (.rep [1] 1 .default) }, .ge_const 1 1)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (c : ℕ)
   | P_2 (a c : ℕ)
@@ -6977,8 +6812,7 @@ def pat_P2 : TapePattern (Fin 2) (Fin 6) :=
 /-- The closed 2-hub pattern set `ps`. -/
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State
   | P_1 (a c : Nat)
   | P_2 (k m c : Nat)
@@ -7043,8 +6877,7 @@ def ps : TapePatternSet (Fin 2) (Fin 6) :=
    ({ left := .sym 1 (.rep [0, 1] 0 .default)
       head := some SixState.C
       right := .sym 0 (.rep [1] 1 .default) }, .ge_const 1 1)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (c : ℕ)
   | P_2 (a c : ℕ)
@@ -7195,8 +7028,7 @@ def next : State → Option State
     else if a = 3 then some (.C 0 (5 * k + b + 6) 0)
     else if a = 5 then some (.C 0 (5 * k + 6) (b + 1))
     else some (.C (k + 1) (a - 6) (b + 1))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC
@@ -7225,8 +7057,7 @@ def next : State → Option State
   | .A 0 _ 1 => none
   | .A 0 b (d + 2) => some (.A (b + 2) 0 (d + 1))
   | .A (a + 1) b (d + 1) => some (.A a (b + 2) d)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE
@@ -7291,8 +7122,7 @@ def next : State → Option State
   | .D a 0 (c + 1) => some (.C2 (2 * a + 3) c)
   | .D a 1 (c + 1) => some (.D (a + 1) 0 c)
   | .D a (b + 2) (c + 1) => some (.D (a + 2) b c)
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 inductive HighLevelState where
@@ -7366,8 +7196,7 @@ def next : State → Option State
   | .A (m + 4) n =>
     if n % 2 = 0 then some (.A m (3 * (n / 2) + 4))
     else some (.A m (3 * (n / 2) + 6))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF
@@ -7413,8 +7242,7 @@ def next : State → Option State
       some (.A (4 * k + 5) 0)
     else
       some (.A (4 * k + 7) (b - 2 * k - 5))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE
@@ -7456,8 +7284,7 @@ def next : State → Option State
   | .E a (b + 1) (c + 2) => some (.E (a + 2) b c)
   | .E a (b + 2) 0 => some (.E 0 b (2 * a + 7))
   | .E a (b + 2) 1 => some (.E 0 b (2 * a + 5))
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD
@@ -7475,8 +7302,7 @@ def pat_P2 : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [1, 0] 2 (.sym 1 (.sym 1 (.sym 1 (.sym 1 .default)))) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (a b c : ℕ)
   | P_2 (a b c : ℕ)
@@ -7546,8 +7372,7 @@ def pat_P4 : TapePattern (Fin 2) (Fin 6) :=
     right := .rep [0, 1] 2 (.sym 1 (.rep [0, 1] 3 .default)) }
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat_P1, .true), (pat_P2, .true), (pat_P3, .true), (pat_P4, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 inductive State where
   | P_1 (a b c d : ℕ)
   | P_2 (a b c : ℕ)
@@ -7672,8 +7497,7 @@ def pat_A : TapePattern (Fin 3) (Fin 3) :=
     right := .rep [1] 0 (.sym 2 .default) }
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB0LB0RC_2LC2LA1RA_1RA1LCHHH
 namespace M_1RB1LB2LC_1LA2RB1RB_HHH0LA2LA
 def machine : ConjectureMachines.Machine 3 3 := load_rle_machine% "1RB1LB2LC_1LA2RB1RB_---0LA2LA"
@@ -7852,8 +7676,7 @@ def pat_AS : TapePattern (Fin 3) (Fin 3) :=
     right := .sym 2 (.rep [2, 0] 1 .default) }
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A0, .true), (pat_AS, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB2LC1RC_2LCHHH2RB_2LA0LB0RA
 namespace M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA
 def machine : ConjectureMachines.Machine 3 3 := load_rle_machine% "1RB2RA1LC_2LC1RB2RB_---2LA1LA"
@@ -7894,8 +7717,7 @@ def pat_A : TapePattern (Fin 3) (Fin 3) :=
     right := .sym 1 (.sym 1 (.sym 1 (.sym 1 (.sym 1 (.rep [1, 1] 2 .default))))) }
 def ps : TapePatternSet (Fin 3) (Fin 3) :=
   [(pat_A, .true)]
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA
 
 namespace Stack
@@ -11255,10 +11077,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH
 
 namespace BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH
@@ -11321,10 +11140,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH
 
 namespace BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH
@@ -11506,10 +11322,7 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE
 
 namespace BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH
@@ -11565,10 +11378,7 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH
 
 namespace BusyBeaver.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF
@@ -11636,10 +11446,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF
 
 namespace BusyBeaver.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA
@@ -11702,10 +11509,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA
 
 namespace BusyBeaver.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA
@@ -11773,10 +11577,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA
 
 namespace BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH
@@ -11832,10 +11633,7 @@ def evalSegCfg : SegMode → List (ℕ × Bool) → List ℕ → Cfg (Fin 2) (Fi
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH
 
 namespace BusyBeaver.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD
@@ -11903,10 +11701,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD
 
 namespace BusyBeaver.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE
@@ -11974,10 +11769,7 @@ def evalSegCfg : SegMode → List ℕ → List (ℕ × ℕ) → Cfg (Fin 2) (Fin
 def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 s.2.2
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE
 
 namespace BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA
@@ -12102,8 +11894,7 @@ def next : State → Option State
   | .A 1 c (d + 2) =>
       if c % 2 = 0 then some (.A (3 * c + 7) 0 d) else some (.A (3 * c + 5) 0 (d + 1))
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
 end BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE
@@ -12134,7 +11925,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_1LC1RF_HHH1LD_1RE0LA_1RA0RB_1RE0RF
 
 namespace BusyBeaver.M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH
@@ -12142,7 +11933,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RAHHH
 
 namespace BusyBeaver.M_1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LDHHH
@@ -12157,7 +11948,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1RC0LB_1RD0RC_1LA1RC_HHH1LF_1LB1LD
 
 namespace BusyBeaver.M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB
@@ -12186,7 +11977,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1RC0RD_1RD0LC_1LE1RA_HHH1LF_1RB0LC
 
 namespace BusyBeaver.M_1RB0RC_1RCHHH_1LD1RE_1LE0LD_1RA0LF_0RC0RB
@@ -12250,7 +12041,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RFHHH_0RA0RF
 
 namespace BusyBeaver.M_1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LAHHH
@@ -12300,7 +12091,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1LC0RE_HHH1LD_1LE1LA_1RA0LF_1LC1RE
 
 namespace BusyBeaver.M_1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_HHH0RC
@@ -12329,7 +12120,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RCHHH
 
 namespace BusyBeaver.M_1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_HHH0LB
@@ -12344,7 +12135,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH"
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC0RF_1LE0LD_1RC0LB_HHH1RA_1LB1RA
@@ -12418,8 +12209,7 @@ def pat5 : TapePattern (Fin 2) (Fin 6) where
 def ps : TapePatternSet (Fin 2) (Fin 6) :=
   [(pat0, .true), (pat1, .true), (pat2, .true), (pat3, .true), (pat4, .true), (pat5, .true)]
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC
 
 namespace BusyBeaver.M_1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LDHHH_0LB1LA
@@ -12514,10 +12304,7 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
 
 def modes : List SegMode := [.Fwd, .RetF, .RetB]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE
 
 namespace BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC
@@ -12598,10 +12385,7 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
 
 def modes : List SegMode := [.Fwd, .RetF, .RetB]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC
 
 namespace BusyBeaver.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE
@@ -12729,10 +12513,7 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mCL, .mDL0, .mDL1, .mAR, .mBR]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE
 
 namespace BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC
@@ -12860,10 +12641,7 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mBR, .mER0, .mER1, .mDL, .mAL]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC
 
 namespace BusyBeaver.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB
@@ -12991,10 +12769,7 @@ def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
   evalSegCfg s.1 s.2.1 (fullR s.2.2.1 s.2.2.2)
 def modes : List SegMode := [.mAR, .mER0, .mER1, .mCL, .mDL]
 
-theorem is_closed_segmented_system :
-    IsClosedSegmentedSystem target modes ValidSeg modeOf segsL segsR evalCfg := by
-  sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB
 
 namespace BusyBeaver.M_1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_HHH1LC
@@ -14632,7 +14407,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LAHHH
 
 namespace BusyBeaver.M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA
@@ -14646,8 +14421,8 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA
 
 namespace BusyBeaver.M_1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_HHH1LA
@@ -14661,7 +14436,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_HHH1LA
 
 namespace BusyBeaver.M_1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_HHH0RD
@@ -14675,7 +14450,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_HHH0RD
 
 namespace BusyBeaver.M_1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LEHHH
@@ -14689,7 +14464,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LEHHH
 
 namespace BusyBeaver.M_1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_HHH0RC
@@ -14703,7 +14478,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_HHH0RC
 
 namespace BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LCHHH
@@ -14717,7 +14492,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LCHHH
 
 namespace BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RBHHH
@@ -14731,7 +14506,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RBHHH
 
 namespace BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH
@@ -14745,7 +14520,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH
 
 namespace BusyBeaver.M_1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RAHHH
@@ -14759,7 +14534,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RAHHH
 
 namespace BusyBeaver.M_1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_HHH0LC
@@ -14773,7 +14548,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_HHH0LC
 
 namespace BusyBeaver.M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB
@@ -14787,7 +14562,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LC_0RC0RB_1LD0LA_1LEHHH_1LF0LA_1LA0LB
 
 namespace BusyBeaver.M_1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RCHHH
@@ -14801,7 +14576,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RCHHH
 
 namespace BusyBeaver.M_1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LBHHH
@@ -14815,7 +14590,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LBHHH
 
 namespace BusyBeaver.M_1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_HHH0RE
@@ -14829,7 +14604,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_HHH0RE
 
 namespace BusyBeaver.M_1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_HHH0RA
@@ -14843,7 +14618,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_HHH0RA
 
 namespace BusyBeaver.M_1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RDHHH
@@ -14857,7 +14632,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RDHHH
 
 namespace BusyBeaver.M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB
@@ -14871,7 +14646,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB
 
 namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH
@@ -14885,7 +14660,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH
@@ -14899,7 +14674,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH
@@ -14913,7 +14688,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH
 
 namespace BusyBeaver.M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA
@@ -14927,7 +14702,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA
 
 namespace BusyBeaver.M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD
@@ -14941,7 +14716,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_word_run_cryptid : IsWordRunCryptid target := by sorry
+theorem has_word_run_reduction : HasWordRunReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH
@@ -15361,7 +15136,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RDHHH
 
 namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1RF
@@ -15375,7 +15150,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1RF
 
 namespace BusyBeaver.M_1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_HHH0RE
@@ -15389,7 +15164,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_HHH0RE
 
 namespace BusyBeaver.M_1RB0LD_1RCHHH_0RD0RE_1LE0RF_0LA0LD_1RD0RB
@@ -15403,7 +15178,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RCHHH_0RD0RE_1LE0RF_0LA0LD_1RD0RB
 
 namespace BusyBeaver.M_1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_HHH0LC
@@ -15417,7 +15192,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_HHH0LC
 
 namespace BusyBeaver.M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC
@@ -15431,7 +15206,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC
 
 namespace BusyBeaver.M_1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_HHH0RD
@@ -15445,7 +15220,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_HHH0RD
 
 namespace BusyBeaver.M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH
@@ -15459,7 +15234,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RCHHH
 
 namespace BusyBeaver.M_1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RFHHH_0RB0RC
@@ -15473,7 +15248,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RFHHH_0RB0RC
 
 namespace BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD1RF
@@ -15487,7 +15262,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD1RF
 
 namespace BusyBeaver.M_1RB1LA_1LA1RC_1RD0RB_1LE1LD_HHH1LF_1RA0LF
@@ -15501,7 +15276,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LA1RC_1RD0RB_1LE1LD_HHH1LF_1RA0LF
 
 namespace BusyBeaver.M_1RB1LC_1LA1RB_1LD0LA_1RE1RD_HHH1RF_1LB0RF
@@ -15515,7 +15290,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1LA1RB_1LD0LA_1RE1RD_HHH1RF_1LB0RF
 
 namespace BusyBeaver.M_1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RFHHH_1RA1LA
@@ -15529,7 +15304,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RFHHH_1RA1LA
 
 namespace BusyBeaver.M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB
@@ -15543,7 +15318,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB
 
 namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1LF
@@ -15557,7 +15332,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1LF
 
 namespace BusyBeaver.M_1RB1RD_1LC1RA_HHH1LD_1LE0RA_1LF0LE_0RB0LB
@@ -15571,7 +15346,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RD_1LC1RA_HHH1LD_1LE0RA_1LF0LE_0RB0LB
 
 namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1RF
@@ -15585,7 +15360,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1RF
 
 namespace BusyBeaver.M_1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_HHH0RC
@@ -15599,7 +15374,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_HHH0RC
 
 namespace BusyBeaver.M_1RBHHH_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA
@@ -15613,7 +15388,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA
 
 namespace BusyBeaver.M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA
@@ -15627,7 +15402,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA
 
 namespace BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_1RA0RE
@@ -15641,7 +15416,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_1RA0RE
 
 namespace BusyBeaver.M_1RB0LA_0RCHHH_1RD0LE_0LC0RE_1RF0RB_1LA1RD
@@ -15655,7 +15430,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RCHHH_1RD0LE_0LC0RE_1RF0RB_1LA1RD
 
 namespace BusyBeaver.M_1RB0LB_0LC0RD_1LA1LB_0REHHH_0RF1RD_1RB1RE
@@ -15669,7 +15444,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LB_0LC0RD_1LA1LB_0REHHH_0RF1RD_1RB1RE
 
 namespace BusyBeaver.M_1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_HHH0RA
@@ -15683,7 +15458,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_HHH0RA
 
 namespace BusyBeaver.M_1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RBHHH
@@ -15697,7 +15472,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RBHHH
 
 namespace BusyBeaver.M_1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LCHHH_1LD0LA
@@ -15711,7 +15486,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LCHHH_1LD0LA
 
 namespace BusyBeaver.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH
@@ -15725,7 +15500,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LBHHH
 
 namespace BusyBeaver.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD
@@ -15739,7 +15514,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_HHH0LD
 
 namespace BusyBeaver.M_1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RAHHH
@@ -15753,7 +15528,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RAHHH
 
 namespace BusyBeaver.M_1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1REHHH
@@ -15767,7 +15542,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1REHHH
 
 namespace BusyBeaver.M_1RB1RC_1LC0RC_0RA0LD_0LEHHH_0LF1LD_1LC1LE
@@ -15781,7 +15556,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RC_1LC0RC_0RA0LD_0LEHHH_0LF1LD_1LC1LE
 
 namespace BusyBeaver.M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH
@@ -15795,7 +15570,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH
 
 namespace BusyBeaver.M_1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_HHH1LB
@@ -15809,7 +15584,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_HHH1LB
 
 namespace BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RA0RE_0RF1RC_1LF0LA
@@ -15823,7 +15598,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RA0RE_0RF1RC_1LF0LA
 
 namespace BusyBeaver.M_1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_HHH1RD
@@ -15837,7 +15612,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_HHH1RD
 
 namespace BusyBeaver.M_1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LEHHH
@@ -15851,7 +15626,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LEHHH
 
 namespace BusyBeaver.M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH
@@ -15865,7 +15640,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH
 
 namespace BusyBeaver.M_1RB0RA_1RC0RF_0RD1LE_0LEHHH_1LF1LE_1RA0LC
@@ -15879,7 +15654,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1RC0RF_0RD1LE_0LEHHH_1LF1LE_1RA0LC
 
 namespace BusyBeaver.M_1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_HHH1RA
@@ -15893,7 +15668,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_HHH1RA
 
 namespace BusyBeaver.M_1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LCHHH
@@ -15907,7 +15682,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LCHHH
 
 namespace BusyBeaver.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA
@@ -15921,7 +15696,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RB_1LD0LB_1RA0LE_HHH1LF_1LB0LA
 
 namespace BusyBeaver.M_1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_HHH0RE
@@ -15935,7 +15710,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_HHH0RE
 
 namespace BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB
@@ -15949,7 +15724,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB
 
 namespace BusyBeaver.M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD
@@ -15963,7 +15738,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD
 
 namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH
@@ -15977,7 +15752,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBHHH
 
 namespace BusyBeaver.M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD
@@ -15991,7 +15766,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD
 
 namespace BusyBeaver.M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH
@@ -16005,7 +15780,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE
@@ -16019,7 +15794,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_HHH0LE
 
 namespace BusyBeaver.M_1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LDHHH_0RC0RD
@@ -16033,7 +15808,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LDHHH_0RC0RD
 
 namespace BusyBeaver.M_1RB1LC_1LA1RE_0RD0LA_HHH1LB_1LD0RF_0RE1RB
@@ -16047,7 +15822,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1LA1RE_0RD0LA_HHH1LB_1LD0RF_0RE1RB
 
 namespace BusyBeaver.M_1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LFHHH_1LCHHH
@@ -16061,7 +15836,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LFHHH_1LCHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1REHHH
@@ -16075,7 +15850,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1REHHH
 
 namespace BusyBeaver.M_1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LAHHH_1RA0LC
@@ -16089,7 +15864,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LAHHH_1RA0LC
 
 namespace BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
@@ -16103,7 +15878,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB
 
 namespace BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
@@ -16117,7 +15892,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE
 
 namespace BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_0RA0LA
@@ -16131,7 +15906,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RCHHH_0RD0RF_1LD0LE_0LA1LE_0RA0LA
 
 namespace BusyBeaver.M_1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LAHHH
@@ -16145,7 +15920,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LAHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LEHHH
@@ -16159,7 +15934,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LEHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RBHHH
@@ -16173,7 +15948,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0REHHH
@@ -16187,7 +15962,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0REHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LEHHH
@@ -16201,7 +15976,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LEHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RCHHH
@@ -16215,7 +15990,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RCHHH
 
 namespace BusyBeaver.M_1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LCHHH
@@ -16229,7 +16004,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LCHHH
 
 namespace BusyBeaver.M_1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RBHHH
@@ -16243,7 +16018,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RBHHH
 
 namespace BusyBeaver.M_1RB0LD_0LB1RC_0RDHHH_1RE0RF_1LF0RA_0LA0LF
@@ -16257,7 +16032,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0LB1RC_0RDHHH_1RE0RF_1LF0RA_0LA0LF
 
 namespace BusyBeaver.M_1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RCHHH
@@ -16271,7 +16046,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RCHHH
 
 namespace BusyBeaver.M_1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RAHHH
@@ -16285,7 +16060,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RAHHH
 
 namespace BusyBeaver.M_1RB0LF_0RC0RB_1LC1LD_1RE0RD_HHH0RA_1LA0LF
@@ -16299,7 +16074,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_0RC0RB_1LC1LD_1RE0RD_HHH0RA_1LA0LF
 
 namespace BusyBeaver.M_1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_HHH0LB
@@ -16313,7 +16088,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_HHH0LB
 
 namespace BusyBeaver.M_1RB0RA_1RC0RF_1RD1LE_1REHHH_1LF1LE_1RA0LE
@@ -16327,7 +16102,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1RC0RF_1RD1LE_1REHHH_1LF1LE_1RA0LE
 
 namespace BusyBeaver.M_1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RAHHH_1LA1RE
@@ -16341,7 +16116,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RAHHH_1LA1RE
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RAHHH
@@ -16355,7 +16130,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RAHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LCHHH
@@ -16369,7 +16144,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LCHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RAHHH
@@ -16383,7 +16158,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RAHHH
 
 namespace BusyBeaver.M_1RB0RC_1RC1RA_1LD0RA_0LE1RA_HHH1LF_1RB0LF
@@ -16397,7 +16172,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1RC1RA_1LD0RA_0LE1RA_HHH1LF_1RB0LF
 
 namespace BusyBeaver.M_1RB0RD_0LC0LF_1RD1LB_0REHHH_1RA0LC_0LA1LF
@@ -16411,7 +16186,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RD_0LC0LF_1RD1LB_0REHHH_1RA0LC_0LA1LF
 
 namespace BusyBeaver.M_1RB0RD_1RC1LE_1LDHHH_1RF0LE_1LD1LE_1RA0RF
@@ -16425,7 +16200,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RD_1RC1LE_1LDHHH_1RF0LE_1LD1LE_1RA0RF
 
 namespace BusyBeaver.M_1RB0RE_1LC0LE_HHH1LD_1LE1LB_1RA0LF_0RD1LA
@@ -16439,7 +16214,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC0LE_HHH1LD_1LE1LB_1RA0LF_0RD1LA
 
 namespace BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LDHHH
@@ -16453,7 +16228,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LDHHH
 
 namespace BusyBeaver.M_1RB0RF_1LC0RA_1LD1LB_0LEHHH_1LA0LA_1RE1LD
@@ -16467,7 +16242,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1LC0RA_1LD1LB_0LEHHH_1LA0LA_1RE1LD
 
 namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RCHHH
@@ -16481,7 +16256,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RCHHH
 
 namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH
@@ -16495,7 +16270,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH
 
 namespace BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RAHHH
@@ -16509,7 +16284,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RAHHH
 
 namespace BusyBeaver.M_1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LAHHH
@@ -16523,7 +16298,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LAHHH
 
 namespace BusyBeaver.M_1RB1LC_1LC0RF_0LF1LD_0LEHHH_1RF1LC_1LE0RA
@@ -16537,7 +16312,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1LC0RF_0LF1LD_0LEHHH_1RF1LC_1LE0RA
 
 namespace BusyBeaver.M_1RB1LC_1RCHHH_1LD1LC_1RE0LC_1RF0RE_1RA0RD
@@ -16551,7 +16326,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LC_1RCHHH_1LD1LC_1RE0LC_1RF0RE_1RA0RD
 
 namespace BusyBeaver.M_1RB1LD_1LCHHH_1RE0LD_1LC1LD_1RF0RE_1RA0RC
@@ -16565,7 +16340,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1LCHHH_1RE0LD_1LC1LD_1RF0RE_1RA0RC
 
 namespace BusyBeaver.M_1RB1LE_0RCHHH_1RD0LA_1RE0RB_0LA0LF_0LD1LF
@@ -16579,7 +16354,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LE_0RCHHH_1RD0LA_1RE0RB_0LA0LF_0LD1LF
 
 namespace BusyBeaver.M_1RB1RD_1LC0RD_0LE1RD_1RA0RB_HHH1LF_1RA0LF
@@ -16593,7 +16368,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RD_1LC0RD_0LE1RD_1RA0RB_HHH1LF_1RA0LF
 
 namespace BusyBeaver.M_1RB1RD_1LC0RF_1LD0LB_1RE0RB_HHH1RA_0LA1RC
@@ -16607,7 +16382,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RD_1LC0RF_1LD0LB_1RE0RB_HHH1RA_0LA1RC
 
 namespace BusyBeaver.M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB
@@ -16621,7 +16396,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB
 
 namespace BusyBeaver.M_1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RAHHH
@@ -16635,7 +16410,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RAHHH
 
 namespace BusyBeaver.M_1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_HHH0LC
@@ -16649,7 +16424,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_HHH0LC
 
 namespace BusyBeaver.M_1RBHHH_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD
@@ -16663,7 +16438,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD
 
 namespace BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
@@ -16677,7 +16452,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_1RCHHH_0LD1RD_0RB0RE_0RF0LD_1LF0LA
 
 namespace BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
@@ -16691,7 +16466,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_0RE1LC_1LF0RF_1LD0RC
 
 namespace BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
@@ -16705,7 +16480,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LB_1RC0LA_1RDHHH_0RE1LD_1LF0RF_1LA1RB
 
 namespace BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
@@ -16719,7 +16494,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LDHHH
 
 namespace BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
@@ -16733,7 +16508,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LFHHH_0LA1RF
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
@@ -16747,7 +16522,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LCHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
@@ -16761,7 +16536,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LDHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
@@ -16775,7 +16550,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
@@ -16789,7 +16564,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LDHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
@@ -16803,7 +16578,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RAHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
@@ -16817,7 +16592,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
@@ -16831,7 +16606,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
@@ -16845,7 +16620,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
 
 namespace BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
@@ -16859,7 +16634,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LDHHH
 
 namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
@@ -16873,7 +16648,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA0RF
 
 namespace BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
@@ -16887,7 +16662,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1RC1RA_1RD0RF_0LEHHH_1LA1LE_0RA1LD
 
 namespace BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
@@ -16901,7 +16676,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LCHHH
 
 namespace BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
@@ -16915,7 +16690,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RFHHH_1LA1LF
 
 namespace BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
@@ -16929,7 +16704,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LEHHH
 
 namespace BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
@@ -16943,7 +16718,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_HHH1LA
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
@@ -16957,7 +16732,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RDHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
@@ -16971,7 +16746,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0REHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
@@ -16985,7 +16760,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1REHHH
 
 namespace BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
@@ -16999,7 +16774,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RAHHH
 
 namespace BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
@@ -17013,7 +16788,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_0LCHHH_1LD1LC_1RE0LA_1RA1RD_0RD0RF
 
 namespace BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
@@ -17027,7 +16802,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RCHHH
 
 namespace BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
@@ -17041,7 +16816,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_HHH1LB
 
 namespace BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
@@ -17055,7 +16830,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LBHHH
 
 namespace BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
@@ -17069,7 +16844,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LAHHH
 
 namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
@@ -17083,7 +16858,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB0LF
 
 namespace BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
@@ -17097,7 +16872,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RAHHH_0LB1RE
 
 namespace BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
@@ -17111,7 +16886,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LDHHH
 
 namespace BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
@@ -17125,7 +16900,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_HHH1RB
 
 namespace BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
@@ -17139,7 +16914,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC
 
 namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
@@ -17153,7 +16928,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE0RF
 
 namespace BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
@@ -17167,7 +16942,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1RC0RF_0LDHHH_1LE1LD_1RA0LB_0RE1LC
 
 namespace BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
@@ -17181,7 +16956,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RF_1LC0LA_HHH0LD_1LE1RB_0RA0LB_1RE0RE
 
 namespace BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
@@ -17195,7 +16970,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
 
 namespace BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
@@ -17209,7 +16984,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LDHHH
@@ -17223,7 +16998,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LDHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LBHHH
@@ -17237,7 +17012,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RAHHH
@@ -17251,7 +17026,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RAHHH
 
 namespace BusyBeaver.M_1RB0LD_0RC0RF_1LD0RB_1LEHHH_0LA0LB_0LE0RA
@@ -17265,7 +17040,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LD_0RC0RF_1LD0RB_1LEHHH_0LA0LB_0LE0RA
 
 namespace BusyBeaver.M_1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RAHHH
@@ -17279,7 +17054,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RAHHH
 
 namespace BusyBeaver.M_1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LAHHH
@@ -17293,7 +17068,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LAHHH
 
 namespace BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LFHHH_1LA1LF
@@ -17307,7 +17082,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LFHHH_1LA1LF
 
 namespace BusyBeaver.M_1RB0RA_1LC0RA_0LF0LD_1LEHHH_0LC0LB_1LA0RE
@@ -17321,7 +17096,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1LC0RA_0LF0LD_1LEHHH_0LC0LB_1LA0RE
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RCHHH
@@ -17335,7 +17110,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RCHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RCHHH
@@ -17349,7 +17124,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RCHHH
 
 namespace BusyBeaver.M_1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RDHHH
@@ -17363,7 +17138,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RDHHH
 
 namespace BusyBeaver.M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB
@@ -17377,7 +17152,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB
 
 namespace BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
@@ -17391,7 +17166,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RAHHH
 
 namespace BusyBeaver.M_1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_HHH0RA
@@ -17405,7 +17180,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_HHH0RA
 
 namespace BusyBeaver.M_1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_HHH1LB
@@ -17419,7 +17194,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_HHH1LB
 
 namespace BusyBeaver.M_1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0REHHH
@@ -17433,7 +17208,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0REHHH
 
 namespace BusyBeaver.M_1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LFHHH_1LA0LA
@@ -17447,7 +17222,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LFHHH_1LA0LA
 
 namespace BusyBeaver.M_1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RCHHH_1RF0LC
@@ -17461,7 +17236,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RCHHH_1RF0LC
 
 namespace BusyBeaver.M_1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LFHHH_1LA0LE
@@ -17475,7 +17250,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LFHHH_1LA0LE
 
 namespace BusyBeaver.M_1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RDHHH_1RA1RD
@@ -17489,7 +17264,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RDHHH_1RA1RD
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LBHHH
@@ -17503,7 +17278,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LCHHH
@@ -17517,7 +17292,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LCHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RBHHH
@@ -17531,7 +17306,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RBHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
@@ -17545,7 +17320,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1REHHH
 
 namespace BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0REHHH
@@ -17559,7 +17334,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0REHHH
 
 namespace BusyBeaver.M_1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LAHHH
@@ -17573,7 +17348,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LAHHH
 
 namespace BusyBeaver.M_1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_HHH0RE
@@ -17587,7 +17362,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_HHH0RE
 
 namespace BusyBeaver.M_1RB0LE_1RCHHH_0RD0RE_1LE0RB_0LA0LF_0RC0LD
@@ -17601,7 +17376,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0LE_1RCHHH_0RD0RE_1LE0RB_0LA0LF_0RC0LD
 
 namespace BusyBeaver.M_1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RDHHH
@@ -17615,7 +17390,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RDHHH
 
 namespace BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA
@@ -17629,7 +17404,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_HHH1LA
 
 namespace BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RDHHH
@@ -17643,7 +17418,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RDHHH
 
 namespace BusyBeaver.M_1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RCHHH
@@ -17657,7 +17432,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RCHHH
 
 namespace BusyBeaver.M_1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_HHH0RB
@@ -17671,7 +17446,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_HHH0RB
 
 namespace BusyBeaver.M_1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LBHHH
@@ -17685,7 +17460,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LBHHH
 
 namespace BusyBeaver.M_1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LBHHH
@@ -17699,7 +17474,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LBHHH
 
 namespace BusyBeaver.M_1RBHHH_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE
@@ -17713,7 +17488,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE
 
 namespace BusyBeaver.M_1RBHHH_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF
@@ -17727,7 +17502,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF
 
 namespace BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA
@@ -17741,7 +17516,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA
 
 namespace BusyBeaver.M_1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RAHHH
@@ -17965,7 +17740,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF
 
 namespace BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
@@ -17979,7 +17754,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0LE_0LC0RA_1LE0RD_0RBHHH_0LF0LD_1LA0LF
 
 namespace BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
@@ -17993,7 +17768,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RCHHH
 
 namespace BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
@@ -18007,7 +17782,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LCHHH
 
 namespace BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
@@ -18021,7 +17796,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
 
 namespace BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
@@ -18035,7 +17810,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
 
 namespace BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
@@ -18049,7 +17824,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem is_odometer_cryptid : IsOdometerCryptid target := by sorry
+theorem has_odometer_reduction : HasOdometerReduction target := by sorry
 end BusyBeaver.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
 
 namespace BusyBeaver.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB
@@ -18089,9 +17864,7 @@ def pat_C1 : TapePattern (Fin 5) (Fin 2) :=
 def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_A0, .true), (pat_A1, .true), (pat_A2, .true), (pat_C0, .true), (pat_C1, .true)]
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
-theorem is_cryptid : IsCryptid target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB
 
 namespace BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB
@@ -18170,9 +17943,7 @@ def pat_A2 : TapePattern (Fin 5) (Fin 2) :=
 def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_A1, .true), (pat_A2, .true)]
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
-theorem is_cryptid : IsCryptid target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3LA1LA1RA1RA_2LB2RAHHH4RB1LB
 
 namespace BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB0LA
@@ -18218,9 +17989,7 @@ def pat_C : TapePattern (Fin 5) (Fin 2) :=
 def ps : TapePatternSet (Fin 5) (Fin 2) :=
   [(pat_C, .true)]
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by sorry
-theorem has_collatz_reduction : HasCollatzReduction target := by sorry
-theorem is_cryptid : IsCryptid target := by sorry
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := by sorry
 end BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB0LA
 
 namespace BusyBeaver.M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH
@@ -18232,7 +18001,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH
 
 namespace BusyBeaver.M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA
@@ -18244,7 +18013,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA
 
 namespace BusyBeaver.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
@@ -18256,7 +18025,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
 
 namespace BusyBeaver.M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH
@@ -18268,7 +18037,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH
 
 namespace BusyBeaver.M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA
@@ -18280,7 +18049,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA
 
 namespace BusyBeaver.M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH
@@ -18292,7 +18061,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH
 
 namespace BusyBeaver.M_1RB2LA4RA1LA3LA_0LA3RB3LB2RBHHH
@@ -18304,7 +18073,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2LA4RA1LA3LA_0LA3RB3LB2RBHHH
 
 namespace BusyBeaver.M_1RB2RA3LA4LA2RB_2LA3RAHHH0RA1LA
@@ -18316,7 +18085,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LA4LA2RB_2LA3RAHHH0RA1LA
 
 namespace BusyBeaver.M_1RB2RA3LA4LA2RB_2LA3RBHHH0RA1LA
@@ -18328,7 +18097,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LA4LA2RB_2LA3RBHHH0RA1LA
 
 namespace BusyBeaver.M_1RB2RA3LA4LA2RB_2LAHHH3LB1RA3RA
@@ -18340,7 +18109,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LA4LA2RB_2LAHHH3LB1RA3RA
 
 namespace BusyBeaver.M_1RB2RA3LAHHH2LB_2LA4RA4RB0RB0LA
@@ -18352,7 +18121,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LAHHH2LB_2LA4RA4RB0RB0LA
 
 namespace BusyBeaver.M_1RB2RA3LB4LAHHH_2LA0RB1LA2RB0RA
@@ -18364,7 +18133,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LB4LAHHH_2LA0RB1LA2RB0RA
 
 namespace BusyBeaver.M_1RB2RA3LBHHH2LB_2LA0LA4RB0RB1LA
@@ -18376,7 +18145,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA3LBHHH2LB_2LA0LA4RB0RB1LA
 
 namespace BusyBeaver.M_1RB2RA4LA1RB4RB_1LB2LA3RAHHH0LB
@@ -18388,7 +18157,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RA4LA1RB4RB_1LB2LA3RAHHH0LB
 
 namespace BusyBeaver.M_1RB2RB3LA4LA1LA_2LB3RAHHH4RA1RB
@@ -18400,7 +18169,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RB3LA4LA1LA_2LB3RAHHH4RA1RB
 
 namespace BusyBeaver.M_1RB2RB4LA2RA1LA_2LA4RA3LAHHH3RA
@@ -18412,7 +18181,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB2RB4LA2RA1LA_2LA4RA3LAHHH3RA
 
 namespace BusyBeaver.M_1RB3LA1LA2RB2RA_2LA4RA3LB1RAHHH
@@ -18424,7 +18193,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3LA1LA2RB2RA_2LA4RA3LB1RAHHH
 
 namespace BusyBeaver.M_1RB3LA3LB0RB0LA_2LA4RB1LB1RAHHH
@@ -18436,7 +18205,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3LA3LB0RB0LA_2LA4RB1LB1RAHHH
 
 namespace BusyBeaver.M_1RB3LB4LA0LBHHH_2LA0LA1RB0RA3RA
@@ -18448,7 +18217,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3LB4LA0LBHHH_2LA0LA1RB0RA3RA
 
 namespace BusyBeaver.M_1RB3LBHHH4LA1RB_2LA4LA4LB3RB1RA
@@ -18460,7 +18229,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3LBHHH4LA1RB_2LA4LA4LB3RB1RA
 
 namespace BusyBeaver.M_1RB3RA3RB4LA1LA_1LB2LA1LAHHH1RB
@@ -18472,7 +18241,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3RA3RB4LA1LA_1LB2LA1LAHHH1RB
 
 namespace BusyBeaver.M_1RB3RB1LA2LA3RA_1LB2RA4RB0LAHHH
@@ -18484,7 +18253,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3RB1LA2LA3RA_1LB2RA4RB0LAHHH
 
 namespace BusyBeaver.M_1RB3RB1LB2RAHHH_2LA2RB1LA4LB0RA
@@ -18496,7 +18265,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3RB1LB2RAHHH_2LA2RB1LA4LB0RA
 
 namespace BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB1LB
@@ -18508,7 +18277,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB1LB
 
 namespace BusyBeaver.M_1RB3RBHHH4RA2RA_2LA2RA3LB4LB1LB
@@ -18520,7 +18289,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB3RBHHH4RA2RA_2LA2RA3LB4LB1LB
 
 namespace BusyBeaver.M_1RB4LA1RA1RB1LA_2LB3LAHHH4RA2RB
@@ -18532,7 +18301,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB4LA1RA1RB1LA_2LB3LAHHH4RA2RB
 
 namespace BusyBeaver.M_1RB4RB4RA1LA3LA_1LB2LA3RB2RBHHH
@@ -18544,7 +18313,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RB4RB4RA1LA3LA_1LB2LA3RB2RBHHH
 
 namespace BusyBeaver.M_1RBHHH0RB0LA2RA_2LB2LA3RA4LB0LB
@@ -18556,7 +18325,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH0RB0LA2RA_2LB2LA3RA4LB0LB
 
 namespace BusyBeaver.M_1RBHHH3LB4RB0LA_2LB3LA3RB4RA0RA
@@ -18568,7 +18337,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH3LB4RB0LA_2LB3LA3RB4RA0RA
 
 namespace BusyBeaver.M_1RBHHH4LB0LA4RA_2LB2LA3RA4LB0RB
@@ -18580,7 +18349,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH4LB0LA4RA_2LB2LA3RA4LB0RB
 
 namespace BusyBeaver.M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB
@@ -18592,7 +18361,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB
 
 namespace BusyBeaver.M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB
@@ -18604,7 +18373,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem is_segmented_cryptid : IsSegmentedCryptid target := by sorry
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
 end BusyBeaver.M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB
 
 namespace BusyBeaver.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH
@@ -18618,3 +18387,626 @@ abbrev target : Machine (Fin 5) (Fin 2) :=
 
 theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH
+
+namespace BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
+open Turing BusyBeaver
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD"
+
+/-- The `(6, 2)` Turing machine in `BusyBeaver.Machine` form. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+/-! ## Pure Mixed-Radix Bi-Stack System -/
+
+/-- Computes `(d, 3 ^ d)` with `d = ⌈log_3(n)⌉` (taking `d = 0` for `n ≤ 1`). -/
+def ceilLog3 (n : ℕ) : ℕ × ℕ :=
+  if n ≤ 1 then
+    (0, 1)
+  else
+    let r := ceilLog3 ((n + 2) / 3)
+    (r.1 + 1, 3 * r.2)
+termination_by n
+decreasing_by omega
+
+/-- Shifted balanced-ternary encoding of `c ≥ 1`: returns `(d, (3^d - 1) / 2 + c)` where
+`d = ⌈log_3(2c)⌉`. Digit `1` represents balanced-ternary `0` (blank right-tape block `0000`). -/
+def balancedTernShift (c : ℕ) : ℕ × ℕ :=
+  let dp := ceilLog3 (2 * c)
+  (dp.1, (dp.2 - 1) / 2 + c)
+
+/-- Left-stack tokens (0-indexed positive widths: `m1` denotes `m1 + 1` units). -/
+inductive ElemL where
+  /-- Packed `(m1 + 1)`-bit LSB-first binary integer `0 ≤ v < 2^(m1 + 1)`. -/
+  | bin (m1 v : ℕ)
+  /-- `(k + 1)` ternary division slots (`÷ 3^(k + 1)`). -/
+  | tri (k : ℕ)
+  /-- `(k + 1)` boundary zero bits. -/
+  | b0 (k : ℕ)
+  /-- `(k + 1)` boundary one bits. -/
+  | b1 (k : ℕ)
+
+/-- Right-stack tokens (0-indexed positive widths). -/
+inductive ElemR where
+  /-- `(k + 1)` binary doubling gates (`× 2^(k + 1)`). -/
+  | dbl (k : ℕ)
+  /-- Packed `(d1 + 1)`-trit LSB-first shifted balanced-ternary integer `0 ≤ x < 3^(d1 + 1)`. -/
+  | tern (d1 x : ℕ)
+  /-- `(k + 1)` boundary zero bits. -/
+  | b0 (k : ℕ)
+  /-- `(k + 1)` boundary one bits. -/
+  | b1 (k : ℕ)
+
+/-- Capacity-annotated right-stack node (`isBlank = true` iff no `.b0`/`.b1` defect lies below). -/
+structure RNode where
+  elem : ElemR
+  cap : ℕ
+  isBlank : Bool
+
+def topCap : List RNode → ℕ
+  | [] => 0
+  | nd :: _ => nd.cap
+
+def topBlank : List RNode → Bool
+  | [] => true
+  | nd :: _ => nd.isBlank
+
+/-- Exact excursion-absorption capacity recurrence across alternating base-2 and base-3 gates. -/
+def stepCap (e : ElemR) (pc : ℕ) (pb : Bool) : ℕ × Bool :=
+  match e with
+  | .b0 _ => (0, false)
+  | .b1 _ => (0, false)
+  | .dbl k => if pb then (0, true) else (pc / 2 ^ (k + 1), false)
+  | .tern d1 x =>
+    if pb then (0, true)
+    else
+      let p3 := 3 ^ (d1 + 1)
+      (p3 * pc + (p3 - 1 - x), false)
+
+def mkRNode (e : ElemR) (rest : List RNode) : RNode :=
+  let cb := stepCap e (topCap rest) (topBlank rest)
+  ⟨e, cb.1, cb.2⟩
+
+/-- Raw symbolic bi-stack control state (`halt` is the unique doorway). -/
+inductive BaseState where
+  | init
+  | fwd (l : List ElemL) (r : List RNode)
+  | rev (l : List ElemL) (r : List RNode)
+  | halt (l : List ElemL) (r : List RNode)
+
+def pushBinL (m1 v : ℕ) : List ElemL → List ElemL
+  | [] => [.bin m1 v]
+  | .bin m0 v0 :: rest => .bin (m1 + m0 + 1) (v + v0 * 2 ^ (m1 + 1)) :: rest
+  | .tri k :: rest => .bin m1 v :: .tri k :: rest
+  | .b0 k :: rest => .bin m1 v :: .b0 k :: rest
+  | .b1 k :: rest => .bin m1 v :: .b1 k :: rest
+
+def pushTriL (k : ℕ) : List ElemL → List ElemL
+  | [] => [.tri k]
+  | .bin m0 v0 :: rest => .tri k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .tri (k + k0 + 1) :: rest
+  | .b0 k0 :: rest => .tri k :: .b0 k0 :: rest
+  | .b1 k0 :: rest => .tri k :: .b1 k0 :: rest
+
+def pushB0L (k : ℕ) : List ElemL → List ElemL
+  | [] => []
+  | .bin m0 v0 :: rest => .b0 k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .b0 k :: .tri k0 :: rest
+  | .b0 k0 :: rest => .b0 (k + k0 + 1) :: rest
+  | .b1 k0 :: rest => .b0 k :: .b1 k0 :: rest
+
+def pushB1L (k : ℕ) : List ElemL → List ElemL
+  | [] => [.b1 k]
+  | .bin m0 v0 :: rest => .b1 k :: .bin m0 v0 :: rest
+  | .tri k0 :: rest => .b1 k :: .tri k0 :: rest
+  | .b0 k0 :: rest => .b1 k :: .b0 k0 :: rest
+  | .b1 k0 :: rest => .b1 (k + k0 + 1) :: rest
+
+def pushBitL (b : Bool) (es : List ElemL) : List ElemL :=
+  if b then
+    pushB1L 0 es
+  else
+    match es with
+    | [] => []
+    | .bin m0 v0 :: rest => .b0 0 :: .bin m0 v0 :: rest
+    | .tri k0 :: rest => .b0 0 :: .tri k0 :: rest
+    | .b0 0 :: [] => [.b0 1]
+    | .b0 0 :: .bin m0 v0 :: rest => .b0 1 :: .bin m0 v0 :: rest
+    | .b0 0 :: .tri 0 :: rest => pushBinL 0 1 rest
+    | .b0 0 :: .tri (kw + 1) :: rest => pushBinL 0 1 (.tri kw :: rest)
+    | .b0 0 :: .b0 k0 :: rest => .b0 1 :: .b0 k0 :: rest
+    | .b0 0 :: .b1 k0 :: rest => .b0 1 :: .b1 k0 :: rest
+    | .b0 (k + 1) :: rest => .b0 (k + 2) :: rest
+    | .b1 0 :: [] => [.b0 0, .b1 0]
+    | .b1 0 :: .bin m0 v0 :: rest => .b0 0 :: .b1 0 :: .bin m0 v0 :: rest
+    | .b1 0 :: .tri 0 :: rest => pushBinL 0 0 rest
+    | .b1 0 :: .tri (kw + 1) :: rest => pushBinL 0 0 (.tri kw :: rest)
+    | .b1 0 :: .b0 k0 :: rest => .b0 0 :: .b1 0 :: .b0 k0 :: rest
+    | .b1 0 :: .b1 k0 :: rest => .b0 0 :: .b1 0 :: .b1 k0 :: rest
+    | .b1 1 :: [] => pushTriL 0 []
+    | .b1 1 :: .bin m0 v0 :: rest => .b0 0 :: .b1 1 :: .bin m0 v0 :: rest
+    | .b1 1 :: .tri k0 :: rest => .b0 0 :: .b1 1 :: .tri k0 :: rest
+    | .b1 1 :: .b0 0 :: rest => pushTriL 0 rest
+    | .b1 1 :: .b0 (kb + 1) :: rest => pushTriL 0 (.b0 kb :: rest)
+    | .b1 1 :: .b1 k0 :: rest => .b0 0 :: .b1 1 :: .b1 k0 :: rest
+    | .b1 (k + 2) :: rest => .b0 0 :: .b1 (k + 2) :: rest
+
+def pushZerosL : ℕ → List ElemL → List ElemL
+  | 0, l => pushBitL false l
+  | 1, l => pushBitL false (pushBitL false l)
+  | k + 2, l => pushB0L k (pushBitL false (pushBitL false l))
+
+def popBitL : List ElemL → Bool × List ElemL
+  | [] => (false, [])
+  | .b0 0 :: rest => (false, rest)
+  | .b0 (k + 1) :: rest => (false, .b0 k :: rest)
+  | .b1 0 :: rest => (true, rest)
+  | .b1 (k + 1) :: rest => (true, .b1 k :: rest)
+  | .tri 0 :: rest => (false, pushBitL true (pushBitL true (pushBitL false rest)))
+  | .tri (k + 1) :: rest =>
+    (false, pushBitL true (pushBitL true (pushBitL false (.tri k :: rest))))
+  | .bin 0 v :: rest => (false, pushBitL (v % 2 == 0) (pushTriL 0 rest))
+  | .bin (m1 + 1) v :: rest =>
+    (false, pushBitL (v % 2 == 0) (pushTriL 0 (.bin m1 (v / 2) :: rest)))
+
+def pushDblR (k : ℕ) : List RNode → List RNode
+  | [] => [mkRNode (.dbl k) []]
+  | ⟨.dbl k0, _, _⟩ :: rest => mkRNode (.dbl (k + k0 + 1)) rest :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest =>
+    let ns := ⟨.tern d0 x0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+  | ⟨.b0 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b0 k0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+  | ⟨.b1 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b1 k0, c, b⟩ :: rest
+    mkRNode (.dbl k) ns :: ns
+
+def pushTernR (d1 x : ℕ) : List RNode → List RNode
+  | [] => if d1 == 0 && x == 1 then [] else [⟨.tern d1 x, 0, true⟩]
+  | ⟨.dbl k0, c, b⟩ :: rest =>
+    let ns := ⟨.dbl k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+  | ⟨.tern d0 x0, _, _⟩ :: rest =>
+    mkRNode (.tern (d1 + d0 + 1) (x + x0 * 3 ^ (d1 + 1))) rest :: rest
+  | ⟨.b0 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b0 k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+  | ⟨.b1 k0, c, b⟩ :: rest =>
+    let ns := ⟨.b1 k0, c, b⟩ :: rest
+    mkRNode (.tern d1 x) ns :: ns
+
+def pushB1R (k : ℕ) : List RNode → List RNode
+  | [] => [⟨.b1 k, 0, false⟩]
+  | ⟨.dbl k0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.dbl k0, c, b⟩ :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.tern d0 x0, c, b⟩ :: rest
+  | ⟨.b0 k0, c, b⟩ :: rest => ⟨.b1 k, 0, false⟩ :: ⟨.b0 k0, c, b⟩ :: rest
+  | ⟨.b1 k0, _, _⟩ :: rest => ⟨.b1 (k + k0 + 1), 0, false⟩ :: rest
+
+def pushZeroR : List RNode → List RNode
+  | [] => []
+  | ⟨.dbl k0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.dbl k0, c, b⟩ :: rest
+  | ⟨.tern d0 x0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.tern d0 x0, c, b⟩ :: rest
+  | ⟨.b0 0, _, _⟩ :: rest => ⟨.b0 1, 0, false⟩ :: rest
+  | ⟨.b0 1, _, _⟩ :: rest => ⟨.b0 2, 0, false⟩ :: rest
+  | ⟨.b0 2, _, _⟩ :: rest => pushTernR 0 1 rest
+  | ⟨.b0 (k + 3), _, _⟩ :: rest => ⟨.b0 (k + 4), 0, false⟩ :: rest
+  | ⟨.b1 k0, c, b⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.b1 k0, c, b⟩ :: rest
+
+/-- Prepends the half-doubler defect `H = [0, 1, 1]` onto `R`, commuting past `.dbl` blocks. -/
+def push011R : List RNode → List RNode
+  | [] => pushTernR 0 2 []
+  | ⟨.dbl k, _, _⟩ :: rest => pushDblR k (push011R rest)
+  | ⟨.b0 0, _, _⟩ :: rest => pushTernR 0 2 rest
+  | ⟨.b0 (k + 1), _, _⟩ :: rest => pushTernR 0 2 (⟨.b0 k, 0, false⟩ :: rest)
+  | ⟨.b1 0, _, _⟩ :: rest => pushTernR 0 0 rest
+  | ⟨.b1 (k + 1), _, _⟩ :: rest => pushTernR 0 0 (⟨.b1 k, 0, false⟩ :: rest)
+  | ⟨.tern d1 x, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn d1 rest (fun d0 => mkRNode (.tern d0 (x / 3)) rest :: rest)
+    if x % 3 = 0 then
+      pushDblR 0 (pushB1R 0 tail)
+    else if x % 3 = 1 then
+      pushTernR 0 2 (pushZeroR (pushZeroR (pushZeroR tail)))
+    else
+      pushDblR 0 (pushZeroR tail)
+
+def pushBitR (b : Bool) (ns : List RNode) : List RNode :=
+  if b then
+    pushB1R 0 ns
+  else
+    match ns with
+    | [] => []
+    | ⟨.dbl k0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.dbl k0, c, b0⟩ :: rest
+    | ⟨.tern d0 x0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.tern d0 x0, c, b0⟩ :: rest
+    | ⟨.b0 0, _, _⟩ :: rest => ⟨.b0 1, 0, false⟩ :: rest
+    | ⟨.b0 1, _, _⟩ :: rest => ⟨.b0 2, 0, false⟩ :: rest
+    | ⟨.b0 2, _, _⟩ :: rest => pushTernR 0 1 rest
+    | ⟨.b0 (k + 3), _, _⟩ :: rest => ⟨.b0 (k + 4), 0, false⟩ :: rest
+    | ⟨.b1 0, c, b0⟩ :: rest => ⟨.b0 0, 0, false⟩ :: ⟨.b1 0, c, b0⟩ :: rest
+    | ⟨.b1 1, _, _⟩ :: rest => push011R rest
+    | ⟨.b1 2, _, _⟩ :: rest => pushTernR 0 0 rest
+    | ⟨.b1 (k + 3), _, _⟩ :: rest => pushTernR 0 0 (⟨.b1 k, 0, false⟩ :: rest)
+
+def popBitR : List RNode → Bool × List RNode
+  | [] => (false, [])
+  | ⟨.b0 0, _, _⟩ :: rest => (false, rest)
+  | ⟨.b0 (k + 1), _, _⟩ :: rest => (false, ⟨.b0 k, 0, false⟩ :: rest)
+  | ⟨.b1 0, _, _⟩ :: rest => (true, rest)
+  | ⟨.b1 (k + 1), _, _⟩ :: rest => (true, ⟨.b1 k, 0, false⟩ :: rest)
+  | ⟨.dbl k, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn k rest (fun k0 => mkRNode (.dbl k0) rest :: rest)
+    (false, pushB1R 1 (pushBitR false (pushB1R 1 tail)))
+  | ⟨.tern d1 x, _, _⟩ :: rest =>
+    let tail : List RNode :=
+      Nat.casesOn d1 rest (fun d0 => mkRNode (.tern d0 (x / 3)) rest :: rest)
+    if x % 3 = 0 then
+      (false, pushB1R 2 tail)
+    else if x % 3 = 1 then
+      (false, pushZeroR (pushZeroR (pushZeroR tail)))
+    else
+      (false, pushB1R 1 (pushZeroR tail))
+
+def pushRevElemR : List ElemR → List RNode → List RNode
+  | [], r => r
+  | .dbl k :: rest, r => pushRevElemR rest (pushDblR k r)
+  | .tern d1 x :: rest, r => pushRevElemR rest (pushTernR d1 x r)
+  | .b0 _ :: rest, r => pushRevElemR rest r
+  | .b1 k :: rest, r => pushRevElemR rest (pushB1R k r)
+
+/-- Drains `cur` right-excursions into empty blank tape (`0^∞ = Z4^∞`), emitting the shifted
+balanced-ternary expansion of `cur`. -/
+def drainBlank (c : ℕ) : List RNode :=
+  Nat.casesOn c [] fun c0 =>
+    let res := balancedTernShift (c0 + 1)
+    pushTernR (res.1 - 1) res.2 []
+
+/-- Injects `cur` rightward excursions into `r`, doubling across `.dbl` gates, carry-adding in
+base `3` across `.tern` blocks, and expanding blank tape via `drainBlank`. Returns `none` iff
+the carry hits a `.b0`/`.b1` defect. -/
+def applyCarry : ℕ → List RNode → Option (List RNode)
+  | 0, ns => some ns
+  | c + 1, [] => some (drainBlank (c + 1))
+  | c + 1, ⟨.dbl k, _, _⟩ :: rest =>
+    match applyCarry (2 ^ (k + 1) * (c + 1)) rest with
+    | none => none
+    | some r' => some (pushDblR k r')
+  | c + 1, ⟨.tern d1 x, _, _⟩ :: rest =>
+    let p3 := 3 ^ (d1 + 1)
+    let tot := x + (c + 1)
+    match applyCarry (tot / p3) rest with
+    | none => none
+    | some r' => some (pushTernR d1 (tot % p3) r')
+  | _ + 1, ⟨.b0 _, _, _⟩ :: _ => none
+  | _ + 1, ⟨.b1 _, _, _⟩ :: _ => none
+
+/-- Evaluates a pure left chain of `{bin, tri}` elements into `(M, revPushed)`, where `M` is the
+total rightward carry emitted and `revPushed` holds the dual `{dbl, tern}` tokens. -/
+def evalLeftChain : List ElemL → ℕ × List ElemR
+  | [] => (0, [])
+  | .bin m1 v :: rest =>
+    let sub := evalLeftChain rest
+    (2 ^ (m1 + 1) * sub.1 + v, .dbl m1 :: sub.2)
+  | .tri k :: rest =>
+    let sub := evalLeftChain rest
+    let p3 := 3 ^ (k + 1)
+    (sub.1 / p3, .tern k (sub.1 % p3) :: sub.2)
+  | .b0 _ :: rest => evalLeftChain rest
+  | .b1 _ :: rest => evalLeftChain rest
+
+def fitWordLen (v cap : ℕ) : ℕ :=
+  if v = 0 then
+    0
+  else if v % 2 == 1 then
+    if cap == 0 then 0
+    else 1 + fitWordLen (v / 2) ((cap - 1) / 2)
+  else
+    1 + fitWordLen (v / 2) (cap / 2)
+termination_by v
+decreasing_by all_goals omega
+
+def takeAllL : List ElemL → List ElemL × List ElemL
+  | [] => ([], [])
+  | .bin m1 v :: rest => let r := takeAllL rest; (.bin m1 v :: r.1, r.2)
+  | .tri k :: rest => let r := takeAllL rest; (.tri k :: r.1, r.2)
+  | .b0 k :: rest => ([], .b0 k :: rest)
+  | .b1 k :: rest => ([], .b1 k :: rest)
+
+def takeFitL : List ElemL → ℕ → List ElemL × List ElemL
+  | [], _ => ([], [])
+  | .tri k :: rest, cap =>
+    let p3 := 3 ^ (k + 1)
+    let r := takeFitL rest (p3 * cap + (p3 - 1))
+    (.tri k :: r.1, r.2)
+  | .bin m1 v :: rest, cap =>
+    let m := m1 + 1
+    if v ≤ cap then
+      let r := takeFitL rest ((cap - v) / 2 ^ m)
+      (.bin m1 v :: r.1, r.2)
+    else
+      let fit := fitWordLen v cap
+      if fit == 0 then
+        ([], .bin m1 v :: rest)
+      else
+        let p2f := 2 ^ fit
+        ([.bin (fit - 1) (v % p2f)], .bin (m - fit - 1) (v / p2f) :: rest)
+  | .b0 k :: rest, _ => ([], .b0 k :: rest)
+  | .b1 k :: rest, _ => ([], .b1 k :: rest)
+
+/-- Single-pass capacity-overflow inversion across a non-blank `{dbl, tern}` prefix of `R`:
+exhausts the exact capacity of each node and writes its inverted `{bin, tri}` dual onto `L`. -/
+def driveB (l : List ElemL) : List RNode → List ElemL × List RNode
+  | [] => (l, [])
+  | ⟨.dbl k, _, false⟩ :: rest =>
+    let co := topCap rest
+    let p2 := 2 ^ (k + 1)
+    driveB (pushBinL k (p2 - 1 - co % p2) l) rest
+  | ⟨.dbl k, c, true⟩ :: rest => (l, ⟨.dbl k, c, true⟩ :: rest)
+  | ⟨.tern d1 _, _, false⟩ :: rest =>
+    driveB (pushTriL d1 l) rest
+  | ⟨.tern d1 x, c, true⟩ :: rest => (l, ⟨.tern d1 x, c, true⟩ :: rest)
+  | ⟨.b0 k, c, b⟩ :: rest => (l, ⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, c, b⟩ :: rest => (l, ⟨.b1 k, c, b⟩ :: rest)
+
+def sweepB1 (l : List ElemL) : List RNode → List ElemL × List RNode
+  | [] => (l, [])
+  | ⟨.dbl k, c, b⟩ :: rest => (l, ⟨.dbl k, c, b⟩ :: rest)
+  | ⟨.tern d1 x, c, b⟩ :: rest => (l, ⟨.tern d1 x, c, b⟩ :: rest)
+  | ⟨.b0 k, c, b⟩ :: rest => (l, ⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, _, _⟩ :: rest => (pushZerosL k l, rest)
+
+def singleStepB (l : List ElemL) (r : List RNode) : BaseState :=
+  let sw := sweepB1 l r
+  let l1 := sw.1
+  let r1 := sw.2
+  let p0 := popBitR r1
+  if p0.1 then
+    .fwd (pushBitL false l1) p0.2
+  else
+    let p1 := popBitR p0.2
+    let p2 := popBitR p1.2
+    if !p1.1 then
+      .rev l1 (push011R p2.2)
+    else if !p2.1 then
+      .halt l1 p2.2
+    else
+      let p3 := popBitR p2.2
+      if !p3.1 then
+        .fwd (pushTriL 0 l1) p3.2
+      else
+        .rev l1 (pushTernR 0 1 p3.2)
+
+def singleStepD (l : List ElemL) (r : List RNode) : BaseState :=
+  let p0 := popBitL l
+  let p1 := popBitL p0.2
+  if !p0.1 then
+    if !p1.1 then
+      .fwd (pushBitL false (pushBitL true p1.2)) r
+    else
+      let p2 := popBitL p1.2
+      if !p2.1 then
+        .rev p2.2 (push011R r)
+      else
+        let p3 := popBitL p2.2
+        if !p3.1 then
+          .rev p3.2 (pushTernR 0 0 r)
+        else
+          let pr := popBitR r
+          if !pr.1 then
+            .fwd (pushBitL true (pushBitL true (pushBitL false (pushBitL false p3.2))))
+              (pushBitR true pr.2)
+          else
+            .rev (pushBitL true (pushBitL false (pushBitL false p3.2)))
+              (pushBitR false (pushBitR false pr.2))
+  else
+    if !p1.1 then
+      .rev p1.2 (pushBitR false (pushBitR false r))
+    else
+      let p2 := popBitL p1.2
+      if !p2.1 then
+        .rev p2.2 (push011R r)
+      else
+        let pr := popBitR r
+        .rev (pushBitL false p2.2) (push011R pr.2)
+
+def stepModeB (l : List ElemL) (r : List RNode) : BaseState :=
+  match r with
+  | [] => singleStepB l []
+  | ⟨.dbl k, c, b⟩ :: rest =>
+    let r0 := ⟨.dbl k, c, b⟩ :: rest
+    if b || 0 < c then
+      match applyCarry 1 r0 with
+      | some r' => .rev l r'
+      | none => singleStepB l r0
+    else
+      let dr := driveB l r0
+      singleStepB dr.1 dr.2
+  | ⟨.tern d1 x, c, b⟩ :: rest =>
+    let r0 := ⟨.tern d1 x, c, b⟩ :: rest
+    if b || 0 < c then
+      match applyCarry 1 r0 with
+      | some r' => .rev l r'
+      | none => singleStepB l r0
+    else
+      let dr := driveB l r0
+      singleStepB dr.1 dr.2
+  | ⟨.b0 k, c, b⟩ :: rest => singleStepB l (⟨.b0 k, c, b⟩ :: rest)
+  | ⟨.b1 k, c, b⟩ :: rest => singleStepB l (⟨.b1 k, c, b⟩ :: rest)
+
+def runLeftDrain (taken lRem : List ElemL) (r : List RNode) : Option BaseState :=
+  match taken with
+  | [] => none
+  | _ :: _ =>
+    let ev := evalLeftChain taken
+    match applyCarry ev.1 r with
+    | none => none
+    | some r1 => some (.rev lRem (pushRevElemR ev.2 r1))
+
+def stepModeD (l : List ElemL) (r : List RNode) : BaseState :=
+  match l with
+  | [] => singleStepD [] r
+  | .bin m1 v :: rest =>
+    let l0 := .bin m1 v :: rest
+    if topBlank r then
+      let sp := takeAllL l0
+      match runLeftDrain sp.1 sp.2 r with
+      | some bs' => bs'
+      | none => singleStepD l0 r
+    else
+      let cap := topCap r
+      let sp := takeFitL l0 cap
+      match sp.1 with
+      | _ :: _ =>
+        match runLeftDrain sp.1 sp.2 r with
+        | some bs' => bs'
+        | none => singleStepD l0 r
+      | [] =>
+        if v % 2 == 1 && cap == 0 then
+          let dr := driveB (.bin m1 (v - 1) :: rest) r
+          singleStepB dr.1 dr.2
+        else
+          singleStepD l0 r
+  | .tri k :: rest =>
+    let l0 := .tri k :: rest
+    let sp := if topBlank r then takeAllL l0 else takeFitL l0 (topCap r)
+    match runLeftDrain sp.1 sp.2 r with
+    | some bs' => bs'
+    | none => singleStepD l0 r
+  | .b0 k :: rest => singleStepD (.b0 k :: rest) r
+  | .b1 k :: rest => singleStepD (.b1 k :: rest) r
+
+/-- Totalized 1-step mixed-radix transition fixing `.halt` states. -/
+def stepTotBase : BaseState → BaseState
+  | .init => .fwd [.b1 0] []
+  | .fwd l r => stepModeB l r
+  | .rev l r => stepModeD l r
+  | .halt l r => .halt l r
+
+def buildR : List ElemR → List RNode
+  | [] => []
+  | e :: rest =>
+    let tail := buildR rest
+    mkRNode e tail :: tail
+
+def popFin (l : List (Fin 2)) : Fin 2 × List (Fin 2) :=
+  List.casesOn l (0, []) fun b xs => (b, xs)
+
+def mkCfg (q : Fin 6) (h : Fin 2) (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  ⟨some q, ⟨h, ListBlank.append l default, ListBlank.append r default⟩⟩
+
+def encB (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  mkCfg 1 (popFin r).1 l (popFin r).2
+
+def encD (l r : List (Fin 2)) : Cfg (Fin 2) (Fin 6) :=
+  mkCfg 3 (popFin l).1 (popFin l).2 r
+
+def repBits (u : List (Fin 2)) (k : ℕ) : List (Fin 2) :=
+  Nat.rec [] (fun _ ih => u ++ ih) k
+
+def wordBitBits (b : ℕ) : List (Fin 2) :=
+  if b % 2 == 1 then [0, 0, 0, 1, 1, 0] else [0, 1, 0, 1, 1, 0]
+
+def wordBits : ℕ → ℕ → List (Fin 2)
+  | 0, _ => []
+  | m + 1, v => wordBitBits v ++ wordBits m (v / 2)
+
+def digit3Bits (dg : ℕ) : List (Fin 2) :=
+  match dg % 3 with
+  | 0 => [0, 1, 1, 1]
+  | 1 => [0, 0, 0, 0]
+  | _ => [0, 1, 1, 0]
+
+def ternBits : ℕ → ℕ → List (Fin 2)
+  | 0, _ => []
+  | d + 1, x => digit3Bits x ++ ternBits d (x / 3)
+
+def elemLBits : ElemL → List (Fin 2)
+  | .bin m1 v => wordBits (m1 + 1) v
+  | .tri k => repBits [0, 1, 1, 0] (k + 1)
+  | .b0 k => repBits [0] (k + 1)
+  | .b1 k => repBits [1] (k + 1)
+
+def toListL : List ElemL → List (Fin 2)
+  | [] => []
+  | e :: rest => elemLBits e ++ toListL rest
+
+def elemRBits : ElemR → List (Fin 2)
+  | .dbl k => repBits [0, 1, 1, 0, 1, 1] (k + 1)
+  | .tern d1 x => ternBits (d1 + 1) x
+  | .b0 k => repBits [0] (k + 1)
+  | .b1 k => repBits [1] (k + 1)
+
+def toListR : List RNode → List (Fin 2)
+  | [] => []
+  | nd :: rest => elemRBits nd.elem ++ toListR rest
+
+/-- Canonical encoding from `BaseState` into `Cfg (Fin 2) (Fin 6)`. -/
+def encodeBase : BaseState → Cfg (Fin 2) (Fin 6)
+  | .init => init []
+  | .fwd l r => encB (toListL l) (toListR r)
+  | .rev l r => encD (toListL l) (toListR r)
+  | .halt l r => mkCfg 5 0 (1 :: 0 :: toListL l) (toListR r)
+
+/-- Normalize a left-stack token so `.bin m1 v` satisfies `v < 2^(m1 + 1)`. -/
+def normElemL : ElemL → ElemL
+  | .bin m1 v => .bin m1 (v % 2 ^ (m1 + 1))
+  | .tri k => .tri k
+  | .b0 k => .b0 k
+  | .b1 k => .b1 k
+
+/-- Normalize a right-stack token so `.tern d1 x` satisfies `x < 3^(d1 + 1)`. -/
+def normElemR : ElemR → ElemR
+  | .dbl k => .dbl k
+  | .tern d1 x => .tern d1 (x % 3 ^ (d1 + 1))
+  | .b0 k => .b0 k
+  | .b1 k => .b1 k
+
+/-- Pure bilateral base-2 / balanced-base-3 state space (without cached capacities). -/
+inductive State where
+  | init
+  | fwd (l : List ElemL) (r : List ElemR)
+  | rev (l : List ElemL) (r : List ElemR)
+  | halt (l : List ElemL) (r : List ElemR)
+
+/-- Lift a pure `State` to a capacity-annotated, normalized `BaseState`. -/
+def toBaseState : State → BaseState
+  | .init => .init
+  | .fwd l r => .fwd (l.map normElemL) (buildR (r.map normElemR))
+  | .rev l r => .rev (l.map normElemL) (buildR (r.map normElemR))
+  | .halt l r => .halt (l.map normElemL) (buildR (r.map normElemR))
+
+/-- Project a `BaseState` back to `State` by forgetting cached right-stack capacities. -/
+def fromBaseState : BaseState → State
+  | .init => .init
+  | .fwd l r => .fwd l (r.map RNode.elem)
+  | .rev l r => .rev l (r.map RNode.elem)
+  | .halt l r => .halt l (r.map RNode.elem)
+
+/-- Initial blank-tape state of the bilateral mixed-radix system. -/
+def start : State := .init
+
+/-- Decode a symbolic `State` into a concrete Turing machine configuration. -/
+def encode (s : State) : Cfg (Fin 2) (Fin 6) :=
+  encodeBase (toBaseState s)
+
+/-- Accelerated transition function for the bilateral base-2 / balanced-base-3 system. -/
+def next : State → Option State
+  | .init => some (fromBaseState (stepTotBase (toBaseState .init)))
+  | .fwd l r => some (fromBaseState (stepTotBase (toBaseState (.fwd l r))))
+  | .rev l r => some (fromBaseState (stepTotBase (toBaseState (.rev l r))))
+  | .halt _ _ => none
+
+theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
+
+theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
+
+theorem drain_mersenne_into_blank (m : ℕ) :
+    let bs := balancedTernShift (2 ^ (m + 1) - 1)
+    next (.rev [.bin m (2 ^ (m + 1) - 1)] []) =
+      some (.rev [] [.dbl m, .tern (bs.1 - 1) bs.2]) := by sorry
+
+theorem halting_dbl_cone (k : ℕ) (l : List ElemL) :
+    CollatzHalts next (.fwd l [.dbl k, .b0 0, .b1 0, .b0 0]) := by sorry
+end BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD

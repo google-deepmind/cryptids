@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Machine `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`. Do not modify the trusted
@@ -48,7 +48,7 @@ def target_tm : Machine (Fin 2) (Fin 6)
 -- BEGIN EXPLORATORY DEFINITIONS AND LEMMAS
 
 -- `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` (1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC, 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC)
--- derived_from: suspects/partial/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/potential_proof.lean, suspects/partial/accelerated/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/has_queried_acceleration.lean (cl/1018138277), from `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` (suspects/official/m_1rb0la_1rchhh_0ld1rd_0rb0re_0rf0ld_1lf0la/is_segmented_cryptid.lean)
+-- derived_from: suspects/partial/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/potential_proof.lean, suspects/partial/accelerated/m_1rb1rf_0rc1rd_1lc1la_0le1re_1ra0rb_hhh0lc/has_queried_acceleration.lean (cl/1018138277), from `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` (suspects/official/m_1rb0la_1rchhh_0ld1rd_0rb0re_0rf0ld_1lf0la/has_segmented_reduction.lean)
 
 local notation "zB" => ListBlank (Fin 2)
 set_option maxHeartbeats 400000
@@ -801,7 +801,7 @@ theorem segmented_system_closed (s : SegState) (hv : ValidSeg s) :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState
     SegMode
     ValidSeg

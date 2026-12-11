@@ -11,7 +11,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Machine `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---`. Do not modify the trusted
@@ -1108,7 +1108,7 @@ private theorem seg_views_valid :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm :=
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm :=
   WordRunStack.isSegmentedCryptid_of_google3 SegState
     SegMode
     ValidSeg

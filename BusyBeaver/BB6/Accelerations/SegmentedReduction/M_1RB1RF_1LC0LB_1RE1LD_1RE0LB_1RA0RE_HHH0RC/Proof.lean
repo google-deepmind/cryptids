@@ -10,7 +10,7 @@ public import BusyBeaver.Calculi.Counter
 public import BusyBeaver.WordRunStack
 
 /-!
-# Busy Beaver Machine `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` — `is_segmented_cryptid` (`IsSegmentedCryptid target_tm`)
+# Busy Beaver Machine `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` — `has_segmented_reduction` (`HasSegmentedReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`
 and defines `target_tm` for `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`. Do not modify the trusted
@@ -3906,7 +3906,7 @@ theorem segmented_system_closed (s : SegState) (hs : ValidSeg s) :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_segmented_cryptid_tm : IsSegmentedCryptid target_tm := by
+theorem has_segmented_reduction_tm : HasSegmentedReduction target_tm := by
   exact WordRunStack.isSegmentedCryptid_of_modeSpec ValidSeg modeOf segsL segsR encSegL encSegR evalCfg
     [.D0, .B0, .D1] (by decide) (by decide) (fun m => by cases m <;> simp)
     modeSpec (fun m => by cases m <;> decide) (fun m => by cases m <;> decide)

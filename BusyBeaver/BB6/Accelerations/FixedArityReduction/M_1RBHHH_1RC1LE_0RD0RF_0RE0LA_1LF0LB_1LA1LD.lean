@@ -1652,10 +1652,10 @@ private theorem step_all (cfg : Cfg (Fin 2) (Fin 6)) (h_in : IsInPatternSet ps c
   · rw [eval_pat_P4 vars]
     exact step_P4_all (vars 0) (vars 1) (vars 2) (vars 3)
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
   ⟨⟨cfg_P2 0 0 2, init_reaches_P2, in_ps_P2 0 0 2⟩, step_all⟩
 
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 inductive State where

@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'BusyBeaver/**'
+      - '!BusyBeaver/BB6/blog/**'
       - '!BusyBeaver/**/*.md'
       - '!BusyBeaver/*.md'
       - 'BusyBeaver.lean'

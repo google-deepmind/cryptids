@@ -3004,7 +3004,7 @@ private theorem init_to_S6_1 : (init []) [target]⊢* (S6_cfg 1) := by
     unfold P_cfg; rw [LA_succ 2, LA_succ 1]; exact step_P_2plus_raw (LA 1)
   exact ReachesStar.trans h1 (ReachesPlus.to_star h2)
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨S6_cfg 1, init_to_S6_1, in_S6 1⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, h_cond⟩
@@ -3031,7 +3031,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   | tail _ h_mem =>
     nomatch h_mem
 
-theorem has_collatz_reduction : HasCollatzReduction target := ⟨ps, is_closed_pattern_set⟩
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := ⟨ps, is_closed_pattern_set⟩
 
 theorem is_valid_acceleration : IsValidAcceleration target start encode next := by
   refine IsValidAcceleration.of_step init_to_S6_1 ?_

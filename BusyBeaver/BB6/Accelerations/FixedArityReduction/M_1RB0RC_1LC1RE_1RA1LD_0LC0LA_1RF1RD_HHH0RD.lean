@@ -765,7 +765,7 @@ private theorem step_S_hat_all (k j c : Nat) :
     · exact ⟨_, step_SL_stride3 l_hat k' j c', Or.inl (in_ps_S_hat k' (j + 2) c')⟩
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_A default 2 0 0, init_reaches_S, in_ps_S_def 2 0 0⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, h_cond⟩
@@ -781,7 +781,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   · nomatch h_mem
 
 /-- `1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

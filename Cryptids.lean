@@ -34,6 +34,8 @@ public import Cryptids.Brocard26
 public import Cryptids.Semantics.Brocard26
 public import Cryptids.Brocard23
 public import Cryptids.Semantics.Brocard23
+public import Cryptids.Brocard22
+public import Cryptids.Semantics.Brocard22
 public import Cryptids.WeakCollatz75
 public import Cryptids.Semantics.WeakCollatz75
 public import Cryptids.WeakCollatz41
@@ -50,6 +52,8 @@ public import Cryptids.Legendre21
 public import Cryptids.Semantics.Legendre21
 public import Cryptids.Kurepa19
 public import Cryptids.Semantics.Kurepa19
+public import Cryptids.Kurepa18
+public import Cryptids.Semantics.Kurepa18
 public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
 public import Cryptids.Core12
@@ -59,6 +63,8 @@ public import Cryptids.Oppermann21
 public import Cryptids.Semantics.Oppermann21
 public import Cryptids.Lemoine25
 public import Cryptids.Semantics.Lemoine25
+public import Cryptids.Lemoine24
+public import Cryptids.Semantics.Lemoine24
 public import Cryptids.CatalanMersenne18
 public import Cryptids.Semantics.CatalanMersenne18
 public import Cryptids.OddPerfect24
@@ -70,15 +76,16 @@ public import Cryptids.Semantics.OddPerfect24
 This library formalizes record smaller 2-symbol Turing machines for **Goldbach's Conjecture**
 (`25 → 21 → 19` states), **ZF Set Theory Consistency** (`393 → 380 → 173` states), the **Riemann
 Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture** (`15 → 14` states),
-**Brocard's problem** (`27 → 26 → 23` states: `brocard_27`, `brocard_26`, and `brocard_23`),
+**Brocard's problem** (`27 → 26 → 23 → 22` states, with machines `brocard_27`, `brocard_26`,
+`brocard_23`, and `brocard_22`),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
-20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), a 19-state machine
-for **Kurepa's left factorial conjecture** (`kurepa_19`), 22- and 21-state machines for
-**Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), a 25-state machine for **Lemoine's
-conjecture** (`lemoine_25`), an 18-state machine for the **Catalan–Mersenne conjecture**
-(`catalan_mersenne_18`), Pascal Ochem's 24-state machine for the **odd perfect number conjecture**
-(`odd_perfect_24`), as well as complete Lean 4 formalizations of all publicly known baseline
-machines
+20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), 19- and 18-state
+machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state
+machines for **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), 25- and 24-state
+machines for **Lemoine's conjecture** (`lemoine_25`, `lemoine_24`), an 18-state machine for the
+**Catalan–Mersenne conjecture** (`catalan_mersenne_18`), Pascal Ochem's 24-state machine for
+the **odd perfect number conjecture** (`odd_perfect_24`), as well as complete Lean 4
+formalizations of all publicly known baseline machines
 (`goldbach_25`, `zf_432`, `zf_393`, `riemann_744`, `riemann_120`, `erdos_ternary_15`),
 linking every machine's blank-tape halting problem to Mathlib's statements:
 
@@ -141,6 +148,9 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `n! / 8` runs inside the multiplication; constructive proofs of `candidate_equivalent`
   (`Halts candidate ↔ Halts reference`) and `Semantics.halts_candidate_iff_exists_square`, and
   `Semantics.halts_candidate_iff_not_brocard`.
+- `Cryptids.Brocard22`, `Cryptids.Semantics.Brocard22` prove the 23 → 22 state reduction.
+  Two rightward sweeps share states. The cell beyond the second boundary determines which
+  return to take. The blank-tape square-witness theorem is constructive.
 - `Cryptids.WeakCollatz75`, `Cryptids.Semantics.WeakCollatz75` — A 75-state reference machine for
   Tao's Weak Collatz Conjecture (`weakCollatz75`), with constructive proofs of halting equivalence
   to nontrivial `terras` cycles (`halts_weakCollatz75_iff_exists_cycle`) and the Böhm–Sontacchi
@@ -188,6 +198,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `ConjectureMachines.Kurepa19.halts_kurepa19_iff_exists_dvd`
   (`Halts kurepa19 ↔ ∃ n, 2 < n ∧ n ∣ leftFactorial n`), and
   `ConjectureMachines.Kurepa19.halts_kurepa19_iff_not_kurepa`.
+- `Cryptids.Kurepa18`, `Cryptids.Semantics.Kurepa18` — An 18-state Kurepa machine (`kurepa18`,
+  `19 → 18` states) in which the multiplication and the wrap of the test share one walk back to
+  the start of `N`; constructive proofs of `candidate_equivalent`
+  (`Halts candidate ↔ Halts reference`) and `Semantics.halts_candidate_iff_exists_dvd`, and
+  `Semantics.halts_candidate_iff_not_kurepa`.
 - `Cryptids.Oppermann22`, `Cryptids.Semantics.Oppermann22` — A 22-state machine for Oppermann's
   conjecture (`oppermann22`), built on the primality test of `goldbach_21`, with constructive
   proofs of `Halts oppermann22 ↔ ∃ n, 2 ≤ n ∧ (EmptyLeft n ∨ EmptyRight n)` and
@@ -211,6 +226,14 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `goldbach_19`, with constructive proofs of `Halts lemoine25 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`
   and `ConjectureMachines.Lemoine25.halts_lemoine25_iff_exists_counterexample`, and
   `ConjectureMachines.Lemoine25.halts_lemoine25_iff_not_lemoine`.
+- `Cryptids.Lemoine24`, `Cryptids.Semantics.Lemoine24` — A 24-state Lemoine machine
+  (`lemoine24`, `25 → 24` states) on `0 1^a 0 1^b 0` with `a + b = n`: the counter-tape kernel
+  of `goldbach_21` steps its divisor by `2`, trying `3, 5, 7, …` on the left block (odd primes
+  pass) and `4, 6, 8, …` on the right block (twice a prime passes), and the separator moves one
+  cell per pair; constructive proofs of `Halts lemoine24 ↔ ∃ w, ¬ HasLemoinePair (2 * w + 7)`,
+  `candidate_equivalent` (`Halts candidate ↔ Halts reference`) and
+  `Semantics.halts_candidate_iff_exists_counterexample`, and
+  `Semantics.halts_candidate_iff_not_lemoine`.
 - `Cryptids.CatalanMersenne18`, `Cryptids.Semantics.CatalanMersenne18` — An 18-state machine for
   the Catalan–Mersenne conjecture (`catalanMersenne18`), pairing a 13-state single-zero-safe
   primality kernel with a 5-state `p ↦ 2 ^ p - 1` outer engine and 3-step blank-tape self-boot,

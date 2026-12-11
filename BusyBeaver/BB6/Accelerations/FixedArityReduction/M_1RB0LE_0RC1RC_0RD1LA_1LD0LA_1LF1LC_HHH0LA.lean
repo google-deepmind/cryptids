@@ -1157,7 +1157,7 @@ private theorem init_reaches_D :
     bb_steps
   exact ReachesPlus.to_star h_init
 
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   constructor
   · exact ⟨D_cfg 0 0 0 4, init_reaches_D, in_ps_D 0 0 0 4 (by decide)⟩
   · intro cfg h_in
@@ -1168,7 +1168,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
     simp only [evalVarCond] at h_cond
     exact closes_D_cfg (vars 0) (vars 1) (vars 2) (vars 3) (by omega)
 
-theorem has_collatz_reduction : HasCollatzReduction target := ⟨ps, is_closed_pattern_set⟩
+theorem has_fixed_arity_reduction : HasFixedArityReduction target := ⟨ps, is_closed_pattern_set⟩
 
 inductive State
   | D0 (a b d : ℕ)

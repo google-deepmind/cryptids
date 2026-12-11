@@ -905,7 +905,7 @@ private theorem init_reaches_start : ReachesStar target (init []) (cfg_C 4 0 0 3
   exact h_init.to_star
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_C 4 0 0 3, init_reaches_start, in_ps_A 4 0 0⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩
@@ -917,7 +917,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
     exact step_C_h6 (vars 0) (vars 1) (vars 2)
 
 /-- `1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B, Box 1) -/

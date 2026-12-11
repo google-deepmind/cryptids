@@ -590,7 +590,7 @@ private theorem step_zero_ge3_odd (v j : ℕ) :
   rw [h_r] at h1
   exact h1.trans (finish_0110_odd (v + 1) (j + 3))
 
-/-! ## Closedness and `HasCollatzReduction` -/
+/-! ## Closedness and `HasFixedArityReduction` -/
 
 private theorem step_zero_closed (w d : ℕ) :
     StepsToClosed target ps (cfg_A 0 (w + 1) (d + 4)) := by
@@ -642,7 +642,7 @@ private theorem init_reaches_start : ReachesStar target (init []) (cfg_A 3 1 2) 
   exact h_init.to_star
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_A 3 1 2, init_reaches_start, in_ps_A 3 1 2 (by decide) (by decide) (by decide)⟩,
     ?_⟩
   intro cfg h_in
@@ -652,7 +652,7 @@ theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   exact step_A_closed (vars 0) (vars 1) (vars 2) h_cond.1 h_cond.2.1 h_cond.2.2
 
 /-- `1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE` has a Collatz-like reduction. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 /-! ## Collatz-Like Acceleration (Level B) -/

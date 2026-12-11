@@ -81,6 +81,10 @@ BUSY_BEAVER_EXACT = (
     | PATH_HELPER_FILES
 )
 
+DOCS_PREFIXES = (
+    "BusyBeaver/BB6/blog/",
+)
+
 DOCS_EXACT = (
     frozenset({
         "literate.toml",
@@ -110,6 +114,9 @@ def explicit_suites_for_path(path: str) -> frozenset[str] | None:
   p = normalize_path(path)
   if not p or is_markdown(p) or p in NON_CI_FILES:
     return frozenset()
+
+  if p.startswith(DOCS_PREFIXES):
+    return frozenset({"docs"})
 
   matched: set[str] = set()
   if (

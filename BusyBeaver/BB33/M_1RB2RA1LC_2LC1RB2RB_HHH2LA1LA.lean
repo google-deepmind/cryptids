@@ -10,7 +10,7 @@ public import BusyBeaver.Bridge
 /-!
 # Busy Beaver Holdout `1RB2RA1LC_2LC1RB2RB_---2LA1LA` (Bigfoot, `1RB2RA1LC_2LC1RB2RB_---2LA1LA`)
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsValidAcceleration` proofs for the
+Formal `IsClosedPatternSet`, `HasFixedArityReduction`, and `IsValidAcceleration` proofs for the
 3-state, 3-symbol Busy Beaver holdout `1RB2RA1LC_2LC1RB2RB_---2LA1LA` (**Bigfoot**, `1RB2RA1LC_2LC1RB2RB_---2LA1LA`;
 discovered and analyzed by Shawn Ligocki and savask in October 2023, see
 <https://wiki.bbchallenge.org/wiki/Bigfoot> and
@@ -821,7 +821,7 @@ theorem is_valid_acceleration : IsValidAcceleration target start encode next := 
 theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start :=
   is_valid_acceleration.isHalt_iff
 
-/-! ## Level A: Closed `TapePatternSet` (`HasCollatzReduction`) -/
+/-! ## Level A: Closed `TapePatternSet` (`HasFixedArityReduction`) -/
 
 /-- Tape pattern for
 $A(a, b, c) = 0^\infty\,(12)^a\,1^{2b+2}\,{<}\mathrm{A}\;1^{2(c+2)}\,0^\infty$. -/
@@ -863,14 +863,14 @@ private theorem encode_of_mem (cfg : Cfg (Fin 3) (Fin 3))
   exact ⟨.A (vars 0) (vars 1) (vars 2), eval_pat_A vars⟩
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine is_valid_acceleration.isClosedPatternSet mem_encode encode_of_mem (fun s hnext => ?_)
   have hs := step_state_plus s
   rw [hnext] at hs
   exact hs
 
 /-- `target` has a Collatz-like reduction via `ps`. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB2RA1LC_2LC1RB2RB_HHH2LA1LA

@@ -8,9 +8,9 @@ public import BusyBeaver.Basic
 public import BusyBeaver.Bridge
 
 /-!
-# Busy Beaver Machine `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB` (`IsCryptid`)
+# Busy Beaver Machine `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB`
 
-Formal `IsClosedPatternSet`, `HasCollatzReduction`, and `IsCryptid` proofs for the 2-state,
+Formal `IsClosedPatternSet` and `HasFixedArityReduction` proofs for the 2-state,
 5-symbol Busy Beaver holdout `1RB3LA1LA1RA3RA_2LB2RA---4RB1LB` (near-twin of Suspect 52).
 -/
 
@@ -699,15 +699,12 @@ private theorem is_closed_pattern_set_tm : IsClosedPatternSet target_tm ps := by
         Or.inl (mem_ps_C (vars 0) (vars 1 + 3) z')⟩
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
   target_eq_target_tm ▸ is_closed_pattern_set_tm
 
 /-- `target` has a Collatz-like reduction via `ps`. -/
-theorem has_collatz_reduction : HasCollatzReduction target :=
+theorem has_fixed_arity_reduction : HasFixedArityReduction target :=
   ⟨ps, is_closed_pattern_set⟩
 
-/-- `target` admits a compact closed `TapePatternSet` cryptid certificate (`ps.length ≤ 16`). -/
-theorem is_cryptid : IsCryptid target :=
-  ⟨ps, by decide, is_closed_pattern_set⟩
 
 end BusyBeaver.M_1RB3LA1LA1RA3RA_2LB2RAHHH4RB1LB

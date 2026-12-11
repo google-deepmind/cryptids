@@ -7,7 +7,7 @@ module
 public import BusyBeaver.Calculi.ProofKit
 
 /-!
-# Busy Beaver Machine `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` — `is_odometer_cryptid` (`IsOdometerCryptid target_tm`)
+# Busy Beaver Machine `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` — `has_odometer_reduction` (`HasOdometerReduction target_tm`)
 
 This file imports shared trusted definitions from `BusyBeaver.Import`, `BusyBeaver.ProofKit`
 and defines `target_tm` for `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---`. Do not modify the trusted
@@ -440,7 +440,7 @@ theorem step_init_nontrivial :
 
 -- BEGIN GOAL STATEMENT (DO NOT MODIFY SIGNATURE)
 
-theorem is_odometer_cryptid_tm : IsOdometerCryptid target_tm := by
+theorem has_odometer_reduction_tm : HasOdometerReduction target_tm := by
   refine ⟨OdomTok, .leftOdom, state_R, 4, [1, 0], [0, 0], [1, 1], odomWord, encOdom, cap, dec,
     (fun _ => []), drain, IsInOdomSystem, ?_, ?_, ?_, rfl, ?_, encOdom_non_surjective, rfl, ?_,
     length_dec, cap_dec, runHL_dec, (fun stk _ => drain_ne_nil stk), run_drain,

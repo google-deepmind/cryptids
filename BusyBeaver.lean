@@ -253,6 +253,7 @@ public import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RA_1RC0RC_1LD
 public import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LBHHH
 public import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RAHHH
 public import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RBHHH
+public import BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
 public import BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA
 public import BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA
 public import BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD
@@ -839,7 +840,7 @@ public import BusyBeaver.BB6.NonHalt.M_1RBHHH_1RC1RE_1LD0RC_0RE0LD_1LC0LF_1RA0RF
 # Busy Beaver Holdouts (`BusyBeaver`)
 
 Formal Lean 4 specifications and kernel-verified behavioral proofs (`IsHalt`, `IsNotHalt`,
-`IsClosedPatternSet`, `HasCollatzReduction`, `IsClosedStackPatternSet`,
+`IsClosedPatternSet`, `HasFixedArityReduction`, `IsClosedStackPatternSet`,
 `HasStackedCollatzReduction`, `HasStackReduction`, `HasOdometerReduction`,
 `HasTransducerReduction`, `IsWordRunCryptid`, `IsSegmentedCryptid`, `IsValidAcceleration`,
 `CollatzHalts`) for Busy Beaver holdout Turing machines (`BB(6)`, `BB(3, 3)`, and `BB(2, 5)`),
