@@ -669,7 +669,7 @@ private theorem init_reaches_start : ReachesStar target (init []) (cfg_C 0 0 2) 
   exact h_init.to_star
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_C 0 0 2, init_reaches_start, in_ps_C 0 0 2⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩

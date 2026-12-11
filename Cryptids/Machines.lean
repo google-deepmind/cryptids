@@ -342,6 +342,11 @@ def brocard23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
   load_machine_rows% "artifacts/brocard_23/machine.txt"
 /-- 23-state Brocard candidate machine. -/
 def brocard23 : Machine 23 2 := Machine.ofRows brocard23Rows
+/-- Rows of `brocard22`. -/
+def brocard22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
+  load_machine_rows% "artifacts/brocard_22/machine.txt"
+/-- 22-state Brocard candidate machine. -/
+def brocard22 : Machine 22 2 := Machine.ofRows brocard22Rows
 /-- Rows of `weakCollatz75`. -/
 def weakCollatz75Rows : List (List (Option (Fin 2 × Dir × Fin 75))) :=
   load_machine_rows% "artifacts/weak_collatz_75/machine.txt"
@@ -382,6 +387,11 @@ def kurepa19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
   load_machine_rows% "artifacts/kurepa_19/machine.txt"
 /-- 19-state Kurepa machine. -/
 def kurepa19 : Machine 19 2 := Machine.ofRows kurepa19Rows
+/-- Rows of `kurepa18`. -/
+def kurepa18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
+  load_machine_rows% "artifacts/kurepa_18/machine.txt"
+/-- 18-state Kurepa candidate machine. -/
+def kurepa18 : Machine 18 2 := Machine.ofRows kurepa18Rows
 /-- Rows of `oppermann22`. -/
 def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
   load_machine_rows% "artifacts/oppermann_22/machine.txt"

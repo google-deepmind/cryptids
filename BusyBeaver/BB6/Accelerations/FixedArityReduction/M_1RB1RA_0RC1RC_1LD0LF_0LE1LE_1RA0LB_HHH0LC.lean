@@ -1042,7 +1042,7 @@ private theorem step_none_state (s : State) (hnext : next s = none) :
   | D296 a b c d => rcases a with _ | a <;> rcases c with _ | c <;> simp [next] at hnext
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_D7 0 0, init_reaches_start, in_ps_D7 0 0⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, h_cond⟩

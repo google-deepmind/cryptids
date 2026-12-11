@@ -863,7 +863,7 @@ private theorem encode_of_mem (cfg : Cfg (Fin 3) (Fin 3))
   exact ⟨.A (vars 0) (vars 1) (vars 2), eval_pat_A vars⟩
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine is_valid_acceleration.isClosedPatternSet mem_encode encode_of_mem (fun s hnext => ?_)
   have hs := step_state_plus s
   rw [hnext] at hs

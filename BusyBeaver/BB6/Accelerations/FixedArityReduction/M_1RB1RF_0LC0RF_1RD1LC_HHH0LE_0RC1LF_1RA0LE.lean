@@ -892,7 +892,7 @@ private theorem step_A (a b : ℕ) :
   · exact ⟨cfg_A a' b', next_step_some (.A a b) (.A a' b') h, Or.inl (in_ps_A a' b')⟩
 
 /-- `ps` is a closed accelerated `TapePatternSet` for `target` (Level A). -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps := by
   refine ⟨⟨cfg_A 1 0, init_reaches_start, in_ps_A 1 0⟩, ?_⟩
   intro cfg h_in
   rcases h_in with ⟨entry, h_mem, vars, rfl, _⟩

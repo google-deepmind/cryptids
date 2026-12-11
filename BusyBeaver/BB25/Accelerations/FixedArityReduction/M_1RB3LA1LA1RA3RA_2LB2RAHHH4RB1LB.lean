@@ -699,7 +699,7 @@ private theorem is_closed_pattern_set_tm : IsClosedPatternSet target_tm ps := by
         Or.inl (mem_ps_C (vars 0) (vars 1 + 3) z')⟩
 
 /-- `ps` is a closed pattern set for `target`. -/
-theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
+private theorem is_closed_pattern_set : IsClosedPatternSet target ps :=
   target_eq_target_tm ▸ is_closed_pattern_set_tm
 
 /-- `target` has a Collatz-like reduction via `ps`. -/
