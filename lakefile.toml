@@ -3,6 +3,26 @@ version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["Cryptids", "Challenge"]
 
+# Both libraries read transition tables during elaboration. Track new tables
+# automatically without invalidating builds for unrelated files such as READMEs.
+[[input_dir]]
+name = "artifactTables"
+path = "artifacts"
+filter = { fileName = ["machine.txt"] }
+text = true
+
+[[input_dir]]
+name = "baselineTables"
+path = "baselines/tables"
+filter = { extension = ["txt"] }
+text = true
+
+[[input_dir]]
+name = "thirdPartyTables"
+path = "third_party"
+filter = { fileName = ["machine.txt"] }
+text = true
+
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -22,9 +42,11 @@ rev = "v4.35.0-rc4"
 
 [[lean_lib]]
 name = "Cryptids"
+needs = ["artifactTables", "baselineTables", "thirdPartyTables"]
 
 [[lean_lib]]
 name = "Challenge"
+needs = ["artifactTables", "baselineTables", "thirdPartyTables"]
 
 [[lean_lib]]
 name = "BusyBeaver"

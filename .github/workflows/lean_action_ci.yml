@@ -18,6 +18,7 @@ on:
       - '.github/workflows/lean_action_ci.yml'
       - '.github/scripts/ci_paths.py'
       - '.github/scripts/test_ci_paths.py'
+      - '.github/scripts/test_machine_table_dependencies.py'
       - '!**/*.md'
   pull_request:
   workflow_dispatch:
@@ -87,6 +88,9 @@ jobs:
 
       - name: Verify machine tables and blank initializers
         run: python3 verify.py
+
+      - name: Check incremental machine-table dependencies
+        run: python3 .github/scripts/test_machine_table_dependencies.py
 
   ci:
     name: cryptids-ci
