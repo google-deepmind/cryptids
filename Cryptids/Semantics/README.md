@@ -1109,6 +1109,14 @@ and `IsPrime` the predicate of `Cryptids/Goldbach21.lean`.
 2. **Semantics (`Semantics/CatalanMersenne18.lean`)**: `Goldbach21.Semantics.isPrime_iff_prime` gives
    `halts_catalanMersenne18_iff_exists_composite` constructively (zero `Classical.choice`);
    `halts_catalanMersenne18_iff_not_catalanMersenne` follows via Markov's Principle (`by_contra`).
+3. **16-State Reduction (`CatalanMersenne16.lean` and `Semantics/CatalanMersenne16.lean`)**: Compresses
+   the downward trial-division primality core of `Core12.lean` to 11 states (`states 5..15`,
+   eliminating `qD` and `qE` with unique halting transition `(15, 1) = ---`) paired with a 5-state
+   mirrored `p ↦ 2 ^ p - 1` outer engine (`states 0..4`, `2`-step blank-tape self-boot). Proves
+   `candidate_fewer_states` (`16 < 18`, zero axioms), `halts_catalanMersenne16_iff`,
+   `candidate_equivalent : Halts candidate ↔ Halts reference`, and
+   `halts_candidate_iff_exists_composite` constructively (`propext`, `Quot.sound`), and
+   `halts_candidate_iff_not_catalanMersenne` via Markov's Principle (`Classical.choice`).
 
 ---
 

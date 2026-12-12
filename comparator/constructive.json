@@ -70,6 +70,9 @@
     "ConjectureMachines.Lemoine24.candidate_equivalent",
     "ConjectureMachines.Lemoine24.Semantics.halts_candidate_iff_exists_counterexample",
     "ConjectureMachines.CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite",
+    "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
+    "ConjectureMachines.CatalanMersenne16.candidate_equivalent",
+    "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite",
     "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
   ],
   "permitted_axioms": [

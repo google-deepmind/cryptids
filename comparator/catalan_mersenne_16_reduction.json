@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.CatalanMersenne16",
+  "theorem_names": [
+    "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
+    "ConjectureMachines.CatalanMersenne16.candidate_equivalent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}
