@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Zf157",
+  "theorem_names": [
+    "ConjectureMachines.Zf157.candidate_fewer_states",
+    "ConjectureMachines.Zf157.candidate_equivalent",
+    "ConjectureMachines.Zf157.Semantics.halts_candidate_iff_zfInconsistent",
+    "ConjectureMachines.Zf157.Semantics.not_halts_candidate"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -10,6 +10,8 @@
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf393_iff_zfInconsistent",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zf380",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent",
+    "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zf173",
+    "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zfInconsistent",
     "ConjectureMachines.Semantics.PA.paProvable_halts_zf380_iff_zfInconsistent"
   ],
   "permitted_axioms": [
