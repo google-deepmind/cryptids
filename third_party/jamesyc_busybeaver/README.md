@@ -11,6 +11,7 @@
 | :--- | :--- | :--- |
 | `LICENSE` | `LICENSE` | Unmodified |
 | `machine.txt` | `ZF192/data/zf192.tm` | Reduced in place from 192 to 173 states (`zf_173`) |
+| `zf_157/machine.txt` | `ZF192/data/zf192.tm` | 157-state table of `zf_157` (see [`artifacts/zf_157/README.md`](../../artifacts/zf_157/README.md)) |
 | `ZfThirdParty/FrameLayout.lean` | `ZF192/ProofSources/ZF192/Machine/FrameLayout.lean` | Generalized for the contextual DAG VM (`fileN`, `SafeRight`) |
 | `ZfThirdParty/RegisterProtocol.lean` | `ZF192/ProofSources/ZF192/Machine/RegisterProtocol.lean` | Generalized `LeftShiftArithHW` + `zf_173` state map `recordHW` |
 | `ZfThirdParty/Window.lean` | `ZF192/ProofSources/ZF192/Machine/Decoder/Window.lean` | Generalized program-window zipper (`treeWinL`/`R`, `twRun*`) |
@@ -29,4 +30,6 @@ Only files in this directory are under the upstream MIT license (with Google
 modifications). All 117 `zf_173` Lean modules under `Cryptids/`
 (`Cryptids/Zf173*`, `Cryptids/Semantics/Zf173*`,
 `Cryptids/Semantics/PA/Zf173*`) are authored from scratch by Google LLC under
-the repository's Apache-2.0 license.
+the repository's Apache-2.0 license. The `zf_157` Lean modules under `Cryptids/`
+(`Cryptids/Zf157*`, `Cryptids/Semantics/PA/Zf157*`) are likewise under the
+repository's Apache-2.0 license.

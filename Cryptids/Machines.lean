@@ -422,6 +422,11 @@ def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
 /-- 173-state ZF candidate. -/
 def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
+/-- Rows of `zf157`. -/
+def zf157Rows : List (List (Option (Fin 2 × Dir × Fin 157))) :=
+  load_machine_rows% "third_party/jamesyc_busybeaver/zf_157/machine.txt"
+/-- 157-state ZF candidate. -/
+def zf157 : Machine 157 2 := Machine.ofRows zf157Rows
 /-- Rows of `legendre20`. -/
 def legendre20Rows : List (List (Option (Fin 2 × Dir × Fin 20))) :=
   load_machine_rows% "artifacts/legendre_20/machine.txt"

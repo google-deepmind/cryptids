@@ -33,5 +33,6 @@ third_party {
     "Modified in place from pristine ZF192 upstream: machine.txt reduced from "
     "192-state zf192.tm to 173-state zf_173 (-19 states), and the 7 Lean 4 "
     "modules under ZfThirdParty/ generalized into the parametric contextual DAG VM "
-    "verification engine and zf_173 DAG tree data."
+    "verification engine and zf_173 DAG tree data. zf_157/machine.txt is the "
+    "157-state table of zf_157."
 }

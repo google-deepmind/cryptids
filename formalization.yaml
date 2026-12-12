@@ -5,10 +5,10 @@ project:
   name: "Cryptids: Certified State Reductions and Semantics of Conjecture-Checking Turing Machines"
   description: >-
     Formal Lean 4 verification of 2-symbol Turing machines for Goldbach's
-    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 -> 173
+    Conjecture (25 -> 21 -> 19 states), ZF Set Theory Consistency (393 -> 380 -> 173 -> 157
     states, including Andrew Wade's August 2026 machine zf_393, Wade's August
-    2025 432-state machine zf_432, and zf_173 reducing James Chang's 192-state
-    ZF192 from 192 -> 173 states), and the Riemann Hypothesis (120 -> 104 -> 95
+    2025 432-state machine zf_432, zf_173 reducing James Chang's 192-state
+    ZF192 from 192 -> 173 states, and the 157-state machine zf_157), and the Riemann Hypothesis (120 -> 104 -> 95
     -> 80 states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
@@ -120,6 +120,29 @@ sources:
       constructive Foundation-free equiconsistency against O'Rear's ZFProvable
       (Cryptids/Zf173.lean, Cryptids/Semantics/Zf173.lean) and full
       object-level PA internalization (Cryptids/Semantics/PA/Zf173.lean).
+  - title: "Ordinary ZF and the 159-state Busy Beaver bound"
+    authors:
+      - "Research note with AI model attribution GPT-6.3-Astra"
+    id: "https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/zf159-20261210"
+    type: "software"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Gives the 159-state ZF machine (10 December 2026) from which zf_157 is obtained by
+      removing two states, with a written reduction and finite checks.
+  - title: "157-state ZF consistency Turing machine and Lean 4 / PA formalization (zf_157)"
+    authors:
+      - "Alex Gu"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Obtained with an internal agent harness using GPT-6.3-Astra and Claude Fable 5.2. The
+      159-state machine with one selector state dropped and the block aR of the register program
+      shared by the head and the two successful exits of the axiom command
+      (third_party/jamesyc_busybeaver/zf_157/machine.txt, 42,714-step self-boot), with a
+      first-order PA proof that it halts iff ZF is inconsistent
+      (Cryptids/Semantics/PA/Zf157.lean, Cryptids/Semantics/PA/Zf157/, Cryptids/Zf157/Core/)
+      and the halting equivalence with zf_173 (Cryptids/Zf157.lean).
   - title: "A 120-State Binary Turing Machine Equivalent to the Riemann Hypothesis"
     authors:
       - "Joseph M. Shunia"
@@ -568,9 +591,9 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all nineteen candidate_fewer_states theorems, and syntactic
+    PAProvable), all twenty candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All nineteen
+    zero axioms ([], audited via comparator/zero_axioms.json). Nineteen
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23, brocard_22,
     kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
@@ -587,8 +610,9 @@ status:
     equivalence (72 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
-    the zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
-    Cryptids/Semantics/PA/), unconditional ZF non-halting in Mathlib's
+    the zf_157, zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
+    Cryptids/Semantics/PA/), the zf_157 state reduction (the instance in the
+    standard model of its PA proof, Cryptids/Zf157.lean), unconditional ZF non-halting in Mathlib's
     ZFSet.{0} (Cryptids/Semantics/Zf/Soundness.lean), negated-Pi_1^0 Goldbach
     semantics (Cryptids/Semantics/Goldbach.lean), and complex-analytic Riemann
     Hypothesis semantics for riemann_744, riemann_120, riemann_104, riemann_95,
@@ -745,6 +769,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/zf_173.json"
+    - declaration: "ConjectureMachines.Zf157.candidate_fewer_states"
+      file: "Cryptids/Zf157.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf157.candidate_equivalent"
+      file: "Cryptids/Zf157.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_157.json"
+    - declaration: "ConjectureMachines.Zf157.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Zf157.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_157.json"
+    - declaration: "ConjectureMachines.Zf157.Semantics.not_halts_candidate"
+      file: "Cryptids/Zf157.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_157.json"
     - declaration: "ConjectureMachines.Semantics.Zf.zfProvable_sound_zfSet"
       file: "Cryptids/Semantics/Zf/Soundness.lean"
       sorry_count: 0
@@ -802,6 +846,16 @@ status:
       comparator_config: "comparator/pa_semantics.json"
     - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
       file: "Cryptids/Semantics/PA/Zf173/Link4.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/pa_semantics.json"
+    - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zf173"
+      file: "Cryptids/Semantics/PA/Zf157.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/pa_semantics.json"
+    - declaration: "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zfInconsistent"
+      file: "Cryptids/Semantics/PA/Zf157.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/pa_semantics.json"
@@ -1314,7 +1368,9 @@ automation:
     The 26-state Brocard reduction brocard_26 and its Lean 4 proofs
     (Cryptids/Brocard26.lean, Cryptids/Semantics/Brocard26.lean) were constructed and formalized
     by Raidh Shaaz Waleed with AI assistance in Antigravity.
-    Alex Gu obtained brocard_22 and its Lean proofs with an internal agent harness using GPT-6.2-Astra.
+    Alex Gu obtained brocard_22 and its Lean proofs with an internal agent harness using GPT-6.2-Astra,
+    and the 157-state ZF consistency machine zf_157 and its Lean 4 / PA formalization with an
+    internal agent harness using GPT-6.3-Astra and Claude Fable 5.2.
     The odd_perfect_24 machine was found by GPT 6.2 Astra and published by Pascal Ochem;
     its proofs here were written by Daniel Veljjanoski with Claude (Anthropic) as assistant.
 
@@ -1408,6 +1464,22 @@ alignment:
       lean: "ConjectureMachines.Zf173.Semantics.not_halts_candidate"
       module: "Cryptids.Zf173.Equiv"
       status: "proved"
+    - source: "zf_157 < zf_173 state reduction"
+      lean: "ConjectureMachines.Zf157.candidate_fewer_states"
+      module: "Cryptids.Zf157"
+      status: "proved"
+    - source: "zf_157 <-> zf_173 halting equivalence"
+      lean: "ConjectureMachines.Zf157.candidate_equivalent"
+      module: "Cryptids.Zf157"
+      status: "proved"
+    - source: "zf_157 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf157.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Zf157"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_157"
+      lean: "ConjectureMachines.Zf157.Semantics.not_halts_candidate"
+      module: "Cryptids.Zf157"
+      status: "proved"
     - source: "Soundness of ZFProvable in ZFSet.{0} (formula satisfaction)"
       lean: "ConjectureMachines.Semantics.Zf.zfProvable_sound_zfSet"
       module: "Cryptids.Semantics.Zf.Soundness"
@@ -1455,6 +1527,14 @@ alignment:
     - source: "Object-level PA proof: PA |- Halts(zf_173) <-> ~Con(ZF)"
       lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
       module: "Cryptids.Semantics.PA.Zf173.Link4"
+      status: "proved"
+    - source: "Object-level PA proof: PA |- Halts(zf_157) <-> Halts(zf_173)"
+      lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zf173"
+      module: "Cryptids.Semantics.PA.Zf157"
+      status: "proved"
+    - source: "Object-level PA proof: PA |- Halts(zf_157) <-> ~Con(ZF)"
+      lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf157_iff_zfInconsistent"
+      module: "Cryptids.Semantics.PA.Zf157"
       status: "proved"
     - source: "riemann_744 <-> ∃ x, MatiyasevichRiemannCounterexample x"
       lean: "ConjectureMachines.Semantics.Riemann.halts_riemann744_iff_exists_counterexample"

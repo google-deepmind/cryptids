@@ -21,6 +21,7 @@
     "ConjectureMachines.WeakCollatz15.candidate_fewer_states",
     "ConjectureMachines.Lemoine24.candidate_fewer_states",
     "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
+    "ConjectureMachines.Zf157.candidate_fewer_states",
     "ConjectureMachines.Semantics.PA.not_paProvable_false"
   ],
   "permitted_axioms": []
