@@ -72,6 +72,8 @@ public import Cryptids.CatalanMersenne16
 public import Cryptids.Semantics.CatalanMersenne16
 public import Cryptids.OddPerfect24
 public import Cryptids.Semantics.OddPerfect24
+public import Cryptids.Beal102
+public import Cryptids.Semantics.Beal102
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
@@ -258,6 +260,12 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   (`Classical.choice`) of
   `ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect` (with Mathlib's
   `Nat.Perfect`) and `ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect`.
+- `Cryptids.Beal102`, `Cryptids.Semantics.Beal102` — A 102-state machine for Beal's conjecture
+  (`beal102`), searching value-ordered splits `S = U + V` (`S = 2, 3, …`) with a conserved-budget
+  `IsPow3` test (`1` or `b ^ e` with `b ≥ 2, e ≥ 3`), polymorphic `CopyPrev`, and symmetric
+  Euclidean subtraction `GCD`, with a constructive (`[propext, Quot.sound]` only) proof of
+  `ConjectureMachines.Beal102.halts_beal102_iff_exists_counterexample` and a proof of
+  `ConjectureMachines.Beal102.halts_beal102_iff_not_beal`.
 - `Cryptids.Semantics.Goldbach`, `Cryptids.Semantics.Zf`, `Cryptids.Semantics.Riemann` —
   End-to-end proofs linking halting from the blank tape to the corresponding mathematical
   conjectures across all baseline machines (`goldbach25`, `zf432`, `riemann744`).

@@ -498,6 +498,11 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+/-- Rows of `beal102`. -/
+def beal102Rows : List (List (Option (Fin 2 × Dir × Fin 102))) :=
+  load_machine_rows% "artifacts/beal_102/machine.txt"
+/-- 102-state Beal's conjecture machine. -/
+def beal102 : Machine 102 2 := Machine.ofRows beal102Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -1046,6 +1051,13 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-- **Beal's conjecture** (Andrew Beal, 1993; Mauldin 1997): if `A ^ x + B ^ y = C ^ z` where
+`A, B, C` are positive integers and `x, y, z ≥ 3`, then `A, B, C` have a common prime factor
+(equivalently, `1 < Nat.gcd A (Nat.gcd B C)`). -/
+def BealConjecture : Prop :=
+  ∀ A B C x y z : ℕ, 0 < A → 0 < B → 0 < C → 3 ≤ x → 3 ≤ y → 3 ≤ z →
+    A ^ x + B ^ y = C ^ z → 1 < Nat.gcd A (Nat.gcd B C)
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1565,5 +1577,16 @@ theorem halts_oddPerfect24_iff_exists_odd_perfect :
 theorem halts_oddPerfect24_iff_not_oddPerfect :
     ConjectureMachines.Halts oddPerfect24 ↔ ¬ OddPerfectConjecture := by sorry
 end OddPerfect24
+
+namespace Beal102
+/-- 102-state Beal's conjecture machine (`beal_102`). -/
+abbrev beal102 : Machine 102 2 := Machines.beal102
+theorem halts_beal102_iff_exists_counterexample :
+    ConjectureMachines.Halts beal102 ↔
+      ∃ A B C x y z : ℕ, 0 < A ∧ 0 < B ∧ 0 < C ∧ 3 ≤ x ∧ 3 ≤ y ∧ 3 ≤ z ∧
+        A ^ x + B ^ y = C ^ z ∧ Nat.gcd A (Nat.gcd B C) = 1 := by sorry
+theorem halts_beal102_iff_not_beal :
+    ConjectureMachines.Halts beal102 ↔ ¬ BealConjecture := by sorry
+end Beal102
 
 end ConjectureMachines

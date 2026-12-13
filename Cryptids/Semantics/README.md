@@ -1184,3 +1184,36 @@ with `divisorSumBelow n m` the sum of the divisors `d < m` of `n`, defined by re
    (`Nat.Perfect N ↔ sig N N = N` for `N > 0`) gives `halts_oddPerfect24_iff_exists_odd_perfect`,
    and `halts_oddPerfect24_iff_not_oddPerfect` uses Markov's Principle via `by_contra` (as in
    Section 9).
+
+---
+
+## 19. 102-State Beal's Conjecture Machine ([`Beal102.lean`](./Beal102.lean))
+
+In [`Cryptids/Beal102.lean`](../Beal102.lean) (with helper modules under [`Cryptids/Beal102/`](../Beal102/)) and
+[`Cryptids/Semantics/Beal102.lean`](./Beal102.lean), we formalize `beal_102`, a 102-state binary Turing machine
+for Beal's conjecture (`BealConjecture` in `Cryptids/Propositions.lean`, Section 14).
+
+```lean
+theorem halts_beal102_iff_exists_counterexample :
+    ConjectureMachines.Halts beal102 ↔
+      ∃ A B C x y z : ℕ, 0 < A ∧ 0 < B ∧ 0 < C ∧ 3 ≤ x ∧ 3 ≤ y ∧ 3 ≤ z ∧
+        A ^ x + B ^ y = C ^ z ∧ Nat.gcd A (Nat.gcd B C) = 1
+
+theorem halts_beal102_iff_not_beal :
+    ConjectureMachines.Halts beal102 ↔ ¬ BealConjecture
+```
+
+1. **Arithmetic Reduction (`Beal102/Arith.lean`)**: Instead of enumerating 6-tuples directly (which risks
+   diverging on `1 ^ x = 1` or requiring 3-way base GCD), `beal_102` searches value-ordered sums `S = 2, 3, …`
+   and splits `S = U + V` (`1 ≤ V < S`) for `isPow3 S ∧ isPow3 V ∧ isPow3 U ∧ Nat.gcd U V = 1`, where
+   `isPow3 n` holds iff `n = 1` or `n = b ^ e` with `b ≥ 2, e ≥ 3`. `gcd_pow_eq_one_of_beal` proves
+   constructively (without prime factorization or `Classical.choice`) that any coprime counterexample
+   `(A, B, C, x, y, z)` yields a scaled counterexample with `Nat.gcd (A ^ x) (B ^ y) = 1`.
+2. **Machine & Simulation (`Beal102/Step.lean`, `Subroutines.lean`, `IsPow3.lean`, `Beal102.lean`)**:
+   A 2-step blank-tape self-boot enters stage `S = 2`. Polymorphic `IsPow3` uses a conserved-budget
+   `s + r = n` unary loop with early stop `b ^ 2 > n`; `CopyPrev` non-destructively duplicates the
+   preceding block; and symmetric Euclidean subtraction `GCD` halts at the unique undefined transition
+   `(71, 0)` iff `Nat.gcd U V = 1`. This proves `halts_beal102_iff_exists_counterexample` using only
+   `propext` and `Quot.sound`.
+3. **Semantics (`Semantics/Beal102.lean`)**: `halts_beal102_iff_not_beal` connects the constructive
+   existential equivalence to `¬ BealConjecture` via Markov's Principle (`by_contra`).

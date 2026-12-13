@@ -711,6 +711,24 @@ ODD_PERFECT_24 = {
 }
 
 
+# A new machine with no reference, checked like `brocard_27`.
+BEAL_102 = {
+    "id": "beal_102",
+    "path": "artifacts/beal_102",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "beal102",
+    "proof_path": "Cryptids/Beal102.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 102,
+    "machine_sha256": (
+        "ccc0ac862a64716a6e6d2f9d14276834dd5a1c35b799f9d36a6ae778aadbf4f4"
+    ),
+    "table_file_sha256": (
+        "ccc0ac862a64716a6e6d2f9d14276834dd5a1c35b799f9d36a6ae778aadbf4f4"
+    ),
+}
+
+
 # A new machine with a reference (`lemoine_25`), checked like `lemoine_25` plus its own
 # pair simulation.
 LEMOINE_24 = {
@@ -3951,6 +3969,136 @@ def verify_catalan_mersenne_16(
   }
 
 
+def verify_beal_102(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the 2-step boot, Phase-0 `pEntry B0 S` checkpoints, and planted Phase-2 witnesses of `beal_102`."""
+  assert machine.states == 102 and machine.symbols == 2
+  proof_text = (ROOT / str(BEAL_102["proof_path"])).read_text(encoding="utf-8")
+  sem_text = (ROOT / "Cryptids/Semantics/Beal102.lean").read_text(encoding="utf-8")
+  assert "theorem halts_beal102_iff_exists_counterexample" in proof_text
+  assert "theorem halts_beal102_iff_not_beal" in sem_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  assert halting == [(71, 0)], f"beal_102 halting entries: {halting}"
+
+  ones: set[int] = set()
+  head = 0
+  state = 0
+  visited_states: set[int] = {0}
+  visited_edges: set[tuple[int, int]] = set()
+  expected_s = 2
+  stages_verified = 0
+  boot_verified = False
+
+  for t in range(1, steps + 1):
+    sym = 1 if head in ones else 0
+    tr = machine.table[state][sym]
+    assert tr is not None and tr.next_state is not None, (
+        f"beal_102 halted unexpectedly on blank tape at step {t}"
+    )
+    visited_edges.add((state, sym))
+    if tr.write:
+      ones.add(head)
+    else:
+      ones.discard(head)
+    head += tr.direction
+    state = tr.next_state
+    visited_states.add(state)
+
+    if t == 2:
+      assert state == 2 and head == 0 and ones == {0, 1}, (
+          f"beal_102 boot_two mismatch: q={state}, h={head}, ones={sorted(ones)}"
+      )
+      boot_verified = True
+
+    # Phase-0 `pEntry B0 S` (`q_P_n1 == 2`, single contiguous block `1^S`, head at `max(ones) - 1`).
+    if state == 2 and ones:
+      lo, hi = min(ones), max(ones)
+      if hi - lo + 1 == len(ones):
+        s_cur = len(ones)
+        assert s_cur == expected_s, (
+            f"beal_102 stage jump at step {t}: got S={s_cur}, expected {expected_s}"
+        )
+        assert head == hi - 1, (
+            f"beal_102 stage S={s_cur} head mismatch: {head} != {hi - 1}"
+        )
+        stages_verified += 1
+        expected_s += 1
+
+  if steps >= 2:
+    assert boot_verified, "beal_102 did not verify 2-step boot"
+  if steps >= 200_000:
+    # Covers S = 2..27 (including S = 8, 9, 16 rejecting non-coprime 8 + 8 = 16, and S = 27 = 3^3).
+    assert expected_s - 1 >= 27, (
+        f"beal_102 reached only S={expected_s - 1} in {steps} steps"
+    )
+
+  # Planted Phase-2 tests (`pEntry (ones V ((ones U B0).cons 0)) U`: `1^U 0 1^V 0 1^U`, `q_P_n1 = 2`).
+  def run_planted_phase2(u_val: int, v_val: int, limit: int = 500_000):
+    ptape: set[int] = set()
+    pos = 0
+    for _ in range(u_val):
+      ptape.add(pos)
+      pos += 1
+    pos += 1
+    for _ in range(v_val):
+      ptape.add(pos)
+      pos += 1
+    pos += 1
+    for _ in range(u_val):
+      ptape.add(pos)
+      pos += 1
+    phead = pos - 2
+    pstate = 2
+    for step_i in range(1, limit + 1):
+      psym = 1 if phead in ptape else 0
+      ptr = machine.table[pstate][psym]
+      if ptr is None:
+        return "halt", (pstate, psym), step_i, ptape, phead
+      if ptr.write:
+        ptape.add(phead)
+      else:
+        ptape.discard(phead)
+      phead += ptr.direction
+      assert ptr.next_state is not None
+      pstate = ptr.next_state
+      # Stop if it cleanly advances to `asDuCfg U V` (`q_AS_du == 41` reading `1`, distinct from `q_G_a1_s == 41` reading `0`).
+      if pstate == 41 and (phead in ptape):
+        return "rejected_to_as_du", (pstate, 1), step_i, ptape, phead
+    return "limit", (pstate, 0), limit, ptape, phead
+
+  for u_cop, v_cop in ((1, 8), (27, 64)):
+    status, cell, _, _, _ = run_planted_phase2(u_cop, v_cop)
+    assert status == "halt" and cell == (71, 0), (
+        f"beal_102 planted coprime {(u_cop, v_cop)} failed: {status} at {cell}"
+    )
+
+  for u_nc, v_nc in ((8, 8), (16, 8)):
+    status, _, _, ptape, phead = run_planted_phase2(u_nc, v_nc)
+    assert status == "rejected_to_as_du", (
+        f"beal_102 planted non-coprime {(u_nc, v_nc)} failed to reject: {status}"
+    )
+    # At `asDuCfg U V` (`q_AS_du == 41`), `AS_lv(0)` filled `0_uv` to `1` (`mkL (ones U B0) (ones (V+1) B0)`).
+    expected_nc = set(range(0, u_nc + v_nc + 1))
+    assert ptape == expected_nc and phead == u_nc - 1, (
+        f"beal_102 non-coprime cleanup mismatch for {(u_nc, v_nc)}"
+    )
+
+  return {
+      "steps_simulated": steps,
+      "boot_step": 2,
+      "stages_verified": stages_verified,
+      "last_stage": expected_s - 1,
+      "visited_states": len(visited_states),
+      "visited_edges": len(visited_edges),
+      "planted_coprime_halts": True,
+      "planted_noncoprime_rejects": True,
+  }
+
+
 def run_verification(
     steps: int = 250_000, verbose: bool = True
 ) -> dict[str, object]:
@@ -4766,6 +4914,45 @@ def run_verification(
         f" ({odd_perfect_sim['steps_simulated']:,} steps, up to N ="
         f" {odd_perfect_sim['last_number']}); planted N = 3..40 halt in V exactly for"
         f" {odd_perfect_sim['planted_halts']}"
+    )
+
+  # Beal 102: table, SHA-256, Lean definitions, and simulation.
+  bealspec = BEAL_102
+  beal_text = (ROOT / str(bealspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(beal_text.encode("utf-8")) == bealspec["table_file_sha256"], (
+      "beal_102 table file SHA-256 mismatch"
+  )
+  bealm = parse_canonical_machine(beal_text)
+  assert bealm.states == bealspec["states"], (
+      f"beal_102 state count mismatch: {bealm.states}"
+  )
+  assert bealm.sha256 == bealspec["machine_sha256"], (
+      f"beal_102 machine SHA-256 mismatch: {bealm.sha256}"
+  )
+  for lean_path in (bealspec["lean_file"], bealspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(bealspec["lean_def"]),
+            expected_table_path=f"{bealspec['path']}/machine.txt",
+        ).table
+        == bealm.table
+    ), f"{lean_path} beal_102 table mismatch"
+  assert "theorem halts_beal102_iff_exists_counterexample" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  beal_sim = verify_beal_102(bealm, steps)
+  report["candidates"]["beal_102"] = {
+      "states": bealm.states,
+      "machine_sha256": bealm.sha256,
+  }
+  report["simulations"]["beal_102"] = beal_sim
+  if verbose:
+    print(
+        f"[PASS] Beal 102 ({bealm.states} states, SHA-256 {bealm.sha256[:16]}...):"
+        f" 2-step boot + {beal_sim['stages_verified']} Phase-0 stages verified"
+        f" ({beal_sim['steps_simulated']:,} steps, up to S = {beal_sim['last_stage']});"
+        " planted coprime 3-powers halt at (71, 0) & non-coprime reject cleanly"
     )
 
   # 5. Concrete blank-tape lockstep simulations

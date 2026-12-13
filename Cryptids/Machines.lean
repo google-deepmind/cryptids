@@ -442,6 +442,11 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+/-- Rows of `beal102`. -/
+def beal102Rows : List (List (Option (Fin 2 × Dir × Fin 102))) :=
+  load_machine_rows% "artifacts/beal_102/machine.txt"
+/-- 102-state Beal's conjecture machine. -/
+def beal102 : Machine 102 2 := Machine.ofRows beal102Rows
 end Machines
 
 attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff
