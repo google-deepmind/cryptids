@@ -55,6 +55,7 @@ CRYPTIDS_EXACT = (
         "Cryptids.lean",
         "Challenge.lean",
         "verify.py",
+        ".github/scripts/test_machine_table_dependencies.py",
         ".github/workflows/lean_action_ci.yml",
     })
     | SHARED_LEAN_FILES
