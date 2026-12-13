@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Beal102",
+  "theorem_names": [
+    "ConjectureMachines.Beal102.halts_beal102_iff_exists_counterexample",
+    "ConjectureMachines.Beal102.halts_beal102_iff_not_beal"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

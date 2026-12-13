@@ -27,8 +27,9 @@ project:
     and the 24-state machine lemoine_24), the
     Catalan–Mersenne conjecture (18 -> 16 states: an 18-state machine
     catalan_mersenne_18 and the 16-state machine catalan_mersenne_16,
-    December 2026), and the odd perfect number conjecture (Pascal Ochem's
-    24-state machine odd_perfect_24, November 2026),
+    December 2026), the odd perfect number conjecture (Pascal Ochem's
+    24-state machine odd_perfect_24, November 2026), and Beal's conjecture
+    (a new 102-state machine beal_102, December 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -548,6 +549,16 @@ sources:
       divisors (Cryptids/OddPerfect24.lean, Cryptids/Semantics/OddPerfect24.lean), first
       published in https://github.com/veljjanoski/odd-perfect-machine (November 2026) and
       ported here, with a divisor sum defined by recursion for the constructive form.
+  - title: "102-state Beal's conjecture Turing machine (beal_102)"
+    authors:
+      - "we* (@mizopl)"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Standalone unary Pow3Split binary Turing machine (102 states, 203 defined transitions,
+      unique halt at (71, 0), artifacts/beal_102/machine.txt) searching value-ordered splits
+      S = U + V for IsPow3(S) ∧ IsPow3(V) ∧ IsPow3(U) ∧ gcd(U, V) = 1 with constructive
+      Lean 4 equivalence proofs (Cryptids/Beal102.lean, Cryptids/Semantics/Beal102.lean).
 
 related_formalizations:
   - id: "https://github.com/lengyijun/goldbach_tm"
@@ -606,8 +617,8 @@ status:
     equivalences, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
     equivalences, the lemoine_25 and lemoine_24 counterexample equivalences, the
-    catalan_mersenne_18 and catalan_mersenne_16 composite equivalences, and the odd_perfect_24 divisor-sum
-    equivalence (72 theorems total) are proved constructively using at most
+    catalan_mersenne_18 and catalan_mersenne_16 composite equivalences, the odd_perfect_24 divisor-sum
+    equivalence, and the beal_102 counterexample equivalence (73 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_157, zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -677,6 +688,11 @@ status:
     Cryptids/Semantics/OddPerfect24.lean), Halts oddPerfect24 <-> ∃ n, Odd n ∧
     Nat.Perfect n with Mathlib's Nat.Perfect (which uses Classical.choice), and Halts
     oddPerfect24 <-> ¬ OddPerfectConjecture with Markov's Principle.
+    The 102-state machine beal_102 satisfies Halts beal102 <-> ∃ A B C x y z, 0 < A ∧
+    0 < B ∧ 0 < C ∧ 3 ≤ x ∧ 3 ≤ y ∧ 3 ≤ z ∧ A ^ x + B ^ y = C ^ z ∧
+    Nat.gcd A (Nat.gcd B C) = 1 constructively (Cryptids/Beal102.lean) and Halts
+    beal102 <-> ¬ BealConjecture with Markov's Principle
+    (Cryptids/Semantics/Beal102.lean).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -1299,6 +1315,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/odd_perfect_24.json"
+    - declaration: "ConjectureMachines.Beal102.halts_beal102_iff_exists_counterexample"
+      file: "Cryptids/Beal102.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/beal_102_constructive.json"
+    - declaration: "ConjectureMachines.Beal102.halts_beal102_iff_not_beal"
+      file: "Cryptids/Semantics/Beal102.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/beal_102.json"
 
 automation:
   methods:
@@ -1851,6 +1877,14 @@ alignment:
     - source: "odd_perfect_24 <-> ¬ OddPerfectConjecture"
       lean: "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
       module: "Cryptids.Semantics.OddPerfect24"
+      status: "proved"
+    - source: "beal_102 <-> ∃ A B C x y z, 0 < A ∧ 0 < B ∧ 0 < C ∧ 3 ≤ x ∧ 3 ≤ y ∧ 3 ≤ z ∧ A^x + B^y = C^z ∧ gcd(A,B,C) = 1"
+      lean: "ConjectureMachines.Beal102.halts_beal102_iff_exists_counterexample"
+      module: "Cryptids.Beal102"
+      status: "proved"
+    - source: "beal_102 <-> ¬ BealConjecture"
+      lean: "ConjectureMachines.Beal102.halts_beal102_iff_not_beal"
+      module: "Cryptids.Semantics.Beal102"
       status: "proved"
 
 acknowledgements: >-

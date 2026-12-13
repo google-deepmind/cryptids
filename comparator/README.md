@@ -11,7 +11,7 @@ using [`leanprover/comparator`](https://github.com/leanprover/comparator).
   defines all conjecture-checking baseline and candidate machines (`reference` and `candidate`),
   states the target mathematical propositions (`GoldbachConjecture`,
   `MatiyasevichRiemannCounterexample`, `ZFProvable`, `WadeZFProvable`, `PAProvable`, `paHalts`,
-  `paZFInconsistent`, `ErdosTernaryConjecture`, `CatalanMersenneConjecture`, `OddPerfectConjecture`, etc.), and states all 123 target
+  `paZFInconsistent`, `ErdosTernaryConjecture`, `CatalanMersenneConjecture`, `OddPerfectConjecture`, `BealConjecture`, etc.), and states all 125 target
   state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics
   theorems with `sorry`.
 - [`BusyBeaverChallenge.lean`](../BusyBeaverChallenge.lean) imports **only** Mathlib and Lean core
@@ -59,8 +59,9 @@ that:
      [`weak_collatz_17_reduction.json`](./weak_collatz_17_reduction.json),
      [`weak_collatz_16_reduction.json`](./weak_collatz_16_reduction.json), and
      [`weak_collatz_15_reduction.json`](./weak_collatz_15_reduction.json),
-     [`lemoine_24_reduction.json`](./lemoine_24_reduction.json), and
-     [`catalan_mersenne_16_reduction.json`](./catalan_mersenne_16_reduction.json), covering **nineteen**
+     [`lemoine_24_reduction.json`](./lemoine_24_reduction.json),
+     [`catalan_mersenne_16_reduction.json`](./catalan_mersenne_16_reduction.json), and
+     [`beal_102_constructive.json`](./beal_102_constructive.json), covering **nineteen**
      state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`,
      `Kurepa18`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`, `Lemoine24`, `CatalanMersenne16`), all
      four ZF machine-to-proof-search equivalences (`halts_zf393_iff_zfInconsistent`,
@@ -83,8 +84,9 @@ that:
      `Lemoine25.halts_lemoine25_iff_exists_counterexample` and
      `Lemoine24.Semantics.halts_candidate_iff_exists_counterexample`, the `catalan_mersenne_18`
      and `catalan_mersenne_16` equivalences `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite` and
-     `CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite`, and the
-     `odd_perfect_24` equivalence `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum` (72 theorems total). Disallowing
+     `CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite`, the
+     `odd_perfect_24` equivalence `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`, and the
+     `beal_102` equivalence `Beal102.halts_beal102_iff_exists_counterexample` (73 theorems total). Disallowing
      `Classical.choice` blocks classical `Con(ZF)` shortcuts (`not_zfInconsistent` in `ZFSet.{0}` or
      `Classical.em` + `digama0/ConZF`) for `Halts M ↔ ZFInconsistent`, while deeply embedded
      `PAProvable` provides a weak first-order metatheory strictly below `ZF` (see
@@ -98,7 +100,7 @@ that:
      `weak_collatz_41.json`, `weak_collatz_27.json`, `weak_collatz_17.json`,
      `weak_collatz_16.json`, `weak_collatz_15.json`, `legendre_21.json`, `kurepa_19.json`, `kurepa_18.json`,
      `oppermann_22.json`, `legendre_20.json`, `oppermann_21.json`, `lemoine_25.json`, `lemoine_24.json`,
-     `catalan_mersenne_18.json`, `catalan_mersenne_16.json`, `odd_perfect_24.json`).
+     `catalan_mersenne_18.json`, `catalan_mersenne_16.json`, `odd_perfect_24.json`, `beal_102.json`).
 3. The exported proof terms are accepted by the Lean default kernel.
 
 ## Configurations
@@ -106,8 +108,8 @@ that:
 | Config File | Challenge Module | Solution Module | Permitted Axioms | Verified Theorems |
 | :--- | :--- | :--- | :--- | :--- |
 | [`zero_axioms.json`](./zero_axioms.json) | `Challenge` | `Cryptids` | *(none)* (`[]`) | All 21 zero-axiom theorems: all 20 `candidate_fewer_states` theorems (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`, `Kurepa18`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`, `Lemoine24`, `CatalanMersenne16`, `Zf157`) and syntactic `PA` consistency (`not_paProvable_false`) |
-| [`constructive.json`](./constructive.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound` | All 72 constructive theorems: 19 state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`, `Kurepa18`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`, `Lemoine24`, `CatalanMersenne16`), all 4 ZF proof-search equivalences (`zf_393`, `zf_380`, `zf_173`, `zf_432`), first-order `PA` consistency & $\Sigma_1^0$ adequacy (`not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard26.Semantics.halts_candidate_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, `Brocard22.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz75`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, and `WeakCollatz15` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Kurepa18.Semantics.halts_candidate_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, `Lemoine24.Semantics.halts_candidate_iff_exists_counterexample`, `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, `CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite`, and `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum` |
-| [`all.json`](./all.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound`, `Classical.choice` | All 123 conjecture-checking state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics theorems |
+| [`constructive.json`](./constructive.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound` | All 73 constructive theorems: 19 state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`, `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`, `Kurepa18`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`, `Lemoine24`, `CatalanMersenne16`), all 4 ZF proof-search equivalences (`zf_393`, `zf_380`, `zf_173`, `zf_432`), first-order `PA` consistency & $\Sigma_1^0$ adequacy (`not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`), `Brocard27.halts_brocard27_iff_exists_square`, `Brocard26.Semantics.halts_candidate_iff_exists_square`, `Brocard23.Semantics.halts_candidate_iff_exists_square`, `Brocard22.Semantics.halts_candidate_iff_exists_square`, the `WeakCollatz75`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, and `WeakCollatz15` nontrivial-cycle and Böhm–Sontacchi Diophantine equivalences, `Legendre21.halts_legendre21_iff_exists_gap`, `Kurepa19.halts_kurepa19_iff_exists_dvd`, `Kurepa18.Semantics.halts_candidate_iff_exists_dvd`, `Oppermann22.halts_oppermann22_iff_exists_gap`, `Legendre20.halts_legendre20_iff_exists_gap`, `Oppermann21.halts_oppermann21_iff_exists_gap`, `Lemoine25.halts_lemoine25_iff_exists_counterexample`, `Lemoine24.Semantics.halts_candidate_iff_exists_counterexample`, `CatalanMersenne18.halts_catalanMersenne18_iff_exists_composite`, `CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite`, `OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum`, and `Beal102.halts_beal102_iff_exists_counterexample` |
+| [`all.json`](./all.json) | `Challenge` | `Cryptids` | `propext`, `Quot.sound`, `Classical.choice` | All 125 conjecture-checking state-reduction, equivalence, `PA` metatheory & internalized `ZF` provability, and semantics theorems |
 | [`pa_semantics.json`](./pa_semantics.json) | `Challenge` | `Cryptids.Semantics.PA` | `propext`, `Quot.sound`, `Classical.choice` | `not_paProvable_false`, `paHalts_holds_iff_halts`, `paZFInconsistent_holds_iff_zfInconsistent`, `paProvable_sound_nat`, `paProvable_halts_zf380_iff_zf393`, `paProvable_halts_zf393_iff_zfInconsistent`, `paProvable_halts_zf173_iff_zf380`, `paProvable_halts_zf173_iff_zfInconsistent`, `paProvable_halts_zf157_iff_zf173`, `paProvable_halts_zf157_iff_zfInconsistent`, `paProvable_halts_zf380_iff_zfInconsistent` |
 | [`busy_beaver.json`](./busy_beaver.json) | `BusyBeaverChallenge` | `BusyBeaver` | `propext`, `Quot.sound`, `Classical.choice` | All 1,049 `BB(6)`, `BB(3, 3)`, and `BB(2, 5)` holdout Level A, Level B, resolved `IsHalt` / `IsNotHalt`, and hardness-evidence theorems (`has_fixed_arity_reduction`, `is_closed_stack_pattern_set`, `has_stacked_collatz_reduction`, `has_stack_reduction`, `has_transducer_reduction`, `is_valid_acceleration`, `isHalt_iff_acceleration`, `is_valid_highLevel_acceleration`, `isHalt_iff_highLevel_acceleration`, `acceleration_iff_highLevel_acceleration`, `is_halt`, `is_not_halt`, `HardnessEvidence.*`, `has_one_sided_word_stack_reduction`, `has_word_run_reduction`, `has_segmented_reduction`, `has_odometer_reduction`, `drain_mersenne_into_blank`, `halting_dbl_cone`) |
 | [`a6.json`](./a6.json) | `BusyBeaverChallenge` | `BusyBeaver.BB6.NonHalt.M_1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LBHHH` | `propext`, `Quot.sound`, `Classical.choice` | A6 `is_not_halt` |
@@ -163,6 +165,8 @@ that:
 | [`catalan_mersenne_16.json`](./catalan_mersenne_16.json) | `Challenge` | `Cryptids.Semantics.CatalanMersenne16` | `propext`, `Quot.sound`, `Classical.choice` | `candidate_fewer_states`, `candidate_equivalent`, `halts_candidate_iff_exists_composite`, `halts_candidate_iff_not_catalanMersenne` |
 | [`catalan_mersenne_16_reduction.json`](./catalan_mersenne_16_reduction.json) | `Challenge` | `Cryptids.CatalanMersenne16` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
 | [`odd_perfect_24.json`](./odd_perfect_24.json) | `Challenge` | `Cryptids.Semantics.OddPerfect24` | `propext`, `Quot.sound`, `Classical.choice` | `halts_oddPerfect24_iff_exists_divisorSum`, `halts_oddPerfect24_iff_exists_odd_perfect`, `halts_oddPerfect24_iff_not_oddPerfect` |
+| [`beal_102_constructive.json`](./beal_102_constructive.json) | `Challenge` | `Cryptids.Beal102` | `propext`, `Quot.sound` | `halts_beal102_iff_exists_counterexample` |
+| [`beal_102.json`](./beal_102.json) | `Challenge` | `Cryptids.Semantics.Beal102` | `propext`, `Quot.sound`, `Classical.choice` | `halts_beal102_iff_exists_counterexample`, `halts_beal102_iff_not_beal` |
 
 The focused [`a6.json`](a6.json) configuration checks the A6 `IsNotHalt`
 theorem against `BusyBeaverChallenge`, using only its machine module as the

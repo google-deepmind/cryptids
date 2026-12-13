@@ -820,4 +820,13 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-! ## 14. Beal's Conjecture -/
+
+/-- **Beal's conjecture** (Andrew Beal, 1993; Mauldin 1997): if `A ^ x + B ^ y = C ^ z` where
+`A, B, C` are positive integers and `x, y, z ≥ 3`, then `A, B, C` have a common prime factor
+(equivalently, `1 < Nat.gcd A (Nat.gcd B C)`). -/
+def BealConjecture : Prop :=
+  ∀ A B C x y z : ℕ, 0 < A → 0 < B → 0 < C → 3 ≤ x → 3 ≤ y → 3 ≤ z →
+    A ^ x + B ^ y = C ^ z → 1 < Nat.gcd A (Nat.gcd B C)
+
 end ConjectureMachines

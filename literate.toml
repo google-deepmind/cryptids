@@ -50,6 +50,12 @@ order = [
   "Cryptids.Semantics.CatalanMersenne18",
   "Cryptids.Semantics.CatalanMersenne16",
   "Cryptids.Semantics.OddPerfect24",
+  "Cryptids.Semantics.Beal102",
+  # Cryptids.Beal102
+  "Cryptids.Beal102.Step",
+  "Cryptids.Beal102.Arith",
+  "Cryptids.Beal102.Subroutines",
+  "Cryptids.Beal102.IsPow3",
   # Cryptids.Semantics.Zf
   "Cryptids.Semantics.Zf.Boot",
   "Cryptids.Semantics.Zf.Gadgets",
@@ -214,6 +220,7 @@ module = "BusyBeaver.BB33.WilyCoyote"
   "Cryptids.CatalanMersenne18",
   "Cryptids.CatalanMersenne16",
   "Cryptids.OddPerfect24",
+  "Cryptids.Beal102",
 ]
 
 # Verso's dark mode leaves code tokens black on a dark background.
