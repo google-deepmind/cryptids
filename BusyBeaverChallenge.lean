@@ -19010,3 +19010,40 @@ theorem drain_mersenne_into_blank (m : ℕ) :
 theorem halting_dbl_cone (k : ℕ) (l : List ElemL) :
     CollatzHalts next (.fwd l [.dbl k, .b0 0, .b1 0, .b0 0]) := by sorry
 end BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
+
+namespace BusyBeaver.M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA
+
+namespace BusyBeaver.M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB
+
+namespace BusyBeaver.M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF
+theorem has_stack_reduction : HasStackReduction target := by sorry
+end BusyBeaver.M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF
+
+namespace BusyBeaver.M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
+end BusyBeaver.M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC
+
+namespace BusyBeaver.M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
+end BusyBeaver.M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC
+
+namespace BusyBeaver.M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB
+
+namespace BusyBeaver.M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH
