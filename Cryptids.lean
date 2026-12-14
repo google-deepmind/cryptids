@@ -11,6 +11,7 @@ public import Cryptids.Goldbach19
 public import Cryptids.Riemann104
 public import Cryptids.Riemann95
 public import Cryptids.Riemann80
+public import Cryptids.Riemann78
 public import Cryptids.Riemann120
 public import Cryptids.Zf380
 public import Cryptids.Zf173
@@ -23,6 +24,7 @@ public import Cryptids.Semantics.Riemann
 public import Cryptids.Semantics.Riemann120
 public import Cryptids.Semantics.Riemann95
 public import Cryptids.Semantics.Riemann80
+public import Cryptids.Semantics.Riemann78
 public import Cryptids.Semantics.Zf
 public import Cryptids.Semantics.Zf393
 public import Cryptids.ErdosTernary15
@@ -78,7 +80,7 @@ public import Cryptids.Semantics.OddPerfect24
 
 This library formalizes record smaller 2-symbol Turing machines for **Goldbach's Conjecture**
 (`25 → 21 → 19` states), **ZF Set Theory Consistency** (`393 → 380 → 173 → 157` states), the **Riemann
-Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture** (`15 → 14` states),
+Hypothesis** (`120 → 104 → 95 → 80 → 78` states), **Erdős's ternary conjecture** (`15 → 14` states),
 **Brocard's problem** (`27 → 26 → 23 → 22` states, with machines `brocard_27`, `brocard_26`,
 `brocard_23`, and `brocard_22`),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
@@ -118,6 +120,10 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   `LeftShiftArithHW` + `DAGTree 5` VM with a 3-state blank-tape bootloader (`1,769` steps to
   canonical site `47`), constructive `candidate_equivalent` relative to `Riemann95`, and
   unconditional `Halts candidate ↔ ¬ RiemannHypothesis`.
+- `Cryptids.Riemann78`, `Cryptids.Semantics.Riemann78` — A 78-state machine (`80 → 78`, `-2`
+  states): `riemann_80` with a 1-state blank-tape bootloader (`5,776` steps to canonical site
+  `58`, stage `M = 7`) and two decoder rows changed, constructive `candidate_equivalent` relative
+  to `Riemann80`, and unconditional `Halts candidate ↔ ¬ RiemannHypothesis`.
 - `Cryptids.Semantics.PA` — First-order Peano Arithmetic metatheory and internalized `ZF`
   reductions: arbitrary `[PAModel M]` soundness (`paProvable_sound`, `paProvable_sound_nat`),
   constructive consistency (`not_paProvable_false`), constructive $\Sigma_1^0$ standard-model

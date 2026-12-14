@@ -23,6 +23,8 @@
     "ConjectureMachines.Riemann95.candidate_equivalent",
     "ConjectureMachines.Riemann80.candidate_fewer_states",
     "ConjectureMachines.Riemann80.candidate_equivalent",
+    "ConjectureMachines.Riemann78.candidate_fewer_states",
+    "ConjectureMachines.Riemann78.candidate_equivalent",
     "ConjectureMachines.ErdosTernary14.candidate_fewer_states",
     "ConjectureMachines.ErdosTernary14.candidate_equivalent",
     "ConjectureMachines.Brocard27.halts_brocard27_iff_exists_square",
