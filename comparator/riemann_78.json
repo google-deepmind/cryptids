@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Riemann78",
+  "theorem_names": [
+    "ConjectureMachines.Riemann78.candidate_fewer_states",
+    "ConjectureMachines.Riemann78.candidate_equivalent",
+    "ConjectureMachines.Riemann78.Semantics.halts_candidate_iff_not_riemannHypothesis"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

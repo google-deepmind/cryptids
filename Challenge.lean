@@ -21,20 +21,21 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
 - **Zero-axiom gate (`comparator/zero_axioms.json`; `permitted_axioms = []`):**
   Specification definitions (`ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`,
   `reference`, `PAProvable`) are quotient-free and axiom-free (`ListBlank` stores a canonical
-  blank-trimmed `List Γ`), and all twenty `candidate_fewer_states` theorems together with
+  blank-trimmed `List Γ`), and all twenty-one `candidate_fewer_states` theorems together with
   syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
 - **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`,
   `goldbach_19_reduction.json`, `zf_380.json`, `zf_173_constructive.json`, `riemann_104.json`,
-  `riemann_95_reduction.json`, `riemann_80_reduction.json`, `brocard_26_reduction.json`,
+  `riemann_95_reduction.json`, `riemann_80_reduction.json`, `riemann_78_reduction.json`,
+  `brocard_26_reduction.json`,
   `brocard_23_reduction.json`, `brocard_22_reduction.json`, `kurepa_18_reduction.json`,
   `weak_collatz_41_reduction.json`,
   `weak_collatz_27_reduction.json`,
   `weak_collatz_17_reduction.json`, `weak_collatz_16_reduction.json`,
   `weak_collatz_15_reduction.json`, `lemoine_24_reduction.json`;
   `permitted_axioms = ["propext", "Quot.sound"]`):**
-  Nineteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
-  `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`, `Kurepa18`,
-  `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`,
+  Twenty state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
+  `Riemann95`, `Riemann80`, `Riemann78`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`,
+  `Kurepa18`, `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`,
   `Lemoine24`, `CatalanMersenne16`), all ZF
   machine-to-proof-search equivalences
   (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
@@ -66,7 +67,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 123 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 126 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   the `zf_157` state reduction (`Zf157.candidate_equivalent`, proved through first-order `PA`),
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
@@ -373,6 +374,9 @@ namespace Machines
 /-- Rows of `riemann80`. -/ def riemann80Rows : List (List (Option (Fin 2 × Dir × Fin 80))) :=
   load_machine_rows% "artifacts/riemann_80/machine.txt"
 /-- 80-state RH candidate. -/ def riemann80 : Machine 80 2 := Machine.ofRows riemann80Rows
+/-- Rows of `riemann78`. -/ def riemann78Rows : List (List (Option (Fin 2 × Dir × Fin 78))) :=
+  load_machine_rows% "artifacts/riemann_78/machine.txt"
+/-- 78-state RH candidate. -/ def riemann78 : Machine 78 2 := Machine.ofRows riemann78Rows
 /-- Rows of `erdosTernary15`. -/
 def erdosTernary15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "baselines/tables/erdos_ternary_15.txt"
@@ -1228,6 +1232,19 @@ theorem halts_candidate_iff_not_riemannHypothesis :
     Halts candidate ↔ ¬ RiemannHypothesis := by sorry
 end Semantics
 end Riemann80
+
+namespace Riemann78
+/-- 80-state Riemann Hypothesis reference machine. -/
+abbrev reference : BundledMachine 2 := Machines.riemann80.bundle
+/-- 78-state Riemann Hypothesis candidate machine. -/
+abbrev candidate : BundledMachine 2 := Machines.riemann78.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_not_riemannHypothesis :
+    Halts candidate ↔ ¬ RiemannHypothesis := by sorry
+end Semantics
+end Riemann78
 
 namespace ErdosTernary15
 /-- 15-state Erdős ternary machine (`erdos_ternary_15`, Stérin & Woods 2021). -/

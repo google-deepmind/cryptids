@@ -341,6 +341,24 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "riemann_78",
+        "instance": "riemann_80",
+        "path": "artifacts/riemann_78",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "riemann78",
+        "definition_path": "Cryptids/Riemann78Definition.lean",
+        "proof_path": "Cryptids/Riemann78.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 78,
+        "baseline_states": 80,
+        "machine_sha256": (
+            "0568c6d0b05cbe5c10737b8fa7fa40f5cb66c0da2524b23fee62293ea5ef75cb"
+        ),
+        "table_file_sha256": (
+            "0568c6d0b05cbe5c10737b8fa7fa40f5cb66c0da2524b23fee62293ea5ef75cb"
+        ),
+    },
+    {
         "id": "erdos_ternary_14",
         "instance": "erdos_ternary_15",
         "path": "artifacts/erdos_ternary_14",
@@ -1380,6 +1398,54 @@ def verify_riemann_80_bootstrap(machine: Machine) -> dict[str, object]:
       "states_saved": 15,
       "boot_step_cand": 1769,
       "stage5_step_cand": 25047,
+      "boot_state": state,
+      "boot_head": head,
+      "halting_entries": halting_entries,
+  }
+
+
+def verify_riemann_78_bootstrap(machine: Machine) -> dict[str, object]:
+  """Check the exact blank-tape bootstrap and stage-7 boundary of `riemann_78`."""
+  assert machine.states == 78 and machine.symbols == 2
+  halting_entries = [
+      (q, a)
+      for q, row in enumerate(machine.table)
+      for a, transition in enumerate(row)
+      if transition is None
+  ]
+  assert halting_entries == [(68, 0)]
+
+  state = head = 0
+  ones: set[int] = set()
+  for t in range(1, 43955):
+    symbol = int(head in ones)
+    transition = machine.table[state][symbol]
+    assert transition is not None and transition.next_state is not None
+    if transition.write:
+      ones.add(head)
+    else:
+      ones.discard(head)
+    head += transition.direction
+    state = transition.next_state
+    if t == 5776:
+      assert state == 1 and head == -34
+      assert sorted(ones) == [
+          -136, -135, -133, -132, -131, -130, -128, -127, -126, -124, -123,
+          -122, -121, -119, -118, -117, -115, -114, -113, -112, -111, -110,
+          -109, -108, -107, -105, -104, -103, -101, -100, -99, -98, -96, -95,
+          -94, -92, -91, -90, -88, -87, -86, -84, -83, -82, -81, -80, -78, -77,
+          -76, -75, -74, -73, -72, -70, -69, -67, -66, -65, -63, -62, -61, -59,
+          -58, -57, -56, -55, -54, -52, -49, -48, -47, -46, -45, -44, -43, -42,
+          -41, -40, -39, -36, -34, -32, -31, -30, -29, -26, -25, -24, -23, -21,
+          -20, -18, -14, -13, -12, -9, -5, -2, -1, 0,
+      ]
+  assert state == 1 and head == -34 and len(ones) == 192
+  return {
+      "original_states": 80,
+      "final_states": 78,
+      "states_saved": 2,
+      "boot_step_cand": 5776,
+      "stage7_step_cand": 43954,
       "boot_state": state,
       "boot_head": head,
       "halting_entries": halting_entries,
@@ -4225,6 +4291,14 @@ def run_verification(
     print(
         "[PASS] Riemann 80 bootstrap: all 160 cells + canonical pc=47 at"
         " t=1,769 + stage-5 boundary at t=25,047 (state 3, head -3) verified"
+    )
+
+  riemann78_sim = verify_riemann_78_bootstrap(cand_machines["riemann_78"])
+  report["simulations"]["riemann_78"] = riemann78_sim
+  if verbose:
+    print(
+        "[PASS] Riemann 78 bootstrap: canonical pc=58 frame at"
+        " t=5,776 + stage-7 boundary at t=43,954 (state 1, head -34) verified"
     )
 
   erdos_sim = verify_erdos_ternary_15_stages(baseline_machines["erdos_ternary_15"], steps)
