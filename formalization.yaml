@@ -13,9 +13,9 @@ project:
     the 2016 744-state machine riemann_744), and Erdős's ternary conjecture
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
-    erdos_ternary_14), Brocard's problem (27 -> 26 -> 23 -> 22 states: brocard_27,
-    November 2026, its 26-state compression brocard_26, and the 23- and 22-state
-    machines brocard_23 and brocard_22), Tao's Weak Collatz Conjecture
+    erdos_ternary_14), Brocard's problem (27 -> 26 -> 23 -> 22 -> 21 states: brocard_27,
+    November 2026, its 26-state compression brocard_26, and the 23-, 22- and 21-state
+    machines brocard_23, brocard_22 and brocard_21), Tao's Weak Collatz Conjecture
     (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
     weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
@@ -317,6 +317,18 @@ sources:
       between the copy-pass restart and counter extension.
       The constructive proof compares brocard_22 directly with brocard_23
       (Cryptids/Brocard22.lean, Cryptids/Semantics/Brocard22.lean).
+  - title: "A 21-state Turing machine for Brocard's problem with Lean 4 proofs (brocard_21)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/brocard_21/machine.txt): brocard_22 without the state that crosses
+      the copies before the triangular test and without the state used only in its start, and
+      with one new state for the start and the rounds without a test. The four states that count
+      the template modulo 4 cross both blocks, which are multiples of 4 from n = 8 on. The
+      constructive proof compares brocard_21 directly with brocard_22 (Cryptids/Brocard21.lean,
+      Cryptids/Semantics/Brocard21.lean).
   - title: "24-state Lemoine Turing machine (lemoine_24)"
     authors:
       - "Alex Gu"
@@ -591,15 +603,15 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all twenty candidate_fewer_states theorems, and syntactic
+    PAProvable), all twenty-one candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). Nineteen
+    zero axioms ([], audited via comparator/zero_axioms.json). Twenty
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23, brocard_22,
-    kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
+    brocard_21, kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
     weak_collatz_15, lemoine_24, catalan_mersenne_16), all four ZF machine-to-proof-search equivalences (zf_393,
     zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
-    brocard_26, brocard_23, and brocard_22 square equivalences, the weak_collatz_75,
+    brocard_26, brocard_23, brocard_22, and brocard_21 square equivalences, the weak_collatz_75,
     weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
     weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 and kurepa_18 divisibility
@@ -607,7 +619,7 @@ status:
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
     equivalences, the lemoine_25 and lemoine_24 counterexample equivalences, the
     catalan_mersenne_18 and catalan_mersenne_16 composite equivalences, and the odd_perfect_24 divisor-sum
-    equivalence (72 theorems total) are proved constructively using at most
+    equivalence (75 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_157, zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -632,7 +644,9 @@ status:
     Cryptids/Semantics/Brocard26.lean), and Halts M <-> ¬ BrocardConjecture
     with Markov's Principle. The 22-state machine brocard_22 is constructively
     halting-equivalent to brocard_23 and satisfies the same square equivalence
-    (Cryptids/Brocard22.lean, Cryptids/Semantics/Brocard22.lean). The
+    (Cryptids/Brocard22.lean, Cryptids/Semantics/Brocard22.lean). The 21-state machine
+    brocard_21 is constructively halting-equivalent to brocard_22 and satisfies the same square
+    equivalence (Cryptids/Brocard21.lean, Cryptids/Semantics/Brocard21.lean). The
     75-state, 41-state, 27-state, 17-state, 16-state, and 15-state Weak Collatz
     machines (weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
     weak_collatz_16, weak_collatz_15) constructively satisfy halting equivalence
@@ -1014,6 +1028,26 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/brocard_22.json"
+    - declaration: "ConjectureMachines.Brocard21.candidate_fewer_states"
+      file: "Cryptids/Brocard21.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Brocard21.candidate_equivalent"
+      file: "Cryptids/Brocard21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_21_reduction.json"
+    - declaration: "ConjectureMachines.Brocard21.Semantics.halts_candidate_iff_exists_square"
+      file: "Cryptids/Semantics/Brocard21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/brocard_21.json"
+    - declaration: "ConjectureMachines.Brocard21.Semantics.halts_candidate_iff_not_brocard"
+      file: "Cryptids/Semantics/Brocard21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/brocard_21.json"
     - declaration: "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle"
       file: "Cryptids/Semantics/WeakCollatz75.lean"
       sorry_count: 0
@@ -1362,7 +1396,7 @@ automation:
     on James Chang's ZF192). The
     erdos_ternary_15 machine is by Tristan Stérin and Damien Woods and the erdos_ternary_14
     machine by Tristan Stérin; the erdos_ternary_15 and erdos_ternary_14 proofs, and the
-    brocard_27, legendre_21, kurepa_19, oppermann_22, legendre_20, and oppermann_21 machines and proofs, were written by Daniel Veljjanoski with Claude
+    brocard_27, brocard_21, legendre_21, kurepa_19, oppermann_22, legendre_20, and oppermann_21 machines and proofs, were written by Daniel Veljjanoski with Claude
     (Anthropic) as assistant. The 12-state primality core of legendre_20 and
     oppermann_21 is a variant of the primality kernel of Teruhashisama's goldbach_19.
     The 26-state Brocard reduction brocard_26 and its Lean 4 proofs
@@ -1647,6 +1681,22 @@ alignment:
     - source: "brocard_22 <-> ¬ BrocardConjecture"
       lean: "ConjectureMachines.Brocard22.Semantics.halts_candidate_iff_not_brocard"
       module: "Cryptids.Semantics.Brocard22"
+      status: "proved"
+    - source: "brocard_21 < brocard_22 state reduction"
+      lean: "ConjectureMachines.Brocard21.candidate_fewer_states"
+      module: "Cryptids.Brocard21"
+      status: "proved"
+    - source: "brocard_21 <-> brocard_22 halting equivalence"
+      lean: "ConjectureMachines.Brocard21.candidate_equivalent"
+      module: "Cryptids.Brocard21"
+      status: "proved"
+    - source: "brocard_21 <-> ∃ n > 7, IsSquare (n! + 1)"
+      lean: "ConjectureMachines.Brocard21.Semantics.halts_candidate_iff_exists_square"
+      module: "Cryptids.Semantics.Brocard21"
+      status: "proved"
+    - source: "brocard_21 <-> ¬ BrocardConjecture"
+      lean: "ConjectureMachines.Brocard21.Semantics.halts_candidate_iff_not_brocard"
+      module: "Cryptids.Semantics.Brocard21"
       status: "proved"
     - source: "weak_collatz_75 <-> nontrivial Terras cycle"
       lean: "ConjectureMachines.WeakCollatz75.halts_weakCollatz75_iff_exists_cycle"
