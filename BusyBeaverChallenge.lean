@@ -19010,3 +19010,136 @@ theorem drain_mersenne_into_blank (m : ℕ) :
 theorem halting_dbl_cone (k : ℕ) (l : List ElemL) :
     CollatzHalts next (.fwd l [.dbl k, .b0 0, .b1 0, .b0 0]) := by sorry
 end BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
+
+namespace BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH
+
+namespace BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA
+
+namespace BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB
+
+namespace BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD
+
+namespace BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH
+
+namespace BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC
+
+namespace BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF
+
+namespace BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA
+
+namespace BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE
+
+namespace BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC
+
+namespace BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH
+
+namespace BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA
+
+namespace BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA
+
+namespace BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF
+
+namespace BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE
+
+namespace BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH
+
+namespace BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
+theorem has_one_sided_word_stack_reduction : HasOneSidedWordStackReduction target := by sorry
+end BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD
