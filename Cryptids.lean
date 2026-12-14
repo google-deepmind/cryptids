@@ -37,6 +37,8 @@ public import Cryptids.Brocard23
 public import Cryptids.Semantics.Brocard23
 public import Cryptids.Brocard22
 public import Cryptids.Semantics.Brocard22
+public import Cryptids.Brocard21
+public import Cryptids.Semantics.Brocard21
 public import Cryptids.WeakCollatz75
 public import Cryptids.Semantics.WeakCollatz75
 public import Cryptids.WeakCollatz41
@@ -79,8 +81,8 @@ public import Cryptids.Semantics.OddPerfect24
 This library formalizes record smaller 2-symbol Turing machines for **Goldbach's Conjecture**
 (`25 → 21 → 19` states), **ZF Set Theory Consistency** (`393 → 380 → 173 → 157` states), the **Riemann
 Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture** (`15 → 14` states),
-**Brocard's problem** (`27 → 26 → 23 → 22` states, with machines `brocard_27`, `brocard_26`,
-`brocard_23`, and `brocard_22`),
+**Brocard's problem** (`27 → 26 → 23 → 22 → 21` states, with machines `brocard_27`, `brocard_26`,
+`brocard_23`, `brocard_22`, and `brocard_21`),
 and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), 19- and 18-state
 machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state
@@ -160,6 +162,11 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
 - `Cryptids.Brocard22`, `Cryptids.Semantics.Brocard22` prove the 23 → 22 state reduction.
   Two rightward sweeps share states. The cell beyond the second boundary determines which
   return to take. The blank-tape square-witness theorem is constructive.
+- `Cryptids.Brocard21`, `Cryptids.Semantics.Brocard21` prove the 22 → 21 state reduction.
+  The four states that count the template modulo `4` also cross the copies, so the state that
+  crossed the copies is not needed. One new state takes the place of the state that `brocard_22`
+  uses only in its start, and also serves the rounds without a test. The blank-tape
+  square-witness theorem is constructive.
 - `Cryptids.WeakCollatz75`, `Cryptids.Semantics.WeakCollatz75` — A 75-state reference machine for
   Tao's Weak Collatz Conjecture (`weakCollatz75`), with constructive proofs of halting equivalence
   to nontrivial `terras` cycles (`halts_weakCollatz75_iff_exists_cycle`) and the Böhm–Sontacchi

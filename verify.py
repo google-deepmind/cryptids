@@ -56,6 +56,10 @@ It independently:
      (`Ea` entered from `L3`) the tape holds `m` cells of `N`, `m!/8` cells of the template,
      `m * m!/8` copies, and the counter after `(m+1)!/8` pushes (`Cryptids/Brocard23.lean` and `Cryptids/Brocard22.lean`);
      from a prepared tape a triangular block with a multiple of `4` template cells halts in `E3`.
+   - Brocard (21 states): the start reaches a round end with 5 cells of `N`, 18 template cells
+     and 72 copies at step 9,250. The next round end, at step 383,130, and every later one has
+     the layout of the 23- and 22-state machines (`Cryptids/Brocard21.lean`); from a prepared
+     tape a triangular block whose template and copies are multiples of `4` halts in `E3`.
    - Legendre (21 states): the first test events are at steps 14 and 17, and at every test
      event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
      `Cryptids/Legendre21.lean`; from a prepared tape an interval in which no prime was
@@ -530,6 +534,23 @@ BROCARD_22 = {
     ),
     "table_file_sha256": (
         "3c6e97cb1d1a63d2876f2f5de8b63f33dafcb41be3224fa7048d84e5fe1b323c"
+    ),
+}
+
+# The same round layout from `stage 6` on, with other state numbers and its own start.
+BROCARD_21 = {
+    "id": "brocard_21",
+    "path": "artifacts/brocard_21",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "brocard21",
+    "proof_path": "Cryptids/Brocard21.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 21,
+    "machine_sha256": (
+        "d0aefb40fe2095289c7e734b94087d9491a92d59a2d95d5d966d48c86fcc31a5"
+    ),
+    "table_file_sha256": (
+        "d0aefb40fe2095289c7e734b94087d9491a92d59a2d95d5d966d48c86fcc31a5"
     ),
 }
 
@@ -2577,6 +2598,144 @@ def verify_brocard_rounds(
   }
 
 
+def verify_brocard_21(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the start and the round layout of `Cryptids/Brocard21.lean`.
+
+  State numbers are those of `machine.txt`: `16` is `Ea`, `15` is `L3` and `1` is `E3`. The
+  machine starts in state 0 (`Ec`). `L3` enters `Ea` at steps 10, 13, 31, 41, 62 and 72 while
+  the start builds its first blocks. The seventh entry, at step 542, ends two copy passes: `N`
+  is one cell, a hole and three cells, the template has 6 cells, the copies 12, and the counter
+  is `(3, 3)`. The eighth entry, at step 9,250, is a round end with `N = 5`, `B = 18`, `C = 72`
+  and the counter after 90 pushes. From the ninth entry on (step 383,130; `stage m`, `m >= 6`)
+  the tape has `N = m`, `B = m!/8`, `C = m * B` and the counter after `(m+1)!/8` pushes, as for
+  `brocard_22`. From prepared round ends, a template and copies that are both multiples of `4`
+  with a triangular total halt in `E3`; a non-triangular total, or a triangular one whose
+  template is `2` mod `4`, reaches the next round end. The blank-tape run always goes on for at
+  least 400,000 steps, so that the ninth entry is checked.
+  """
+  proof_text = (ROOT / BROCARD_21["proof_path"]).read_text(encoding="utf-8")
+  assert "theorem halts_brocard21_iff_exists_tri" in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `E3` (state 1) on `0` halts.
+  assert halting == [(1, 0)], f"brocard_21 halting entries: {halting}"
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    """Runs until `Ea` is entered from `L3`, a halt, or `limit` steps."""
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      prev, state = state, tr.next_state
+      if prev == 15 and state == 16:
+        return "stop", state, head, t + 1
+    return "limit", state, head, limit
+
+  def push(uv: tuple[int, int]) -> tuple[int, int]:
+    u, v = uv
+    return (u - 1, v + 1) if u >= 1 else (v, 1)
+
+  def s_of(c: int) -> tuple[int, int]:
+    uv = (0, 0)
+    for _ in range(c):
+      uv = push(uv)
+    return uv
+
+  def factorial(n: int) -> int:
+    f = 1
+    for i in range(2, n + 1):
+      f *= i
+    return f
+
+  def round_tape(p: int, n: int, b: int, c: int, u: int, v: int) -> set[int]:
+    cells = {p - 2 - i for i in range(n)} | {p + i for i in range(b)}
+    q = p + b + 1
+    cells |= {q + i for i in range(c)}
+    q += c + 1
+    cells |= {q + i for i in range(u)}
+    q += u + 1
+    cells |= {q + i for i in range(v)}
+    return cells
+
+  # `stage 6`, where the proof joins the stages of `brocard_22`, is at step 383,130.
+  budget = max(steps, 400_000)
+
+  # The start: six entries while the first blocks are built, then the end of two copy passes.
+  ones: set[int] = set()
+  state, head, total = 0, 0, 0
+  for expected_step in (10, 13, 31, 41, 62, 72, 542):
+    status, state, head, t = run(ones, head, state, budget - total)
+    total += t
+    assert status == "stop" and total == expected_step, (
+        f"brocard_21 start: {status} at step {total}, expected {expected_step}"
+    )
+  # `N` still has a hole: its fourth cell from the separator is empty.
+  assert ones == round_tape(head, 5, 6, 12, 3, 3) - {head - 5}, (
+      "brocard_21 start: wrong tape at step 542"
+  )
+
+  # The first round end with a full `N`: N = 5, B = 18, C = 72.
+  status, state, head, t = run(ones, head, state, budget - total)
+  total += t
+  assert status == "stop" and total == 9_250, f"brocard_21 start: {status} at step {total}"
+  u, v = s_of(90)
+  assert ones == round_tape(head, 5, 18, 72, u, v), "brocard_21 start: wrong tape at step 9250"
+
+  # Blank-tape rounds: stage m = 6, 7, ... as far as the budget allows.
+  m, rounds = 5, 1
+  while True:
+    status, state, head, t = run(ones, head, state, budget - total)
+    total += t
+    if status != "stop":
+      assert status == "limit", f"brocard_21 halted at step {total}"
+      break
+    m += 1
+    b = factorial(m) // 8
+    u, v = s_of(factorial(m + 1) // 8)
+    assert ones == round_tape(head, m, b, m * b, u, v), (
+        f"brocard_21 stage m={m}: tape mismatch at step {total}"
+    )
+    rounds += 1
+    if m == 6:
+      assert total == 383_130, f"brocard_21 stage m=6 at step {total}"
+  assert rounds >= 2, f"brocard_21: only {rounds} round ends in {budget} steps"
+
+  # Prepared round ends with three cells of `N`.
+  def planted(b: int, c: int):
+    u, v = s_of(b + c)
+    cells = round_tape(0, 3, b, c, u, v)
+    return run(cells, 0, 16, 3_000_000), cells
+
+  # T_7 = 28 with a template of 4 cells and 24 copies: halts in `E3`.
+  (status, state, _, _), _ = planted(4, 24)
+  assert (status, state) == ("halt", 1), f"brocard_21 planted triangle: {status} in {state}"
+  # 12 is not triangular: next round end, N = 4, B = 12, C = 48.
+  (status, _, head, _), cells = planted(4, 8)
+  assert status == "stop", f"brocard_21 planted non-triangle: {status}"
+  u, v = s_of(60)
+  assert cells == round_tape(head, 4, 12, 48, u, v), "brocard_21 planted non-triangle: wrong tape"
+  # T_4 = 10 with a template of 6 cells (residue 2): no test, next round end.
+  (status, state, head, _), cells = planted(6, 4)
+  assert status == "stop", f"brocard_21 planted residue 2: {status} in {state}"
+  u, v = s_of(50)
+  assert cells == round_tape(head, 4, 10, 40, u, v), "brocard_21 planted residue 2: wrong tape"
+  return {
+      "steps_simulated": total,
+      "rounds_verified": rounds,
+      "last_stage": m,
+      "planted_triangle_halts": True,
+  }
+
+
 def verify_legendre_21(machine: Machine, steps: int) -> dict[str, object]:
   """Checks the interval layout of `Cryptids/Legendre21.lean`.
 
@@ -4293,8 +4452,12 @@ def run_verification(
         f" {brocard26_sim['visited_edges']}/51 edges visited; planted square halts in M0"
     )
 
-  # The 23- and 22-state Brocard machines have the same round layout.
-  for spec, verify_rounds in ((BROCARD_23, verify_brocard_23), (BROCARD_22, verify_brocard_22)):
+  # The 23-, 22- and 21-state Brocard machines have the same round layout.
+  for spec, verify_rounds in (
+      (BROCARD_23, verify_brocard_23),
+      (BROCARD_22, verify_brocard_22),
+      (BROCARD_21, verify_brocard_21),
+  ):
     machine_id = spec["id"]
     table_path = f"{spec['path']}/machine.txt"
     raw_table = (ROOT / table_path).read_bytes()
