@@ -567,7 +567,6 @@ public import BusyBeaver.BB25.Accelerations.FixedArityReduction.M_1RB3RBHHH3LA1R
 -- BB(2, 5) SegmentedReduction proofs
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA
-public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH
@@ -599,6 +598,7 @@ public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH4LB1RA4RA
 public import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB
 
 -- BB(2, 5) NonHalt proofs
+public import BusyBeaver.BB25.NonHalt.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
 public import BusyBeaver.BB25.NonHalt.M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH
 
 
