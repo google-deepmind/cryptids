@@ -1,6 +1,6 @@
 # Segmented Half-Tape Reductions (`BB(2, 5)` `SegmentedReduction/`)
 
-This directory formalizes **`32` `BB(2, 5)` potential cryptids** whose blank-tape trajectories
+This directory formalizes **`31` `BB(2, 5)` potential cryptids** whose blank-tape trajectories
 enter closed dynamic schemas over partitioned `≤ 3`-region half-tapes (`IsClosedSegmentedSystem`,
 `HasSegmentedReduction`) built from register, word-run, finite-word, and bounded-gadget regions in
 [`BusyBeaver/Defs/Segmented.lean`](../../../Defs/Segmented.lean).
@@ -8,16 +8,15 @@ enter closed dynamic schemas over partitioned `≤ 3`-region half-tapes (`IsClos
 This includes [*Bonus Cryptid*](./M_1RB3RBHHH3LA1RA_2LA3RA4LB0LB1LB.lean) (Holdout `#29`, the
 1-cell neighbor of *Hydra* analyzed by Daniel Yuan in May 2024 on
 [Wiki: `Bonus_Cryptid`](https://wiki.bbchallenge.org/wiki/Bonus_Cryptid)), for which we formalize an
-unconditional `HasSegmentedReduction` closure, together with `31` novel segmented reductions across the
+unconditional `HasSegmentedReduction` closure, together with `30` novel segmented reductions across the
 canonical 37-holdout list (including the exact conjugate pairs `#16`/`#28` and `#19`/`#23`).
 
-## Machines (32 Total: 1 Wiki, 31 Ours)
+## Machines (31 Total: 1 Wiki, 30 Ours)
 
 | Machine (`bbchallenge` RLE) | Holdout | Origin | Proved Properties | Notes | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | `1RB2LA0RB0LB3LB_2LA4RB3RA0RA---` | `#16` | Ours (Novel) | `HasSegmentedReduction` | Exact conjugate of `#28` (`1RB3LB4LA0LB---_2LA0LA1RB0RA3RA`) | [`M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH.lean`](./M_1RB2LA0RB0LB3LB_2LA4RB3RA0RAHHH.lean) |
 | `1RB2LA0RB4LB1RA_1LA3RA1RA---0LA` | `#33` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA.lean`](./M_1RB2LA0RB4LB1RA_1LA3RA1RAHHH0LA.lean) |
-| `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` | `#36` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.lean`](./M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.lean) |
 | `1RB2LA3LA4RA1LA_0LA3LB3RB1RB---` | `#37` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH.lean`](./M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH.lean) |
 | `1RB2LA4LA1RA1LA_2LB3RB4RB---2RA` | `#11` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA.lean`](./M_1RB2LA4LA1RA1LA_2LB3RB4RBHHH2RA.lean) |
 | `1RB2LA4RA1LA3LA_0LA2RB3RB2LB---` | `#34` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH.lean`](./M_1RB2LA4RA1LA3LA_0LA2RB3RB2LBHHH.lean) |
@@ -48,11 +47,13 @@ canonical 37-holdout list (including the exact conjugate pairs `#16`/`#28` and `
 | `1RB---4LB1RA4RA_2LB2LA3RA4LB0RB` | `#01` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB.lean`](./M_1RBHHH4LB1RA4RA_2LB2LA3RA4LB0RB.lean) |
 | `1RB---4RB2RB4LA_2LB3LA3LB0RA0RB` | `#09` | Ours (Novel) | `HasSegmentedReduction` | Potential cryptid (≤ 3-region segmented tape schema) | [`M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB.lean`](./M_1RBHHH4RB2RB4LA_2LB3LA3LB0RA0RB.lean) |
 
-## Lifts (`1` resolved machine)
+## Lifts (`2` resolved machines)
 
-The holdout below also has a formal `SegmentedReduction` schema and has been lifted to an
-unconditional `IsNotHalt` certificate in [`../../NonHalt/`](../../NonHalt/):
+The holdouts below have unconditional `IsNotHalt` certificates in
+[`../../NonHalt/`](../../NonHalt/). The standalone proof for `#36` replaces its earlier
+`HasSegmentedReduction` entry.
 
 | Machine (`bbchallenge` RLE) | Holdout | Status | Lift Type | Community Reference | Proof File |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | `1RB2LB3LA0RA1LB_2LA4RA3RB3LA---` | `#25` | `IsNotHalt` | Direct&nbsp;(acceleration) | Analyzed by `@nerdyjoe` | [`M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH.lean`](../../NonHalt/M_1RB2LB3LA0RA1LB_2LA4RA3RB3LAHHH.lean) |
+| `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` | `#36` | `IsNotHalt` | Standalone | — | [`M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.lean`](../../NonHalt/M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.lean) |

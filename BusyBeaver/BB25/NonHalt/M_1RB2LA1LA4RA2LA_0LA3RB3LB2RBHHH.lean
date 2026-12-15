@@ -5,10 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import BusyBeaver.Bridge
-import BusyBeaver.BB25.Accelerations.SegmentedReduction.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.Proof
+import BusyBeaver.BB25.NonHalt.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH.Proof
 
 /-!
-# Busy Beaver Machine `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` — `HasSegmentedReduction`
+# Busy Beaver Machine `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` — `IsNotHalt`
 -/
 
 @[expose] public section
@@ -29,8 +29,8 @@ private theorem target_eq_target_tm : target = target_tm := by
   funext q s
   fin_cases q <;> fin_cases s <;> rfl
 
-/-- `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` admits a verified `HasSegmentedReduction`. -/
-theorem has_segmented_reduction : HasSegmentedReduction target :=
-  target_eq_target_tm ▸ has_segmented_reduction_tm
+/-- `1RB2LA1LA4RA2LA_0LA3RB3LB2RB---` does not halt from the blank tape. -/
+theorem is_not_halt : IsNotHalt target :=
+  target_eq_target_tm ▸ is_does_not_halt
 
 end BusyBeaver.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH

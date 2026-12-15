@@ -18025,7 +18025,7 @@ def machine : ConjectureMachines.Machine 2 5 :=
 abbrev target : Machine (Fin 5) (Fin 2) :=
   machine.toBB
 
-theorem has_segmented_reduction : HasSegmentedReduction target := by sorry
+theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB2LA1LA4RA2LA_0LA3RB3LB2RBHHH
 
 namespace BusyBeaver.M_1RB2LA3LA4RA1LA_0LA3LB3RB1RBHHH
