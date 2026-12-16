@@ -1,14 +1,16 @@
 # ZF Set Theory Consistency Machine (`393 -> 380` States)
 
 * **Domain:** `zf` (2-symbol deterministic Turing machine halting if and only if Zermelo-Fraenkel set theory is inconsistent, starting from Andrew Wade's 2026 393-state machine [`baselines/tables/zf_393.txt`](../../baselines/tables/zf_393.txt))
-* **State Reduction:** `393 -> 380` states (`-13` states, `-3.31%`; reducing `785` non-halting transitions to `759` non-halting transitions)
+* **State Reduction:** `393 -> 380` states (`-13` states, `-3.31%`; reducing `784` non-halting transitions to `758` non-halting transitions)
 * **Runtime Steps:** `+0.0930%` step overhead at `1,000,000` baseline steps (`1,000,930` candidate steps vs. `1,000,000` baseline steps, `1.000930x`; `+0.1581%` / `1.001581x` at `10,000,000` baseline steps with `10,015,814` candidate steps, preserving 100% bit-exact tape equality after every macro-step)
 * **Machine SHA-256:** `c3b8b166f41bd731e6de552a0f9cf7bfa15938fa5165cb4ccd19ead3206b8784` ([`machine.txt`](machine.txt))
 * **Formal Equivalence Proof:** [`Cryptids/Zf380.lean`](../../Cryptids/Zf380.lean) (Lean 4 kernel, standard axioms `{propext, Classical.choice, Quot.sound}`)
 
 ## Mathematical Mechanism
 
-This reduction eliminates `13` states (`65, 68, 266, 278, 322, 335, 341, 353, 359, 361, 379, 387, 389`) from the 393-state baseline (`785` non-halting transitions -> `759` non-halting transitions) by combining an exact 39,753-step bootstrap execution with a 5-cell local sliding-window invariant `validState(q, l2, l1, l0, h, r0)` and non-destructive leftward head-bounce excursions (`Reaches₁`).
+Each two-symbol table has two halting cells (`---`). Counting only cells with a successor state gives `2 × 393 − 2 = 784` and `2 × 380 − 2 = 758` non-halting transitions.
+
+This reduction eliminates `13` states (`65, 68, 266, 278, 322, 335, 341, 353, 359, 361, 379, 387, 389`) from the 393-state baseline (`784` non-halting transitions -> `758` non-halting transitions) by combining an exact 39,753-step bootstrap execution with a 5-cell local sliding-window invariant `validState(q, l2, l1, l0, h, r0)` and non-destructive leftward head-bounce excursions (`Reaches₁`).
 
 1. **Exact Bootstrap Synchronization (`init -> step 39,753`):**
    - States `0..4` and `68` (mapped to `65` in `zf_380`) initialize the tape from the blank initial configuration `init` without entering any merged states.
