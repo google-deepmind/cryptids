@@ -71,7 +71,11 @@ def verify_manifest(repo_root: pathlib.Path, manifest_path: pathlib.Path) -> boo
         print(f"ERROR: Failed to parse manifest JSON: {e}", file=sys.stderr)
         return False
 
-    manifest_files = manifest.get("files", {})
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict):
+        print("ERROR: Expected a manifest object with a files object.", file=sys.stderr)
+        return False
+
+    manifest_files = manifest["files"]
     all_ok = True
 
     for rel_path in CORE_FILES:
