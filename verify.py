@@ -32,16 +32,16 @@ It independently:
 3. Cross-checks the mathematical reduction invariants directly on the
    transition tables (`goldbach_21` table embedding in
    `Cryptids/Goldbach21.lean`, `zf_380` boot + outer-loop checkpoint
-   equivalence against `zf_393`, and `riemann_104` boot + `main().0` stage
-   equivalence against `riemann_120`).
+   equivalence against `zf_393`, and `riemann_104` bootstrap and
+   subsequent visits to state 19).
 4. Runs concrete blank-tape Turing machine simulations (`--steps`, default
    250,000 steps per machine) and verifies:
    - Goldbach (25 vs 21 states): 1-to-1 lockstep agreement on even stages
      `2w + 4` across all outer-loop stage checkpoints.
    - ZF (393 vs 380 states): identical bootstrap tape at `t = 39,753` and
      bit-exact tape agreement at every post-boot outer-loop checkpoint.
-   - Riemann (120 vs 104 states): 9,037-step self-bootstrap to `rhRootCfg`
-     (`state 19`) and >1,000 post-boot root register-machine dispatches.
+   - Riemann (104 states): 9,037-step self-bootstrap to `rhRootCfg`
+     (`state 19`) and at least 1,000 further visits to state 19.
    - Riemann (95 states): exact 3,634-step bootstrap, including the entire tape.
    - Erdos (15 states): at every stage the tape holds the base-3 digits of
      `2^k` and the count of powers without a digit 2 (`Cryptids/ErdosTernary15.lean`).
@@ -1255,7 +1255,7 @@ def verify_zf_157(machine: Machine, steps: int) -> dict[str, object]:
 def verify_riemann_104_simulation(
     ref_machine: Machine, cand_machine: Machine, steps: int
 ) -> dict[str, object]:
-  """Verifies Cryptids/Riemann104.lean and simulates riemann_104 through its 9,037-step bootstrap to rhRootCfg (`state 19`) and post-boot register-machine instructions."""
+  """Checks the theorem text and counts state 19 visits after bootstrap."""
   assert ref_machine.states == 120 and cand_machine.states == 104
   proof_text = (ROOT / "Cryptids/Riemann104.lean").read_text(encoding="utf-8")
   assert (
@@ -1285,7 +1285,7 @@ def verify_riemann_104_simulation(
           state == 19 and head == -7 and len(tape) == 19
       ), f"Unexpected riemann_104 boot state at t=9037: q={state}, head={head}"
       boot_verified = True
-    if step >= 9037 and state == 19:
+    elif boot_verified and state == 19:
       root_dispatches += 1
 
   assert boot_verified, "riemann_104 did not reach step 9037 bootstrap"
