@@ -3955,6 +3955,11 @@ def run_verification(
     steps: int = 250_000, verbose: bool = True
 ) -> dict[str, object]:
   """Runs all first-principles baseline, candidate, and simulation verifications."""
+  if not __debug__:
+    raise RuntimeError(
+        "Verification requires assertions. Run Python without -O or -OO"
+        " and unset PYTHONOPTIMIZE."
+    )
   t0 = time.perf_counter()
   report: dict[str, object] = {
       "baselines": {},
