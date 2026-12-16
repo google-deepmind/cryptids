@@ -19,6 +19,7 @@
     "ConjectureMachines.WeakCollatz17.candidate_fewer_states",
     "ConjectureMachines.WeakCollatz16.candidate_fewer_states",
     "ConjectureMachines.WeakCollatz15.candidate_fewer_states",
+    "ConjectureMachines.WeakCollatz13.candidate_fewer_states",
     "ConjectureMachines.Lemoine24.candidate_fewer_states",
     "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
     "ConjectureMachines.Zf157.candidate_fewer_states",

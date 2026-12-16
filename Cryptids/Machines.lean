@@ -377,6 +377,11 @@ def weakCollatz15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "artifacts/weak_collatz_15/machine.txt"
 /-- 15-state Weak Collatz candidate. -/
 def weakCollatz15 : Machine 15 2 := Machine.ofRows weakCollatz15Rows
+/-- Rows of `weakCollatz13`. -/
+def weakCollatz13Rows : List (List (Option (Fin 2 × Dir × Fin 13))) :=
+  load_machine_rows% "artifacts/weak_collatz_13/machine.txt"
+/-- 13-state Weak Collatz candidate. -/
+def weakCollatz13 : Machine 13 2 := Machine.ofRows weakCollatz13Rows
 /-- Rows of `legendre21`. -/
 def legendre21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/legendre_21/machine.txt"

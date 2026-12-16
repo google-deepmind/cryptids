@@ -49,6 +49,8 @@ public import Cryptids.WeakCollatz16
 public import Cryptids.Semantics.WeakCollatz16
 public import Cryptids.WeakCollatz15
 public import Cryptids.Semantics.WeakCollatz15
+public import Cryptids.WeakCollatz13
+public import Cryptids.Semantics.WeakCollatz13
 public import Cryptids.Legendre21
 public import Cryptids.Semantics.Legendre21
 public import Cryptids.Kurepa19
@@ -81,7 +83,7 @@ This library formalizes record smaller 2-symbol Turing machines for **Goldbach's
 Hypothesis** (`120 → 104 → 95 → 80` states), **Erdős's ternary conjecture** (`15 → 14` states),
 **Brocard's problem** (`27 → 26 → 23 → 22` states, with machines `brocard_27`, `brocard_26`,
 `brocard_23`, and `brocard_22`),
-and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15` states), 21- and
+and **Tao's Weak Collatz Conjecture** (`124 → 75 → 41 → 27 → 17 → 16 → 15 → 13` states), 21- and
 20-state machines for **Legendre's conjecture** (`legendre_21`, `legendre_20`), 19- and 18-state
 machines for **Kurepa's left factorial conjecture** (`kurepa_19`, `kurepa_18`), 22- and 21-state
 machines for **Oppermann's conjecture** (`oppermann_22`, `oppermann_21`), 25- and 24-state
@@ -195,6 +197,9 @@ linking every machine's blank-tape halting problem to Mathlib's statements:
   6-step boot, `29/29` active cells visited by step `93`), with constructive
   `Halts candidate ↔ Halts reference` (`candidate_equivalent`), cycle and Böhm–Sontacchi
   equivalences, and `halts_candidate_iff_not_weakCollatz`.
+- `Cryptids.WeakCollatz13`, `Cryptids.Semantics.WeakCollatz13` — A 13-state machine that
+  stores `n - 2` and searches cycle maxima `8, 14, 20, ...`. The reduction from
+  15 states and the cycle and Böhm–Sontacchi equivalences are constructive.
 - `Cryptids.Legendre21`, `Cryptids.Semantics.Legendre21` — A 21-state machine for Legendre's
   conjecture (`legendre21`), built on the primality test of `goldbach_21`, with constructive
   proofs of `Halts legendre21 ↔ ∃ n, 1 ≤ n ∧ EmptyInterval n` and
