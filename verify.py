@@ -1065,19 +1065,20 @@ def verify_goldbach_proof_tables(
       return 24
     return q + 2
 
+  assert len({embed(q) for q in range(21)}) == 21, "Goldbach embedding is not injective"
   for q in range(21):
     eq = embed(q)
     for s in (0, 1):
       expected_ed = edited_machine.table[eq][s]
       cand_tr = cand_machine.table[q][s]
       if expected_ed is None:
-        assert cand_tr is None, f"Expected halt at ({q}, {s})"
+        assert cand_tr is None, f"Expected halt at candidate ({q}, {s})"
       else:
-        assert cand_tr is not None
+        assert cand_tr is not None, f"Unexpected halt at candidate ({q}, {s})"
         assert (
             cand_tr.write == expected_ed.write
             and cand_tr.direction == expected_ed.direction
-        )
+        ), f"Goldbach write or direction mismatch: ({q}, {s}) -> ({eq}, {s})"
         assert embed(cand_tr.next_state) == expected_ed.next_state, (
             f"Goldbach embed mismatch at ({q}, {s}):"
             f" embed({cand_tr.next_state}) != {expected_ed.next_state}"
@@ -4160,7 +4161,7 @@ def run_verification(
   if verbose:
     print(
         "[PASS] Goldbach 21 Cryptids/Goldbach21.lean table cross-check: all 42"
-        " candidate + 50 edited cells match"
+        " candidate cells match their images in edited"
     )
 
   zf_sim = verify_zf_380_simulation(
