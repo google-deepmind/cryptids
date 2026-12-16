@@ -16,8 +16,8 @@ project:
     erdos_ternary_14), Brocard's problem (27 -> 26 -> 23 -> 22 states: brocard_27,
     November 2026, its 26-state compression brocard_26, and the 23- and 22-state
     machines brocard_23 and brocard_22), Tao's Weak Collatz Conjecture
-    (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
-    weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
+    (75 -> 41 -> 27 -> 17 -> 16 -> 15 -> 13 states: weak_collatz_75, weak_collatz_41,
+    weak_collatz_27, weak_collatz_17, weak_collatz_16, weak_collatz_15, and weak_collatz_13),
     Legendre's conjecture (new 21- and 20-state machines legendre_21 and
     legendre_20, November and December 2026),
     Kurepa's left factorial conjecture (19 -> 18 states: a new 19-state machine
@@ -365,6 +365,25 @@ sources:
       weak_collatz_15 (16 -> 15 states), with constructive Lean 4 halting
       equivalences to nontrivial Terras cycles and the Böhm-Sontacchi (1978)
       Diophantine cycle equation.
+  - title: "14-state Weak Collatz machine (tinycryptids)"
+    authors:
+      - "Charlie Reams"
+    id: "https://github.com/calr3/tinycryptids/tree/3450861bde630a0be941a7f2789e78f0d58f6c82/weakcollatz"
+    type: "web post"
+    relationship: "background"
+    note: >-
+      The unary encoding and marker operations inspired weak_collatz_13.
+  - title: "13-state Weak Collatz Turing machine (weak_collatz_13)"
+    authors:
+      - "Tomasz Polaczyk"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Developed with GPT-6.3-Astra. The machine stores n - 2 and searches
+      candidate cycle maxima 8, 14, 20, ...
+      Lean proves blank-tape halting equivalence with weak_collatz_15 constructively
+      through nontrivial positive cycle existence (Cryptids/WeakCollatz13.lean,
+      Cryptids/Semantics/WeakCollatz13.lean).
   - title: "Legendre's conjecture (busybeaver, problems/legendre)"
     authors:
       - "Joseph Jabbour"
@@ -591,23 +610,24 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all twenty candidate_fewer_states theorems, and syntactic
+    PAProvable), all twenty-one candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). Nineteen
+    zero axioms ([], audited via comparator/zero_axioms.json). Twenty
     state-reduction halting equivalences (goldbach_21, goldbach_19, zf_380, zf_173,
     riemann_104, riemann_95, riemann_80, erdos_ternary_14, brocard_26, brocard_23, brocard_22,
     kurepa_18, weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
-    weak_collatz_15, lemoine_24, catalan_mersenne_16), all four ZF machine-to-proof-search equivalences (zf_393,
-    zf_380, zf_173, zf_432), Sigma_1^0 PA standard-model adequacy, the brocard_27,
-    brocard_26, brocard_23, and brocard_22 square equivalences, the weak_collatz_75,
-    weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16, and
-    weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
+    weak_collatz_15, weak_collatz_13, lemoine_24, catalan_mersenne_16), all four
+    ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_173, zf_432),
+    Sigma_1^0 PA standard-model adequacy, the brocard_27, brocard_26,
+    brocard_23, and brocard_22 square equivalences, the weak_collatz_75,
+    weak_collatz_41, weak_collatz_27, weak_collatz_17, weak_collatz_16,
+    weak_collatz_15, and weak_collatz_13 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences,
     the legendre_21 gap equivalence, the kurepa_19 and kurepa_18 divisibility
     equivalences, the
     oppermann_22 gap equivalence, the legendre_20 and oppermann_21 gap
     equivalences, the lemoine_25 and lemoine_24 counterexample equivalences, the
     catalan_mersenne_18 and catalan_mersenne_16 composite equivalences, and the odd_perfect_24 divisor-sum
-    equivalence (72 theorems total) are proved constructively using at most
+    equivalence (76 theorems total) are proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
     the zf_157, zf_173, zf_380, and zf_393 halting equivalences (PAProvable,
@@ -633,9 +653,9 @@ status:
     with Markov's Principle. The 22-state machine brocard_22 is constructively
     halting-equivalent to brocard_23 and satisfies the same square equivalence
     (Cryptids/Brocard22.lean, Cryptids/Semantics/Brocard22.lean). The
-    75-state, 41-state, 27-state, 17-state, 16-state, and 15-state Weak Collatz
+    75-state, 41-state, 27-state, 17-state, 16-state, 15-state, and 13-state Weak Collatz
     machines (weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
-    weak_collatz_16, weak_collatz_15) constructively satisfy halting equivalence
+    weak_collatz_16, weak_collatz_15, weak_collatz_13) constructively satisfy halting equivalence
     with nontrivial Terras cycles and the Böhm-Sontacchi Diophantine cycle
     equation, and Halts M <-> ¬ WeakCollatzConjecture with Markov's Principle.
     The 21-state machine legendre_21 satisfies Halts legendre21 <-> ∃ n, 1 ≤ n ∧
@@ -1154,6 +1174,31 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/weak_collatz_15.json"
+    - declaration: "ConjectureMachines.WeakCollatz13.candidate_fewer_states"
+      file: "Cryptids/WeakCollatz13.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.WeakCollatz13.candidate_equivalent"
+      file: "Cryptids/WeakCollatz13.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/weak_collatz_13_reduction.json"
+    - declaration: "ConjectureMachines.WeakCollatz13.Semantics.halts_candidate_iff_exists_cycle"
+      file: "Cryptids/Semantics/WeakCollatz13.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.WeakCollatz13.Semantics.halts_candidate_iff_bohmSontacchi"
+      file: "Cryptids/Semantics/WeakCollatz13.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.WeakCollatz13.Semantics.halts_candidate_iff_not_weakCollatz"
+      file: "Cryptids/Semantics/WeakCollatz13.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/weak_collatz_13.json"
     - declaration: "ConjectureMachines.Legendre21.halts_legendre21_iff_exists_gap"
       file: "Cryptids/Semantics/Legendre21.lean"
       sorry_count: 0
@@ -1371,6 +1416,8 @@ automation:
     Alex Gu obtained brocard_22 and its Lean proofs with an internal agent harness using GPT-6.2-Astra,
     and the 157-state ZF consistency machine zf_157 and its Lean 4 / PA formalization with an
     internal agent harness using GPT-6.3-Astra and Claude Fable 5.2.
+    Tomasz Polaczyk developed weak_collatz_13 and its Lean proofs with
+    GPT-6.3-Astra, building on Charlie Reams's 14-state binary design.
     The odd_perfect_24 machine was found by GPT 6.2 Astra and published by Pascal Ochem;
     its proofs here were written by Daniel Veljjanoski with Claude (Anthropic) as assistant.
 
@@ -1719,6 +1766,18 @@ alignment:
     - source: "weak_collatz_15 <-> ¬ WeakCollatzConjecture"
       lean: "ConjectureMachines.WeakCollatz15.Semantics.halts_candidate_iff_not_weakCollatz"
       module: "Cryptids.Semantics.WeakCollatz15"
+      status: "proved"
+    - source: "weak_collatz_13 < weak_collatz_15 state reduction"
+      lean: "ConjectureMachines.WeakCollatz13.candidate_fewer_states"
+      module: "Cryptids.WeakCollatz13"
+      status: "proved"
+    - source: "weak_collatz_13 <-> weak_collatz_15 halting equivalence"
+      lean: "ConjectureMachines.WeakCollatz13.candidate_equivalent"
+      module: "Cryptids.WeakCollatz13"
+      status: "proved"
+    - source: "weak_collatz_13 <-> ¬ WeakCollatzConjecture"
+      lean: "ConjectureMachines.WeakCollatz13.Semantics.halts_candidate_iff_not_weakCollatz"
+      module: "Cryptids.Semantics.WeakCollatz13"
       status: "proved"
     - source: "legendre_21 <-> ∃ n ≥ 1, no IsPrime x with n * n < x < (n + 1) * (n + 1)"
       lean: "ConjectureMachines.Legendre21.halts_legendre21_iff"

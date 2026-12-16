@@ -56,6 +56,9 @@ It independently:
      (`Ea` entered from `L3`) the tape holds `m` cells of `N`, `m!/8` cells of the template,
      `m * m!/8` copies, and the counter after `(m+1)!/8` pushes (`Cryptids/Brocard23.lean` and `Cryptids/Brocard22.lean`);
      from a prepared tape a triangular block with a multiple of `4` template cells halts in `E3`.
+   - Weak Collatz (13 states): the 19-step boot and subsequent blank-tape
+     checkpoints match the shortcut map. Prepared inputs exercise both
+     restarts and the unique halt at state 11 reading 0.
    - Legendre (21 states): the first test events are at steps 14 and 17, and at every test
      event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
      `Cryptids/Legendre21.lean`; from a prepared tape an interval in which no prime was
@@ -460,6 +463,23 @@ CANDIDATES = [
         ),
         "table_file_sha256": (
             "123e838a700c39e5f7dd59ef1d9b88a504fb4868b071ca0ac58b531b4494a3ec"
+        ),
+    },
+    {
+        "id": "weak_collatz_13",
+        "instance": "weak_collatz_15",
+        "path": "artifacts/weak_collatz_13",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "weakCollatz13",
+        "proof_path": "Cryptids/WeakCollatz13.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 13,
+        "baseline_states": 15,
+        "machine_sha256": (
+            "3caf6b900dbba6551a071d6e9bec066435d7909af4cfeeac8044f74f36b0c688"
+        ),
+        "table_file_sha256": (
+            "3caf6b900dbba6551a071d6e9bec066435d7909af4cfeeac8044f74f36b0c688"
         ),
     },
     {
@@ -2440,6 +2460,139 @@ def verify_weak_collatz_15(machine: Machine, steps: int) -> dict[str, object]:
   }
 
 
+def verify_weak_collatz_13(machine: Machine, steps: int) -> dict[str, object]:
+  """Check shifted checkpoints against Collatz arithmetic in original coordinates."""
+  assert (machine.states, machine.symbols) == (13, 2)
+  assert steps >= 19
+  table = machine.table
+  defined = {
+      (q, b) for q, row in enumerate(table) for b, tr in enumerate(row) if tr is not None
+  }
+  assert len(defined) == 25 and table[11][0] is None
+
+  def instruction(tr: Transition | None) -> str:
+    if tr is None:
+      return "---"
+    assert tr.next_state is not None
+    return f"{tr.write}{'R' if tr.direction == 1 else 'L'}{chr(65 + tr.next_state)}"
+
+  compact = "_".join("".join(map(instruction, row)) for row in table)
+  assert compact == (
+      "1RB1LA_0RI0RC_1LD1RC_1LM0LA_1LK0LF_1LG1LF_0RB0RH_"
+      "1RI1RH_1LK1RE_0RB1LJ_1LL1LK_---1LA_1LA0LJ"
+  )
+
+  def canonical(m: int, v: int, origin: int = 0) -> set[int]:
+    assert m >= 6 and m % 6 == 0 and 1 <= v < m
+    return set(range(origin, origin + m - 1)) - {origin + v - 1}
+
+  def checkpoint(tape: set[int], head: int) -> tuple[int, int] | None:
+    # The number of ones determines the width even if the last cell is the hole.
+    m = len(tape) + 2
+    if m < 6 or m % 6 or any(p < head or p >= head + m - 1 for p in tape):
+      return None
+    hole = next(p for p in range(head, head + m - 1) if p not in tape)
+    return m, hole - head + 1
+
+  def expected(m: int, v: int, origin: int) -> tuple[int, int, int] | None:
+    n = v + 2
+    result = n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+    if n == 4 or result > m + 2:
+      return m + 6, (m + 6) // 2 - 1, origin - (3 if n == 4 else 2)
+    if result == m + 2:
+      return None
+    return m, result - 2, origin
+
+  def execute(state: int, head: int, tape: set[int], budget: int, visited: set[tuple[int, int]]):
+    """Update tape in place and stop at the next complete B checkpoint or L/0."""
+    for count in range(budget + 1):
+      bit = int(head in tape)
+      tr = table[state][bit]
+      if tr is None:
+        visited.add((state, bit))
+        return "halt", count, head, None
+      if count and state == 1:
+        point = checkpoint(tape, head)
+        if point is not None:
+          return "checkpoint", count, head, point
+      if count == budget:
+        return "timeout", count, head, None
+      visited.add((state, bit))
+      assert tr.next_state is not None
+      if tr.write:
+        tape.add(head)
+      else:
+        tape.discard(head)
+      head += tr.direction
+      state = tr.next_state
+
+  # Exercise the actual blank run separately from the prepared tapes.
+  tape, head, state = set(), 0, 0
+  visited = set()
+  elapsed = checkpoints = 0
+  target = (6, 2, -1)
+  last = boot = None
+  while elapsed < steps:
+    kind, count, head, point = execute(state, head, tape, steps - elapsed, visited)
+    elapsed += count
+    if kind == "timeout":
+      break
+    assert kind == "checkpoint" and point is not None, (elapsed, kind, target)
+    assert target is not None, (elapsed, point, head)
+    assert (*point, head) == target and tape == canonical(*target), (elapsed, point, head)
+    if not checkpoints:
+      assert elapsed == 19 and tape == {-1, 1, 2, 3}
+      boot = dict(kind=kind, steps=elapsed, state=1, head=head, M=6, v=2, ones=sorted(tape))
+    checkpoints += 1
+    last, state = point, 1
+    target = expected(*point, head)
+  assert boot is not None
+  if steps >= 180:
+    assert visited == defined, f"weak_collatz_13 missing transitions: {defined - visited}"
+  if steps == 250_000:
+    assert checkpoints == 158 and last == (132, 99)
+
+  # Check every legal input through M=180 and edge cases for larger bounds.
+  edges = (186, 240, 300, 480, 600)
+  cases = {(m, v) for m in range(6, 181, 6) for v in range(1, m)}
+  for m in edges:
+    for v in (1, 2, 3, 4, m // 2 - 1, m // 2, m // 2 + 1,
+              2 * m // 3 - 3, 2 * m // 3 - 2, 2 * m // 3 - 1,
+              2 * m // 3, 2 * m // 3 + 1, m - 3, m - 2, m - 1):
+      cases.add((m, v))
+  examples = {(12, 8): (40, 0), (12, 2): (299, -3), (12, 11): (396, -2), (6, 3): (21, -1)}
+  prepared = set()
+  transitions = halts = 0
+  for m, v in sorted(cases):
+    tape = canonical(m, v)
+    kind, count, head, point = execute(1, 0, tape, 500 + 16 * m * m, prepared)
+    target = expected(m, v, 0)
+    if target is None:
+      # K fills the hole and L reads the blank just left of the block.
+      assert kind == "halt" and head == -1 and tape == set(range(m)), (m, v, kind, head)
+      halts += 1
+    else:
+      assert kind == "checkpoint" and point is not None, (m, v, kind)
+      assert (*point, head) == target, (m, v, point, head, target)
+      assert tape == canonical(*target), (m, v, target)
+    if (m, v) in examples:
+      assert (count, head) == examples[m, v], (m, v, count, head)
+    transitions += count
+  assert (len(cases), halts, transitions) == (2835, 35, 29_236_362)
+  assert (11, 0) in prepared
+  return {
+      "compact": compact, "working_states": machine.states, "symbols": machine.symbols,
+      "defined_transitions": len(defined), "halt_entry": [11, 0],
+      "halt_convention": "undefined entry; no write, move or counted instruction",
+      "exhaustive_max_M": 180, "extra_edge_bounds": list(edges), "prepared_cases": len(cases),
+      "prepared_equality_halts": halts, "prepared_defined_instructions": transitions,
+      "active_transitions_visited": len(visited),
+      "inspected_entries": sorted(chr(65 + q) + str(b) for q, b in visited | prepared),
+      "blank_boot": boot,
+      "blank_run": dict(steps=elapsed, checkpoints_verified=checkpoints, last_checkpoint=last),
+  }
+
+
 def verify_brocard_23(machine: Machine, steps: int) -> dict[str, object]:
   return verify_brocard_rounds(machine, steps, BROCARD_23, (12, 29, 50, 456, 9_350))
 
@@ -4412,6 +4565,16 @@ def run_verification(
         f" boot at t=6 + {wc15_sim['checkpoints_verified']} Terras checkpoints"
         f" verified (up to x = {wc15_sim['last_x']}, {wc15_sim['active_transitions_visited']}/29"
         " transitions visited); planted cycles halt in state 14"
+    )
+
+  wc13_sim = verify_weak_collatz_13(cand_machines["weak_collatz_13"], steps)
+  report["simulations"]["weak_collatz_13"] = wc13_sim
+  if verbose:
+    print(
+        f"[PASS] Weak Collatz 13: 19-step blank boot + {wc13_sim['prepared_cases']}"
+        f" prepared cases + {wc13_sim['blank_run']['checkpoints_verified']} blank checkpoints;"
+        f" {wc13_sim['active_transitions_visited']}/25 defined transitions visited;"
+        " unique undefined halt entry 11/0"
     )
 
   # Legendre: table, SHA-256, Lean definitions, and simulation.

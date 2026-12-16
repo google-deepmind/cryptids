@@ -21,7 +21,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
 - **Zero-axiom gate (`comparator/zero_axioms.json`; `permitted_axioms = []`):**
   Specification definitions (`ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`,
   `reference`, `PAProvable`) are quotient-free and axiom-free (`ListBlank` stores a canonical
-  blank-trimmed `List Γ`), and all twenty `candidate_fewer_states` theorems together with
+  blank-trimmed `List Γ`), and all twenty-one `candidate_fewer_states` theorems together with
   syntactic `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
 - **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`,
   `goldbach_19_reduction.json`, `zf_380.json`, `zf_173_constructive.json`, `riemann_104.json`,
@@ -30,12 +30,13 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `weak_collatz_41_reduction.json`,
   `weak_collatz_27_reduction.json`,
   `weak_collatz_17_reduction.json`, `weak_collatz_16_reduction.json`,
-  `weak_collatz_15_reduction.json`, `lemoine_24_reduction.json`;
+  `weak_collatz_15_reduction.json`, `weak_collatz_13_reduction.json`,
+  `lemoine_24_reduction.json`, `catalan_mersenne_16_reduction.json`;
   `permitted_axioms = ["propext", "Quot.sound"]`):**
-  Nineteen state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
+  Twenty state reductions (`Goldbach21`, `Goldbach19`, `Zf380`, `Zf173`, `Riemann104`,
   `Riemann95`, `Riemann80`, `ErdosTernary14`, `Brocard26`, `Brocard23`, `Brocard22`, `Kurepa18`,
   `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`,
-  `Lemoine24`, `CatalanMersenne16`), all ZF
+  `WeakCollatz13`, `Lemoine24`, `CatalanMersenne16`), all ZF
   machine-to-proof-search equivalences
   (`Zf393.halts_zf393_iff_zfInconsistent`, `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
   `Zf173.Semantics.halts_candidate_iff_zfInconsistent`,
@@ -48,9 +49,9 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   `Brocard23.Semantics.halts_candidate_iff_exists_square`, and
   `Brocard22.Semantics.halts_candidate_iff_exists_square`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
-  and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
-  equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` and `kurepa_18`
-  equivalences `Kurepa19.halts_kurepa19_iff_exists_dvd` and
+  `weak_collatz_15`, and `weak_collatz_13` cycle and Böhm–Sontacchi Diophantine equivalences,
+  the `legendre_21` equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19`
+  and `kurepa_18` equivalences `Kurepa19.halts_kurepa19_iff_exists_dvd` and
   `Kurepa18.Semantics.halts_candidate_iff_exists_dvd`, the `oppermann_22` equivalence
   `Oppermann22.halts_oppermann22_iff_exists_gap`, the `legendre_20` and `oppermann_21`
   equivalences `Legendre20.halts_legendre20_iff_exists_gap` and
@@ -66,7 +67,7 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 123 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 128 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   the `zf_157` state reduction (`Zf157.candidate_equivalent`, proved through first-order `PA`),
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
@@ -74,9 +75,10 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   also uses Markov's Principle), the `brocard_27`, `brocard_26`, `brocard_23`, and `brocard_22`
   equivalences with `¬ BrocardConjecture`, the
   `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
-  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21` and
-  `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19` and `kurepa_18`
-  equivalences with `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21` equivalences with
+  `weak_collatz_15`, and `weak_collatz_13` equivalences with `¬ WeakCollatzConjecture`,
+  the `legendre_21` and `legendre_20` equivalences with `¬ LegendreConjecture`, the `kurepa_19`
+  and `kurepa_18` equivalences with `¬ KurepaConjecture`, the `oppermann_22` and `oppermann_21`
+  equivalences with
   `¬ OppermannConjecture`, the `lemoine_25` and `lemoine_24` equivalences with
   `¬ LemoineConjecture`, the
   `catalan_mersenne_18` equivalence with `¬ CatalanMersenneConjecture`, and the `odd_perfect_24`
@@ -433,6 +435,11 @@ def weakCollatz15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
   load_machine_rows% "artifacts/weak_collatz_15/machine.txt"
 /-- 15-state Weak Collatz candidate. -/
 def weakCollatz15 : Machine 15 2 := Machine.ofRows weakCollatz15Rows
+/-- Rows of `weakCollatz13`. -/
+def weakCollatz13Rows : List (List (Option (Fin 2 × Dir × Fin 13))) :=
+  load_machine_rows% "artifacts/weak_collatz_13/machine.txt"
+/-- 13-state Weak Collatz candidate. -/
+def weakCollatz13 : Machine 13 2 := Machine.ofRows weakCollatz13Rows
 /-- Rows of `legendre21`. -/
 def legendre21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
   load_machine_rows% "artifacts/legendre_21/machine.txt"
@@ -1431,6 +1438,28 @@ theorem halts_candidate_iff_not_weakCollatz :
     Halts candidate ↔ ¬ WeakCollatzConjecture := by sorry
 end Semantics
 end WeakCollatz15
+
+namespace WeakCollatz13
+/-- 15-state Weak Collatz reference machine (`weak_collatz_15`). -/
+abbrev reference : BundledMachine 2 := Machines.weakCollatz15.bundle
+/-- 13-state Weak Collatz candidate machine (`weak_collatz_13`). -/
+abbrev candidate : BundledMachine 2 := Machines.weakCollatz13.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_cycle :
+    Halts candidate ↔
+      ∃ x k : ℕ, 1 ≤ x ∧ 1 ≤ k ∧ terras^[k] x = x ∧ x ≠ 1 ∧ x ≠ 2 := by sorry
+theorem halts_candidate_iff_bohmSontacchi :
+    Halts candidate ↔
+      ∃ x n : ℕ, 3 ≤ x ∧ 1 ≤ n ∧
+        3 ^ (terrasParityWord n x).sum < 2 ^ n ∧
+        (2 ^ n - 3 ^ (terrasParityWord n x).sum) * x =
+          collatzCycleNum (terrasParityWord n x) := by sorry
+theorem halts_candidate_iff_not_weakCollatz :
+    Halts candidate ↔ ¬ WeakCollatzConjecture := by sorry
+end Semantics
+end WeakCollatz13
 
 namespace Legendre21
 /-- 21-state Legendre machine (`legendre_21`, Veljjanoski 2026). -/
