@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Lemoine23",
+  "theorem_names": [
+    "ConjectureMachines.Lemoine23.candidate_fewer_states",
+    "ConjectureMachines.Lemoine23.candidate_equivalent",
+    "ConjectureMachines.Lemoine23.Semantics.halts_candidate_iff_exists_counterexample",
+    "ConjectureMachines.Lemoine23.Semantics.halts_candidate_iff_not_lemoine"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
