@@ -407,6 +407,11 @@ def lemoine24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/lemoine_24/machine.txt"
 /-- 24-state Lemoine machine. -/
 def lemoine24 : Machine 24 2 := Machine.ofRows lemoine24Rows
+/-- Rows of `lemoine23`. -/
+def lemoine23Rows : List (List (Option (Fin 2 × Dir × Fin 23))) :=
+  load_machine_rows% "artifacts/lemoine_23/machine.txt"
+/-- 23-state Lemoine machine. -/
+def lemoine23 : Machine 23 2 := Machine.ofRows lemoine23Rows
 /-- Rows of `catalanMersenne18`. -/
 def catalanMersenne18Rows : List (List (Option (Fin 2 × Dir × Fin 18))) :=
   load_machine_rows% "artifacts/catalan_mersenne_18/machine.txt"
