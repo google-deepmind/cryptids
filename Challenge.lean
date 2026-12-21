@@ -498,6 +498,11 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+/-- Rows of `fermat21`. -/
+def fermat21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/fermat_21/machine.txt"
+/-- 21-state Fermat prime machine (`fermat_21`, 375612+Gemini). -/
+def fermat21 : Machine 21 2 := Machine.ofRows fermat21Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -1046,6 +1051,11 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-- **Fermat prime conjecture**: there is no Fermat prime `F_n = 2 ^ (2 ^ n) + 1` with `n ≥ 5`,
+i.e. `3, 5, 17, 257, 65537` are the only Fermat primes. -/
+def FermatConjecture : Prop :=
+  ∀ n : ℕ, 5 ≤ n → ¬ (2 ^ 2 ^ n + 1).Prime
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1565,5 +1575,14 @@ theorem halts_oddPerfect24_iff_exists_odd_perfect :
 theorem halts_oddPerfect24_iff_not_oddPerfect :
     ConjectureMachines.Halts oddPerfect24 ↔ ¬ OddPerfectConjecture := by sorry
 end OddPerfect24
+
+namespace Fermat21
+/-- 21-state Fermat prime machine (`fermat_21`, 375612+Gemini). -/
+abbrev fermat21 : Machine 21 2 := Machines.fermat21
+theorem halts_fermat21_iff_exists_fermat_prime :
+    ConjectureMachines.Halts fermat21 ↔ ∃ n : ℕ, 5 ≤ n ∧ (2 ^ 2 ^ n + 1).Prime := by sorry
+theorem halts_fermat21_iff_not_fermat :
+    ConjectureMachines.Halts fermat21 ↔ ¬ FermatConjecture := by sorry
+end Fermat21
 
 end ConjectureMachines

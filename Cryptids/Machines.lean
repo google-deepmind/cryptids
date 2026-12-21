@@ -442,6 +442,11 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+/-- Rows of `fermat21`. -/
+def fermat21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/fermat_21/machine.txt"
+/-- 21-state Fermat prime machine (`fermat_21`, 375612+Gemini). -/
+def fermat21 : Machine 21 2 := Machine.ofRows fermat21Rows
 end Machines
 
 attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff

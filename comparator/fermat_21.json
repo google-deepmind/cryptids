@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Semantics.Fermat21",
+  "theorem_names": [
+    "ConjectureMachines.Fermat21.halts_fermat21_iff_exists_fermat_prime",
+    "ConjectureMachines.Fermat21.halts_fermat21_iff_not_fermat"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

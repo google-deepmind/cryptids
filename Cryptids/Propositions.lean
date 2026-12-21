@@ -820,4 +820,11 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-! ## 14. Fermat Prime Conjecture -/
+
+/-- **Fermat prime conjecture**: there is no Fermat prime `F_n = 2 ^ (2 ^ n) + 1` with `n ≥ 5`,
+i.e. `3, 5, 17, 257, 65537` are the only Fermat primes. -/
+def FermatConjecture : Prop :=
+  ∀ n : ℕ, 5 ≤ n → ¬ (2 ^ 2 ^ n + 1).Prime
+
 end ConjectureMachines

@@ -124,7 +124,9 @@
     "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_not_catalanMersenne",
     "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum",
     "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_odd_perfect",
-    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect"
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_not_oddPerfect",
+    "ConjectureMachines.Fermat21.halts_fermat21_iff_exists_fermat_prime",
+    "ConjectureMachines.Fermat21.halts_fermat21_iff_not_fermat"
   ],
   "permitted_axioms": [
     "propext",
