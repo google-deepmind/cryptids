@@ -73,7 +73,8 @@
     "ConjectureMachines.CatalanMersenne16.candidate_fewer_states",
     "ConjectureMachines.CatalanMersenne16.candidate_equivalent",
     "ConjectureMachines.CatalanMersenne16.Semantics.halts_candidate_iff_exists_composite",
-    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum"
+    "ConjectureMachines.OddPerfect24.halts_oddPerfect24_iff_exists_divisorSum",
+    "ConjectureMachines.Fermat21.halts_fermat21_iff_exists_fermat_prime"
   ],
   "permitted_axioms": [
     "propext",

@@ -710,6 +710,22 @@ ODD_PERFECT_24 = {
     ),
 }
 
+FERMAT_21 = {
+    "id": "fermat_21",
+    "path": "artifacts/fermat_21",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "fermat21",
+    "proof_path": "Cryptids/Fermat21.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 21,
+    "machine_sha256": (
+        "6180f78d88b1189ab7d12f9bc1c5c17ddb36c86e1543f482541b6036ce3009ca"
+    ),
+    "table_file_sha256": (
+        "6180f78d88b1189ab7d12f9bc1c5c17ddb36c86e1543f482541b6036ce3009ca"
+    ),
+}
+
 
 # A new machine with a reference (`lemoine_25`), checked like `lemoine_25` plus its own
 # pair simulation.
@@ -3693,6 +3709,172 @@ def verify_odd_perfect_24(machine: Machine, steps: int) -> dict[str, object]:
   }
 
 
+def verify_fermat_21(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks blank-tape boot, invariant checkpoints, and planted Fermat tests for `fermat_21`."""
+  halting = [
+      (q, a)
+      for q in range(machine.states)
+      for a in range(2)
+      if machine.table[q][a] is None
+  ]
+  assert halting == [(13, 0)], f"fermat_21 halting entries: {halting}"
+  defined = {
+      (q, a)
+      for q in range(machine.states)
+      for a in range(2)
+      if machine.table[q][a] is not None
+  }
+  assert len(defined) == 41, f"fermat_21 defined transitions: {len(defined)}"
+
+  def is_prime(x: int) -> bool:
+    if x < 2:
+      return False
+    dd = 2
+    while dd * dd <= x:
+      if x % dd == 0:
+        return False
+      dd += 1
+    return True
+
+  def is_fermat_even(n: int) -> bool:
+    return n >= 4 and (n & (n - 1)) == 0 and is_prime(n + 1)
+
+  def parse_inv(tape: dict[int, int], pos: int) -> tuple[int, int, int] | None:
+    if tape.get(pos, 0) != 0 or not tape:
+      return None
+    lo, hi = min(tape), max(tape)
+    if lo != pos + 1:
+      return None
+    i = lo
+    m = g = r = 0
+    while i <= hi and tape.get(i, 0) == 1:
+      m += 1
+      i += 1
+    while i <= hi and tape.get(i, 0) == 0:
+      g += 1
+      i += 1
+    while i <= hi and tape.get(i, 0) == 1:
+      r += 1
+      i += 1
+    if i > hi and m >= 2 and g >= 1 and r >= 1:
+      return (m, g, r)
+    return None
+
+  # 1. Blank-tape run up to max(steps, 1_000_000)
+  limit = max(steps, 1_000_000)
+  tape: dict[int, int] = {}
+  lo, hi = 0, -1
+  pos = state = 0
+  used: set[tuple[int, int]] = set()
+  boot_ok = False
+  exp_m, exp_r = 2, 5
+  checkpoints = 0
+  last_m = 0
+  for total in range(limit):
+    sym = tape.get(pos, 0)
+    used.add((state, sym))
+    if state == 6 and sym == 0 and lo <= hi and lo == pos + 1:
+      inv = parse_inv(tape, pos)
+      if inv is not None:
+        cm, _cg, cr = inv
+        if not boot_ok:
+          assert inv == (2, 1, 5) and total == 16, (
+              f"fermat_21 boot mismatch at step {total}: {inv}"
+          )
+          boot_ok = True
+        else:
+          assert cm == exp_m and cr == exp_r, (
+              f"fermat_21 checkpoint mismatch at step {total}: {inv} vs ({exp_m}, {exp_r})"
+          )
+        last_m = cm
+        exp_m = cm + 2
+        if is_fermat_even(cm + 2):
+          exp_r -= 1
+        checkpoints += 1
+    tr = machine.table[state][sym]
+    assert tr is not None, f"fermat_21 halted on blank tape at step {total}"
+    w, d, ns = tr.write, tr.direction, tr.next_state
+    if w:
+      tape[pos] = 1
+      if pos < lo:
+        lo = pos
+      if pos > hi:
+        hi = pos
+    else:
+      tape.pop(pos, None)
+      if pos == lo:
+        while lo <= hi and lo not in tape:
+          lo += 1
+      if pos == hi:
+        while hi >= lo and hi not in tape:
+          hi -= 1
+    pos += d
+    state = ns
+  assert boot_ok and checkpoints >= 50 and last_m >= 100
+  assert used == defined, f"fermat_21 unused transitions: {sorted(defined - used)}"
+
+  # 2. Planted round tests for all even m in 2..64 (r = 1 and r = 2)
+  planted_halts: list[int] = []
+  for m in range(2, 66, 2):
+    mp = m + 2
+    is_f = is_fermat_even(mp)
+    for r in (1, 2):
+      pt: dict[int, int] = {i: 1 for i in range(1, 1 + m)}
+      for i in range(1 + m + m, 1 + m + m + r):
+        pt[i] = 1
+      plo, phi = 1, 1 + m + m + r - 1
+      pp, ps = 0, 6
+      halted = False
+      returned = None
+      for stp in range(200_000):
+        sy = pt.get(pp, 0)
+        if stp > 0 and ps == 6 and sy == 0 and plo == pp + 1:
+          returned = parse_inv(pt, pp)
+          break
+        tr = machine.table[ps][sy]
+        if tr is None:
+          assert (ps, sy) == (13, 0)
+          halted = True
+          break
+        w, d, ns = tr.write, tr.direction, tr.next_state
+        if w:
+          pt[pp] = 1
+          if pp < plo:
+            plo = pp
+          if pp > phi:
+            phi = pp
+        else:
+          pt.pop(pp, None)
+          if pp == plo:
+            while plo <= phi and plo not in pt:
+              plo += 1
+          if pp == phi:
+            while phi >= plo and phi not in pt:
+              phi -= 1
+        pp += d
+        ps = ns
+      if is_f and r == 1:
+        assert halted, f"fermat_21 planted mp+1={mp+1} did not halt"
+        planted_halts.append(mp + 1)
+      else:
+        exp_rr = r - (1 if is_f else 0)
+        assert not halted and returned is not None, (
+            f"fermat_21 planted m={m}, r={r} failed: halted={halted} returned={returned}"
+        )
+        assert returned[0] == m + 2 and returned[2] == exp_rr, (
+            f"fermat_21 planted m={m}, r={r} mismatch: {returned}"
+        )
+  assert planted_halts == [5, 17], f"fermat_21 planted halts: {planted_halts}"
+  return {
+      "steps_simulated": limit,
+      "checkpoints": checkpoints,
+      "last_m": last_m,
+      "planted_halts": planted_halts,
+      "transitions_used": len(used),
+      "transitions_defined": len(defined),
+  }
+
+
 def verify_goldbach_19(
     machine: Machine, steps: int
 ) -> dict[str, object]:
@@ -4766,6 +4948,43 @@ def run_verification(
         f" ({odd_perfect_sim['steps_simulated']:,} steps, up to N ="
         f" {odd_perfect_sim['last_number']}); planted N = 3..40 halt in V exactly for"
         f" {odd_perfect_sim['planted_halts']}"
+    )
+
+  # Fermat: table, SHA-256, Lean definitions, and simulation.
+  fspec = FERMAT_21
+  fm_text = (ROOT / str(fspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(fm_text.encode("utf-8")) == fspec["table_file_sha256"], (
+      "fermat_21 table file SHA-256 mismatch"
+  )
+  fm = parse_canonical_machine(fm_text)
+  assert fm.states == fspec["states"], f"fermat_21 state count mismatch: {fm.states}"
+  assert fm.sha256 == fspec["machine_sha256"], (
+      f"fermat_21 machine SHA-256 mismatch: {fm.sha256}"
+  )
+  for lean_path in (fspec["lean_file"], fspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(fspec["lean_def"]),
+            expected_table_path=f"{fspec['path']}/machine.txt",
+        ).table
+        == fm.table
+    ), f"{lean_path} fermat_21 table mismatch"
+  assert "theorem halts_fermat21_iff_exists_fermat_prime" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  fermat_sim = verify_fermat_21(fm, steps)
+  report["candidates"]["fermat_21"] = {
+      "states": fm.states,
+      "machine_sha256": fm.sha256,
+  }
+  report["simulations"]["fermat_21"] = fermat_sim
+  if verbose:
+    print(
+        f"[PASS] Fermat 21 ({fm.states} states, SHA-256 {fm.sha256[:16]}...):"
+        f" {fermat_sim['checkpoints']} checkpoints verified on the blank tape"
+        f" ({fermat_sim['steps_simulated']:,} steps, up to m = {fermat_sim['last_m']});"
+        f" planted Fermat primes {fermat_sim['planted_halts']} halt at N(0)"
     )
 
   # 5. Concrete blank-tape lockstep simulations
