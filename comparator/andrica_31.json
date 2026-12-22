@@ -1,6 +1,12 @@
 {
-  "name": "andrica_31",
-  "machine": "artifacts/andrica_31/machine.txt",
-  "lean_module": "Cryptids.Semantics.Andrica31",
-  "theorem": "ConjectureMachines.Andrica31.halts_andrica31_iff_not_andrica"
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids",
+  "theorem_names": [
+    "ConjectureMachines.Andrica31.halts_andrica31_iff_not_andrica"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
 }

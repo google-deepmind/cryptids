@@ -57,6 +57,8 @@ public import Cryptids.Kurepa18
 public import Cryptids.Semantics.Kurepa18
 public import Cryptids.Oppermann22
 public import Cryptids.Semantics.Oppermann22
+public import Cryptids.Andrica31
+public import Cryptids.Semantics.Andrica31
 public import Cryptids.Core12
 public import Cryptids.Legendre20
 public import Cryptids.Semantics.Legendre20
