@@ -1,0 +1,6 @@
+{
+  "name": "andrica_31",
+  "machine": "artifacts/andrica_31/machine.txt",
+  "lean_module": "Cryptids.Semantics.Andrica31",
+  "theorem": "ConjectureMachines.Andrica31.halts_andrica31_iff_not_andrica"
+}
