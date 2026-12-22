@@ -21,12 +21,6 @@ namespace ConjectureMachines.Andrica31.Semantics
 open ConjectureMachines
 open ConjectureMachines.Andrica31
 
-/-- **Andrica's Conjecture** (pure integer formulation): for every prime `p`,
-    there is a prime `q` with `p < q` and `(q - p - 1) ^ 2 < 4 * p`
-    (equivalently `√q - √p < 1`). -/
-def AndricaConjecture : Prop :=
-  ∀ p : ℕ, p.Prime → ∃ q : ℕ, q.Prime ∧ p < q ∧ (q - p - 1) ^ 2 < 4 * p
-
 /-- Constructive equivalence: `andrica31` halts iff there exists a prime `p`
     such that every prime `q > p` satisfies `4 * p ≤ (q - p - 1) ^ 2`. -/
 theorem halts_andrica31_iff_exists_counterexample :
@@ -74,7 +68,7 @@ theorem halts_andrica31_iff_not_andrica :
       by_contra hnq
       exact hne ⟨p, hp, fun q hq hpq => by
         by_contra hlt
-        push_neg at hlt
+        push Not at hlt
         exact hnq ⟨q, hq, hpq, hlt⟩⟩
 
 end ConjectureMachines.Andrica31.Semantics

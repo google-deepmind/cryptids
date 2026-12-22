@@ -498,6 +498,11 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+/-- Rows of `andrica31`. -/
+def andrica31Rows : List (List (Option (Fin 2 × Dir × Fin 31))) :=
+  load_machine_rows% "artifacts/andrica_31/machine.txt"
+/-- 31-state Andrica's conjecture machine. -/
+def andrica31 : Machine 31 2 := Machine.ofRows andrica31Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -1046,6 +1051,12 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-- **Andrica's Conjecture** (pure integer formulation): for every prime `p`,
+    there is a prime `q` with `p < q` and `(q - p - 1) ^ 2 < 4 * p`
+    (equivalently `√q - √p < 1`). -/
+def AndricaConjecture : Prop :=
+  ∀ p : ℕ, p.Prime → ∃ q : ℕ, q.Prime ∧ p < q ∧ (q - p - 1) ^ 2 < 4 * p
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1565,5 +1576,14 @@ theorem halts_oddPerfect24_iff_exists_odd_perfect :
 theorem halts_oddPerfect24_iff_not_oddPerfect :
     ConjectureMachines.Halts oddPerfect24 ↔ ¬ OddPerfectConjecture := by sorry
 end OddPerfect24
+
+namespace Andrica31
+/-- 31-state Andrica's conjecture machine (`andrica_31`). -/
+abbrev andrica31 : Machine 31 2 := Machines.andrica31
+namespace Semantics
+theorem halts_andrica31_iff_not_andrica :
+    ConjectureMachines.Halts andrica31 ↔ ¬ AndricaConjecture := by sorry
+end Semantics
+end Andrica31
 
 end ConjectureMachines

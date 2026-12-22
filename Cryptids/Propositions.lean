@@ -820,4 +820,12 @@ whose proper divisors add up to `n` (`Nat.Perfect`). -/
 def OddPerfectConjecture : Prop :=
   ∀ n : ℕ, Nat.Perfect n → Even n
 
+/-! ## 14. Andrica's Conjecture -/
+
+/-- **Andrica's Conjecture** (pure integer formulation): for every prime `p`,
+    there is a prime `q` with `p < q` and `(q - p - 1) ^ 2 < 4 * p`
+    (equivalently `√q - √p < 1`). -/
+def AndricaConjecture : Prop :=
+  ∀ p : ℕ, p.Prime → ∃ q : ℕ, q.Prime ∧ p < q ∧ (q - p - 1) ^ 2 < 4 * p
+
 end ConjectureMachines

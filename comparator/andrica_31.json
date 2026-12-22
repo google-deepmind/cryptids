@@ -2,7 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Cryptids",
   "theorem_names": [
-    "ConjectureMachines.Andrica31.halts_andrica31_iff_not_andrica"
+    "ConjectureMachines.Andrica31.Semantics.halts_andrica31_iff_not_andrica"
   ],
   "permitted_axioms": [
     "propext",

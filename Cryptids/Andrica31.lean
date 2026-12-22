@@ -262,13 +262,17 @@ private theorem composite_halt {u v : ℕ} :
     exact Reach.refl _
   · exact stepN (M := M) (by decide : M.transition 16 0 = none) _ _
 
-private theorem composite_dec {u v : ℕ} :
-    Reach ⟨12, ⟨1, rep 1 u B0, (rep 1 (v + 2) B0).cons 0⟩⟩
-      (stageCfg (u + 1) (v + 1)) := by
+private theorem composite_dec {u s v : ℕ} :
+    Reach ⟨12, ⟨1, rep 1 u (B0.cons 0), rep 1 (s + 2) ((rep 1 (v + 2) B0).cons 0)⟩⟩
+      (stageCfg (u + s + 3) (v + 1)) := by
+  rw [rep_succ]
   refine (Reach.one (stepR tr12_1 _ _)).trans ?_
+  rw [← rep_succ]
+  refine (scanR_1_keep tr13_1 (s + 2) ((rep 1 u (B0.cons 0)).cons 1)
+    ((rep 1 (v + 2) B0).cons 0)).trans ?_
   rw [mk'_cons]
   refine (Reach.one (stepR tr13_0 _ _)).trans ?_
-  refine (scanR_1_keep tr14_1 (v + 2) ((rep 1 u B0).cons 1 |>.cons 0) B0).trans ?_
+  refine (scanR_1_keep tr14_1 (v + 2) _ B0).trans ?_
   rw [mk'_B0]
   refine (Reach.one (stepL tr14_0 _ _)).trans ?_
   rw [rep_succ, mkL_cons]
@@ -278,16 +282,21 @@ private theorem composite_dec {u v : ℕ} :
   have hscan : ∀ (k : ℕ) (L R : ListBlank (Fin 2)),
       Reach ⟨17, mkL (rep 1 k L) R⟩ ⟨17, mkL L (rep 1 k R)⟩ := by
     intro k; induction k with
-    | zero => intro L R; simp [rep_zero]; exact Reach.refl _
+    | zero => intro L R; rw [rep_zero, rep_zero]; exact Reach.refl _
     | succ k ih =>
       intro L R; rw [rep_succ, mkL_cons]
       refine (Reach.one (stepL tr17_1 (rep 1 k L) R)).trans ?_
       simpa [rep_succ'] using ih L (R.cons 1)
-  refine (hscan v (ListBlank.cons 0 (ListBlank.cons 1 (rep 1 u B0)))
-    (ListBlank.cons 1 (ListBlank.cons 0 B0))).trans ?_
+  refine (hscan v _ _).trans ?_
   rw [mkL_cons]
   refine (Reach.one (stepL tr17_0 _ _)).trans ?_
-  rw [mkL_cons, B0_cons_zero, ← rep_succ']
+  rw [rep_succ, mkL_cons]
+  have hlen : rep 1 (s + 1) (ListBlank.cons 1 (rep 1 u B0)) =
+      rep 1 (u + s + 2) B0 := by
+    induction s with
+    | zero => simp [rep_zero, rep_succ]
+    | succ s ih => rw [rep_succ, ih, ← rep_succ]; congr 1
+  rw [hlen, B0_cons_zero, ← rep_succ']
   exact Reach.refl _
 
 private theorem core12_prime {n c : ℕ} (hn : n.Prime) :
@@ -361,12 +370,12 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
   -- Now at ⟨29, Tape.mk' (ListBlank.cons 0 (rep 1 n B0)) B0⟩
   -- For any prime n ≥ 2, the sqrt loop terminates at stageCfg (n + 1) (andricaBudget n - 1).
   -- We prove this by strong/well-founded induction on n via the invariant at state 29.
-  have h23 : ∀ (b a k : ℕ), 1 ≤ a → 1 ≤ k → 2 ≤ b + a → (b + a).Prime →
-      qs k ≤ b → b < qs (k + 1) →
+  have h23 : ∀ (b a k r : ℕ), 1 ≤ a → 1 ≤ k → 1 ≤ r → r % 2 = 1 →
+      2 ≤ b + a → (b + a).Prime → b = qs (k + r - 1) + (r - 1) / 2 →
       Reach ⟨23, mkL (rep 1 k (ListBlank.cons 0 (rep 1 a (ListBlank.cons 0 (rep 1 b B0)))))
-        (B0.cons 1)⟩ (stageCfg (b + a + 1) (andricaBudget (b + a))) := by
-    intro b a k ha hk hba hbap hlo hhi
-    induction a using Nat.strong_induction_on generalizing b k with
+        (rep 1 r B0)⟩ (stageCfg (b + a + 1) (andricaBudget (b + a))) := by
+    intro b a k r ha hk hr hrodd hba hbap hbeq
+    induction a using Nat.strong_induction_on generalizing b k r with
     | h a ih =>
       obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
       rw [rep_succ, mkL_cons]
@@ -397,11 +406,26 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
           refine (Reach.one (stepR tr26_1 _ _)).trans ?_
           cases a' with
           | zero =>
-            have : b = 0 := by
-              have h1 : b < qs 2 := hhi
-              have h2 : qs 2 = 1 := by simp [qs]
-              omega
-            omega
+            exfalso
+            obtain ⟨t, rfl⟩ : ∃ t, r = 2 * t + 1 := ⟨r / 2, by omega⟩
+            have hqs : qs (2 * t + 1) = t * (t + 1) := by
+              unfold qs
+              have : (2 * t + 1) * (2 * t + 1) = 4 * (t * (t + 1)) + 1 := by ring
+              rw [this]; omega
+            have hb1 : b + 1 = (t + 1) * (t + 1) := by
+              have : 1 + (2 * t + 1) - 1 = 2 * t + 1 := by omega
+              rw [this] at hbeq
+              have : (2 * t + 1 - 1) / 2 = t := by omega
+              rw [hbeq, hqs, this]; ring
+            have hbp : (b + 1).Prime := by simpa [Nat.add_assoc] using hbap
+            have hdvd : t + 1 ∣ b + 1 := ⟨t + 1, hb1⟩
+            rcases hbp.eq_one_or_self_of_dvd (t + 1) hdvd with h | h
+            · have : t = 0 := by omega
+              subst this; simp only [Nat.zero_add, Nat.mul_one] at hb1
+              rw [hb1] at hbp; exact absurd hbp (by decide)
+            · have : t = 0 := by nlinarith
+              subst this; simp only [Nat.zero_add, Nat.mul_one] at hb1
+              rw [hb1] at hbp; exact absurd hbp (by decide)
           | succ a'' =>
             rw [rep_succ, mk'_cons]
             refine (Reach.one (stepR tr27_1 _ _)).trans ?_
@@ -414,19 +438,29 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
             refine (Reach.one (stepR tr23_0 _ _)).trans ?_
             rw [mk'_cons]
             refine (Reach.one (stepR tr29_1 _ _)).trans ?_
-            rw [mk'_cons]
-            refine (Reach.one (stepR tr29_1 _ _)).trans ?_
+            refine (scanR_1_keep tr29_1 r _ _).trans ?_
+            rw [mk'_B0]
             refine (Reach.one (stepL tr29_0 _ _)).trans ?_
-            have hb0 : b = 0 := by
-              have h1 : b < qs 2 := hhi
-              have h2 : qs 2 = 1 := by simp [qs]
-              omega
-            have hrec := ih (a'' + 1) (by omega) (b + 1) 2 (by omega) (by omega) (by omega)
-              (by convert hbap using 1; omega) (by simp [qs, hb0]) (by simp [qs, hb0])
+            have hbeq' : b + 1 = qs (r + 1 + 1 - 1) + (1 - 1) / 2 := by
+              obtain ⟨t, rfl⟩ : ∃ t, r = 2 * t + 1 := ⟨r / 2, by omega⟩
+              have h1 := qs_succ (2 * t + 1)
+              rw [show 2 * t + 1 + 1 = 2 * t + 2 by omega] at h1
+              have h2 : 1 + (2 * t + 1) - 1 = 2 * t + 1 := by omega
+              have h3 : (2 * t + 1 - 1) / 2 = t := by omega
+              have h4 : (2 * t + 2) / 2 = t + 1 := by omega
+              have h5 : (2 * t + 1) + 1 + 1 - 1 = 2 * t + 2 := by omega
+              rw [h2, h3] at hbeq
+              rw [h5]; omega
+            have hrec := ih (a'' + 1) (by omega) (b + 1) (r + 1) 1 (by omega) (by omega)
+              le_rfl (by decide) (by omega) (by convert hbap using 1; omega) hbeq'
             have hadd : b + 1 + (a'' + 1) = b + (a'' + 2) := by omega
             rw [hadd] at hrec
-            have htail : (B0 : ListBlank (Fin 2)).tail = B0 := rfl
-            simpa [rep_succ, rep_zero, B0_cons_zero, ← rep_succ', Nat.add_assoc, htail] using hrec
+            have h1 : ∀ L, rep 1 r (ListBlank.cons 1 L) = rep 1 (r + 1) L := fun L => by
+              rw [← rep_succ']
+            rw [rep_succ, show (rep 1 1 B0 : ListBlank (Fin 2)) = ListBlank.cons 1 B0 from rfl]
+              at hrec
+            rw [h1, ← rep_succ', ← rep_succ, show a'' + 1 + 1 = a'' + 2 by omega]
+            exact hrec
       | succ k'' =>
         rw [rep_succ, mkL_cons]
         refine (Reach.one (stepL tr22_1 _ _)).trans ?_
@@ -480,18 +514,31 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
             rw [mkL_cons]
             refine (Reach.one (stepL tr17_0 _ _)).trans ?_
             rw [mkL_cons]
-            have hbud : andricaBudget (b + 1) = k'' + 3 := by
-              rw [show k'' + 1 + 1 = k'' + 2 by omega] at hlo hhi
-              rw [show k'' + 2 + 1 = k'' + 3 by omega] at hhi
-              have h1 : k'' + 2 < andricaBudget (b + 1) :=
-                (qs_lt_prime_iff hbap (k'' + 2)).mp (by omega)
-              have h2 : ¬ k'' + 3 < andricaBudget (b + 1) := by
-                intro hlt
-                have := (qs_lt_prime_iff hbap (k'' + 3)).mpr hlt
+            have hbud : andricaBudget (b + 1) = k'' + r + 2 := by
+              have hbeq2 : b = qs (k'' + r + 1) + (r - 1) / 2 := by
+                rw [hbeq, show k'' + 1 + 1 + r - 1 = k'' + r + 1 by omega]
+              have hdiff := qs_succ (k'' + r + 1)
+              have hlo : qs (k'' + r + 1) < b + 1 := by omega
+              have hhi : b + 1 ≤ qs (k'' + r + 2) := by
+                rw [show k'' + r + 1 + 1 = k'' + r + 2 by omega] at hdiff
                 omega
-              omega
+              have h1 : k'' + r + 1 < andricaBudget (b + 1) :=
+                (qs_lt_prime_iff (by simpa [Nat.add_assoc] using hbap) (k'' + r + 1)).mp hlo
+              have h2 : ¬ k'' + r + 2 < andricaBudget (b + 1) := by
+                intro hlt
+                have := (qs_lt_prime_iff (by simpa [Nat.add_assoc] using hbap) (k'' + r + 2)).mpr
+                  hlt
+                omega
+              exact Nat.le_antisymm (Nat.le_of_not_lt h2) h1
             rw [hbud]
-            simp only [stageCfg, ← rep_succ', Nat.add_assoc]
+            have hlen : rep 1 k'' (ListBlank.cons 1 (ListBlank.cons 1 (rep 1 r B0))) =
+                rep 1 (k'' + (r + 2)) B0 := by
+              rw [← rep_succ, ← rep_succ, ← rep_add]
+            have hleft : ListBlank.cons 1 (rep 1 b B0) = rep 1 (b + 1) B0 := by
+              rw [← rep_succ]
+            simp only [stageCfg, hleft, Nat.add_assoc]
+            rw [show b + (0 + (1 + 1)) - 1 = b + 1 by omega]
+            rw [hlen]
             exact Reach.refl _
           | succ a'' =>
             rw [rep_succ, mk'_cons]
@@ -501,33 +548,51 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
             refine (Reach.one (stepR tr28_0 _ _)).trans ?_
             refine (scanR_1_keep tr29_1 k'' _ _).trans ?_
             rw [mk'_cons]
-            refine (Reach.one (stepL tr29_0 _ _)).trans ?_
             cases k'' with
             | zero =>
+              refine (Reach.one (stepL tr29_0 _ _)).trans ?_
               rw [rep_zero, mkL_cons]
               refine (Reach.one (stepR tr23_0 _ _)).trans ?_
               rw [mk'_cons]
               refine (Reach.one (stepR tr29_1 _ _)).trans ?_
-              rw [mk'_cons]
-              refine (Reach.one (stepR tr29_1 _ _)).trans ?_
-              rw [mk'_cons]
-              refine (Reach.one (stepR tr29_1 _ _)).trans ?_
+              refine (scanR_1_keep tr29_1 (r + 1) _ _).trans ?_
+              rw [mk'_B0]
               refine (Reach.one (stepL tr29_0 _ _)).trans ?_
-              have hb1 : b = 1 := by
-                have h1 : qs 2 ≤ b := hlo
-                have h2 : b < qs 3 := hhi
-                have hq2 : qs 2 = 1 := by simp [qs]
-                have hq3 : qs 3 = 2 := by simp [qs]
-                omega
-              have hrec := ih (a'' + 1) (by omega) (b + 1) 3 (by omega) (by omega) (by omega)
-                (by convert hbap using 1; omega)
-                (by simp [qs, hb1]) (by simp [qs, hb1])
+              have hbeq' : b + 1 = qs (r + 2 + 1 - 1) + (1 - 1) / 2 := by
+                obtain ⟨t, rfl⟩ : ∃ t, r = 2 * t + 1 := ⟨r / 2, by omega⟩
+                have h1 := qs_succ (2 * t + 2)
+                rw [show 2 * t + 2 + 1 = 2 * t + 3 by omega] at h1
+                have h2 : 0 + 1 + 1 + (2 * t + 1) - 1 = 2 * t + 2 := by omega
+                have h3 : (2 * t + 1 - 1) / 2 = t := by omega
+                have h4 : (2 * t + 3) / 2 = t + 1 := by omega
+                have h5 : (2 * t + 1) + 2 + 1 - 1 = 2 * t + 3 := by omega
+                rw [h2, h3] at hbeq
+                rw [h5]; omega
+              have hrec := ih (a'' + 1) (by omega) (b + 1) (r + 2) 1 (by omega) (by omega)
+                le_rfl (by decide) (by omega) (by convert hbap using 1; omega) hbeq'
               have hadd : b + 1 + (a'' + 1) = b + (a'' + 2) := by omega
               rw [hadd] at hrec
-              have htail : (B0 : ListBlank (Fin 2)).tail = B0 := rfl
-              simpa [rep_succ, rep_zero, B0_cons_zero, ← rep_succ', Nat.add_assoc, htail] using hrec
+              have hlen : ∀ L, rep 1 (r + 1) (ListBlank.cons 1 L) = rep 1 (r + 2) L := fun L => by
+                rw [← rep_succ']
+              rw [rep_succ, show (rep 1 1 B0 : ListBlank (Fin 2)) = ListBlank.cons 1 B0 from rfl]
+                at hrec
+              rw [hlen, ← rep_succ', ← rep_succ, show a'' + 1 + 1 = a'' + 2 by omega]
+              exact hrec
             | succ k''' =>
-              sorry
+              refine (Reach.one (stepL tr29_0 _ _)).trans ?_
+              have hbeq' : b + 1 = qs ((k''' + 1) + (r + 2) - 1) + ((r + 2) - 1) / 2 := by
+                have h1 : k''' + 1 + (r + 2) - 1 = k''' + 1 + 1 + 1 + r - 1 := by omega
+                have h2 : (r + 2 - 1) / 2 = (r - 1) / 2 + 1 := by omega
+                rw [h1, h2, hbeq]; omega
+              have hrec := ih (a'' + 1) (by omega) (b + 1) (k''' + 1) (r + 2) (by omega) (by omega)
+                (by omega) (by omega) (by omega) (by convert hbap using 1; omega) hbeq'
+              have hadd : b + 1 + (a'' + 1) = b + (a'' + 2) := by omega
+              rw [hadd] at hrec
+              have hlen : ListBlank.cons 1 (ListBlank.cons 1 (rep 1 r B0)) =
+                  rep 1 (r + 2) B0 := by
+                rw [← rep_succ, ← rep_succ]
+              rw [hlen, ← rep_succ', show a'' + 1 + 1 = a'' + 2 by omega]
+              exact hrec
   -- First step from k = 0 to k = 1:
   refine (Reach.one (stepL tr29_0 _ _)).trans ?_
   rw [mkL_cons]
@@ -535,8 +600,8 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
   rw [mk'_cons]
   refine (Reach.one (stepR tr29_1 _ _)).trans ?_
   refine (Reach.one (stepL tr29_0 _ _)).trans ?_
-  have h0 := h23 0 n 1 hn.one_lt.le le_rfl (by have := hn.two_le; omega)
-    (by simpa using hn) (by simp [qs]) (by simp [qs])
+  have h0 := h23 0 n 1 1 hn.one_lt.le le_rfl le_rfl (by decide)
+    (by have := hn.two_le; omega) (by simpa using hn) (by simp [qs])
   have htail : (B0 : ListBlank (Fin 2)).tail = B0 := rfl
   simpa [rep_zero, rep_succ, B0_cons_zero, htail] using h0
 
@@ -545,33 +610,170 @@ private theorem prime_step {n c : ℕ} (hn : n.Prime) :
 theorem halts_andrica31_iff :
     Halts Machines.andrica31 ↔
       ∃ p, p.Prime ∧ ∀ q, q.Prime → p < q → ¬ q ≤ p + andricaBudget p := by
+  unfold ConjectureMachines.Halts
   constructor
-  · intro hhalt
+  · intro hdom
+    rw [Part.dom_iff_mem] at hdom
+    obtain ⟨ch, hch⟩ := hdom
+    rw [mem_eval'] at hch
+    obtain ⟨hreach, hnone⟩ := hch
+    obtain ⟨S, hS⟩ := reaches_imp_nSteps hreach
     by_contra hno
     push Not at hno
     have hinf : ∀ n c, 2 ≤ n →
-        (∃ p, p.Prime ∧ p ≤ n ∧ n ≤ p + c ∧ c = andricaBudget p - (n - (p + 1))) →
+        (∃ p, p.Prime ∧ p ≤ n ∧ (¬ n.Prime → ∀ q, q.Prime → p < q → n < q) ∧
+          n ≤ p + andricaBudget p ∧ c = andricaBudget p - (n - (p + 1))) →
         ∃ n' c', n < n' ∧ Reach (stageCfg n c) (stageCfg n' c') ∧
-          (∃ p, p.Prime ∧ p ≤ n' ∧ n' ≤ p + c' ∧ c' = andricaBudget p - (n' - (p + 1))) := by
-      intro n c hn2 ⟨p, hp, hpn, hnpc, hce⟩
+          (∃ p, p.Prime ∧ p ≤ n' ∧ (¬ n'.Prime → ∀ q, q.Prime → p < q → n' < q) ∧
+            n' ≤ p + andricaBudget p ∧ c' = andricaBudget p - (n' - (p + 1))) := by
+      intro n c hn2 ⟨p, hp, hpn, hpmax, hnpc, hce⟩
       by_cases hn : n.Prime
-      · refine ⟨n + 1, andricaBudget n, Nat.lt_succ_self n, prime_step hp ?_, ?_⟩
-        · exact ⟨n, hn, Nat.le_succ n, by unfold andricaBudget; omega, by simp⟩
+      · refine ⟨n + 1, andricaBudget n, Nat.lt_succ_self n, prime_step hn, ?_⟩
+        refine ⟨n, hn, Nat.le_succ n, fun hn1 q hq hnq => ?_,
+          by unfold andricaBudget; omega, by simp⟩
+        exact lt_of_le_of_ne hnq (fun h => hn1 (h ▸ hq))
       · obtain ⟨q, hq, hpq, hqle⟩ := hno p hp
-        have hc2 : 2 ≤ c := by
-          have h1 : p < n := lt_of_le_of_ne hpn (fun h => hn (h ▸ hp))
-          have h2 : n < q := lt_of_le_of_ne (by omega) (fun h => hn (h ▸ hq))
-          omega
-        obtain ⟨c', rfl⟩ : ∃ c', c = c' + 2 := ⟨c - 2, by omega⟩
+        subst hce
+        have h1 : p < n := lt_of_le_of_ne hpn (fun h => hn (h ▸ hp))
+        have h2 : n < q := hpmax hn q hq hpq
+        have h3 : n + 1 ≤ p + andricaBudget p := Nat.le_trans h2 hqle
+        have h4 : n - (p + 1) + 2 ≤ andricaBudget p := by
+          have : n = p + 1 + (n - (p + 1)) := by omega
+          rw [this] at h3; omega
+        obtain ⟨c', hc'⟩ : ∃ c', andricaBudget p - (n - (p + 1)) = c' + 2 :=
+          ⟨andricaBudget p - (n - (p + 1)) - 2, by omega⟩
+        rw [hc']
         obtain ⟨j, s, hjs, hcomp⟩ := core12_composite (c := c' + 2) hn2 hn
         refine ⟨n + 1, c' + 1, Nat.lt_succ_self n, hcomp.trans ?_, ?_⟩
-        · have hdec := composite_dec (u := j) (v := s + c')
-          have h1 : (rep 1 (s + c' + 2) B0).cons 0 = rep 1 (s + 2) ((rep 1 (c' + 2) B0).cons 0) := by
-            sorry
-          sorry
-        · refine ⟨p, hp, by omega, by omega, by omega⟩
-    sorry
+        · have hdec := composite_dec (u := j) (s := s) (v := c')
+          rwa [show j + s + 3 = n + 1 by omega] at hdec
+        · refine ⟨p, hp, by omega, fun hn1 q' hq' hpq' => ?_, by omega, ?_⟩
+          · have hnq' : n < q' := hpmax hn q' hq' hpq'
+            exact lt_of_le_of_ne hnq' (fun h => hn1 (h ▸ hq'))
+          · have h5 : n + 1 - (p + 1) = n - (p + 1) + 1 := by omega
+            rw [h5, ← Nat.sub_sub, hc']; omega
+    have hstep_pos : ∀ n c n' c', 2 ≤ n → n < n' →
+        Reach (stageCfg n c) (stageCfg n' c') →
+        ∃ t, 1 ≤ t ∧ nSteps M t (stageCfg n c) = some (stageCfg n' c') := by
+      intro n c n' c' hn hlt ⟨t, ht⟩
+      refine ⟨t, ?_, ht⟩
+      rcases Nat.eq_zero_or_pos t with rfl | ht_pos
+      · simp only [nSteps] at ht
+        have heq : (stageCfg n c).tape.left = (stageCfg n' c').tape.left := by
+          rw [Option.some.inj ht]
+        simp only [stageCfg] at heq
+        have hlen : ∀ a b, rep 1 a B0 = rep 1 b B0 → a = b := by
+          intro a; induction a with
+          | zero =>
+            intro b h
+            cases b with
+            | zero => rfl
+            | succ b =>
+              rw [rep_zero, rep_succ] at h
+              have hh := congrArg ListBlank.head h
+              simp only [ListBlank.head_cons] at hh
+              exact absurd hh (by decide)
+          | succ a ih =>
+            intro b h
+            cases b with
+            | zero =>
+              rw [rep_zero, rep_succ] at h
+              have hh := congrArg ListBlank.head h
+              simp only [ListBlank.head_cons] at hh
+              exact absurd hh (by decide)
+            | succ b =>
+              rw [rep_succ, rep_succ] at h
+              have ht := congrArg ListBlank.tail h
+              simp only [ListBlank.tail_cons] at ht
+              exact congrArg Nat.succ (ih b ht)
+        have := hlen (n - 1) (n' - 1) heq
+        omega
+      · exact ht_pos
+    have hbud2 : andricaBudget 2 = 3 := by
+      unfold andricaBudget
+      have : Nat.sqrt (4 * 2) = 2 := by symm; rw [Nat.eq_sqrt]; omega
+      omega
+    have hiter : ∀ k : ℕ, ∃ n c t, k ≤ t ∧ 2 ≤ n ∧
+        nSteps M t (stageCfg 2 2) = some (stageCfg n c) ∧
+        (∃ p, p.Prime ∧ p ≤ n ∧ (¬ n.Prime → ∀ q, q.Prime → p < q → n < q) ∧
+          n ≤ p + andricaBudget p ∧ c = andricaBudget p - (n - (p + 1))) := by
+      intro k; induction k with
+      | zero =>
+        obtain ⟨t0, ht0⟩ := prime_step (n := 2) (c := 2) Nat.prime_two
+        refine ⟨3, andricaBudget 2, t0, Nat.zero_le _, by omega, ht0, 2, Nat.prime_two,
+          by omega, fun h => absurd (by decide : Nat.Prime 3) h, by omega, by simp⟩
+      | succ k ih =>
+        obtain ⟨n, c, t, hkt, hn2, hnt, hp⟩ := ih
+        obtain ⟨n', c', hlt, hreach, hp'⟩ := hinf n c hn2 hp
+        obtain ⟨t', ht', hnt'⟩ := hstep_pos n c n' c' hn2 hlt hreach
+        exact ⟨n', c', t + t', by omega, by omega, nSteps_bind_eq hnt hnt', hp'⟩
+    obtain ⟨n, c, t, hSt, _, hnt, _⟩ := hiter (S + 1)
+    obtain ⟨s0, hs0⟩ := boot_24
+    have h2 := nSteps_bind_eq hs0 hnt
+    change nSteps Machines.andrica31 (s0 + t) init = some (stageCfg n c) at h2
+    rw [nSteps_eq_none_of_step_none (s0 + t) hS hnone (by omega)] at h2
+    cases h2
   · rintro ⟨p, hp, hgap⟩
-    sorry
+    have hreach_or_halt : ∀ n, 2 ≤ n →
+        (∃ ch, Reach (stageCfg 2 2) ch ∧ step M ch = none) ∨
+        (∃ c, 1 ≤ c ∧ Reach (stageCfg 2 2) (stageCfg n c)) := by
+      intro n hn
+      induction n, hn using Nat.le_induction with
+      | base => exact Or.inr ⟨2, by omega, Reach.refl _⟩
+      | succ k hk ih =>
+        rcases ih with hhalt | ⟨c, hc1, hc⟩
+        · exact Or.inl hhalt
+        · by_cases hkp : k.Prime
+          · have hbudk : 1 ≤ andricaBudget k := by unfold andricaBudget; omega
+            exact Or.inr ⟨andricaBudget k, hbudk, hc.trans (prime_step hkp)⟩
+          · obtain ⟨j, s, hjs, hcomp⟩ := core12_composite (c := c) hk hkp
+            rcases c with _ | _ | c'
+            · omega
+            · obtain ⟨ch, hch, hnone⟩ := composite_halt (u := j) (v := s + 2)
+              exact Or.inl ⟨ch, hc.trans (hcomp.trans hch), hnone⟩
+            · refine Or.inr ⟨c' + 1, by omega, hc.trans (hcomp.trans ?_)⟩
+              have hdec := composite_dec (u := j) (s := s) (v := c')
+              rwa [show j + s + 3 = k + 1 by omega] at hdec
+    have h_halt : ∃ ch, Reach (stageCfg 2 2) ch ∧ step M ch = none := by
+      rcases hreach_or_halt p hp.two_le with hhalt | ⟨c_p, _, hcp⟩
+      · exact hhalt
+      · have hprime := hcp.trans (prime_step (c := c_p) hp)
+        have hp2 : 2 ≤ p := hp.two_le
+        have hbud3 : 3 ≤ andricaBudget p := by
+          unfold andricaBudget
+          have h4 : 2 ≤ Nat.sqrt (4 * p) := Nat.le_sqrt.mpr (by omega)
+          omega
+        have hcomp_chain : ∀ d, d ≤ andricaBudget p - 1 →
+            Reach (stageCfg (p + 1) (andricaBudget p))
+              (stageCfg (p + 1 + d) (andricaBudget p - d)) := by
+          intro d; induction d with
+          | zero => intro _; simp only [add_zero, tsub_zero]; exact Reach.refl _
+          | succ d ihd =>
+            intro hd
+            have h1 := ihd (by omega)
+            have hnp : ¬ (p + 1 + d).Prime := by
+              intro hq
+              exact hgap (p + 1 + d) hq (by omega) (by omega)
+            have hsub : andricaBudget p - d = (andricaBudget p - d - 2) + 2 := by omega
+            rw [hsub] at h1
+            obtain ⟨j, s, hjs, hcomp⟩ :=
+              core12_composite (c := andricaBudget p - d - 2 + 2) (by omega) hnp
+            have hdec := composite_dec (u := j) (s := s) (v := andricaBudget p - d - 2)
+            rw [show j + s + 3 = p + 1 + d + 1 by omega] at hdec
+            have h2 := h1.trans (hcomp.trans hdec)
+            have hsub2 : andricaBudget p - d - 2 + 1 = andricaBudget p - (d + 1) := by omega
+            rwa [hsub2, show p + 1 + d + 1 = p + 1 + (d + 1) by omega] at h2
+        have hlast := hprime.trans (hcomp_chain (andricaBudget p - 1) le_rfl)
+        rw [show p + 1 + (andricaBudget p - 1) = p + andricaBudget p by omega] at hlast
+        rw [show andricaBudget p - (andricaBudget p - 1) = 1 by omega] at hlast
+        have hnp_last : ¬ (p + andricaBudget p).Prime := fun hq =>
+          hgap (p + andricaBudget p) hq (by omega) le_rfl
+        obtain ⟨j, s, hjs, hcomp⟩ := core12_composite (c := 1) (by omega) hnp_last
+        obtain ⟨ch, hch, hnone⟩ := composite_halt (u := j) (v := s + 2)
+        exact ⟨ch, hlast.trans (hcomp.trans hch), hnone⟩
+    obtain ⟨ch, ⟨s, hs⟩, hnone⟩ := h_halt
+    obtain ⟨s0, hs0⟩ := boot_24
+    rw [Part.dom_iff_mem]
+    exact ⟨ch, mem_eval'.mpr ⟨nSteps_reaches (nSteps_bind_eq hs0 hs), hnone⟩⟩
 
 end ConjectureMachines.Andrica31
