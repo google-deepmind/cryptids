@@ -674,4 +674,508 @@ theorem acceleration_iff_highLevel_acceleration :
     CollatzHalts next start ↔ CollatzHalts highLevelNext highLevelStart :=
   is_valid_acceleration.collatzHalts_iff is_valid_highLevel_acceleration
 
+/-! ## Cycle-Level Acceleration
+
+Every drain of the left stack starts at a configuration $C(0, 2, L, 0, [0])$, and on such
+configurations every entry of $L$ is odd. One *cycle* runs from one of them to the next:
+
+1. **Cascade.** From $B_0 = 2$, while $B$ is even, pop $c$ from $L$, push $B / 2$ onto the right
+   stack, and continue from $c + B / 2$ (once $L$ is empty, $c = -1$: continue from $B / 2 - 1$).
+   The machine halts if $B$ reaches $0$.
+2. **Exit.** At the first odd $B$ the machine moves to $F(B + 2, b, L', 0, R)$, where $b$ is the
+   next popped entry plus one, or $0$.
+3. **Sweep.** Every register value met by the sweep is odd, so it is a pure shift that writes the
+   pushed values back onto $L$ in reverse order, with the last one decremented.
+
+With $c_i = L[i]$ (and $c_i = -1$ past the end), $B_{i+1} = c_i + B_i / 2$, and $J$ the first
+index with $B_{J+1}$ odd, the next left stack is
+$[B_1 / 2, \dots, B_{J-1} / 2, B_J / 2 - 1, B_{J+1} + 2, c_{J+1} + 2, c_{J+2}, \dots]$.
+
+Writing $V(L) = \sum_i c_i 2^i + 2^{|L|}$ (`cycleValue`), each cascade step halves
+$B + 2 V(L)$, so the machine halts during the cycle exactly when $1 + V(L)$ is a power of two
+(`cycleNext_eq_none_iff`). The first chain start, $L = [5, 5, 1]$, is reached after 44 accelerated
+steps, so `target` halts iff the orbit of $[5, 5, 1]$ under `cycleNext` contains a stack with
+$1 + V(L)$ a power of two (`isHalt_iff_exists_pow_two`).
+-/
+
+/-- The cascade once the left stack is empty: $B \mapsto B / 2 - 1$ while $B$ is even. Returns
+`none` when the machine halts ($B \le 2$ even). -/
+def cycleCascadeNil (B : ℕ) (R : List ℕ) : Option (ℕ × List ℕ × List ℕ) :=
+  if B % 2 = 1 then some (B, [], R)
+  else if h : B ≤ 2 then none
+  else cycleCascadeNil (B / 2 - 1) (B / 2 :: R)
+termination_by B
+decreasing_by omega
+
+/-- The cascade from $C(0, B, L, 0, R)$: while $B$ is even, pop $c$ from $L$, push $B / 2$ onto
+$R$, and continue from $c + B / 2$. Returns the first $C(0, B', L', 0, R')$ with $B'$ odd, or
+`none` if the machine halts first. -/
+def cycleCascade : ℕ → List ℕ → List ℕ → Option (ℕ × List ℕ × List ℕ)
+  | B, [], R => cycleCascadeNil B R
+  | B, c :: L, R =>
+    if B % 2 = 1 then some (B, c :: L, R) else cycleCascade (c + B / 2) L (B / 2 :: R)
+
+/-- The value the exit step places in `b`: the next popped entry plus one, or `0`. -/
+def cycleExitB : List ℕ → ℕ
+  | [] => 0
+  | c :: _ => c + 1
+
+/-- The sweep as a shift register: $F(0, b, L, r, e :: R) \to F(0, r, b :: L, e, R)$ while $r$ is
+odd. Returns the final `(b, L, r)` once `R` is empty. -/
+def cycleShift : ℕ → ℕ → List ℕ → List ℕ → ℕ × List ℕ × ℕ
+  | b, r, [], L => (b, L, r)
+  | b, r, e :: R, L => cycleShift r e R (b :: L)
+
+/-- Every register value the sweep meets before the last entry of `R` is odd. -/
+def CycleShiftOK : ℕ → List ℕ → Prop
+  | _, [] => True
+  | r, e :: R => r % 2 = 1 ∧ CycleShiftOK e R
+
+/-- The left stack at the next chain start, or `none` if the machine halts during the cycle. -/
+def cycleList (L : List ℕ) : Option (List ℕ) :=
+  match cycleCascade 2 L [0] with
+  | none => none
+  | some (_, _, []) => none
+  | some (B, Lr, h :: R) =>
+    some (cycleShift (cycleExitB Lr + 1) (B + 2) ((h - 1) :: R) Lr.tail).2.1
+
+/-- $V(L) = \sum_i c_i 2^i + 2^{|L|}$ for $L = [c_0, c_1, \dots]$. -/
+def cycleValue : List ℕ → ℕ
+  | [] => 1
+  | c :: L => c + 2 * cycleValue L
+
+/-- Left stacks of chain starts: every entry is odd. -/
+abbrev CycleStack := {L : List ℕ // ∀ x ∈ L, x % 2 = 1}
+
+/-- The chain start $C(0, 2, L, 0, [0])$. -/
+def cycleStart (u : CycleStack) : State := .C 0 2 u.1 0 [0]
+
+/-- The first chain start, $L = [5, 5, 1]$, reached from `start` after 44 accelerated steps. -/
+def cycleInit : CycleStack := ⟨[5, 5, 1], by decide⟩
+
+example : cycleList [5, 5, 1] = some [3, 3, 7, 1] := by
+  simp [cycleList, cycleCascade, cycleCascadeNil, cycleShift, cycleExitB]
+
+example : cycleList [1, 1, 19, 5] = some [1, 1, 9, 17, 1] := by
+  simp [cycleList, cycleCascade, cycleCascadeNil, cycleShift, cycleExitB]
+
+/-! ### Machine steps of a cycle -/
+
+private theorem cycle_reachesStar_trans {s₁ s₂ s₃ : State}
+    (h₁ : CollatzReachesStar next s₁ s₂) (h₂ : CollatzReachesStar next s₂ s₃) :
+    CollatzReachesStar next s₁ s₃ := by
+  obtain ⟨m, hm⟩ := h₁
+  obtain ⟨n, hn⟩ := h₂
+  refine ⟨n + m, ?_⟩
+  unfold CollatzReachesIn at *
+  rw [Function.iterate_add_apply, hm, hn]
+
+/-- $C(2y, b, L, 0, h :: R)$ reaches $C(0, b + y, L, 0, (h + y) :: R)$. -/
+private theorem cycle_halving (y : ℕ) : ∀ (b : ℕ) (L : List ℕ) (h : ℕ) (R : List ℕ),
+    CollatzReachesStar next (.C (2 * y) b L 0 (h :: R)) (.C 0 (b + y) L 0 ((h + y) :: R)) := by
+  induction y with
+  | zero =>
+    intro b L h R
+    simpa using CollatzReachesStar.refl next (.C 0 b L 0 (h :: R))
+  | succ y ih =>
+    intro b L h R
+    have h1 : next (.C (2 * (y + 1)) b L 0 (h :: R)) =
+        some (.F (2 * y + 1) b L 0 (0 :: h :: R)) := by
+      rw [show 2 * (y + 1) = (2 * y + 1) + 1 by omega]
+      rfl
+    have h2 : next (.F (2 * y + 1) b L 0 (0 :: h :: R)) =
+        some (.C (2 * y) (b + 1) L 0 ((h + 1) :: R)) := by
+      have hm : (2 * y + 1) % 2 = 1 := by omega
+      have hd : 2 * ((2 * y + 1) / 2) = 2 * y := by omega
+      simp [next, hm, hd]
+    have h3 := ih (b + 1) L (h + 1) R
+    rw [show b + 1 + y = b + (y + 1) by omega, show h + 1 + y = h + (y + 1) by omega] at h3
+    exact CollatzReachesStar.head h1 (CollatzReachesStar.head h2 h3)
+
+/-- One cascade step that pops an entry of `L`. -/
+private theorem cycle_cascade_cons (B c : ℕ) (L R : List ℕ) (hB : B % 2 = 0) (h2 : 2 ≤ B) :
+    CollatzReachesStar next (.C 0 B (c :: L) 0 R) (.C 0 (c + B / 2) L 0 (B / 2 :: R)) := by
+  obtain ⟨k, rfl⟩ : ∃ k, B = 2 * k + 2 := ⟨B / 2 - 1, by omega⟩
+  have h1 : next (.C 0 (2 * k + 2) (c :: L) 0 R) = some (.C (2 * k) (c + 1) L 0 (1 :: R)) := by
+    have hb : (2 * k + 1) % 2 = 1 := by omega
+    have hd : 2 * ((2 * k + 1) / 2) = 2 * k := by omega
+    rw [show 2 * k + 2 = (2 * k + 1) + 1 by omega]
+    simp [next, hb, hd]
+  have h3 := cycle_halving k (c + 1) L 1 R
+  rw [show (2 * k + 2) / 2 = 1 + k by omega, show c + (1 + k) = c + 1 + k by omega]
+  exact CollatzReachesStar.head h1 h3
+
+/-- One cascade step once `L` is empty ($c = -1$). -/
+private theorem cycle_cascade_nil (B : ℕ) (R : List ℕ) (hB : B % 2 = 0) (h4 : 4 ≤ B) :
+    CollatzReachesStar next (.C 0 B [] 0 R) (.C 0 (B / 2 - 1) [] 0 (B / 2 :: R)) := by
+  obtain ⟨k, rfl⟩ : ∃ k, B = 2 * k + 2 := ⟨B / 2 - 1, by omega⟩
+  have h1 : next (.C 0 (2 * k + 2) [] 0 R) = some (.C (2 * k) 0 [] 0 (1 :: R)) := by
+    have hb : (2 * k + 1) % 2 = 1 := by omega
+    have hd : 2 * ((2 * k + 1) / 2) = 2 * k := by omega
+    rw [show 2 * k + 2 = (2 * k + 1) + 1 by omega]
+    simp [next, hb, hd]
+  have h3 := cycle_halving k 0 [] 1 R
+  rw [show (2 * k + 2) / 2 = 1 + k by omega, show 1 + k - 1 = 0 + k by omega]
+  exact CollatzReachesStar.head h1 h3
+
+/-- What the machine does from `s` according to a cascade result. -/
+private def CycleCascadeSpec (s : State) : Option (ℕ × List ℕ × List ℕ) → Prop
+  | some (B, L, R) => CollatzReachesStar next s (.C 0 B L 0 R)
+  | none => CollatzHalts next s
+
+private theorem cycleCascadeSpec_head {s₁ s₂ : State} {res : Option (ℕ × List ℕ × List ℕ)}
+    (h₁ : CollatzReachesStar next s₁ s₂) (h₂ : CycleCascadeSpec s₂ res) :
+    CycleCascadeSpec s₁ res := by
+  rcases res with _ | ⟨B, L, R⟩
+  · exact CollatzStepsTo.of_reachesStar (res := none) h₁ h₂
+  · exact cycle_reachesStar_trans h₁ h₂
+
+private theorem cycleCascadeNil_spec (B : ℕ) :
+    ∀ R, CycleCascadeSpec (.C 0 B [] 0 R) (cycleCascadeNil B R) := by
+  induction B using Nat.strong_induction_on with
+  | _ B ih =>
+    intro R
+    rw [cycleCascadeNil]
+    split_ifs with hodd hle
+    · exact CollatzReachesStar.refl next _
+    · rcases (show B = 0 ∨ B = 2 by omega) with rfl | rfl
+      · exact ⟨1, rfl⟩
+      · exact ⟨2, rfl⟩
+    · exact cycleCascadeSpec_head (cycle_cascade_nil B R (by omega) (by omega))
+        (ih (B / 2 - 1) (by omega) (B / 2 :: R))
+
+private theorem cycleCascade_spec (L : List ℕ) : ∀ (B : ℕ) (R : List ℕ), 1 ≤ B →
+    CycleCascadeSpec (.C 0 B L 0 R) (cycleCascade B L R) := by
+  induction L with
+  | nil => intro B R _; exact cycleCascadeNil_spec B R
+  | cons c L ih =>
+    intro B R hB
+    simp only [cycleCascade]
+    split_ifs with hodd
+    · exact CollatzReachesStar.refl next _
+    · exact cycleCascadeSpec_head (cycle_cascade_cons B c L R (by omega) (by omega))
+        (ih (c + B / 2) (B / 2 :: R) (by omega))
+
+private theorem cycle_next_exit (B : ℕ) (Lr R : List ℕ) (hB : B % 2 = 1) :
+    next (.C 0 B Lr 0 R) = some (.F (B + 2) (cycleExitB Lr) Lr.tail 0 R) := by
+  obtain ⟨b, rfl⟩ : ∃ b, B = b + 1 := ⟨B - 1, by omega⟩
+  have hb : b % 2 = 0 := by omega
+  rw [show b + 1 + 2 = b + 3 by omega]
+  cases Lr with
+  | nil => simp [next, hb, cycleExitB]
+  | cons c L => simp [next, hb, cycleExitB]
+
+private theorem cycle_next_sweep (A b : ℕ) (L : List ℕ) (h : ℕ) (R : List ℕ) (hh : 1 ≤ h) :
+    next (.F A b L 0 (h :: R)) = some (.F 0 (b + 1) L A ((h - 1) :: R)) := by
+  obtain ⟨d, rfl⟩ : ∃ d, h = d + 1 := ⟨h - 1, by omega⟩
+  simp [next]
+
+private theorem cycle_sweep (R : List ℕ) : ∀ (b r : ℕ) (L : List ℕ), CycleShiftOK r R →
+    CollatzReachesStar next (.F 0 b L r R)
+      (.F 0 (cycleShift b r R L).1 (cycleShift b r R L).2.1 (cycleShift b r R L).2.2 []) := by
+  induction R with
+  | nil => intro b r L _; exact CollatzReachesStar.refl next _
+  | cons e R ih =>
+    intro b r L hok
+    obtain ⟨hr, hok⟩ := hok
+    have h1 : next (.F 0 b L r (e :: R)) = some (.F 0 r (b :: L) e R) := by
+      have hr' : 2 * (r / 2) + 1 = r := by omega
+      simp [next, hr, hr']
+    exact CollatzReachesStar.head h1 (ih r e (b :: L) hok)
+
+private theorem cycle_return (L : List ℕ) :
+    CollatzReachesPlus next (.F 0 1 L 0 []) (.C 0 2 L 0 [0]) :=
+  CollatzReachesPlus.head (s₂ := .C 2 1 L 0 []) rfl <|
+    CollatzReachesStar.head (s₂ := .F 1 1 L 0 [0]) rfl <|
+      CollatzReachesStar.head (s₂ := .F 0 2 L 1 []) rfl <| CollatzReachesStar.single rfl
+
+/-! ### Shape of a cascade -/
+
+private theorem cycleCascade_odd (B : ℕ) (L R : List ℕ) (hodd : B % 2 = 1) :
+    cycleCascade B L R = some (B, L, R) := by
+  cases L with
+  | nil => simp only [cycleCascade]; rw [cycleCascadeNil]; simp [hodd]
+  | cons c L => simp [cycleCascade, hodd]
+
+private theorem cycleCascadeNil_shape (B : ℕ) : ∀ (R : List ℕ) (B' : ℕ) (L' R' : List ℕ),
+    cycleCascadeNil B R = some (B', L', R') → B % 2 = 0 → 2 ≤ B →
+    B' % 2 = 1 ∧ L' = [] ∧
+      ∃ h Y, R' = h :: (Y ++ R) ∧ h % 2 = 0 ∧ 2 ≤ h ∧ ∀ y ∈ Y, y % 2 = 1 := by
+  induction B using Nat.strong_induction_on with
+  | _ B ih =>
+    intro R B' L' R' hsome hB h2
+    rw [cycleCascadeNil] at hsome
+    split_ifs at hsome with hodd hle
+    · omega
+    · by_cases h1 : (B / 2 - 1) % 2 = 1
+      · rw [cycleCascadeNil] at hsome
+        simp only [h1, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hsome
+        obtain ⟨rfl, rfl, rfl⟩ := hsome
+        exact ⟨h1, rfl, B / 2, [], by simp, by omega, by omega, by simp⟩
+      · obtain ⟨hB', hL', h, Y, hR', hh, hh2, hY⟩ :=
+          ih (B / 2 - 1) (by omega) (B / 2 :: R) B' L' R' hsome (by omega) (by omega)
+        refine ⟨hB', hL', h, Y ++ [B / 2], by rw [hR']; simp, hh, hh2, ?_⟩
+        intro y hy
+        rcases List.mem_append.mp hy with hy | hy
+        · exact hY y hy
+        · simp only [List.mem_singleton] at hy
+          omega
+
+private theorem cycleCascade_shape (L : List ℕ) :
+    ∀ (B : ℕ) (R : List ℕ) (B' : ℕ) (L' R' : List ℕ),
+    cycleCascade B L R = some (B', L', R') → B % 2 = 0 → 2 ≤ B → (∀ c ∈ L, c % 2 = 1) →
+    B' % 2 = 1 ∧ (∀ c ∈ L', c % 2 = 1) ∧
+      ∃ h Y, R' = h :: (Y ++ R) ∧ h % 2 = 0 ∧ 2 ≤ h ∧ ∀ y ∈ Y, y % 2 = 1 := by
+  induction L with
+  | nil =>
+    intro B R B' L' R' hsome hB h2 _
+    obtain ⟨h1, rfl, h3⟩ := cycleCascadeNil_shape B R B' L' R' hsome hB h2
+    exact ⟨h1, by simp, h3⟩
+  | cons c L ih =>
+    intro B R B' L' R' hsome hB h2 hL
+    have hc : c % 2 = 1 := hL c (by simp)
+    have hL' : ∀ x ∈ L, x % 2 = 1 := fun x hx => hL x (by simp [hx])
+    simp only [cycleCascade, show ¬B % 2 = 1 by omega, ↓reduceIte] at hsome
+    by_cases h1 : (c + B / 2) % 2 = 1
+    · rw [cycleCascade_odd _ _ _ h1] at hsome
+      simp only [Option.some.injEq, Prod.mk.injEq] at hsome
+      obtain ⟨rfl, rfl, rfl⟩ := hsome
+      exact ⟨h1, hL', B / 2, [], by simp, by omega, by omega, by simp⟩
+    · obtain ⟨hB', hLr, h, Y, hR', hh, hh2, hY⟩ :=
+        ih (c + B / 2) (B / 2 :: R) B' L' R' hsome (by omega) (by omega) hL'
+      refine ⟨hB', hLr, h, Y ++ [B / 2], by rw [hR']; simp, hh, hh2, ?_⟩
+      intro y hy
+      rcases List.mem_append.mp hy with hy | hy
+      · exact hY y hy
+      · simp only [List.mem_singleton] at hy
+        omega
+
+/-! ### The sweep -/
+
+private theorem cycleShift_snoc (R : List ℕ) : ∀ (b r x y : ℕ) (L : List ℕ),
+    (cycleShift b r (R ++ [x, y]) L).1 = x ∧ (cycleShift b r (R ++ [x, y]) L).2.2 = y := by
+  induction R with
+  | nil => intro b r x y L; simp [cycleShift]
+  | cons e R ih => intro b r x y L; exact ih r e x y (b :: L)
+
+private theorem cycleShift_odd (R : List ℕ) : ∀ (b r : ℕ) (L : List ℕ),
+    (∀ z ∈ L, z % 2 = 1) → b % 2 = 1 → CycleShiftOK r R →
+    ∀ z ∈ (cycleShift b r R L).2.1, z % 2 = 1 := by
+  induction R with
+  | nil => intro b r L hL _ _; simpa [cycleShift] using hL
+  | cons e R ih =>
+    intro b r L hL hb hok
+    obtain ⟨hr, hok⟩ := hok
+    refine ih r e (b :: L) ?_ hr hok
+    intro z hz
+    rcases List.mem_cons.mp hz with rfl | hz
+    · exact hb
+    · exact hL z hz
+
+private theorem cycleShiftOK_append (X : List ℕ) : ∀ r, r % 2 = 1 → (∀ x ∈ X, x % 2 = 1) →
+    CycleShiftOK r (X ++ [1, 0]) := by
+  induction X with
+  | nil => intro r hr _; exact ⟨hr, by decide, trivial⟩
+  | cons x X ih =>
+    intro r hr hX
+    exact ⟨hr, ih x (hX x (by simp)) (fun y hy => hX y (by simp [hy]))⟩
+
+/-! ### One cycle -/
+
+/-- On a chain start with an all-odd stack, the cascade produces the shape the sweep needs. -/
+private theorem cycleCascade_chain {c : ℕ} {L Lr R : List ℕ} {B : ℕ}
+    (hL : ∀ x ∈ c :: L, x % 2 = 1) (hc : cycleCascade 2 (c :: L) [0] = some (B, Lr, R)) :
+    B % 2 = 1 ∧ (∀ x ∈ Lr, x % 2 = 1) ∧
+      ∃ h Y, R = h :: (Y ++ [1, 0]) ∧ h % 2 = 0 ∧ 2 ≤ h ∧ ∀ y ∈ Y, y % 2 = 1 := by
+  have hc1 : c % 2 = 1 := hL c (by simp)
+  have hc' : cycleCascade (c + 1) L [1, 0] = some (B, Lr, R) := by
+    simpa [cycleCascade] using hc
+  exact cycleCascade_shape L (c + 1) [1, 0] B Lr R hc' (by omega) (by omega)
+    (fun x hx => hL x (by simp [hx]))
+
+theorem cycleList_odd (L : List ℕ) (hL : ∀ x ∈ L, x % 2 = 1) (L' : List ℕ)
+    (h : cycleList L = some L') : ∀ x ∈ L', x % 2 = 1 := by
+  unfold cycleList at h
+  rcases hc : cycleCascade 2 L [0] with _ | ⟨B, Lr, R⟩
+  · simp [hc] at h
+  · cases L with
+    | nil => simp [cycleCascade, cycleCascadeNil] at hc
+    | cons c L =>
+      obtain ⟨hB, hLr, hh, Y, rfl, hhe, hh2, hY⟩ := cycleCascade_chain hL hc
+      simp only [hc, Option.some.injEq] at h
+      subst h
+      refine cycleShift_odd _ _ _ _ ?_ ?_ ?_
+      · intro z hz
+        cases Lr with
+        | nil => simp at hz
+        | cons d Lr => exact hLr z (List.mem_cons_of_mem d (by simpa using hz))
+      · cases Lr with
+        | nil => simp [cycleExitB]
+        | cons d Lr =>
+          have := hLr d (by simp)
+          simp only [cycleExitB]
+          omega
+      · refine cycleShiftOK_append ((hh - 1) :: Y) (B + 2) (by omega) ?_
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · omega
+        · exact hY x hx
+
+/-- One cycle: from $C(0, 2, L, 0, [0])$ the machine reaches $C(0, 2, L', 0, [0])$ when
+`cycleList L = some L'`, and halts when `cycleList L = none`. -/
+theorem cycle_stepsTo (L : List ℕ) (hL : ∀ x ∈ L, x % 2 = 1) :
+    CollatzStepsTo next (.C 0 2 L 0 [0]) ((cycleList L).map fun L' => .C 0 2 L' 0 [0]) := by
+  have hspec := cycleCascade_spec L 2 [0] (by omega)
+  unfold cycleList
+  rcases hc : cycleCascade 2 L [0] with _ | ⟨B, Lr, R⟩
+  · rw [hc] at hspec
+    exact hspec
+  · rw [hc] at hspec
+    cases L with
+    | nil => simp [cycleCascade, cycleCascadeNil] at hc
+    | cons c L =>
+      obtain ⟨hB, hLr, h, Y, rfl, hhe, hh2, hY⟩ := cycleCascade_chain hL hc
+      simp only [Option.map_some]
+      have hok : CycleShiftOK (B + 2) ((h - 1) :: Y ++ [1, 0]) := by
+        refine cycleShiftOK_append ((h - 1) :: Y) (B + 2) (by omega) ?_
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · omega
+        · exact hY x hx
+      have hsweep := cycle_sweep ((h - 1) :: Y ++ [1, 0]) (cycleExitB Lr + 1) (B + 2) Lr.tail hok
+      obtain ⟨hb1, hr0⟩ := cycleShift_snoc ((h - 1) :: Y) (cycleExitB Lr + 1) (B + 2) 1 0 Lr.tail
+      rw [hb1, hr0] at hsweep
+      exact CollatzStepsTo.of_reachesStar hspec <|
+        CollatzStepsTo.head (cycle_next_exit B Lr _ hB) <|
+          CollatzStepsTo.head (cycle_next_sweep (B + 2) _ Lr.tail h _ (by omega)) <|
+            CollatzStepsTo.of_reachesStar hsweep (cycle_return _)
+
+/-! ### The cycle map and its halting criterion -/
+
+/-- The cycle map on chain starts (`none` when the machine halts during the cycle). -/
+def cycleNext (u : CycleStack) : Option CycleStack :=
+  match h : cycleList u.1 with
+  | none => none
+  | some L' => some ⟨L', cycleList_odd u.1 u.2 L' h⟩
+
+theorem cycleNext_map_val (u : CycleStack) : (cycleNext u).map Subtype.val = cycleList u.1 := by
+  unfold cycleNext
+  split <;> simp_all
+
+/-- `cycleInit`, `cycleStart`, and `cycleNext` form a valid acceleration of `target`. -/
+theorem is_valid_cycle_acceleration :
+    IsValidAcceleration target cycleInit (fun u => encode (cycleStart u)) cycleNext := by
+  refine is_valid_acceleration.of_collatz (embed := cycleStart) ⟨44, rfl⟩ ?_
+  intro u
+  have h : (cycleNext u).map cycleStart = (cycleList u.1).map fun L' => .C 0 2 L' 0 [0] := by
+    rw [← cycleNext_map_val, Option.map_map]
+    rfl
+  rw [h]
+  exact cycle_stepsTo u.1 u.2
+
+/-- `target` halts from the blank tape iff `cycleNext` halts from `cycleInit`. -/
+theorem isHalt_iff_cycle_acceleration : IsHalt target ↔ CollatzHalts cycleNext cycleInit :=
+  is_valid_cycle_acceleration.isHalt_iff
+
+private theorem cycleValue_pos (L : List ℕ) : 1 ≤ cycleValue L := by
+  induction L with
+  | nil => simp [cycleValue]
+  | cons c L ih => simp only [cycleValue]; omega
+
+private theorem cycle_two_mul_pow (X : ℕ) : (∃ k, 2 * X = 2 ^ k) ↔ ∃ k, X = 2 ^ k := by
+  constructor
+  · rintro ⟨k, hk⟩
+    cases k with
+    | zero => rw [pow_zero] at hk; omega
+    | succ k => exact ⟨k, by rw [pow_succ] at hk; omega⟩
+  · rintro ⟨k, rfl⟩
+    exact ⟨k + 1, by rw [pow_succ]; ring⟩
+
+private theorem cycle_not_pow_of_odd {n : ℕ} (hodd : n % 2 = 1) (h3 : 3 ≤ n) :
+    ¬∃ k, n = 2 ^ k := by
+  rintro ⟨k, rfl⟩
+  cases k with
+  | zero => simp at h3
+  | succ k => rw [pow_succ] at hodd; omega
+
+private theorem cycleCascadeNil_eq_none_iff (B : ℕ) : ∀ R, 1 ≤ B →
+    (cycleCascadeNil B R = none ↔ ∃ k, B + 2 = 2 ^ k) := by
+  induction B using Nat.strong_induction_on with
+  | _ B ih =>
+    intro R hB
+    rw [cycleCascadeNil]
+    split_ifs with hodd hle
+    · simp only [false_iff]
+      exact cycle_not_pow_of_odd (by omega) (by omega)
+    · obtain rfl : B = 2 := by omega
+      exact iff_of_true rfl ⟨2, rfl⟩
+    · rw [ih (B / 2 - 1) (by omega) (B / 2 :: R) (by omega),
+        show B + 2 = 2 * (B / 2 - 1 + 2) by omega, cycle_two_mul_pow]
+
+private theorem cycleCascade_eq_none_iff (L : List ℕ) : ∀ (B : ℕ) (R : List ℕ), 1 ≤ B →
+    (cycleCascade B L R = none ↔ ∃ k, B + 2 * cycleValue L = 2 ^ k) := by
+  induction L with
+  | nil =>
+    intro B R hB
+    simpa [cycleCascade, cycleValue] using cycleCascadeNil_eq_none_iff B R hB
+  | cons c L ih =>
+    intro B R hB
+    have hv := cycleValue_pos L
+    simp only [cycleCascade, cycleValue]
+    split_ifs with hodd
+    · simp only [false_iff]
+      exact cycle_not_pow_of_odd (by omega) (by omega)
+    · rw [ih (c + B / 2) (B / 2 :: R) (by omega),
+        show B + 2 * (c + 2 * cycleValue L) = 2 * (c + B / 2 + 2 * cycleValue L) by omega,
+        cycle_two_mul_pow]
+
+/-- A cycle halts exactly when $1 + V(L)$ is a power of two. -/
+theorem cycleList_eq_none_iff (L : List ℕ) (hL : ∀ x ∈ L, x % 2 = 1) :
+    cycleList L = none ↔ ∃ k, 1 + cycleValue L = 2 ^ k := by
+  rw [← cycle_two_mul_pow, show 2 * (1 + cycleValue L) = 2 + 2 * cycleValue L by ring,
+    ← cycleCascade_eq_none_iff L 2 [0] (by omega)]
+  unfold cycleList
+  rcases hc : cycleCascade 2 L [0] with _ | ⟨B, Lr, R⟩
+  · simp
+  · cases L with
+    | nil => simp [cycleCascade, cycleCascadeNil] at hc
+    | cons c L =>
+      obtain ⟨-, -, h, Y, rfl, -⟩ := cycleCascade_chain hL hc
+      simp
+
+/-- The cycle map halts on a chain start exactly when $1 + V(L)$ is a power of two. -/
+theorem cycleNext_eq_none_iff (u : CycleStack) :
+    cycleNext u = none ↔ ∃ k, 1 + cycleValue u.1 = 2 ^ k := by
+  rw [← cycleList_eq_none_iff u.1 u.2, ← cycleNext_map_val, Option.map_eq_none_iff]
+
+private theorem cycle_collatzHalts_iff {S : Type*} (f : S → Option S) (s : S) :
+    CollatzHalts f s ↔ ∃ n u, CollatzReachesIn f n s u ∧ f u = none := by
+  constructor
+  · rintro ⟨n, hn⟩
+    induction n generalizing s with
+    | zero => simp at hn
+    | succ n ih =>
+      rw [Function.iterate_succ_apply] at hn
+      rcases hf : f s with _ | s'
+      · exact ⟨0, s, rfl, hf⟩
+      · have hn' : ((Option.bind · f)^[n] (some s')).isNone := by simpa [hf] using hn
+        obtain ⟨m, u, hm, hu⟩ := ih s' hn'
+        refine ⟨m + 1, u, ?_, hu⟩
+        unfold CollatzReachesIn at hm ⊢
+        rw [Function.iterate_succ_apply]
+        simpa [hf] using hm
+  · rintro ⟨n, u, hn, hu⟩
+    refine ⟨n + 1, ?_⟩
+    unfold CollatzReachesIn at hn
+    rw [Function.iterate_succ_apply', hn]
+    simp [hu]
+
+/-- `target` halts iff some stack in the orbit of $[5, 5, 1]$ under `cycleNext` has $1 + V(L)$
+equal to a power of two. -/
+theorem isHalt_iff_exists_pow_two :
+    IsHalt target ↔ ∃ n u, CollatzReachesIn cycleNext n cycleInit u ∧
+      ∃ k, 1 + cycleValue u.1 = 2 ^ k := by
+  rw [isHalt_iff_cycle_acceleration, cycle_collatzHalts_iff]
+  simp only [cycleNext_eq_none_iff]
+
 end BusyBeaver.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA
