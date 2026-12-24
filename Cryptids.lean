@@ -72,6 +72,8 @@ public import Cryptids.CatalanMersenne16
 public import Cryptids.Semantics.CatalanMersenne16
 public import Cryptids.OddPerfect24
 public import Cryptids.Semantics.OddPerfect24
+public import Cryptids.BrocardPrimes52
+public import Cryptids.Semantics.BrocardPrimes52
 
 /-!
 # Certified State Reductions & Formalized Conjecture-Checking Turing Machines
