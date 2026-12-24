@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Cryptids.Challenge.BrocardPrimes52",
+  "solution_module": "Cryptids.Semantics.BrocardPrimes52",
+  "theorem_names": [
+    "ConjectureMachines.BrocardPrimes52.halts_brocardPrimes52_iff_not_brocard_primes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

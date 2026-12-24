@@ -479,6 +479,26 @@ CANDIDATES = [
             "43242b1fb60ec6f0c7b5238e065f8f47e35d855472a61fc1232a29187c0875ee"
         ),
     },
+    {
+        "id": "brocard_primes_52",
+        "instance": "brocard_primes_52",
+        "path": "artifacts/brocard_primes_52",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "brocardPrimes52",
+        "proof_path": "Cryptids/Semantics/BrocardPrimes52.lean",
+        "definition_path": "Cryptids/Semantics/BrocardPrimes52.lean",
+        "challenge_path": "Cryptids/Challenge/BrocardPrimes52.lean",
+        "conjecture_namespace": "ConjectureMachines.BrocardPrimes52",
+        "standalone": True,
+        "states": 52,
+        "baseline_states": 52,
+        "machine_sha256": (
+            "122b7ea413db7d738e2466ea412f2aaab8c7965295ab368cef98afba10e8b96c"
+        ),
+        "table_file_sha256": (
+            "122b7ea413db7d738e2466ea412f2aaab8c7965295ab368cef98afba10e8b96c"
+        ),
+    },
 ]
 
 
@@ -4096,6 +4116,35 @@ def run_verification(
         == m.table
     ), f"{cspec['challenge_path']} candidate table mismatch"
 
+    if cspec.get("standalone"):
+      # Standalone conjecture machine: no baseline reduction to check;
+      # validate the registry entries instead.
+      ns = str(cspec["conjecture_namespace"])
+      assert f'namespace {ns}' in definition_text, definition_path
+      assert f'namespace {ns}' in c_text, cspec["challenge_path"]
+      assert f'def {cspec["lean_def"]} : Machine {m.states} 2 := Machine.ofRows' in m_lean_text
+      assert f'theorem halts_{cspec["lean_def"]}_iff_not_' in definition_text
+      assert f'theorem halts_{cspec["lean_def"]}_iff_not_' in c_text
+      cand_machines[cid] = m
+      delta = 0
+      pct = 0.0
+      report["candidates"][cid] = {
+          "instance": cspec["instance"],
+          "states": m.states,
+          "baseline_states": int(cspec["baseline_states"]),
+          "states_saved": 0,
+          "reduction_percent": 0.0,
+          "machine_sha256": m.sha256,
+          "proof_sha256": p_sha,
+          "proof_lines": len(p_text.splitlines()),
+          "standalone": True,
+      }
+      if verbose:
+        print(
+            f"[PASS] Candidate {cid:<11}: {m.states:>3} states (standalone) |"
+            f" SHA-256 {m.sha256[:16]}... | {cspec['proof_path']} ({len(p_text.splitlines())} lines)"
+        )
+      continue
     ref_def = str(reference_specs[inst]["lean_def"])
     cand_def = str(cspec["lean_def"])
     b_states = int(cspec["baseline_states"])

@@ -46,7 +46,21 @@ private def parseCellStx (numStates : Nat) (cell : String) : TermElabM (TSyntax 
 elab "load_machine_rows% " path:str : term <= expectedType? => do
   let sourceFile := System.FilePath.mk (← readThe Lean.Core.Context).fileName
   let sourceDir := sourceFile.parent.getD "."
-  let contents ← liftM (m := IO) (IO.FS.readFile (sourceDir / ".." / path.getString))
+  let candidates : Array System.FilePath := #[
+    sourceDir / ".." / path.getString,
+    sourceDir / "../.." / path.getString,
+    sourceDir / path.getString
+  ]
+  let contents? ← liftM (m := IO) <| do
+    let mut result : Option String := none
+    for candidate in candidates do
+      if result.isNone then
+        if ← candidate.pathExists then
+          result := some (← IO.FS.readFile candidate)
+    pure result
+  let contents ← match contents? with
+    | some contents => pure contents
+    | none => throwError "Transition table not found: {path.getString}"
   let lines := (contents.splitOn "\n").filterMap fun rawLine =>
     let line := ((rawLine.splitOn "#").headD "").trimAscii.toString
     if line.isEmpty then none else some line
@@ -442,6 +456,12 @@ def oddPerfect24Rows : List (List (Option (Fin 2 × Dir × Fin 24))) :=
   load_machine_rows% "artifacts/odd_perfect_24/machine.txt"
 /-- 24-state odd perfect number machine. -/
 def oddPerfect24 : Machine 24 2 := Machine.ofRows oddPerfect24Rows
+
+/-- Rows of `brocard_primes_52`. -/
+def brocardPrimes52Rows : List (List (Option (Fin 2 × Dir × Fin 52))) :=
+  load_machine_rows% "artifacts/brocard_primes_52/machine.txt"
+/-- 52-state `brocard_primes_52` machine. -/
+def brocardPrimes52 : Machine 52 2 := Machine.ofRows brocardPrimes52Rows
 end Machines
 
 attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff

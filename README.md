@@ -83,3 +83,18 @@ either express or implied. See the licenses for the specific language governing
 permissions and limitations under those licenses.
 
 This is not an official Google product.
+
+## Additional conjecture machine: `brocard_primes_52`
+
+This adds one 52-state conjecture-checking machine for Brocard's conjecture (there are at least
+four primes strictly between the squares of consecutive primes `3 ≤ p < q`). It is registered in
+the same way as the existing machines: `artifacts/brocard_primes_52/machine.txt`,
+`Cryptids/BrocardPrimes52*.lean`, `Cryptids/Semantics/BrocardPrimes52.lean`,
+`Cryptids/Challenge/BrocardPrimes52.lean`, `comparator/brocard_primes_52.json`, and an entry in
+`verify.py`.
+
+The halting equivalence is proved in `Cryptids/Semantics/BrocardPrimes52.lean`
+(`ConjectureMachines.BrocardPrimes52.halts_brocardPrimes52_iff_not_brocard_primes`), using only
+`propext`, `Classical.choice` and `Quot.sound`. The challenge module mirrors the statement with
+`sorry` for `comparator`, as required by the upstream convention. `python verify.py` validates the
+machine table and both Lean declarations.
