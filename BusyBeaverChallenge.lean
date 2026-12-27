@@ -9969,6 +9969,20 @@ abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB0LC_1LC0RE_1LA1LD_1LA1LF_0RB1RA_1LCHHH
 
+namespace BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA
+open Turing BusyBeaver
+
+/-- `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+
+/-- `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_not_halt : IsNotHalt target := by sorry
+end BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA
+
 namespace BusyBeaver.M_1RB0LC_1RC0RA_1RD0RF_0LEHHH_1LB1LA_1LD1RA
 def machine : ConjectureMachines.Machine 6 2 :=
   load_rle_machine% "1RB0LC_1RC0RA_1RD0RF_0LEHHH_1LB1LA_1LD1RA"
@@ -10444,6 +10458,20 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) := machine.toBB
 theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB0RF_1LC0RE_0LC0LD_1RD1LB_0RF1RA_0RBHHH
+
+namespace BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB
+open Turing BusyBeaver
+
+/-- `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` as a `ConjectureMachines.Machine`. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+
+/-- `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` as a `BusyBeaver.Machine`. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_not_halt : IsNotHalt target := by sorry
+end BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB
 
 namespace BusyBeaver.M_1RB0RF_1LC1RA_1LD0LC_0LE0LA_0RFHHH_1RA1RF
 def machine : ConjectureMachines.Machine 6 2 :=
