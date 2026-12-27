@@ -2,7 +2,7 @@
 
 > **Research Blog:** **[Mapping the BB(6) Frontier](https://google-deepmind.github.io/cryptids/bb6/)** — starting with **[Part 01: What Is There in BB(6)? Emergent Behaviors, Reductions, and Lifting](https://google-deepmind.github.io/cryptids/bb6/mapping.html)** (static source in [`BusyBeaver/BB6/blog/`](./blog/)).
 
-This directory formalizes **693 distinct `BB(6)` (6-state, 2-symbol) Turing machines**: **`461`** behavioral reductions and potential cryptids organized by dynamical family in **[`BusyBeaver/BB6/Accelerations/`](./Accelerations/README.md)**, together with **`232`** resolved proofs in **[`BusyBeaver/BB6/Halt/`](./Halt/)** (`38` `IsHalt`) and **[`BusyBeaver/BB6/NonHalt/`](./NonHalt/)** (`194` `IsNotHalt`, including [A6](../../artifacts/a6/README.md) and [*Pomme*](./NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean), which also carries its Level A/B counter reduction). Larger multi-file resolved proofs (`> 1.5 MB` or slower `lake comparator` replay, such as `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---`, `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA`, and `1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC`), as well as Stage-1 `native_decide` halting reproductions (`1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC`, `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA`, and `1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE`, cf. [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md#resolved-lifted-and-excluded-fixed-arity-machines)), are omitted for repository size, to keep `BusyBeaver` `native_decide`-free, and to fit within the `120m` CI comparator budget.
+This directory formalizes **695 distinct `BB(6)` (6-state, 2-symbol) Turing machines**: **`461`** behavioral reductions and potential cryptids organized by dynamical family in **[`BusyBeaver/BB6/Accelerations/`](./Accelerations/README.md)**, together with **`234`** resolved proofs in **[`BusyBeaver/BB6/Halt/`](./Halt/)** (`38` `IsHalt`) and **[`BusyBeaver/BB6/NonHalt/`](./NonHalt/)** (`196` `IsNotHalt`, including [A6](../../artifacts/a6/README.md) and [*Pomme*](./NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean), which also carries its Level A/B counter reduction). Larger multi-file resolved proofs (`> 1.5 MB` or slower `lake comparator` replay, such as `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---`, `1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA`, and `1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC`), as well as Stage-1 `native_decide` halting reproductions (`1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC`, `1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA`, and `1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE`, cf. [`FixedArityReduction/README.md`](./Accelerations/FixedArityReduction/README.md#resolved-lifted-and-excluded-fixed-arity-machines)), are omitted for repository size, to keep `BusyBeaver` `native_decide`-free, and to fit within the `120m` CI comparator budget.
 
 ## Directory Structure
 
@@ -16,7 +16,7 @@ This directory formalizes **693 distinct `BB(6)` (6-state, 2-symbol) Turing mach
 | [`Accelerations/OneSidedWordStackReduction/`](./Accelerations/OneSidedWordStackReduction/README.md) | One-sided word-stack reductions with bounded DFA guards (`HasOneSidedWordStackReduction`) | `32` | [`OneSidedWordStackReduction/README.md`](./Accelerations/OneSidedWordStackReduction/README.md) |
 | [`Accelerations/SegmentedReduction/`](./Accelerations/SegmentedReduction/README.md) | Partitioned segmented half-tape schemas (`HasSegmentedReduction`) | `184` | [`SegmentedReduction/README.md`](./Accelerations/SegmentedReduction/README.md) |
 | [`Halt/`](./Halt/) | Kernel-verified halting machines (`IsHalt`) | `38` | See table below |
-| [`NonHalt/`](./NonHalt/) | Kernel-verified non-halting machines (`IsNotHalt`, including A6 & *Pomme*) | `194` | See table below |
+| [`NonHalt/`](./NonHalt/) | Kernel-verified non-halting machines (`IsNotHalt`, including A6 & *Pomme*) | `196` | See table below |
 | `A6/`, `Pomme/`, & [`Calculi/`](../Calculi/) | Multi-file backing modules for A6, *Pomme*, and shared calculi (`RuleTableHalt`, `Longitudinal`, etc.) | — | [`artifacts/a6/README.md`](../../artifacts/a6/README.md) |
 | [`Hardness.lean`](./Hardness.lean) & [`HardnessEvidence.lean`](./HardnessEvidence.lean) | Hardness taxonomy and `63` live-hazard / halting-residue theorems across `22` holdouts | — | [`Hardness.lean`](./Hardness.lean) |
 | [`blog/`](./blog/) | Research blog ([Mapping the BB(6) Frontier](https://google-deepmind.github.io/cryptids/bb6/)): main page and Part 01 (emergent behaviors, reductions, and lifting) | — | [`blog/index.html`](./blog/index.html) |
@@ -25,10 +25,10 @@ This directory formalizes **693 distinct `BB(6)` (6-state, 2-symbol) Turing mach
 
 ## Resolved `BB(6)` Machines
 
-This directory formalizes 232 resolved `BB(6)` Turing machines (`38` halting + `194` non-halting, including [A6](../../artifacts/a6/README.md) and *Pomme*) covering novel campaign discoveries as well as community proofs and `busycoq` results directly verified in Lean 4 without axioms (`sorry`-free and `native_decide`-free kernel verification):
+This directory formalizes 234 resolved `BB(6)` Turing machines (`38` halting + `196` non-halting, including [A6](../../artifacts/a6/README.md) and *Pomme*) covering novel campaign discoveries as well as community proofs and `busycoq` results directly verified in Lean 4 without axioms (`sorry`-free and `native_decide`-free kernel verification):
 
 - **[`BusyBeaver/BB6/Halt/`](./Halt/)**: 38 resolved halting machines (`IsHalt`), each reaching a halting configuration from `init []` with verified multi-step traces.
-- **[`BusyBeaver/BB6/NonHalt/`](./NonHalt/)**: 194 resolved non-halting machines (`IsNotHalt`, including [A6](./NonHalt/M_1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LBHHH.lean) and [*Pomme*](./NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean)), verified via inductive invariants, simulated cycles, or closed-set reachability certificates.
+- **[`BusyBeaver/BB6/NonHalt/`](./NonHalt/)**: 196 resolved non-halting machines (`IsNotHalt`, including [A6](./NonHalt/M_1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LBHHH.lean) and [*Pomme*](./NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean)), verified via inductive invariants, simulated cycles, or closed-set reachability certificates.
 
 ### Resolved BB(6) Halt Machines (38 machines)
 
@@ -73,7 +73,7 @@ This directory formalizes 232 resolved `BB(6)` Turing machines (`38` halting + `
 | `1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF` | `6` | `2` | `IsHalt` | [bbchallenge](https://bbchallenge.org/1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF) (Ours, Novel) | [`M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.lean`](./Halt/M_1RB0RD_1RC0LF_0LA0RB_1REHHH_1LB1RA_0LE0LF.lean) |
 | `1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF` | `6` | `2` | `IsHalt` | [bbchallenge](https://bbchallenge.org/1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF) (Ours, Novel) | [`M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.lean`](./Halt/M_1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LAHHH_0RA0RF.lean) |
 
-### Resolved BB(6) NonHalt Machines (194 machines)
+### Resolved BB(6) NonHalt Machines (196 machines)
 
 | Machine (`bbchallenge` RLE) | States | Symbols | Proved Property | Origin / Wiki | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -271,6 +271,8 @@ This directory formalizes 232 resolved `BB(6)` Turing machines (`38` halting + `
 | `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE` | `6` | `2` | `IsNotHalt` | [bbchallenge](https://bbchallenge.org/1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE) (`busycoq` PR #153) | [`M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.lean`](./NonHalt/M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.lean) |
 | `1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE` | `6` | `2` | `IsNotHalt` | [bbchallenge](https://bbchallenge.org/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE) (`busycoq` PR #155) | [`M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.lean`](./NonHalt/M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.lean) |
 | `1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA` | `6` | `2` | `IsNotHalt` | [bbchallenge](https://bbchallenge.org/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA) (`busycoq` PR #154) | [`M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean`](./NonHalt/M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean) |
+| `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` | `6` | `2` | `IsNotHalt` | [bbchallenge](https://bbchallenge.org/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA) ([block words](https://github.com/javierdejesusda/bb6-block-words)) | [`M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.lean`](./NonHalt/M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.lean) |
+| `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` | `6` | `2` | `IsNotHalt` | [bbchallenge](https://bbchallenge.org/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB) ([block words](https://github.com/javierdejesusda/bb6-block-words)) | [`M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean`](./NonHalt/M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean) |
 
 ### [Pomme (`1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RB---`) High-Level Acceleration](./NonHalt/M_1RB1LA_1RC1RE_1LD0RB_1LA0LC_0RF0RD_0RBHHH.lean)
 
