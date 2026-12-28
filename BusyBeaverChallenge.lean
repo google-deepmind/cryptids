@@ -12979,7 +12979,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_stack_reduction : HasStackReduction target := by sorry
+theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA
 
 namespace BusyBeaver.M_1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_HHH0RB
@@ -13007,7 +13007,7 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_stack_reduction : HasStackReduction target := by sorry
+theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD
 
 namespace BusyBeaver.M_1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_HHH0RB
