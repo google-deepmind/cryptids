@@ -19010,3 +19010,193 @@ theorem drain_mersenne_into_blank (m : ℕ) :
 theorem halting_dbl_cone (k : ℕ) (l : List ElemL) :
     CollatzHalts next (.fwd l [.dbl k, .b0 0, .b1 0, .b0 0]) := by sorry
 end BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD
+
+namespace BusyBeaver.M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH
+open SixState Turing
+
+/-- The `(6, 2)` Turing machine in `ConjectureMachines.Machine` form. -/
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+
+/-- The `(6, 2)` Turing machine in `BusyBeaver.Machine` form. -/
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+/-- Encode a left stack `L` as `1^a 0 ...` from the tape head outward. -/
+def encLeft (L : List ℕ) : ListBlank (Fin 2) :=
+  List.rec default
+    (fun a _ ih => ListBlank.append (([1] : List (Fin 2)) ^ a) (ListBlank.cons 0 ih))
+    L
+
+/-- Encode a right stack `R` of `(k, s)` pairs as `(001)^k 0 1^s ...` from the head outward. -/
+def encRight : List (ℕ × ℕ) → ListBlank (Fin 2)
+  | [] => default
+  | (k, s) :: R =>
+    ListBlank.append (([0, 0, 1] : List (Fin 2)) ^ k)
+      (ListBlank.cons 0 (ListBlank.append (([1] : List (Fin 2)) ^ s) (encRight R)))
+
+/-- Prepend `d` ones onto the head-adjacent end of `encLeft L`. -/
+def incL (d : ℕ) (L : List ℕ) : List ℕ :=
+  List.casesOn L [d] fun a L' => (a + d) :: L'
+
+/-- Prepend `q` copies of `(001)` onto the head-adjacent end of `encRight R`. -/
+def addT : ℕ → List (ℕ × ℕ) → List (ℕ × ℕ)
+  | 0, R => R
+  | q + 1, [] => [(q + 1, 0)]
+  | q + 1, (k, s) :: R => (k + (q + 1), s) :: R
+
+/-- Symbolic state space for the 4-mode two-sided stack reduction of `target`. -/
+inductive State where
+  | LD (L : List ℕ) (R : List (ℕ × ℕ))
+  | D0 (L : List ℕ) (R : List (ℕ × ℕ))
+  | A (L : List ℕ) (R : List (ℕ × ℕ))
+  | F (L : List ℕ) (R : List (ℕ × ℕ))
+  deriving DecidableEq, Repr
+
+/-- Initial blank-tape state `A [] []` (0 raw steps from `init []`). -/
+def start : State := .A [] []
+
+/-- Decode a symbolic `State` into a concrete Turing machine configuration. -/
+def encode (s : State) : Cfg (Fin 2) (Fin 6) :=
+  State.casesOn s
+    (fun L R => Cfg.headLeft D (encLeft L) (encRight R))
+    (fun L R => Cfg.headRight D (encLeft L) (ListBlank.cons 0 (encRight R)))
+    (fun L R => Cfg.headRight A (encLeft L) (encRight R))
+    (fun L R => Cfg.headRight F (encLeft L) (encRight R))
+
+/-- One macro-step from mode `D0`. -/
+def stepD0 (L : List ℕ) : List (ℕ × ℕ) → Option State
+  | [] => some (.A (incL 3 L) [])
+  | (k + 1, s) :: Rp => some (.F (incL 4 L) ((k, s) :: Rp))
+  | (0, 1) :: Rp => some (.A (1 :: incL 1 L) Rp)
+  | (0, 2) :: Rp => some (.F (2 :: incL 1 L) Rp)
+  | (0, _ + 3) :: _ => none
+  | (0, 0) :: [] => some (.A (incL 3 L) [])
+  | (0, 0) :: (k2 + 1, s2) :: Rpp => some (.LD (incL 4 L) ((0, 0) :: (k2, s2) :: Rpp))
+  | (0, 0) :: (0, 0) :: Rpp => some (.A (incL 3 L) Rpp)
+  | (0, 0) :: (0, 1) :: Rpp => some (.F (incL 4 L) Rpp)
+  | (0, 0) :: (0, _ + 2) :: _ => none
+
+/-- One macro-step from mode `A`. -/
+def stepA (L : List ℕ) : List (ℕ × ℕ) → Option State
+  | [] => some (.LD (incL 1 L) [(0, 1)])
+  | (k + 1, s) :: Rp => some (.A (incL (3 * (k + 1)) L) ((0, s) :: Rp))
+  | (0, s + 1) :: Rp => some (.LD (incL 1 L) ((0, s) :: Rp))
+  | (0, 0) :: [] => some (.LD (incL 1 L) [(0, 1)])
+  | (0, 0) :: (k2 + 1, s2) :: Rpp => some (.LD (incL 1 L) ((0, 2) :: (k2, s2) :: Rpp))
+  | (0, 0) :: (0, 1) :: Rpp => some (.A (incL 3 L) Rpp)
+  | (0, 0) :: (0, 2) :: Rpp => some (.F (incL 4 L) Rpp)
+  | (0, 0) :: (0, _ + 3) :: _ => none
+  | (0, 0) :: (0, 0) :: [] => some (.LD (incL 1 L) [(0, 1)])
+  | (0, 0) :: (0, 0) :: (k3 + 1, s3) :: Rppp =>
+    some (.LD (incL 1 L) ((0, 1) :: (0, 1) :: (k3, s3) :: Rppp))
+  | (0, 0) :: (0, 0) :: (0, s3) :: Rppp => some (.LD (incL 1 L) ((0, s3 + 1) :: Rppp))
+
+/-- One macro-step from mode `F`. -/
+def stepF (L : List ℕ) : List (ℕ × ℕ) → Option State
+  | [] => some (.D0 L [(0, 1)])
+  | (k + 1, s) :: Rp => some (.A (2 :: L) ((k, s) :: Rp))
+  | (0, 1) :: Rp => some (.D0 L ((0, 0) :: Rp))
+  | (0, 2) :: Rp => some (.A (1 :: incL 1 L) Rp)
+  | (0, 3) :: Rp => some (.F (2 :: incL 1 L) Rp)
+  | (0, _ + 4) :: _ => none
+  | (0, 0) :: [] => some (.D0 L [(0, 1)])
+  | (0, 0) :: (k2 + 1, s2) :: Rpp => some (.D0 L ((0, 2) :: (k2, s2) :: Rpp))
+  | (0, 0) :: (0, 1) :: Rpp => some (.A (2 :: L) Rpp)
+  | (0, 0) :: (0, 2) :: Rpp => some (.F (3 :: L) Rpp)
+  | (0, 0) :: (0, _ + 3) :: _ => none
+  | (0, 0) :: (0, 0) :: [] => some (.D0 L [(0, 1)])
+  | (0, 0) :: (0, 0) :: (k3 + 1, s3) :: Rppp =>
+    some (.D0 L ((0, 1) :: (0, 1) :: (k3, s3) :: Rppp))
+  | (0, 0) :: (0, 0) :: (0, s3) :: Rppp => some (.D0 L ((0, s3 + 1) :: Rppp))
+
+/-- One macro-step from mode `LD`. -/
+def stepLD : List ℕ → List (ℕ × ℕ) → Option State
+  | [], R => stepD0 [] R
+  | 0 :: L, R => stepD0 L R
+  | (a + 1) :: L, R =>
+    let q := (a + 1) / 3
+    let r := (a + 1) % 3
+    if r = 0 then
+      some (.D0 L (addT q R))
+    else if r = 1 then
+      some (.A ((a + 1) :: L) R)
+    else
+      some (.LD L ((0, 2) :: addT q R))
+
+/-- Accelerated transition function (`none` indicates halting at `F` reading `1`). -/
+def next : State → Option State
+  | .LD L R => stepLD L R
+  | .D0 L R => stepD0 L R
+  | .A L R => stepA L R
+  | .F L R => stepF L R
+
+theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
+
+theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
+
+theorem halting_state_witness : next (.D0 [] [(0, 3)]) = none := by sorry
+
+theorem halting_family_mod9_1 (q : ℕ) :
+    CollatzHalts next (.F [3 * q + 1, 9 * q + 1] []) := by sorry
+
+theorem halting_family_mod9_5 (q : ℕ) :
+    CollatzHalts next (.F [3 * q + 1, 9 * q + 5] []) := by sorry
+
+theorem halting_family_mod9_6 (q : ℕ) :
+    CollatzHalts next (.F [3 * q + 1, 9 * q + 6] []) := by sorry
+end BusyBeaver.M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH
+
+namespace BusyBeaver.M_1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RDHHH
+open SixState Turing
+open M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH (State encLeft encRight)
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---"
+
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+def start : State := .D0 [] []
+
+def encode (s : State) : Cfg (Fin 2) (Fin 6) :=
+  State.casesOn s
+    (fun L R => Cfg.headLeft A (encLeft L) (encRight R))
+    (fun L R => Cfg.headRight A (encLeft L) (ListBlank.cons 0 (encRight R)))
+    (fun L R => Cfg.headRight E (encLeft L) (encRight R))
+    (fun L R => Cfg.headRight F (encLeft L) (encRight R))
+
+abbrev next : State → Option State :=
+  M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH.next
+
+theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
+
+theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
+end BusyBeaver.M_1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RDHHH
+
+namespace BusyBeaver.M_1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LBHHH
+open SixState Turing
+open M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH (State encLeft encRight)
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---"
+
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+def start : State := .A [2] []
+
+def encode (s : State) : Cfg (Fin 2) (Fin 6) :=
+  State.casesOn s
+    (fun L R => Cfg.headRight D (encRight R) (encLeft L))
+    (fun L R => Cfg.headLeft D (ListBlank.cons 0 (encRight R)) (encLeft L))
+    (fun L R => Cfg.headLeft C (encRight R) (encLeft L))
+    (fun L R => Cfg.headLeft F (encRight R) (encLeft L))
+
+abbrev next : State → Option State :=
+  M_1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RBHHH.next
+
+theorem is_valid_acceleration : IsValidAcceleration target start encode next := by sorry
+
+theorem isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start := by sorry
+end BusyBeaver.M_1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LBHHH
