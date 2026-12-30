@@ -6795,6 +6795,13 @@ theorem isHalt_iff_highLevel_acceleration :
     IsHalt target ↔ CollatzHalts highLevelNext highLevelStart := by sorry
 theorem acceleration_iff_highLevel_acceleration :
     CollatzHalts next start ↔ CollatzHalts highLevelNext highLevelStart := by sorry
+theorem highLevelNext_eq_none_iff (a w : ℕ) :
+    highLevelNext (.D a w) = none ↔
+      ∃ k : ℕ, w + 2 * k + 2 * a + 10 = 2 ^ (k + 2) * (a + 3) := by sorry
+theorem isHalt_iff_hits_reset :
+    IsHalt target ↔ ∃ n k w : ℕ,
+      (Option.bind · highLevelNext)^[n] (some highLevelStart) = some (.D 0 w) ∧
+      w + 2 * k + 10 = 12 * 2 ^ k := by sorry
 end M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE
 namespace M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE
 def machine : ConjectureMachines.Machine 6 2 :=

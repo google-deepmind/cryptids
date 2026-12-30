@@ -1285,4 +1285,147 @@ theorem acceleration_iff_highLevel_acceleration :
     CollatzHalts next start ↔ CollatzHalts highLevelNext highLevelStart :=
   is_valid_acceleration.collatzHalts_iff is_valid_highLevel_acceleration
 
+/-!
+## Exact halting widths
+
+We use the two-counter acceleration above for the machine in
+[Dos Santos et al., Appendix A.2](https://arxiv.org/pdf/2610.22603#page=13).
+The offset $d$ is $2$ for `highLevelNext` and $4$ for `evalK2`. A call to `evalK2`
+sends $(a,d,w)$ to $(2a+d,4,w-2a-6)$. Thus $x=2a+d+4$ doubles, while
+$y=w+2a+2d+6$ increases by two. At an immediate halt $y=2x$.
+-/
+
+/-- Input width for a halt after exactly $k$ calls to `evalK2`. -/
+private def exitWidth (d a : ℕ) : ℕ → ℕ
+  | 0 => 2 * a + 2
+  | k + 1 => 2 * a + 6 + exitWidth 4 (2 * a + d) k
+
+private theorem exitWidth_closed_form (d a k : ℕ) :
+    exitWidth d a k + 2 * k + 2 * a + 2 * d + 6 =
+      2 ^ (k + 1) * (2 * a + d + 4) := by
+  induction k generalizing d a with
+  | zero => rw [exitWidth]; omega
+  | succ k ih =>
+    have h : 2 * (2 * a + d + 4) = 2 * (2 * a + d) + 4 + 4 := by omega
+    rw [exitWidth, pow_succ 2 (k + 1), Nat.mul_assoc, h, ← ih 4 (2 * a + d)]
+    omega
+
+/-- Widths $2a+3$ through $2a+5$ return directly. Recursion starts at $2a+6$. -/
+private theorem exitWidth_cases (d a w : ℕ) :
+    (∃ k, w = exitWidth d a k) ↔ w = 2 * a + 2 ∨
+      (2 * a + 6 ≤ w ∧ ∃ k, w - 2 * a - 6 = exitWidth 4 (2 * a + d) k) := by
+  constructor
+  · rintro ⟨_ | k, rfl⟩
+    · exact .inl rfl
+    · rw [exitWidth]
+      exact .inr ⟨by omega, k, by omega⟩
+  · rintro (h | ⟨h, k, hk⟩)
+    · exact ⟨0, h⟩
+    · exact ⟨k + 1, by rw [exitWidth]; omega⟩
+
+private theorem evalK2_eq_none_iff (a w : ℕ) :
+    evalK2 a w = none ↔ ∃ k, w = exitWidth 4 a k := by
+  induction w using Nat.strong_induction_on generalizing a with
+  | h w ih =>
+    rw [exitWidth_cases, evalK2]
+    by_cases h : 2 * a + 6 ≤ w
+    · rw [or_iff_right (by omega : w ≠ 2 * a + 2), and_iff_right h]
+      split_ifs <;> first | omega | exact ih _ (by omega) _
+    · simp only [h, false_and, or_false]
+      split_ifs <;> first | omega | (simp; omega)
+
+private theorem highLevelNext_eq_none_iff_exitWidth (a w : ℕ) :
+    highLevelNext (.D a w) = none ↔ ∃ k, w = exitWidth 2 a k := by
+  rw [exitWidth_cases, highLevelNext]
+  by_cases h : 2 * a + 6 ≤ w
+  · rw [or_iff_right (by omega : w ≠ 2 * a + 2), and_iff_right h]
+    split_ifs <;> first | omega | exact evalK2_eq_none_iff _ _
+  · simp only [h, false_and, or_false]
+    split_ifs <;> first | omega | (simp; omega)
+
+/-- A high-level step halts exactly at these widths. Here $k$ counts calls to `evalK2`
+within the step. The first three widths are $2a+2$, $6a+12$ and $14a+34$. -/
+theorem highLevelNext_eq_none_iff (a w : ℕ) :
+    highLevelNext (.D a w) = none ↔
+      ∃ k : ℕ, w + 2 * k + 2 * a + 10 = 2 ^ (k + 2) * (a + 3) := by
+  rw [highLevelNext_eq_none_iff_exitWidth]
+  apply exists_congr
+  intro k
+  have h : 2 * (a + 3) = 2 * a + 2 + 4 := by omega
+  rw [pow_succ 2 (k + 1), Nat.mul_assoc, h, ← exitWidth_closed_form 2 a k]
+  omega
+
+/-- Every returned state has left counter zero or odd width. -/
+private def ResetOrOdd : Option HighLevelState → Prop
+  | none => True
+  | some (.D a w) => a = 0 ∨ w % 2 = 1
+
+private theorem evalK2_reset_or_odd (a w : ℕ) : ResetOrOdd (evalK2 a w) := by
+  induction w using Nat.strong_induction_on generalizing a with
+  | h w ih =>
+    rw [evalK2]
+    split_ifs
+    · exact Or.inr (by omega)
+    · exact Or.inl rfl
+    · trivial
+    · exact Or.inr (by omega)
+    · exact ih _ (by omega) _
+
+private theorem orbit_reset_or_odd (n : ℕ) :
+    ResetOrOdd ((Option.bind · highLevelNext)^[n] (some highLevelStart)) := by
+  cases n with
+  | zero => exact Or.inl rfl
+  | succ n =>
+    rw [Function.iterate_succ_apply']
+    cases (Option.bind · highLevelNext)^[n] (some highLevelStart) with
+    | none => trivial
+    | some s =>
+      obtain ⟨a, w⟩ := s
+      change ResetOrOdd (highLevelNext (.D a w))
+      rw [highLevelNext]
+      split_ifs
+      · exact Or.inr (by omega)
+      · exact Or.inl rfl
+      · trivial
+      · exact Or.inr (by omega)
+      · exact evalK2_reset_or_odd _ _
+
+private theorem collatzHalts_iff_last_step {S : Type} (f : S → Option S) (start : S) :
+    CollatzHalts f start ↔
+      ∃ n : ℕ, ∃ s, (Option.bind · f)^[n] (some start) = some s ∧ f s = none := by
+  constructor
+  · rintro ⟨n, hn⟩
+    induction n with
+    | zero => simp at hn
+    | succ n ih =>
+      rw [Function.iterate_succ_apply'] at hn
+      cases h : (Option.bind · f)^[n] (some start) with
+      | none => exact ih (by simp [h])
+      | some s => exact ⟨n, s, h, by simpa [h] using hn⟩
+  · rintro ⟨n, s, hs, hf⟩
+    exact ⟨n + 1, by rw [Function.iterate_succ_apply', hs]; simp [hf]⟩
+
+/-- The blank-tape orbit halts iff it reaches one of the indicated reset states.
+Here $n$ counts completed high-level steps and $k$ counts calls to `evalK2` in the
+halting step. Whether the orbit reaches such a state remains open. -/
+theorem isHalt_iff_hits_reset :
+    IsHalt target ↔ ∃ n k w : ℕ,
+      (Option.bind · highLevelNext)^[n] (some highLevelStart) = some (.D 0 w) ∧
+      w + 2 * k + 10 = 12 * 2 ^ k := by
+  rw [isHalt_iff_highLevel_acceleration, collatzHalts_iff_last_step]
+  constructor
+  · rintro ⟨n, ⟨a, w⟩, hs, he⟩
+    obtain ⟨k, hk⟩ := (highLevelNext_eq_none_iff a w).mp he
+    have hr := orbit_reset_or_odd n
+    rw [hs, ResetOrOdd] at hr
+    rw [pow_succ, Nat.mul_right_comm _ 2 (a + 3)] at hk
+    have ha : a = 0 := by omega
+    subst a
+    rw [pow_succ] at hk
+    exact ⟨n, k, w, hs, by omega⟩
+  · rintro ⟨n, k, w, hs, hw⟩
+    refine ⟨n, .D 0 w, hs, (highLevelNext_eq_none_iff 0 w).mpr ⟨k, ?_⟩⟩
+    rw [pow_succ, pow_succ]
+    omega
+
 end BusyBeaver.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE
