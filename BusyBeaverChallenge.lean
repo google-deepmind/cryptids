@@ -14660,8 +14660,32 @@ def machine : ConjectureMachines.Machine 6 2 :=
 abbrev target : Machine (Fin 2) (Fin 6) :=
   machine.toBB
 
-theorem has_word_run_reduction : HasWordRunReduction target := by sorry
+theorem is_not_halt : IsNotHalt target := by sorry
 end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH
+
+namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_0LA0RB_1RAHHH
+open Turing BusyBeaver
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC1RE_0LD0LC_1RD0RB_0LA0RB_1RA---"
+
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_not_halt : IsNotHalt target := by sorry
+end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_0LA0RB_1RAHHH
+
+namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LBHHH
+open Turing BusyBeaver
+
+def machine : ConjectureMachines.Machine 6 2 :=
+  load_rle_machine% "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LB---"
+
+abbrev target : Machine (Fin 2) (Fin 6) :=
+  machine.toBB
+
+theorem is_not_halt : IsNotHalt target := by sorry
+end BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LBHHH
 
 namespace BusyBeaver.M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH
 open Turing BusyBeaver

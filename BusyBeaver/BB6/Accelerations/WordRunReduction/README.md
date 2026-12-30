@@ -65,7 +65,7 @@ Here blank cells on the right read as `0`s (so `E(L, _)` matches `E(L, 000 _)` a
 
 Once these three facts are proved, we can forget the machine entirely! Its halting problem is strictly equivalent to the halting problem of the `B(1, _)` trajectory in this system of rules.
 
-`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` is just one example: this directory contains 23 BB(6) machines with word-run reductions. The resulting problem is a block-rewriting problem on two stacks of word runs: each step updates the run counts right next to the head, converting runs of one short word into runs of another (such as `(001)^c` into `1^(3c)` or `1^(2q)` into `(10)^q`), splitting or merging neighboring runs, and checking for a local halting pattern (here, `011` in front of `E`). In the formal Lean definition (`HasWordRunReduction`), both sides must use small finite vocabularies of short words that cannot encode every arbitrary tape, and the machine must sweep across unbounded runs of those words.
+`1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` is just one example: this directory contains 22 BB(6) machines with word-run reductions. The resulting problem is a block-rewriting problem on two stacks of word runs: each step updates the run counts right next to the head, converting runs of one short word into runs of another (such as `(001)^c` into `1^(3c)` or `1^(2q)` into `(10)^q`), splitting or merging neighboring runs, and checking for a local halting pattern (here, `011` in front of `E`). In the formal Lean definition (`HasWordRunReduction`), both sides must use small finite vocabularies of short words that cannot encode every arbitrary tape, and the machine must sweep across unbounded runs of those words.
 
 The `B`/`E` system above is a slightly simpler presentation. In the formal Lean proof, tracking `<C` and `F>` eliminates unbounded `1^k` runs on the right, keeping `R` over `{001, 00, 01, 011, 0011}`, which never contains `111`.
 
@@ -73,9 +73,9 @@ Word-run reductions have also enabled us to build much faster higher-level accel
 
 ## Contents
 
-This directory holds **`23` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed invariant-relative word-run stack systems (`HasWordRunReduction`) with bottom accumulator registers and Kraft–McMillan nowhere-dense half-tape block families defined in [`BusyBeaver/Defs/WordRun.lean`](../../../Defs/WordRun.lean).
+This directory holds **`22` potential cryptids** (`BB(6)` hard holdouts, all novel reductions) whose blank-tape trajectories enter closed invariant-relative word-run stack systems (`HasWordRunReduction`) with bottom accumulator registers and Kraft–McMillan nowhere-dense half-tape block families defined in [`BusyBeaver/Defs/WordRun.lean`](../../../Defs/WordRun.lean).
 
-## Machines (23 Total: 0 Wiki, 23 Ours)
+## Machines (22 Total: 0 Wiki, 22 Ours)
 
 | Machine (`bbchallenge` RLE) | Origin | Proved Properties | Notes | Lean 4 Proof |
 | :--- | :--- | :--- | :--- | :--- |
@@ -97,16 +97,16 @@ This directory holds **`23` potential cryptids** (`BB(6)` hard holdouts, all nov
 | `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_HHH0RA.lean`](./M_1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_HHH0RA.lean) |
 | `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RDHHH.lean`](./M_1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RDHHH.lean) |
 | `1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB.lean`](./M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB.lean) |
-| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH.lean`](./M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH.lean) |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean`](./M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RCHHH.lean) |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH.lean`](./M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1REHHH.lean) |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA.lean`](./M_1RBHHH_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA.lean) |
 | `1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD` | Ours (Novel) | `HasWordRunReduction` | Potential cryptid (word-run stack + accumulator registers) | [`M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD.lean`](./M_1RBHHH_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD.lean) |
 
-## Lifts (1 Total: 0 `IsHalt`, 1 `IsNotHalt`)
+## Lifts (2 Total: 0 `IsHalt`, 2 `IsNotHalt`)
 
-Machine from this reduction class with a resolved non-halting proof (`1` direct lift). The upstreamed file in [`NonHalt/`](../../NonHalt/) is self-contained.
+Machines from this reduction class with resolved non-halting proofs (`1` direct lift, `1` standalone). Upstreamed files are in [`NonHalt/`](../../NonHalt/).
 
 | Machine (`bbchallenge` RLE) | Outcome | Lift | Ref | Lean 4 Proof |
 | :--- | :---: | :--- | :--- | :--- |
 | `1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB` | `IsNotHalt` | Direct&nbsp;(acceleration) | [`busycoq`&nbsp;#44](https://github.com/ccz181078/busycoq/pull/44) | [`M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean`](../../NonHalt/M_1RB0LE_1RCHHH_1RD1RE_1LA0RF_0RC0LA_0LC0RB.lean) |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---` | `IsNotHalt` | Standalone | [`busycoq`&nbsp;#176](https://github.com/ccz181078/busycoq/pull/176) | [`M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH.lean`](../../NonHalt/M_1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RAHHH.lean) |
